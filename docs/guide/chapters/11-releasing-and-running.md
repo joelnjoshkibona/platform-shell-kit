@@ -11,7 +11,8 @@
 A release that changes only the phone app's screens and PHP can go out as a **bundle update** instead of an APK (P138):
 `scripts/release.sh --bundle "What changed"` builds with the version and code of the APK last published (recorded by that
 release), refuses when the native side changed since (plugins, permissions, the PHP runtime, push, the splash: then release
-an APK), and publishes the zip beside that APK; phones download it in the background and finish with a quick restart.
+an APK), and publishes the zip beside that APK; phones offer it on the Updates page, where people download it and finish
+with a quick restart.
 `--bundle-rollback` sends phones back to the APK's own files.
 
 ## Running it
