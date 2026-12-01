@@ -2,7 +2,9 @@
 
 Status: **decided** 2026-11-26 (the owner: "experiment how we can have bundle updates versus APK updates", then "build it"),
 kit 1.61.0. Proven on a product's phone app first (staging: an APK, then a bundle that changed the sign-in screen, applied
-on an emulator with nobody signed in). Amends P53, P67 and P79; uses the mobile-updater plugin 1.2.
+on an emulator with nobody signed in). Amends P53, P67 and P79; uses the mobile-updater plugin 1.2. **Amended** 2026-12-01
+(kit 1.63.0, the owner: the in-app update belongs on the Updates page, "that is the place to restart or install"): items 7,
+8 and 11; mobile-updater 1.3 with device-utils 1.11.
 
 ## Why
 
@@ -36,10 +38,15 @@ on an emulator with nobody signed in). Amends P53, P67 and P79; uses the mobile-
 6. **An APK update comes first.** While one is on offer or required, no bundle is fetched.
 7. **The download is automatic and quiet**: the plugin's DownloadBundle (DownloadManager, Android's own download
    notification) checks the SHA-256 **before** the zip becomes `pending.zip`, so a cut or wrong file never reaches core. A
-   bundle that failed is not fetched again until the app starts again.
-8. **Then one question: Restart now, or Later.** "<product> X is ready / Restart the app to finish. It takes a few seconds
-   and you stay signed in." Restart relaunches the app in a new process (a live process skips `pending.zip`); Later leaves
-   it to apply the next time the app is opened. On the sign-in screens (P137) the card at the top says the same.
+   bundle that failed is not fetched again until the app starts again, unless the person asks (**Try again** on the
+   Updates page).
+8. **It is applied on the Updates page, as an APK is installed there.** While a bundle downloads, is ready or failed (and
+   no APK update comes first), the page shows it in place of "up to date": the update's number and notes, the progress,
+   and **Restart to finish** ("Restart the app to finish. It takes a few seconds and you stay signed in.") or **Try again**.
+   Once it is ready, one notice per launch says so with **See the update** (it opens the page) or **Later**; while it
+   waits, the dot on the profile picture and the Updates row in the profile say "Update N is ready". Restart relaunches
+   the app in a new process (a live process skips `pending.zip`); left alone, it applies the next time the app is opened.
+   On the sign-in screens (P137) the card at the top keeps its own restart (the Updates page needs an organisation).
 9. **A way back.** The feed can withdraw bundles for a code (`rollback: true`): the app drops a queued one, marks its files
    as not the APK's (core then re-extracts the APK's own files; deleting `.version` is not enough, because core falls back to
    `.env`) and asks the same Restart question. About shows "update N" beside the version, what changed in it, and "Return to
@@ -47,6 +54,10 @@ on an emulator with nobody signed in). Amends P53, P67 and P79; uses the mobile-
 10. **Releasing**: `scripts/release.sh --bundle "What changed" [...]` builds with the recorded APK version and code, checks
     `.version`, adds `bundle.json`, publishes, and checks as a phone would (the feed offers it, the file is that file, served
     at that size); `--bundle-rollback` publishes the withdrawal. The bundle number goes up by one; no version to raise.
+11. **The restart is planned, not a crash.** The process ends a moment after the relaunch, before the platform records the
+    screen stopping, so the app's own log would take it for a crash ("<product> closed unexpectedly"). The updater writes
+    a planned-exit note first (`files/applog/planned-exit.marker`, mobile-updater 1.3) and the log reads it at the next
+    start (device-utils 1.11).
 
 ## Measured (NativePHP Mobile 4.6, Android 16 emulator)
 
