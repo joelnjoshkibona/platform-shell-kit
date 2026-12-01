@@ -4,7 +4,9 @@ Status: **decided** 2026-11-26 (the owner: "experiment how we can have bundle up
 kit 1.61.0. Proven on a product's phone app first (staging: an APK, then a bundle that changed the sign-in screen, applied
 on an emulator with nobody signed in). Amends P53, P67 and P79; uses the mobile-updater plugin 1.2. **Amended** 2026-12-01
 (kit 1.63.0, the owner: the in-app update belongs on the Updates page, "that is the place to restart or install"): items 7,
-8 and 11; mobile-updater 1.3 with device-utils 1.11.
+8 and 11; mobile-updater 1.3 with device-utils 1.11. **Amended again** 2026-12-01 (kit 1.64.0, the owner: the Updates
+page downloaded at once "without giving the user a button to download as how the apk updates are being delivered"): items
+7 and 8, a bundle is offered and downloaded only on the person's Download.
 
 ## Why
 
@@ -36,17 +38,20 @@ on an emulator with nobody signed in). Amends P53, P67 and P79; uses the mobile-
 5. **The installed APK code is the package's** (P67): never `.env`, which `native:package` raises after writing the APK's
    code. The installed bundle is `bundle.json`'s number (none: 0).
 6. **An APK update comes first.** While one is on offer or required, no bundle is fetched.
-7. **The download is automatic and quiet**: the plugin's DownloadBundle (DownloadManager, Android's own download
-   notification) checks the SHA-256 **before** the zip becomes `pending.zip`, so a cut or wrong file never reaches core. A
-   bundle that failed is not fetched again until the app starts again, unless the person asks (**Try again** on the
-   Updates page).
-8. **It is applied on the Updates page, as an APK is installed there.** While a bundle downloads, is ready or failed (and
-   no APK update comes first), the page shows it in place of "up to date": the update's number and notes, the progress,
-   and **Restart to finish** ("Restart the app to finish. It takes a few seconds and you stay signed in.") or **Try again**.
-   Once it is ready, one notice per launch says so with **See the update** (it opens the page) or **Later**; while it
-   waits, the dot on the profile picture and the Updates row in the profile say "Update N is ready". Restart relaunches
+7. **The download is the person's, as for an APK** (P79): a check only finds the bundle (it is *available*); nothing is
+   fetched until the person taps **Download** on the Updates page (or the sign-in card). A download already under way or
+   finished in an earlier launch is picked up, not offered again. The plugin's DownloadBundle (DownloadManager, Android's
+   own download notification) checks the SHA-256 **before** the zip becomes `pending.zip`, so a cut or wrong file never
+   reaches core. A bundle that failed is not fetched again until the app starts again, unless the person asks (**Try
+   again** on the Updates page).
+8. **It is downloaded and applied on the Updates page, as an APK is downloaded and installed there.** While a bundle is
+   available, downloads, is ready or failed (and no APK update comes first), the page shows it in place of "up to date":
+   the update's number and notes, **Download (N MB)**, the progress, and **Restart to finish** ("Restart the app to
+   finish. It takes a few seconds and you stay signed in.") or **Try again**. Once one is out, one notice per launch says
+   so with **See the update** (it opens the page; it never downloads) or **Later**; meanwhile the dot on the profile
+   picture and the Updates row in the profile say "Update N is available", then "Update N is ready". Restart relaunches
    the app in a new process (a live process skips `pending.zip`); left alone, it applies the next time the app is opened.
-   On the sign-in screens (P137) the card at the top keeps its own restart (the Updates page needs an organisation).
+   On the sign-in screens (P137) the card at the top keeps its own Download and restart (the Updates page needs an organisation).
 9. **A way back.** The feed can withdraw bundles for a code (`rollback: true`): the app drops a queued one, marks its files
    as not the APK's (core then re-extracts the APK's own files; deleting `.version` is not enough, because core falls back to
    `.env`) and asks the same Restart question. About shows "update N" beside the version, what changed in it, and "Return to
