@@ -31,7 +31,7 @@ words); the record page gathers every module's tabs on it.
 
 - **The record page** shows the lines read-only with the totals (a **Lines** card).
 - **The form** edits them as P115 describes for a phone: **Add a line** opens the catalogue of the item module (search,
-  then a quantity sheet); a cart bar shows the count and the total and opens the lines in a sheet to change a quantity,
+  then a quantity sheet); a lines bar shows the count and the total and opens the lines in a sheet to change a quantity,
   a price or remove a line. One draft, one save; the lines are editable only while the document's status allows
   (`editable_status`).
 - **Sync and on the phone:** the lines live inside the document's copy on the phone. The feed sends a document with its

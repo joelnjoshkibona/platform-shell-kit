@@ -1253,7 +1253,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Fingerprint | primary 48px button; "Use PIN instead" below it |
 | PIN | 4 dots and a 3×4 keypad, 48px keys; wrong PIN shakes once and clears; five wrong PINs sign out |
 | Always | Sign out as a small link at the bottom; unlocking returns to the same screen with its state |
-| Sign out | clears the cart, drafts and caches of this phone (P57) |
+| Sign out | clears drafts and caches of this phone (P57) |
 | Variants | fingerprint · PIN |
 | Used in | The whole app, when the lock is on. |
 
@@ -1266,7 +1266,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 - Do: Return to the same screen with its state after unlocking
 - Do: Offer Sign out on the lock screen itself
-- Do: Wipe cart, drafts and caches on sign out
+- Do: Wipe drafts and caches on sign out
 - Don't: Lock while the system installer, a share sheet or a call is up (the app is only away)
 - Don't: Keep the PIN anywhere but the secure store (hashed)
 - Don't: Show business data behind a translucent lock
@@ -1279,7 +1279,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | --- | --- |
 | When | the server answered 401: the session ended. Never for a lost signal (that is P59) |
 | Look | full screen (layer 111): lock icon on a warning tint, "You were signed out", why, one 48px button |
-| Promise | what was open (cart, drafts) is kept on the phone for this account and comes back after signing in |
+| Promise | what was open (drafts) is kept on the phone for this account and comes back after signing in |
 | After | Sign in again opens the sign-in screen; the person lands where they were |
 | Variants | one state |
 | Used in | Any screen, when the session ends. |
@@ -1293,7 +1293,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Show it only for a 401 (the server ended the session)
 - Do: Say that what was open is kept for this account
 - Don't: Show it for no signal (P51, P59) or a failed request
-- Don't: Clear drafts or the cart when it appears
+- Don't: Clear drafts when it appears
 
 ### Permission ask
 
@@ -1438,12 +1438,12 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 | Spec | Value |
 | --- | --- |
-| Use | the primary action of a form or a cart: it stays on screen above the keyboard and the gesture bar |
+| Use | the primary action of a form or the lines of a document: it stays on screen above the keyboard and the gesture bar |
 | Look | sticky at the bottom, top border, blurred background, optional one-line note (the total), padding adds --sa-bottom |
 | Buttons | 48px; Cancel left (outline), primary right (one primary) |
 | Keyboard | the view shrinks, so the bar rides above the keyboard; it never hides the focused field |
 | Variants | with a note · without |
-| Used in | The till cart, forms. |
+| Used in | Forms, the lines of a document. |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |

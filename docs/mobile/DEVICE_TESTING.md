@@ -25,7 +25,7 @@ emulator for the routine, a real phone before a release.
 Run the phone movements checklist (`PHONE_MODEL.md`) on the emulator and on one real phone:
 
 - [ ] cold start signed in; cold start with the signal off (opens read-only, not signed out)
-- [ ] to the background and back (refreshes, "Updated just now"); killed and reopened (cart and draft back)
+- [ ] to the background and back (refreshes, "Updated just now"); killed and reopened (draft back)
 - [ ] signal lost and back; a write cut off mid-save (one record after a deliberate retry)
 - [ ] 401 (Session ended, then back where they were); lock after time away; five wrong PINs
 - [ ] camera asked, allowed, denied, denied for good; scan; type the code; print; call, WhatsApp, SMS from a number

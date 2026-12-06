@@ -92,7 +92,7 @@ the right, tabs fade, wizard steps slide by direction (only the step's body move
 **New order** (Sell › New order, `src/45_lines.js`) is a document with lines in three steps (Customer, Lines, Check). Lines come from
 `ItemCatalogue` (sticky search with scan, category chips, price, stock, the quantity already in the order as a badge; an out-of-stock item
 says why), a tap opens `QtySheet` (large quantity, − / +, +10 … +100, the line total, Add / Update / Remove; it stops at the stock and, on
-credit, at what is left of the customer's limit, and says which), and `CartBar` opens the lines (`LinesSheet`). Making the order ends in
+credit, at what is left of the customer's limit, and says which), and `LinesBar` opens the lines (`LinesSheet`). Making the order ends in
 the done moment. The till keeps its own tap-to-add pattern. States: `lines-customer`, `lines-catalogue` (+ dark), `lines-qty`,
 `lines-qty-update`, `lines-qty-over-stock`, `lines-qty-over-limit`, `lines-cart`, `lines-check`.
 
