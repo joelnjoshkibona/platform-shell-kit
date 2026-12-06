@@ -1,6 +1,6 @@
 /* ============================================================ P115 on a phone: Add a line picks from the catalogue
    ItemCatalogue (the step itself: sticky search, category chips, price, stock, the quantity already in the document) → a tap opens QtySheet
-   (large quantity, − / +, +10 … +100, the line total, Add / Update / Remove; limits by stock and by a money ceiling) → CartBar opens the lines.
+   (large quantity, − / +, +10 … +100, the line total, Add / Update / Remove; limits by stock and by a money ceiling) → LinesBar opens the lines.
    The lines, the draft, the save and the server rules are P115's. Drawn here as a customer order (a document with lines), next to the till,
    which keeps its own tap-to-add pattern. */
 const CATEGORY = { p1: 'Drinks', p3: 'Drinks', p2: 'Snacks', p4: 'Snacks', p5: 'Groceries', p6: 'Household' };
@@ -56,13 +56,13 @@ const LinesSheet = { props: { title: { type: String, default: 'The order' } }, c
     <template #footer><div class="pb-1"><template v-if="DOC_INC"><div class="flex justify-between text-xs text-muted-foreground tnum"><span>Subtotal excl. VAT</span><span>{{ money(docTotal - docVat) }}</span></div><div class="flex justify-between text-xs text-muted-foreground tnum"><span>VAT</span><span>{{ money(docVat) }}</span></div></template>
       <div class="flex items-center justify-between"><span class="text-sm text-muted-foreground">{{ DOC_INC ? 'Total incl. VAT' : 'Total' }}</span><span class="text-lg font-bold tnum">{{ money(docTotal) }}</span></div></div></template></Sheet>` };
 
-/* CartBar: sticky at the bottom of the catalogue */
-const CartBar = { components: { Icon }, setup() { return { S, DOC, DOC_INC, money, docTotal, docUnits }; },
+/* LinesBar: sticky at the bottom of the catalogue */
+const LinesBar = { components: { Icon }, setup() { return { S, DOC, DOC_INC, money, docTotal, docUnits }; },
   template: `<transition name="pop"><button v-if="DOC.lines.length" type="button" class="press sticky bottom-3 z-10 mx-3 mb-3 flex w-[calc(100%-1.5rem)] items-center gap-3 rounded-xl bg-primary px-4 py-3 text-left text-primary-foreground shadow-lg" @click="S.sheet = 'doclines'">
     <span class="grid h-9 w-9 place-items-center rounded-full bg-white/20"><Icon name="ShoppingBag" :size="18"/></span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold">{{ DOC.lines.length }} lines · {{ docUnits }} units</span><span class="block text-xs opacity-80">Tap to see the lines</span></span><span class="text-right"><span class="block text-base font-bold tnum">{{ money(docTotal) }}</span><span v-if="DOC_INC" class="block text-[11px] opacity-80">incl. VAT</span></span></button></transition>` };
 
 /* ItemCatalogue: the catalogue is the step itself */
-const ItemCatalogue = { components: { Icon, Tile, Pill, CartBar },
+const ItemCatalogue = { components: { Icon, Tile, Pill, LinesBar },
   setup() {
     const cats = ['All', ...new Set(Object.values(CATEGORY))];
     const list = computed(() => PRODUCTS.filter(p => (DOC.cat === 'All' || CATEGORY[p.id] === DOC.cat) && p.name.toLowerCase().includes(DOC.q.trim().toLowerCase())));
@@ -78,7 +78,7 @@ const ItemCatalogue = { components: { Icon, Tile, Pill, CartBar },
       <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold">{{ p.name }}</span><span :class="['block text-xs', level(p) === 'out' ? 'text-destructive' : level(p) === 'low' ? 'text-warning' : 'text-muted-foreground']">{{ stockText(p) }}</span></span>
       <span class="text-right"><span class="block text-sm font-semibold tnum">{{ money(p.price) }}</span><span class="block text-[11px] text-muted-foreground">per {{ p.unit }}</span></span></button>
       <p v-if="!list.length" class="py-8 text-center text-sm text-muted-foreground">No item matches “{{ DOC.q }}”</p></div>
-    <CartBar/></div>` };
+    <LinesBar/></div>` };
 
 /* NewOrder: a document with lines, three steps; the steps slide by direction (PageTransition 'step-next' / 'step-back'); it ends in the done moment */
 /* the sheets sit on the screen, not inside the scrolling step, so the app is their frame */

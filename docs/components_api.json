@@ -1658,7 +1658,7 @@
   "do": [
    "Return to the same screen with its state after unlocking",
    "Offer Sign out on the lock screen itself",
-   "Wipe cart, drafts and caches on sign out"
+   "Wipe drafts and caches on sign out"
   ],
   "dont": [
    "Lock while the system installer, a share sheet or a call is up (the app is only away)",
@@ -1690,7 +1690,7 @@
   ],
   "dont": [
    "Show it for no signal (P51, P59) or a failed request",
-   "Clear drafts or the cart when it appears"
+   "Clear drafts when it appears"
   ]
  },
  "Permission ask": {
@@ -2682,11 +2682,11 @@
    "Use it for a filter, a setting or a small edit"
   ]
  },
- "Item catalogue · Quantity sheet · Cart bar": {
+ "Item catalogue · Quantity sheet · Lines bar": {
   "file": "src/components/app/documents/phone/ItemCatalogue.vue",
   "props": [
    [
-    "cart",
+    "lines",
     "DocLinesModel",
     "–",
     "The document's lines"
@@ -2716,7 +2716,7 @@
     "A money ceiling for the whole document"
    ],
    [
-    "cartTitle",
+    "linesTitle",
     "string",
     "'The lines'",
     "Title of the lines sheet"
@@ -2725,7 +2725,7 @@
     "pricesIncludeVat",
     "boolean",
     "false",
-    "Prices include VAT (P115, 1.39.0): the quantity sheet shows the line total incl. VAT with the excl. figure and the VAT inside; the lines sheet totals read subtotal excl. VAT, VAT, total incl. VAT; the cart bar's total says incl. VAT"
+    "Prices include VAT (P115, 1.39.0): the quantity sheet shows the line total incl. VAT with the excl. figure and the VAT inside; the lines sheet totals read subtotal excl. VAT, VAT, total incl. VAT; the lines bar's total says incl. VAT"
    ]
   ],
   "emits": [

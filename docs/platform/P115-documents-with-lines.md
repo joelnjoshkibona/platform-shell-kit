@@ -1,6 +1,6 @@
 # P115 · Documents with lines
 
-Status: **decided** (kit 1.30.0; phone amendment 1.34.0; prices including VAT 1.39.0). Proposed by a product with sales and stock documents, tested in its copy of the prototype (the line
+Status: **decided** (kit 1.30.0; phone amendment 1.34.0; prices including VAT 1.39.0; the lines bar named in 2.4.1). Proposed by a product with sales and stock documents, tested in its copy of the prototype (the line
 list, the line modal, lots, conversions) and ported here.
 
 ## Why
@@ -64,7 +64,7 @@ and the person usually adds several lines in a row, so on a phone **Add a line**
   steps (+10, +20, +50, +100), the line total live, and **Add · total**; for an item already in the document **Update** and **Remove**.
   Limits are props: `maxBy` (stock, or none) and `room` (a money ceiling, such as what is left of a credit limit), and the sheet says which
   limit stopped it and does not add past it.
-- A **cart bar** (`CartBar`) at the bottom shows the lines, units and total and opens the lines (`DocLines`) in a sheet, where View, Edit
+- A **lines bar** (`LinesBar`) at the bottom shows the lines, units and total and opens the lines (`DocLines`) in a sheet, where View, Edit
   and Delete work as above.
 - Everything else is unchanged: the same lines, one draft, one save, the server recomputes and wins. On the web, and for kinds that need
   discount, VAT or lots on every line, Add a line keeps the line form.
@@ -81,7 +81,7 @@ document declares `pricesIncludeVat` (sale and purchase kinds; off by default, w
 - Totals under the list: discount incl. VAT (when any), **subtotal excl. VAT, VAT, total incl. VAT**, each the sum of the line figures.
 - The server recomputes with the same rule and its numbers win (409 on a difference, P88), as for exclusive prices.
 - On a phone the quantity sheet shows the line total incl. VAT with the excl. figure and the VAT inside, the lines sheet's totals read
-  subtotal excl. VAT, VAT, total incl. VAT, and the cart bar's total says incl. VAT.
+  subtotal excl. VAT, VAT, total incl. VAT, and the lines bar's total says incl. VAT.
 - Mixed rates (0% and 18% lines) work line by line; a document is either inclusive or exclusive as a whole, never per line.
 
 **Constrained-creative**: which columns a kind shows; the limit hint under an item (`ordered 4 · 1 delivered`); KPI tiles on the Overview.
@@ -90,7 +90,7 @@ document declares `pricesIncludeVat` (sale and purchase kinds; off by default, w
 
 ## Components
 
-`DocLines`, `DocFlow` and `DocTrail` are in the library, with the phone's `ItemCatalogue`, `QtySheet` and `CartBar` (`docs/COMPONENTS.md`, `docs/components_api.json`, the Design system page, which
+`DocLines`, `DocFlow` and `DocTrail` are in the library, with the phone's `ItemCatalogue`, `QtySheet` and `LinesBar` (`docs/COMPONENTS.md`, `docs/components_api.json`, the Design system page, which
 demos a sale draft, a stock draft with lots and a read-only list on an example catalogue). The kit names no product record: items, prices
 and lots come from props (`itemOf`, `priceOf`, `lotsOf`) and the item picker is an ApiSelect module the product registers (`itemModule`).
 `currency` labels the totals and the price field; empty shows numbers only. `pricesIncludeVat` switches a priced document to prices

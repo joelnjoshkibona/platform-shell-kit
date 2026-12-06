@@ -23,9 +23,9 @@ Evidence: four phone apps built on the platform, compared (`PROPOSAL.md`).
 | --- | --- |
 | Cold start | curtain; keep the session; validate with a network, else read-only on last data (P57) |
 | Back pressed | close the top layer; then back; first screen asks twice; nothing on a forced screen (P52, P61) |
-| To the background | stop polls; save the cart and the open form; start the lock timer (P58, P65) |
+| To the background | stop polls; save the open form; start the lock timer (P58, P65) |
 | To the foreground | refresh what is on screen; recheck session, update, network; "Updated just now" (P58) |
-| Process killed | reopen where they were, cart and draft back (P58) |
+| Process killed | reopen where they were, draft back (P58) |
 | Signal lost / back | banner or page with how old the data is; reads retry on return; writes never replayed (P51, P59, P60) |
 | A write times out | keep the form; "Check recent … before you try again"; Idempotency-Key makes a deliberate retry safe (P60) |
 | Keyboard opens | the field stays visible; sheets and the page keep above the keyboard by its height; the primary action rides above it (P62, P71) |
