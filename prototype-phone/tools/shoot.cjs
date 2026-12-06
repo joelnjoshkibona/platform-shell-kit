@@ -39,7 +39,7 @@ const only = process.argv[3] ? process.argv[3].split(',') : null;
     'lines-qty-update': () => set(() => { DOC.c = 'c2'; DOC.step = 1; docSet('p1', 12); S.stack = ['home']; S.route = 'neworder'; DOC.qtyId = 'p1'; S.sheet = 'qty'; }),
     'lines-qty-over-stock': () => set(() => { DOC.c = 'c2'; DOC.step = 1; S.stack = ['home']; S.route = 'neworder'; DOC.qtyStart = 4; DOC.qtyId = 'p2'; S.sheet = 'qty'; }),
     'lines-qty-over-limit': () => set(() => { DOC.c = 'c1'; DOC.pay = 'credit'; DOC.step = 1; docSet('p1', 5); S.stack = ['home']; S.route = 'neworder'; DOC.qtyStart = 6; DOC.qtyId = 'p3'; S.sheet = 'qty'; }),
-    'lines-cart': () => set(() => { DOC.c = 'c2'; DOC.step = 1; docSet('p1', 12); docSet('p4', 6); docSet('p3', 4); S.stack = ['home']; S.route = 'neworder'; S.sheet = 'doclines'; }),
+    'lines-sheet': () => set(() => { DOC.c = 'c2'; DOC.step = 1; docSet('p1', 12); docSet('p4', 6); docSet('p3', 4); S.stack = ['home']; S.route = 'neworder'; S.sheet = 'doclines'; }),
     'lines-check': () => set(() => { DOC.c = 'c2'; DOC.step = 2; docSet('p1', 12); docSet('p4', 6); S.stack = ['home']; S.route = 'neworder'; }),
     /* P102: the data modes */
     'sync-home': () => set(() => { SYNCS.mode = 'sync'; S.route = 'home'; }),

@@ -94,7 +94,7 @@ the right, tabs fade, wizard steps slide by direction (only the step's body move
 says why), a tap opens `QtySheet` (large quantity, − / +, +10 … +100, the line total, Add / Update / Remove; it stops at the stock and, on
 credit, at what is left of the customer's limit, and says which), and `LinesBar` opens the lines (`LinesSheet`). Making the order ends in
 the done moment. The till keeps its own tap-to-add pattern. States: `lines-customer`, `lines-catalogue` (+ dark), `lines-qty`,
-`lines-qty-update`, `lines-qty-over-stock`, `lines-qty-over-limit`, `lines-cart`, `lines-check`.
+`lines-qty-update`, `lines-qty-over-stock`, `lines-qty-over-limit`, `lines-sheet`, `lines-check`.
 
 ## Build
 
