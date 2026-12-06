@@ -2,14 +2,14 @@
   /* ================================================================ LOCATIONS (platform core: locations tree + closure, user_locations with custom roles + JSON overrides) */
   const LTYPES = { org: { label: 'Organisation', icon: 'Building2' }, zone: { label: 'Zone', icon: 'Map' }, branch: { label: 'Branch', icon: 'Store' }, warehouse: { label: 'Warehouse', icon: 'Warehouse' }, office: { label: 'Office', icon: 'Briefcase' } };
   const LSTAT = { active: { label: 'Active', cls: 'bg-c1/15 text-foreground', dot: 'bg-c1' }, inactive: { label: 'Inactive', cls: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/60' } };
-  const L = (id, name, code, type, parent, extra = {}) => ({ id, uuid: '9f' + id.padEnd(6, '0') + '-4c1e-8b2a-' + (id.length * 977).toString(16).padStart(4, '0') + 'e51d07a3', photo: '', notes: '', createdAt: '12 Mar 2025', createdBy: 'amina.juma@kilimaretail.co.tz', updatedAt: '2 Oct 2026', updatedBy: 'neema.kimaro@kilimaretail.co.tz', id, name, code, type, parent, status: 'active', country: 'Tanzania', sales: type === 'branch', hours: type === 'branch' ? 'Mon–Sat 08:00–20:00, Sun 10:00–16:00' : 'Mon–Fri 08:00–17:00', resp: 0, spark: null, ...extra });
+  const L = (id, name, code, type, parent, extra = {}) => ({ id, uuid: '9f' + id.padEnd(6, '0') + '-4c1e-8b2a-' + (id.length * 977).toString(16).padStart(4, '0') + 'e51d07a3', photo: '', notes: '', createdAt: '12 Mar 2025', createdBy: 'amina.juma@kilimaretail.co.tz', updatedAt: '2 Oct 2026', updatedBy: 'neema.kimaro@kilimaretail.co.tz', id, name, code, type, parent, status: 'active', country: 'Tanzania', hours: type === 'branch' ? 'Mon–Sat 08:00–20:00, Sun 10:00–16:00' : 'Mon–Fri 08:00–17:00', resp: 0, spark: null, ...extra });
   const LOCS = reactive({
     k: [
       L('k0', 'Kilima Retail', 'KR', 'org', null, { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kivukoni', address: 'Samora Avenue, Plot 12', phone: '+255 22 211 0400', email: 'info@kilimaretail.co.tz', lat: -6.8163, lng: 39.2894 }),
       L('ho', 'Head Office', 'HO', 'office', 'k0', { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kivukoni', address: 'Samora Avenue, Plot 12, 4th floor', phone: '+255 22 211 0400', email: 'office@kilimaretail.co.tz', lat: -6.8163, lng: 39.2894, resp: 41, spark: [2, 5, 3, 6, 4, 5, 3, 4, 5, 4] }),
       L('nz', 'Northern Zone', 'NZ', 'zone', 'k0', { region: 'Arusha', district: 'Arusha City', ward: 'Kati', address: 'Sokoine Road, Plot 88', phone: '+255 27 254 1100', email: 'north@kilimaretail.co.tz', lat: -3.3667, lng: 36.6833 }),
       L('aru', 'Arusha Branch', 'ARU-01', 'branch', 'nz', { photo: 'm1', notes: '<p>Entrance faces <strong>Sokoine Road</strong>, next to the CRDB branch. Parking behind the building.</p><ul><li>Loading bay opens 06:00</li><li>Ask for the supervisor at the service desk</li></ul>', updatedBy: 'baraka.mushi@kilimaretail.co.tz', region: 'Arusha', district: 'Arusha City', ward: 'Kati', address: 'Sokoine Road, Plot 90', phone: '+255 27 254 1120', email: 'arusha@kilimaretail.co.tz', lat: -3.3690, lng: 36.6880, resp: 96, spark: [6, 9, 8, 12, 10, 11, 9, 10, 12, 9] }),
-      L('aruw', 'Arusha Warehouse', 'ARU-W1', 'warehouse', 'aru', { region: 'Arusha', district: 'Arusha City', ward: 'Unga Limited', address: 'Njiro Industrial Area', phone: '+255 27 254 1190', email: 'arusha.wh@kilimaretail.co.tz', sales: false, resp: 12, spark: [1, 1, 2, 1, 0, 2, 1, 2, 1, 1] }),
+      L('aruw', 'Arusha Warehouse', 'ARU-W1', 'warehouse', 'aru', { region: 'Arusha', district: 'Arusha City', ward: 'Unga Limited', address: 'Njiro Industrial Area', phone: '+255 27 254 1190', email: 'arusha.wh@kilimaretail.co.tz', resp: 12, spark: [1, 1, 2, 1, 0, 2, 1, 2, 1, 1] }),
       L('msh', 'Moshi Branch', 'MSH-01', 'branch', 'nz', { region: 'Kilimanjaro', district: 'Moshi Municipal', ward: 'Mawenzi', address: 'Kibo Road, Plot 7', phone: '+255 27 275 0300', email: 'moshi@kilimaretail.co.tz', lat: -3.3500, lng: 37.3333, resp: 58, spark: [4, 6, 5, 7, 6, 5, 7, 6, 6, 6] }),
       L('lz', 'Lake Zone', 'LZ', 'zone', 'k0', { region: 'Mwanza', district: 'Nyamagana', ward: 'Pamba', address: 'Kenyatta Road, Plot 21', phone: '+255 28 250 2000', email: 'lake@kilimaretail.co.tz', lat: -2.5164, lng: 32.9175 }),
       L('mwz', 'Mwanza Branch', 'MWZ-01', 'branch', 'lz', { region: 'Mwanza', district: 'Nyamagana', ward: 'Pamba', address: 'Kenyatta Road, Plot 23', phone: '+255 28 250 2010', email: 'mwanza@kilimaretail.co.tz', lat: -2.5170, lng: 32.9010, resp: 77, spark: [5, 7, 8, 6, 9, 8, 7, 9, 10, 8] }),
@@ -204,7 +204,6 @@
           { key: 'type', label: 'Type', type: 'select', options: Object.entries(LTYPES).map(([value, t]) => ({ value, label: t.label })), get: l => l.type },
           { key: 'status', label: 'Status', type: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }], get: l => l.status },
           { key: 'region', label: 'Region', type: 'select', options: [...new Set(locsOf().map(l => l.region).filter(Boolean))].sort().map(r => ({ value: r, label: r })), get: l => l.region },
-          { key: 'sales', label: 'Sells to public', type: 'boolean', get: l => l.sales ? 'yes' : 'no' },
           { key: 'people', label: 'People here', type: 'number', get: l => usersAt(l.id).length },
         ] });
       const statusTabs = computed(() => { const v = locsOf().filter(l => inScope(l.id)); return [{ value: 'all', label: 'All', count: v.length }, { value: 'active', label: 'Active', count: v.filter(l => l.status === 'active').length }, { value: 'inactive', label: 'Inactive', count: v.filter(l => l.status === 'inactive').length }]; });
@@ -376,7 +375,7 @@
     emits: ['tabs', 'update:embedTab'],
     setup(props, { emit }) {
       const curId = computed(() => props.embedId ? (locsOf().find(l => l.code === props.embedId || l.id === props.embedId) || {}).id : G.locId);
-      const T = reactive({ loading: false, updatedAt: Date.now(), tab: props.embedId ? (props.embedTab || 'overview') : (G.pendingTab || 'overview'), edit: false, inherited: true, incForms: true, assign: false, who: '', roles: [], primary: false });
+      const T = reactive({ loading: false, updatedAt: Date.now(), tab: props.embedId ? (props.embedTab || 'overview') : (G.pendingTab || 'overview'), edit: false, locating: false, posNote: '', posError: false, inherited: true, incForms: true, assign: false, who: '', roles: [], primary: false });
       const loc = computed(() => locById(curId.value));
       watch(curId, () => { T.tab = 'overview'; T.edit = false; if (!props.embedId) window.scrollTo({ top: 0 }); });
       watch(() => G.pendingTab, (v) => { if (v && !props.embedId) T.tab = v; });
@@ -436,9 +435,31 @@
       const canAssign = () => canManage() || (!G.viewAs && myPerms.value.includes('Locations.assign'));
       /* details editing */
       const D = reactive({});
-      const draft = useFormDraft({ module: 'Locations', recordKey: () => curId.value, title: () => (loc.value ? loc.value.name : '') + ': details', getPayload: () => ({ name: D.name, code: D.code, type: D.type, parent: D.parent, status: D.status, sales: D.sales, phone: D.phone, email: D.email, hours: D.hours, address: D.address, ward: D.ward, district: D.district, photo: D.photo, notes: D.notes }), applyPayload: (p) => Object.assign(D, p) });
+      const draft = useFormDraft({ module: 'Locations', recordKey: () => curId.value, title: () => (loc.value ? loc.value.name : '') + ': details', getPayload: () => ({ name: D.name, code: D.code, type: D.type, parent: D.parent, status: D.status, phone: D.phone, email: D.email, hours: D.hours, address: D.address, lat: D.lat, lng: D.lng, ward: D.ward, district: D.district, photo: D.photo, notes: D.notes }), applyPayload: (p) => Object.assign(D, p) });
       watch(() => JSON.stringify(D), () => { if (T.edit) draft.touch(); });
-      function startEdit() { if (G.viewAs) return readOnly(); Object.keys(D).forEach(k => delete D[k]); Object.assign(D, JSON.parse(JSON.stringify(loc.value))); draft.D.key = loc.value.id; T.edit = true; nextTick(() => draft.arm()); }
+      function startEdit() { if (G.viewAs) return readOnly(); Object.assign(T, { posNote: '', posError: false }); Object.keys(D).forEach(k => delete D[k]); Object.assign(D, JSON.parse(JSON.stringify(loc.value))); draft.D.key = loc.value.id; T.edit = true; nextTick(() => draft.arm()); }
+      /* coordinates: both or neither, each within its range; "Use my position" fills both from this device and says why when it cannot */
+      const coordErr = computed(() => {
+        const blank = v => v === undefined || v === null || String(v).trim() === '';
+        const num = v => Number(String(v).trim().replace(',', '.'));
+        const e = { lat: '', lng: '' };
+        if (blank(D.lat) && blank(D.lng)) return e;
+        if (blank(D.lat)) e.lat = 'Give the latitude too, or clear both.';
+        else if (!Number.isFinite(num(D.lat)) || Math.abs(num(D.lat)) > 90) e.lat = 'A latitude is a number from -90 to 90.';
+        if (blank(D.lng)) e.lng = 'Give the longitude too, or clear both.';
+        else if (!Number.isFinite(num(D.lng)) || Math.abs(num(D.lng)) > 180) e.lng = 'A longitude is a number from -180 to 180.';
+        return e;
+      });
+      function usePosition() {
+        Object.assign(T, { posNote: '', posError: false });
+        if (!navigator.geolocation) return Object.assign(T, { posNote: 'This browser cannot tell its position. Type the coordinates instead.', posError: true });
+        T.locating = true;
+        navigator.geolocation.getCurrentPosition(p => {
+          Object.assign(D, { lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) });
+          Object.assign(T, { locating: false, posNote: 'Filled from this device, accurate to about ' + Math.max(1, Math.round(p.coords.accuracy)) + ' m. Check it before you save.' });
+        }, err => Object.assign(T, { locating: false, posError: true, posNote: err.code === 1 ? 'Location is blocked for this site. Allow it in the browser, or type the coordinates.' : err.code === 3 ? 'Finding your position took too long. Try again, near a window or outside, or type the coordinates.' : 'Your position could not be found. Type the coordinates instead.' }),
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+      }
       function cancelEdit() { draft.flush(); T.edit = false; if (draft.D.state !== 'idle') toast('Draft kept', 'Your changes are waiting the next time you edit.', 'History'); }
       watch(() => G.editLoc, () => { if (loc.value) { T.tab = 'details'; startEdit(); } });
       /* History tab (activity) and delete with dependency check */
@@ -463,7 +484,7 @@
       const parentOpts = computed(() => { if (!loc.value) return []; const ban = new Set(subtreeIds(loc.value.id)); return locsOf().filter(l => !ban.has(l.id)).map(l => ({ value: l.id, label: ' '.repeat(depthOf(l.id) * 3) + l.name })); });
       const typeOpts = Object.entries(LTYPES).filter(([k]) => k !== 'org').map(([value, t]) => ({ value, label: t.label, icon: t.icon }));
       const statusOpts = [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }];
-      function saveEdit() { const moved = D.parent !== loc.value.parent; const n = subtreeIds(loc.value.id).length; Object.assign(loc.value, D, { updatedAt: fmtDay(isoDay(TODAY)), updatedBy: ME.email }); logActivity({ icon: moved ? 'Move' : 'Pencil', text: moved ? 'Location moved' : 'Location changed', what: loc.value.name, loc: loc.value.id }); draft.onSuccess(); T.edit = false; toast('Location saved', moved ? `Moved under ${locById(D.parent).name}. Closure rebuilt for ${n} location${n > 1 ? 's' : ''}; people below keep inherited roles from the new parent.` : 'Change written to the activity log.', 'MapPin'); }
+      function saveEdit() { const n2 = v => (v === undefined || v === null || String(v).trim() === '') ? null : Number(String(v).trim().replace(',', '.')); D.lat = n2(D.lat); D.lng = n2(D.lng); const moved = D.parent !== loc.value.parent; const n = subtreeIds(loc.value.id).length; Object.assign(loc.value, D, { updatedAt: fmtDay(isoDay(TODAY)), updatedBy: ME.email }); logActivity({ icon: moved ? 'Move' : 'Pencil', text: moved ? 'Location moved' : 'Location changed', what: loc.value.name, loc: loc.value.id }); draft.onSuccess(); T.edit = false; toast('Location saved', moved ? `Moved under ${locById(D.parent).name}. Closure rebuilt for ${n} location${n > 1 ? 's' : ''}; people below keep inherited roles from the new parent.` : 'Change written to the activity log.', 'MapPin'); }
       /* users */
       const assignable = computed(() => MEMBERS.filter(m => !direct.value.some(a => a.email === m.email)).map(m => ({ value: m.email, label: m.name + ' · ' + ROLE[m.role] })));
       function openAssign() { if (G.viewAs) return readOnly(); Object.assign(T, { assign: true, who: (assignable.value[0] || {}).value || '', roles: [], primary: false }); }
@@ -481,7 +502,7 @@
       const toggleRole = (id) => { T.roles = T.roles.includes(id) ? T.roles.filter(x => x !== id) : [...T.roles, id]; };
       function refresh() { if (T.loading) return; T.loading = true; setTimeout(() => { T.loading = false; T.updatedAt = Date.now(); }, 700); }
       function newFormHere() { if (G.viewAs) return readOnly(); nav('builder'); toast('Prototype opens the sample form', 'A real form here starts with location ' + loc.value.code + ' and private to its people.', 'Info'); }
-      return { QU, LSU, ucols, uTabs, uQuick, exportUsers, draft, cancelEdit, H, HIST, moreHist, X, deps, blocking, doDelete, moreItems, onMore, G, T, D, loc, crumbs, kids, direct, people, forms, tabs, bars, kpi, LTYPES, LSTAT, STAT, ACCENTS, activityOf, ROLE, openLoc, nav, memberByEmail, roleById, initials, canEditLoc, canAssign, canViewAs, startEdit, saveEdit, parentOpts, typeOpts, statusOpts, assignable, openAssign, doAssign, userMenu, onUser, customRoles, toggleRole, usersAt, respOf, audienceOf, locName, openForm, newFormHere, refresh, startViewAs, inScope, ME, myPerms, mediaById, subtreeIds, locById };
+      return { QU, LSU, ucols, uTabs, uQuick, exportUsers, draft, cancelEdit, coordErr, usePosition, H, HIST, moreHist, X, deps, blocking, doDelete, moreItems, onMore, G, T, D, loc, crumbs, kids, direct, people, forms, tabs, bars, kpi, LTYPES, LSTAT, STAT, ACCENTS, activityOf, ROLE, openLoc, nav, memberByEmail, roleById, initials, canEditLoc, canAssign, canViewAs, startEdit, saveEdit, parentOpts, typeOpts, statusOpts, assignable, openAssign, doAssign, userMenu, onUser, customRoles, toggleRole, usersAt, respOf, audienceOf, locName, openForm, newFormHere, refresh, startViewAs, inScope, ME, myPerms, mediaById, subtreeIds, locById };
     },
     template: `<div v-if="!loc || !inScope(loc.id)" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><Icon name="MapPinOff" :size="22" class="text-muted-foreground"/></span><h2 class="text-lg font-semibold">{{ loc ? 'Not one of their locations' : 'Location not found' }}</h2><p class="text-sm text-muted-foreground">{{ loc ? G.viewAs.name + ' is not assigned here or above it, so this page returns 403 for them.' : 'It may have been removed or belong to another organisation.' }}</p><Button class="mt-2" variant="outline" @click="nav('locations')"><Icon name="ArrowLeft" :size="14"/>All locations</Button></div>
     <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto max-w-[1200px]']">
@@ -532,8 +553,7 @@
               <dt class="text-muted-foreground">Code</dt><dd class="font-mono text-xs leading-5">{{ loc.code }}</dd>
               <dt class="text-muted-foreground">Type</dt><dd>{{ LTYPES[loc.type].label }}</dd>
               <dt class="text-muted-foreground">Parent</dt><dd class="flex flex-wrap items-center gap-x-3 gap-y-1"><RecordLink v-if="loc.parent" module="Locations" :id="loc.parent"/><RecordLink v-if="loc.parent" module="Locations" :id="loc.parent" tab="users" label="Its people"/><span v-else class="text-muted-foreground">Top level</span></dd>
-              <dt class="text-muted-foreground">Status</dt><dd>{{ LSTAT[loc.status].label }}</dd>
-              <dt class="text-muted-foreground">Sells to public</dt><dd>{{ loc.sales ? 'Yes' : 'No' }}</dd></dl></div></Card>
+              <dt class="text-muted-foreground">Status</dt><dd>{{ LSTAT[loc.status].label }}</dd></dl></div></Card>
           <Card class="kpi" style="animation-delay:60ms"><div class="p-4"><h3 class="text-sm font-semibold">Contact</h3>
             <dl class="mt-2 grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
               <dt class="text-muted-foreground">Phone</dt><dd class="tnum">{{ loc.phone || '–' }}</dd>
@@ -548,7 +568,7 @@
                 <dt class="text-muted-foreground">Region</dt><dd>{{ loc.region || '–' }}</dd>
                 <dt class="text-muted-foreground">Country</dt><dd>{{ loc.country }}</dd></dl>
               <div class="relative grid min-h-[8rem] place-items-center overflow-hidden rounded-lg border bg-muted/40" style="background-image:radial-gradient(hsl(var(--border)) 1px,transparent 1px);background-size:14px 14px">
-                <div v-if="loc.lat" class="grid place-items-center text-center"><span class="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg"><Icon name="MapPin" :size="16"/></span><p class="mt-2 font-mono text-[11px] text-muted-foreground">{{ loc.lat.toFixed(4) }}, {{ loc.lng.toFixed(4) }}</p></div>
+                <div v-if="loc.lat != null && loc.lng != null" class="grid place-items-center text-center"><span class="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg"><Icon name="MapPin" :size="16"/></span><p class="mt-2 font-mono text-[11px] text-muted-foreground">{{ loc.lat.toFixed(4) }}, {{ loc.lng.toFixed(4) }}</p></div>
                 <p v-else class="text-xs text-muted-foreground">No coordinates yet</p></div>
             </div></div></Card>
           <Card class="kpi" style="animation-delay:160ms"><div class="p-4"><h3 class="text-sm font-semibold">Photo and directions</h3>
@@ -572,17 +592,19 @@
             <div v-if="loc.type!=='org'" class="grid gap-1.5"><span class="text-sm font-medium">Type</span><Select v-model="D.type" :options="typeOpts"/></div>
             <ApiSelect v-if="loc.parent" v-model="D.parent" module="locations" :exclude="subtreeIds(loc.id)" :selected-options="loc.parent ? [{ value: loc.parent, label: (locById(loc.parent) || {}).name, sub: 'Current parent' }] : []" label="Parent" required help="It and everything under it move together."/>
             <div v-if="loc.parent" class="grid gap-1.5"><span class="text-sm font-medium">Status</span><Select v-model="D.status" :options="statusOpts"/></div>
-            <div class="flex items-center justify-between gap-4 rounded-lg border px-3 py-2"><span class="text-sm font-medium">Sells to public</span><Switch v-model="D.sales"/></div>
             <div class="grid gap-1.5"><label for="ld-p" class="text-sm font-medium">Phone</label><Input id="ld-p" v-model="D.phone" type="tel"/></div>
             <div class="grid gap-1.5"><label for="ld-e" class="text-sm font-medium">Email</label><Input id="ld-e" v-model="D.email" type="email"/></div>
             <div class="grid gap-1.5 sm:col-span-2"><label for="ld-h" class="text-sm font-medium">Opening hours</label><Input id="ld-h" v-model="D.hours"/></div>
             <div class="grid gap-1.5 sm:col-span-2"><label for="ld-a" class="text-sm font-medium">Street</label><Input id="ld-a" v-model="D.address"/></div>
             <ApiSelect v-model="D.ward" module="wards" label="Ward" placeholder="Search 100 wards"/>
             <div class="grid gap-1.5"><label for="ld-d" class="text-sm font-medium">District</label><Input id="ld-d" v-model="D.district"/></div>
+            <div class="grid gap-1.5"><label for="ld-lat" class="text-sm font-medium">Latitude</label><Input id="ld-lat" v-model="D.lat" inputmode="decimal" placeholder="-6.816300" class="font-mono" :aria-invalid="!!coordErr.lat"/><p v-if="coordErr.lat" class="text-xs text-destructive">{{ coordErr.lat }}</p></div>
+            <div class="grid gap-1.5"><label for="ld-lng" class="text-sm font-medium">Longitude</label><Input id="ld-lng" v-model="D.lng" inputmode="decimal" placeholder="39.289600" class="font-mono" :aria-invalid="!!coordErr.lng"/><p v-if="coordErr.lng" class="text-xs text-destructive">{{ coordErr.lng }}</p></div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:col-span-2" data-testid="use-position"><Button type="button" variant="outline" size="sm" :disabled="T.locating" @click="usePosition"><Icon :name="T.locating ? 'Loader2' : 'LocateFixed'" :size="14" :class="T.locating ? 'animate-spin' : ''"/>{{ T.locating ? 'Finding your position…' : 'Use my position' }}</Button><p class="text-xs" :class="T.posError ? 'text-destructive' : 'text-muted-foreground'" role="status">{{ T.posNote || 'Fills both from this device. Use it while you are at the location.' }}</p></div>
             <div class="sm:col-span-2"><FilePicker v-model="D.photo" accept="image" :max-size="5" label="Photo" help="Shown on the location card and to respondents of its public forms."/></div>
             <div class="sm:col-span-2"><RichText v-model="D.notes" label="Directions and notes" :max="600" placeholder="How to find it, parking, who to ask for…"/></div>
           </div>
-          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end"><DraftStatus :draft="draft"/><Button type="button" variant="outline" @click="cancelEdit">Cancel</Button><Button type="submit" :disabled="!D.name || !D.code"><Icon name="Check" :size="14"/>Save changes</Button></div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end"><DraftStatus :draft="draft"/><Button type="button" variant="outline" @click="cancelEdit">Cancel</Button><Button type="submit" :disabled="!D.name || !D.code || !!coordErr.lat || !!coordErr.lng"><Icon name="Check" :size="14"/>Save changes</Button></div>
         </form></Card>
       </template>
 

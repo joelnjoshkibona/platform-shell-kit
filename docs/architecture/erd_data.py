@@ -128,15 +128,14 @@ ent("01B", "LOCATIONS", [
     ("bigint", "location_type_id", "FK", ""),
     ("bigint", "parent_id", "FK", "self; NULL = a root location, which is an organisation (P103)"),
     ("string", "slug", "UK", "only on a root location: the path segment /{org} (P103)"),
-    ("boolean", "allow_sales", "", "platform core (unused by the example)"),
     ("bigint", "status_id", "FK", "statuses.id"),
     ("string", "address", "", "Kit addition"),
     ("bigint", "ward_id", "FK", "wards.id (Tanzanian ward, district, region)"),
     ("bigint", "country_id", "FK", "countries.id"),
     ("string", "phone", "", ""),
     ("string", "email", "", ""),
-    ("decimal", "latitude", "", ""),
-    ("decimal", "longitude", "", ""),
+    ("decimal", "latitude", "", "both or neither (P19): typed, or Use my position"),
+    ("decimal", "longitude", "", "both or neither (P19)"),
     ("json", "opening_hours", "", "{mon: ['08:00','18:00'], ...}"),
 ] + STD, "The location tree + organization_id and contact/geo columns. The manager is not stored here: it is whoever holds a Manager custom role in user_locations.")
 

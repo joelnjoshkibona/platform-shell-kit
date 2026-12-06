@@ -1071,6 +1071,20 @@
     "file": "location--details__phone-dark.png"
   },
   {
+    "name": "location--edit",
+    "route": "location",
+    "title": "Editing a location: coordinates, both or neither, and Use my position (P19)",
+    "combo": "desktop-light",
+    "file": "location--edit__desktop-light.png"
+  },
+  {
+    "name": "location--edit",
+    "route": "location",
+    "title": "Editing a location: coordinates, both or neither, and Use my position (P19)",
+    "combo": "phone-dark",
+    "file": "location--edit__phone-dark.png"
+  },
+  {
     "name": "request-types--editor",
     "route": "request-types",
     "title": "Workflow editor with notifications + capacity error (D40, D43)",
