@@ -34,20 +34,19 @@ web/src/modules/tasks/
 web/src/app/  web/src/components/   the web app's own parts: app/ is everything that is not a module
                                   (start-up, loader, languages, session, the frame); components/ the library
 
-mobile/                           the phone app, its own app (P93)
+phone/                            the phone app, its own app (P93), a complete project (P140)
   app/Http/Controllers/Native/    the phone's own work: insets, keyboard, Back, files, camera, voice, alarms,
                                   the update feed, drafts, the app log, the last-data cache
   routes/web.php  routes/api.php  the interface for every path · /api/native/*, /api/drafts, /api/cache
-  resources/spa/src/
+  ui/src/
     app/                          start-up, loader, languages, session, the phone's behaviour (P57–P79), the frame
     components/                   the phone kit's pieces
     modules/tasks/                module.ts · screens/ (TasksScreen, TaskScreen) · sheets/ (NewTaskSheet, MoveSheet)
                                   composables/ · locales/ · tests/  — only for the modules the phone shows
 
-packages/shared/src/              shared by web and mobile only: api/ (client + types), permissions, statuses, formatters
 ```
 
-Generator source: `SYSTEM_SHELL/BACKEND/app/Project/Modules/Core/Locations/Countries/`, `SYSTEM_SHELL/FRONTEND/src/pages/modules/countries/`, `docs/guide/architecture.md` (tiers). Kept: the folder and the names. Changed: tiers are Kernel, Core and Custom only; the phone has the same shape; nothing outside the folder.
+Generator source: `SYSTEM_SHELL/BACKEND/app/Project/Modules/Core/Locations/Countries/`, `SYSTEM_SHELL/FRONTEND/src/pages/modules/countries/`, `docs/guide/architecture.md` (tiers). Kept: the folder and the names. Changed: tiers are Kernel, Core and Custom only, each defined in P142 (Kernel: what no product can do without; Core: a feature a product has or leaves out, behind a switch; Custom: the product's own); the phone has the same shape; nothing outside the folder.
 
 ## 2. The manifest (P81)
 

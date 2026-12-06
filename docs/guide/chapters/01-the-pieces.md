@@ -1,13 +1,12 @@
 # The pieces of a product
 
-A product on the platform (the Bootbox example, or any product started from it) is one repository with these parts.
+A product on the platform (the Bootbox example, or any product started from it) has up to three parts, each a complete project of its own (P140). A product with several keeps them side by side in one repository; a team may also take one part alone.
 
 | Part | Folder | What it is | Built with |
 | --- | --- | --- | --- |
 | API | `api/` | The server: data, rules, permissions. Everything the apps show comes from here. | Laravel (PHP), MySQL or PostgreSQL |
 | Web app | `web/` | The admin app in a browser, on a desktop or a phone. | Vue 3, TypeScript, Tailwind, shadcn-vue |
-| Phone app | `mobile/` (if the product has one) | An Android app crafted for a phone only, its own app (P93): its own screens and pieces, a small Laravel inside for the phone's own work. It talks to the same API. | NativePHP (Laravel inside the app) + Vue 3, TypeScript |
-| Shared code | `packages/shared/` | What the web and phone apps must agree on: talking to the API and its types, permission names, statuses, formatting. | TypeScript |
+| Phone app | `phone/` (if the product has one) | An Android app crafted for a phone only, its own app (P93): its own screens and pieces, a small Laravel inside for the phone's own work. It talks to the same API. | NativePHP (Laravel inside the app) + Vue 3, TypeScript |
 | Prototype | `docs/design/prototype/` | A clickable copy of the product with fake data. The look and behaviour every screen must match. | Plain JavaScript, opens from a file |
 | Documents | `docs/` | Decisions, data model (ERD), screens, rules, components, the plan, the tracker and this guide. | Markdown, generated HTML |
 
@@ -16,7 +15,7 @@ A product on the platform (the Bootbox example, or any product started from it) 
 ```
  person ──► web app (web/)  ──┐
                               ├──► API (api/) ──► database
- person ──► phone app (mobile/)┘
+ person ──► phone app (phone/)┘
 ```
 
 - The **web app** and the **phone app** never touch the database. They call the API over HTTPS with a sign-in token, and show what it returns.

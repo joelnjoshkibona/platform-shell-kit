@@ -39,7 +39,7 @@ Do **not** ask about, propose alternatives for, or redesign any of these. They a
 - the phone app's behaviour (P51–P79, P93, P117 backend adapter, P118 motion): its own app crafted for a phone and its own prototype, quiet header, session, lifecycle, connectivity, uncertain writes, Back, safe areas and keyboard, permissions, lock, push, updates (P79: from a download page, one offer dialog, one update card), background health from the modules (P119), app log (P72; and P113: everything built writes to it, counts and codes only, with a test)
 - **code structure (P80–P90)**: a module owns its folder on every side; one manifest per module found by glob (`module.json`, `defineModule`); modules load themselves; one service per operation, container instances, validated data only; actions declared once; related records are `RecordLink`s from the module registry; child tabs are the child's scoped list; the generator's list contract; the API shape (`version`, 409, `errors`); strict TypeScript; a test per convention
 - **deliverables (P91, P92, P98)**: prototype, implementation plan, progress tracker, build guide and user guide (`docs/help/`, marked pictures from `tools/help`), updated with every change
-- monorepo `api/` + `web/` + `packages/shared/` (+ `mobile/`, the phone app as its own app, P93), each app's `src/` split into `app/`, `components/`, `modules/`, phased build with one PR per phase, visual parity proven with screenshots
+- parts `api/` + `web/` (+ `phone/`, the phone app as its own app, P93), each a complete project with no shared package (P140), each app's `src/` split into `app/`, `components/`, `modules/`, phased build with one PR per phase, visual parity proven with screenshots
 
 If the user asks for a change to one of these, say it is a platform decision, show the P number, and ask (with the Ask tool) whether they want to change the platform for every product. If yes, the change is a new P in the kit repo (decision + prototype + rules + components + the kit's guide updated together, `kit.json` bumped), not a product-only change.
 
@@ -71,13 +71,13 @@ docs/product/PRODUCT.md           from templates/PRODUCT.md, plus DECISIONS.md (
 docs/design/SCREENS.md            from templates/SCREENS.md (core screens + product screens)
 docs/design/prototype/            the product prototype + src/ (and prototype-phone/ for a phone app)
 docs/design/screenshots/          generated with tools/prototype-shots
-docs/frontend/                    FRONTEND_RULES.md, COMPONENTS.md, components_api.json (from the kit, plus product additions)
-docs/architecture/                the ERD with the D-log, MODULES.md (from the kit)
+docs/frontend/                    the product's own additions to the kit's rules and components (the kit's are read in the kit, P141)
+docs/architecture/                the ERD with the D-log (MODULES.md is read in the kit)
 docs/help/                        the user guide (P98): the kit's core articles + the product's, pictures and index.html from tools/help/build.js
 tools/prototype-shots/, tools/guide/, tools/help/   from the kit (tools/guide/build.args holds the product's guide title and pages)
-api/ web/ mobile/ packages/shared/   from Bootbox (joelnjoshkibona/bootbox, P94): `python3 tools/new-product/new_product.py` makes the
+api/ web/ phone/                    from Bootbox (joelnjoshkibona/bootbox, P94): `python3 tools/new-product/new_product.py` makes the
                                   product from it; modules under app/Modules/{Kernel|Core|Custom}/, web/src/modules/ and
-                                  mobile/resources/spa/src/modules/, made with `php artisan bootbox:module` and `npm run make:module`
+                                  phone/ui/src/modules/, made with `php artisan bootbox:module` and `npm run make:module`
 ```
 
 Fill every `{{PRODUCT_NAME}}` / `{{product_slug}}`. Never commit secrets. Push only to a repo the user has created and attached.

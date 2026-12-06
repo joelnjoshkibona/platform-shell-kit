@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 BASE="${1:-origin/main}"
 CHANGED="$(git diff --name-only "$BASE"...HEAD; git diff --name-only; git diff --name-only --cached; git ls-files --others --exclude-standard)"
-code=$(printf '%s\n' "$CHANGED" | grep -E '^(api|web|mobile|packages)/' | sort -u || true)
+code=$(printf '%s\n' "$CHANGED" | grep -E '^(api|web|phone)/' | sort -u || true)
 fail=0
 if [ -n "$code" ]; then
   for need in "docs/PROGRESS.md|the progress tracker row (docs/PROGRESS.md)" "docs/IMPLEMENTATION_PLAN.md|the implementation plan step (docs/IMPLEMENTATION_PLAN.md)" "docs/guide/chapters/|the guide chapter that explains it (docs/guide/chapters/)"; do
@@ -15,7 +15,7 @@ if [ -n "$code" ]; then
   done
 fi
 # P98: a change to a screen carries its help articles, and every article's markers still find their elements
-screens=$(printf '%s\n' "$CHANGED" | grep -E '^(web/src/modules/[^/]+/pages/|mobile/resources/spa/src/modules/[^/]+/(screens|sheets)/)' | sort -u || true)
+screens=$(printf '%s\n' "$CHANGED" | grep -E '^(web/src/modules/[^/]+/pages/|phone/ui/src/modules/[^/]+/(screens|sheets)/)' | sort -u || true)
 if [ -n "$screens" ] && ! printf '%s\n' "$CHANGED" | grep -q '^docs/help/' && ! git log --format=%B "$BASE"..HEAD 2>/dev/null | grep -qi '^help: no change'; then
   echo "✗ Screens changed but not their help articles (docs/help/): update them, or say why not with a line \"Help: no change\" in the commit message"; fail=1
 fi

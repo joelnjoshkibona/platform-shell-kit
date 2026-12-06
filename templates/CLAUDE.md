@@ -38,9 +38,8 @@ api/     Laravel (laravel/framework ^13) — from Bootbox, the base we build on 
 web/     Vue 3 + Vite + strict TypeScript + Tailwind + shadcn-vue SPA (created in Phase 0)
   src/modules/{module}/   module.ts (defineModule), routes, pages, components, composables, locales, tests
   src/app/ · src/components/ · src/modules/{module}/
-mobile/  the phone app, its own app (P93, from the kit's templates/mobile), if the product has one:
-  app/ routes/ database/ (its small Laravel for the phone's work) · resources/spa/src/{app,components,modules}/
-packages/shared/   what web and mobile share: API client and types, permissions, statuses, formatters (from templates/shared)
+phone/  the phone app, its own app (P93, from Bootbox), if the product has one:
+  app/ routes/ database/ (its small Laravel for the phone's work) · ui/src/{app,components,modules}/
 docs/    product, design (prototype, screenshots, screens), frontend rules, components, architecture,
          guide/ (chapters + index.html), help/ (the user guide: articles, marked pictures, index.html, P98),
          BUILD_PLAN.md, IMPLEMENTATION_PLAN.md, PROGRESS.md
@@ -73,8 +72,8 @@ tools/help/              build.js (articles → marked pictures, help.json, inde
   - every related record is a `RecordLink`; a child tab is the child's own scoped list;
   - lists follow the list contract; responses follow P88 (`version`, 409, `errors`);
   - strict TypeScript; the convention tests must pass.
-  - the phone app is its own app (P93): never import web screens or components into `mobile/` (or back); share only through `packages/shared`.
-- **Plan, tracker and guide (P91, P92):** every pull request that changes `api/`, `web/`, `mobile/` or `packages/` also, in the same PR:
+  - the phone app is its own app (P93): never import web screens or components into `phone/` (or back); each app owns its own code, with no shared package (P140).
+- **Plan, tracker and guide (P91, P92):** every pull request that changes `api/`, `web/`, `phone/` or `packages/` also, in the same PR:
   - names its step in `docs/IMPLEMENTATION_PLAN.md` and corrects the step if the work differed;
   - updates its row in `docs/PROGRESS.md` (status, PR, date, how it was verified);
   - adds or updates the chapter in `docs/guide/chapters/` that explains it for a beginner (why, files, commands, checks), and rebuilds `docs/guide/index.html` with `python3 tools/guide/build.py`;

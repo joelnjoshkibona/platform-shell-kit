@@ -358,8 +358,8 @@ The phone app is the web shell inside a product's Android app (NativePHP web vie
 
 Guide: `docs/architecture/MODULES.md`.
 
-- **A module owns its files (P80)**: `api/app/Modules/{Tier}/{Group}/{Module}/`, `web/src/modules/{module}/` and, for the modules the phone shows, `mobile/resources/spa/src/modules/{module}/`. Each app's `src/` has `app/`, `components/`, `modules/`.
-- **The phone app is its own app (P93)**: crafted for a phone (`mobile/` with its own Laravel for the phone's work and its own interface in `resources/spa/`); it shares only `packages/shared` with the web app, never screens, components or layouts. Nothing about a module lives outside its folder; file names say what they do.
+- **A module owns its files (P80)**: `api/app/Modules/{Tier}/{Group}/{Module}/`, `web/src/modules/{module}/` and, for the modules the phone shows, `phone/ui/src/modules/{module}/`. Each app's `src/` has `app/`, `components/`, `modules/`.
+- **The phone app is its own app (P93)**: crafted for a phone (`phone/` with its own Laravel for the phone's work and its own interface in `ui/`); it shares nothing with the web app: no screens, components, layouts or package (P140), and owns its own copy of the API client. Nothing about a module lives outside its folder; file names say what they do.
 - **One manifest, found by glob (P81, P82)**: `module.json` on the API, `defineModule()` in `module.ts` on web and phone. No central registry, menu file or picker trait. Adding a module is adding a folder.
 - **One service per operation, container instances (P83)**: `{Module}{Op}Service`, `execute → validateData → process`; models take only validated data plus server fields.
 - **Actions declared once (P84)**: service + route + `{Module}.{action}` + button placement + form type in one manifest entry.
@@ -437,7 +437,7 @@ Guide: `docs/architecture/MODULES.md`.
 ## Locked: the phone on another backend (P117)
 
 - The phone reaches its API only through the adapter (`backend()`): headers, sign-in and the code step, password reset by code, profile, organisations, menu, lists (P87), errors (`check`, P88), and P102's connected data layer. No store, composable or screen calls the HTTP client with a path of its own; the convention test fails on it.
-- The default adapter is the kit's API. A product with its own API writes `mobile/resources/spa/src/backend/index.ts` with `defineBackend({...})` in product code; kit files stay untouched.
+- The default adapter is the kit's API. A product with its own API writes `phone/ui/src/backend/index.ts` with `defineBackend({...})` in product code; kit files stay untouched.
 - The token lives in secure storage (P57); a 401 (or what the adapter's `check` calls one) clears it and opens Session ended.
 - Missing capabilities hide their parts: no organisation picker or switcher, bell and inbox, Approvals, push, sync mode or "Forgot password?" when the backend lacks them. One organisation skips the picker. Without server menus the menu comes from the modules and permissions.
 - The code step is one screen for every kind (`OtpBoxes`, length from the step, resend countdown, one-time-code autofill) and says where the code went.

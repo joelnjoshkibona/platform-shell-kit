@@ -8,10 +8,11 @@ A new product **starts from this kit and adds only its own modules.** It never r
 
 | Path | What |
 | --- | --- |
+| `CONTEXT.md` | **The glossary** (P139): the platform's words, one meaning each, and the words to avoid. American spelling |
 | `prototype/index.html` | The runnable prototype (open in a browser). The visual source of truth for the shell |
 | `prototype/src/product.js` | **The one file a product edits for branding:** name, tagline, icon, domain, city, storage key |
 | `prototype/src/parts_*.js`, `builder.html`, `assemble.py` | The shell's source, by area. `python3 prototype/src/assemble.py` rebuilds `index.html` and `docs/COMPONENTS.md` |
-| `docs/PLATFORM_DECISIONS.md` | P1–P119: the locked decisions, each with its source (P38 withdrawn); P51–P79 and P119 are the phone app; P80–P90 the code structure; P91–P92 the build guide, plan and tracker; P107–P112 came from building a product on 1.25.0 |
+| `docs/PLATFORM_DECISIONS.md` | The locked decisions, each with its source; the highest number is `platform_decisions` in `prototype/src/kit.json`. P51–P79 and P119 are the phone app; P80–P90 the code structure; P91–P92 the build guide, plan and tracker; P139–P145 the words, the parts, the tiers and how a product changes the platform |
 | `docs/architecture/MODULES.md` | How a product's code is laid out, found and wired (P80–P90): module folders, manifests, loading, services, actions, links, child tabs |
 | `docs/guide/index.html` | **The build guide**: how a product is built on this kit, from an empty folder, explained for a beginner (P91). Source: `docs/guide/chapters/*.md`, built by `python3 tools/guide/build.py` |
 | `docs/help/index.html` | **The user guide** for the people using a product: how to do each task, with marked pictures (P98). Source: `docs/help/articles/`, built by `node tools/help/build.js`. The kit's core articles; products add theirs. |
@@ -21,8 +22,6 @@ A new product **starts from this kit and adds only its own modules.** It never r
 | `docs/architecture/CORE_ERD.md` | Core tables (identity, locations, approvals, notifications), constraints, lifecycles, jobs |
 | `screenshots/` | Baseline screenshots of every core screen: desktop/phone × light/dark, plus key states |
 | `docs/mobile/` | The mobile kit: `PHONE_MODEL.md` (what a phone is, how it moves), `DEVICE_TESTING.md`, `PLUGINS.md` (the shared Android plugins on v4), `PROPOSAL.md` (the evidence from four apps) |
-| `templates/mobile/` | The product's phone app, its own app (P93): its small Laravel for the phone's work, the interface project in `resources/spa/`, build, icon and splash, signed release, tests |
-| `templates/shared/` | `packages/shared` (what the web and phone apps share) and the root npm workspace |
 | `templates/` | CLAUDE.md, BUILD_PLAN.md, IMPLEMENTATION_PLAN.md, PROGRESS.md, HANDOFF_PROMPT.md, PRODUCT.md, SCREENS.md and `guide/` (the product's build guide chapters) for a product's repo, with `{{PRODUCT_NAME}}` placeholders |
 | `skills/platform-prototype/SKILL.md` | The Claude skill that starts, extends and hands off products on the kit. Upload it to the claude.ai skills when it changes |
 | `tools/prototype-shots/` | Regenerates screenshots; builds a side-by-side compare page against a real app |
@@ -31,7 +30,7 @@ The prototype carries **example modules (Forms, Templates, Builder, Results, Res
 
 ## The starter: Bootbox
 
-The kit is the design and the decisions; **[Bootbox](https://github.com/joelnjoshkibona/bootbox)** is them built (P94): the API (Laravel 13, every Kernel and Core module), the web app (Vue 3.5, strict TypeScript) and the phone app (NativePHP 4, its own app, P93), with `packages/shared` between the two apps. Every module registers itself from its own folder (`module.json` on the API, `module.ts` on the web and the phone; P80–P82). A product starts from it with `python3 tools/new-product/new_product.py` and adds modules with `php artisan bootbox:module` and `npm run make:module`; its guide is `docs/guide/` in Bootbox. Bootbox's `kit.json` names the kit version it follows.
+The kit is the design and the decisions; **[Bootbox](https://github.com/joelnjoshkibona/bootbox)** is them built (P94): the API (Laravel 13, every Kernel and Core module), the web app (Vue 3.5, strict TypeScript) and the phone app (NativePHP 4, its own app, P93), each a complete project of its own (P140). The kit holds no code; Bootbox holds no copy of the kit (P141). Every module registers itself from its own folder (`module.json` on the API, `module.ts` on the web and the phone; P80–P82). A product starts from it with `python3 tools/new-product/new_product.py` and adds modules with `php artisan bootbox:module` and `npm run make:module`; its guide is `docs/guide/` in Bootbox. Bootbox's `kit.json` names the kit version it follows.
 
 ## How a product uses the kit
 
@@ -60,10 +59,10 @@ The kit is the design and the decisions; **[Bootbox](https://github.com/joelnjos
 | Curtain loader (P114) | `product.js` → `loader: { page, boot }` (inline SVGs, one colour, CSS motion); shown by `ProductLoader` on the page curtain, the boot curtain and the phone splash | none: the example keeps the ring |
 | Documents with lines (P115) | `DocLines` (+ `DocFlow`, `DocTrail`) in the module's form and details page; the product passes `itemOf`, `priceOf`, `lotsOf` and registers its item picker as an ApiSelect source (`itemModule`) | the Design system page demos them on an example catalogue (`parts_doclines.js`) |
 | Motion (P116) | `parts_motion.js`: `Meter` for any percentage bar, `Num` for a changing number, `Collapse`, `TabPanel`, `useListMotion` (already in `ListRows`), `useDrawIn` for a module's own drawing, `motionInvalid` after a refused submit; `chartMotion()` is applied to every Highcharts chart by `loadHighcharts` | the example's KPIs, bars, sparks, results charts and dashboard |
-| Phone backend (P117) | `mobile/resources/spa/src/backend/index.ts` (product code): `defineBackend({...})` maps the product's API (sign-in and code step, reset by code, profile, organisations, menu, lists, errors) and declares capabilities; the default is the kit's API | the phone prototype's Backend switch |
-| Phone motion (P118) | `SplashOpen`, `PageTransition`, `DoneMoment` in `mobile/.../app/motion/`; `done({...})` after a write that matters | the phone prototype's Motion group |
+| Phone backend (P117) | `phone/ui/src/backend/index.ts` (product code): `defineBackend({...})` maps the product's API (sign-in and code step, reset by code, profile, organisations, menu, lists, errors) and declares capabilities; the default is the kit's API | the phone prototype's Backend switch |
+| Phone motion (P118) | `SplashOpen`, `PageTransition`, `DoneMoment` in `phone/.../app/motion/`; `done({...})` after a write that matters | the phone prototype's Motion group |
 | Phone app states and movements (P51–P79) | `parts_appshell.js` → `appState`, `APP`, the phone components; Screens pill › Phone app and Phone movements | the states and movements with the example's name and mark |
-| Background health checks (P119) | the phone app's `module.ts` → `health: HealthSource` (`templates/mobile/resources/spa/src/app/health.ts`); `autostartCheck` for the makers' auto-start lists | `prototype-phone` › Profile › Background health: the example's checks and the auto-start card |
+| Background health checks (P119) | the phone app's `module.ts` → `health: HealthSource` (Bootbox's `phone/ui/src/app/health.ts`); `autostartCheck` for the makers' auto-start lists | `prototype-phone` › Profile › Background health: the example's checks and the auto-start card |
 | Settings tabs (P42) | `parts_shell.js` → `SETTINGS_TABS` | the example's Results tab (chart defaults) |
 | Recent activity (P45) | `parts_loc.js` → `ACTIVITY` per organisation + `logActivity` | form, people and location events per demo organisation |
 | Screens pill (prototype-only) | `assemble.py` → `ScreensPill` | lists the product's screens |
