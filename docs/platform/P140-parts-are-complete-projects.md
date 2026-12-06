@@ -17,8 +17,13 @@ sit, the shared code, part-specific files at the root).
 3. **No shared package.** `packages/shared` is removed. Each app owns its own copy of what it used to import from it
    (the API client, the notifications client, the payload helper), as plain source it may change. The native bridge
    and `IS_APP` belong to the phone app alone. The web app carries no code that only runs inside the phone app.
-4. **The phone app's folder is `phone/`**, and its interface is `phone/ui/` rather than `mobile/resources/spa/`; its
-   PHP packages follow the name (`PhoneUpdater`, `PhoneSplashscreen`).
+4. **The phone app's folder is `phone/`**, and its interface is `phone/ui/` rather than `mobile/resources/spa/`. Bootbox's
+   own names follow it: the phone app's composer name, the API's commands that publish a release, their classes.
+   Names that something outside Bootbox holds keep theirs (amended 2026-12-06): a third-party package and what its
+   code reads (the splash screen package `s2br/nativephp-mobile-splashscreen`, its `mobile-splashscreen` config and
+   `MOBILE_SPLASHSCREEN_*` settings), the names an installed app calls (the updater plugin's `MobileUpdater` bridge,
+   the server's `/api/mobile/*` addresses), and NativePHP's own `nativephp/mobile`. Renaming them would change code
+   that is not Bootbox's or break apps already on phones.
 5. **One runner per part.** Every task of a part runs through that part's own runner: `composer run <task>` in the
    API, `npm run <task>` in the web and phone apps (run, check, make a module, brand, build, release, deploy). The
    files behind them sit in one `scripts/` folder per part. Each part's README opens with a Commands table, and a
