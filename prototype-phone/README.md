@@ -11,6 +11,18 @@ icon buttons h-9, switch h-5 w-9, avatars 36 (44 on a record), text-sm body, tex
 text-2xl figures, rounded-md controls, rounded-xl cards, rounded-md status chips at 11px. The only phone-only sizes are the
 bottom bar (56 + inset) and the round Sell button (48). The Design system screen lists them.
 
+## Platform or example
+
+The phone app is two things drawn together. A product takes the first and replaces the second.
+
+- **The platform**: the shell (bottom bar, drawer, sheets, the header, search, the record page and its actions, lists and
+  their filters), the states (offline, update, lock, the splash, permissions asked at the moment of need, Background
+  health), the motion, the data modes, and the phone decisions (P51 to P79, P93, P102, P118 to P121).
+- **The example**: a small shop. Its screens (Sell, Till, the receipt screen, Sales, Payments, Customers, Suppliers,
+  Products, Stock, Deliveries, the end-of-day count, Expenses, Accounts, Alerts and reminders) and its components and data
+  (product tile, cart line, sale status, balance, level badge, Water and Trident). A product's own modules take their
+  place; their words (sell, cart, receipt, stock) are the shop's, not the platform's.
+
 ## Where it comes from
 
 - **Earlier phone apps built on the platform**: the drawer with a coloured profile panel,

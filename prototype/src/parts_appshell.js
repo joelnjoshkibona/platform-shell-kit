@@ -143,8 +143,8 @@
 
   /* P63: a permission is asked at the moment of need, with the reason first and what stops without it. Denied for good: Settings. */
   const PERM = {
-    camera: { icon: 'Camera', ask: 'Allow the camera?', why: 'To scan a product barcode and to photograph a receipt. Photos are not kept on the phone.', without: 'Without it you can type the code instead.', off: 'The camera is off for' },
-    bluetooth: { icon: 'Printer', ask: 'Allow Bluetooth?', why: 'To find your receipt printer and print on it.', without: 'Without it a receipt can be shared as text instead.', off: 'Bluetooth is off for' },
+    camera: { icon: 'Camera', ask: 'Allow the camera?', why: 'To scan a code and to photograph a document. Photos are not kept on the phone.', without: 'Without it you can type the code instead.', off: 'The camera is off for' },
+    bluetooth: { icon: 'Printer', ask: 'Allow Bluetooth?', why: 'To find your printer and print on it.', without: 'Without it a document can be shared instead.', off: 'Bluetooth is off for' },
     notifications: { icon: 'BellRing', ask: 'Turn on notifications?', why: 'To tell you when something needs you, even with the app closed.', without: 'Without them you see alerts only when you open the app.', off: 'Notifications are off for' },
   };
   const PermissionCard = {
@@ -184,12 +184,12 @@
         <Button size="lg" variant="secondary" class="h-12 w-full" @click="$emit('type')"><Icon name="Keyboard" :size="16"/>Type the code instead</Button></div></div>`
   };
 
-  /* P64: choose the receipt printer. Bonded printers only; the choice is remembered; each failure says what to do. */
+  /* P64: choose the printer. Bonded printers only; the choice is remembered; each failure says what to do. */
   const PrinterCard = {
     props: { state: { type: String, default: 'list' } }, emits: ['use', 'test', 'settings'],
     setup() { const R = reactive({ sel: 'rpp', remember: true }); const list = [{ id: 'rpp', name: 'RPP02N', mac: '66:12:8A:0B:7C:41', last: true }, { id: 'mtp', name: 'MTP-II', mac: '00:11:22:33:AA:BB' }]; return { R, list }; },
     template: `<div class="grid gap-3 p-5">
-      <div><h2 class="text-lg font-semibold">Receipt printer</h2><p class="text-sm text-muted-foreground">{{ state==='list' ? 'Printers paired with this phone.' : state==='off' ? 'Bluetooth is off.' : 'No printer is paired yet.' }}</p></div>
+      <div><h2 class="text-lg font-semibold">Printer</h2><p class="text-sm text-muted-foreground">{{ state==='list' ? 'Printers paired with this phone.' : state==='off' ? 'Bluetooth is off.' : 'No printer is paired yet.' }}</p></div>
       <template v-if="state==='list'"><div class="grid gap-1.5" role="radiogroup" aria-label="Printer"><button v-for="p in list" :key="p.id" type="button" role="radio" :aria-checked="R.sel===p.id" :class="['flex h-14 items-center gap-3 rounded-lg border px-3 text-left', R.sel===p.id ? 'border-primary bg-primary/5' : 'hover:bg-accent']" @click="R.sel = p.id"><span class="grid h-9 w-9 place-items-center rounded-lg bg-muted"><Icon name="Printer" :size="17"/></span><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ p.name }}</span><span class="block font-mono text-[11px] text-muted-foreground">{{ p.mac }}</span></span><Badge v-if="p.last" variant="secondary">Last used</Badge><Icon v-if="R.sel===p.id" name="CircleCheck" :size="18" class="text-primary"/></button></div>
         <label class="flex items-center justify-between gap-3 text-sm"><span>Remember this printer</span><Switch v-model="R.remember" aria-label="Remember this printer"/></label>
         <div class="grid grid-cols-2 gap-2"><Button variant="outline" size="lg" @click="$emit('test')"><Icon name="FileText" :size="15"/>Test print</Button><Button size="lg" @click="$emit('use')">Use this printer</Button></div></template>
@@ -226,7 +226,7 @@
     template: `<div>
       <LockScreen v-if="APP.locked" @unlock="APP.locked = false; G.toast('Unlocked', '', 'LockOpen')"/>
       <SessionExpired v-if="APP.expired" @signin="APP.expired = false; G.toast('Signed in', 'Back where you were', 'LogIn')"/>
-      <ScanView v-if="APP.scan" :mode="APP.scan" :count="APP.scan==='multi' ? 3 : 0" @close="APP.scan = false" @type="APP.scan = false; G.toast('Type the code', 'The field is ready', 'Keyboard')" @done="APP.scan = false; G.toast('3 products added', '', 'Check')"/>
+      <ScanView v-if="APP.scan" :mode="APP.scan" :count="APP.scan==='multi' ? 3 : 0" @close="APP.scan = false" @type="APP.scan = false; G.toast('Type the code', 'The field is ready', 'Keyboard')" @done="APP.scan = false; G.toast('3 codes added', '', 'Check')"/>
       <Dialog :open="!!APP.perm" @update:open="v => { if (!v) APP.perm = null }"><PermissionCard v-if="APP.perm" :kind="APP.perm.kind" :state="APP.perm.state" @allow="APP.perm = null; G.toast('Allowed', '', 'Check')" @later="APP.perm = null" @settings="APP.perm = null; G.toast('Opening Settings', 'Turn it on, then come back', 'Settings')"/></Dialog>
       <Dialog :open="!!APP.printers" @update:open="v => { if (!v) APP.printers = null }"><PrinterCard v-if="APP.printers" :state="APP.printers" @use="APP.printers = null; G.toast('Printer chosen', 'RPP02N is remembered', 'Printer')" @test="G.toast('Test page sent', 'RPP02N', 'FileText')" @settings="APP.printers = null; G.toast('Opening Settings', '', 'Settings')"/></Dialog>
       <ActionSheet :open="APP.sheet==='phone'" @update:open="v => { if (!v) APP.sheet = null }" title="Peter Ngowi" sub="+255 754 112 908" :actions="actions" @pick="pick"/>
@@ -249,7 +249,7 @@
     else if (k === 'sig-lost') { home(); APP.conn = 'banner'; APP.stale = 'offline'; }
     else if (k === 'sig-back') { home(); G.toast('Back online', 'What is on screen was refreshed', 'Wifi'); APP.stale = 'fresh'; }
     else if (k === 'resume') { home(); APP.stale = 'fresh'; G.toast('Welcome back', 'Refreshed what was on screen · session checked', 'RotateCw'); }
-    else if (k === 'kill') { APP.splash = true; setTimeout(() => { APP.splash = false; home(); G.toast('Back where you were', 'Your cart and drafts are back', 'History'); }, 1500); }
+    else if (k === 'kill') { APP.splash = true; setTimeout(() => { APP.splash = false; home(); G.toast('Back where you were', 'Your drafts are back', 'History'); }, 1500); }
     else if (k === 'expired') { home(); APP.expired = true; }
     else if (k === 'lock') { home(); APP.locked = true; }
     else if (k === 'perm-camera') { home(); APP.perm = { kind: 'camera', state: 'ask' }; }
