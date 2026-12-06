@@ -786,7 +786,7 @@ const LinesSheet = { props: { title: { type: String, default: 'The order' } }, c
 /* LinesBar: sticky at the bottom of the catalogue */
 const LinesBar = { components: { Icon }, setup() { return { S, DOC, DOC_INC, money, docTotal, docUnits }; },
   template: `<transition name="pop"><button v-if="DOC.lines.length" type="button" class="press sticky bottom-3 z-10 mx-3 mb-3 flex w-[calc(100%-1.5rem)] items-center gap-3 rounded-xl bg-primary px-4 py-3 text-left text-primary-foreground shadow-lg" @click="S.sheet = 'doclines'">
-    <span class="grid h-9 w-9 place-items-center rounded-full bg-white/20"><Icon name="ShoppingBag" :size="18"/></span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold">{{ DOC.lines.length }} lines · {{ docUnits }} units</span><span class="block text-xs opacity-80">Tap to see the lines</span></span><span class="text-right"><span class="block text-base font-bold tnum">{{ money(docTotal) }}</span><span v-if="DOC_INC" class="block text-[11px] opacity-80">incl. VAT</span></span></button></transition>` };
+    <span class="grid h-9 w-9 place-items-center rounded-full bg-white/20"><Icon name="ClipboardList" :size="18"/></span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold">{{ DOC.lines.length }} lines · {{ docUnits }} units</span><span class="block text-xs opacity-80">Tap to see the lines</span></span><span class="text-right"><span class="block text-base font-bold tnum">{{ money(docTotal) }}</span><span v-if="DOC_INC" class="block text-[11px] opacity-80">incl. VAT</span></span></button></transition>` };
 
 /* ItemCatalogue: the catalogue is the step itself */
 const ItemCatalogue = { components: { Icon, Tile, Pill, LinesBar },
