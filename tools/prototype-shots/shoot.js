@@ -90,7 +90,7 @@ const STATES = [
     ['app--session-ended', 'expired', 'dashboard', 'The server ended the session (P57)'], ['app--locked', 'lock', 'dashboard', 'Locked after time away: fingerprint (P65)'],
     ['app--permission', 'perm-camera', 'dashboard', 'Camera asked at the moment of need, reason first (P63)'], ['app--permission-denied', 'perm-denied', 'dashboard', 'Camera denied for good: Open Settings (P63)'],
     ['app--scan', 'scan', 'dashboard', 'Scan a barcode (P64)'], ['app--scan-several', 'scan-multi', 'dashboard', 'Scan several: Done · 3 scanned (P64)'],
-    ['app--printer', 'printers', 'dashboard', 'Choose the receipt printer (P64)'], ['app--printer-none', 'printers-none', 'dashboard', 'No printer paired (P64)'], ['app--printer-off', 'printers-off', 'dashboard', 'Bluetooth is off (P64)'],
+    ['app--printer', 'printers', 'dashboard', 'Choose the printer (P64)'], ['app--printer-none', 'printers-none', 'dashboard', 'No printer paired (P64)'], ['app--printer-off', 'printers-off', 'dashboard', 'Bluetooth is off (P64)'],
     ['app--call-sheet', 'actions', 'members', 'Call · WhatsApp · SMS · Copy (P64)'], ['app--keyboard', 'keyboard', 'dashboard', 'Keyboard open: the field and the action stay in view (P62)']]
     .map(([name, k, route, title]) => ({ name, route, title, combos: ['phone-dark', 'phone-light'], run: async p => { await p.evaluate(k => G.appState(k), k); await p.waitForTimeout(k === 'back' ? 200 : 1600); } })),   // the back note lasts 2 s
 ].map(s => ({ combos: KEY, ...s }));

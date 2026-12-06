@@ -1710,14 +1710,14 @@
   {
     "name": "app--printer",
     "route": "dashboard",
-    "title": "Choose the receipt printer (P64)",
+    "title": "Choose the printer (P64)",
     "combo": "phone-dark",
     "file": "app--printer__phone-dark.png"
   },
   {
     "name": "app--printer",
     "route": "dashboard",
-    "title": "Choose the receipt printer (P64)",
+    "title": "Choose the printer (P64)",
     "combo": "phone-light",
     "file": "app--printer__phone-light.png"
   },

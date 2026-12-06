@@ -12,6 +12,7 @@ A new product **starts from this kit and adds only its own modules.** It never r
 | `prototype/index.html` | The runnable prototype (open in a browser). The visual source of truth for the shell |
 | `prototype/src/product.js` | **The one file a product edits for branding:** name, tagline, icon, domain, city, storage key |
 | `prototype/src/parts_*.js`, `builder.html`, `assemble.py` | The shell's source, by area. `python3 prototype/src/assemble.py` rebuilds `index.html` and `docs/COMPONENTS.md` |
+| `prototype-phone/` | **The example phone app**: a small shop drawn on the phone shell. The shell (drawer, sheets, states, motion, the phone decisions) is the platform; the shop's screens (Sell, Till, Stock, Money, Customers, Alerts and reminders) and its components (product tile, cart line, sale status, balance, receipt) are the example, which a product replaces |
 | `docs/PLATFORM_DECISIONS.md` | The locked decisions, each with its source; the highest number is `platform_decisions` in `prototype/src/kit.json`. P51–P79 and P119 are the phone app; P80–P90 the code structure; P91–P92 the build guide, plan and tracker; P139–P145 the words, the parts, the tiers and how a product changes the platform |
 | `docs/architecture/MODULES.md` | How a product's code is laid out, found and wired (P80–P90): module folders, manifests, loading, services, actions, links, child tabs |
 | `docs/guide/index.html` | **The build guide**: how a product is built on this kit, from an empty folder, explained for a beginner (P91). Source: `docs/guide/chapters/*.md`, built by `python3 tools/guide/build.py` |
@@ -27,6 +28,8 @@ A new product **starts from this kit and adds only its own modules.** It never r
 | `tools/prototype-shots/` | Regenerates screenshots; builds a side-by-side compare page against a real app |
 
 The prototype carries **example modules (Forms, Templates, Builder, Results, Respondent), under the Bootbox name, as a worked example** of a product module. They show how a module plugs into the shell; a product replaces them with its own.
+
+The phone prototype is **an example product's phone app: a small shop**. Take the shell from it, not the shop: a product's phone app does not inherit a till, a cart, stock or receipts because the example sells things.
 
 ## The starter: Bootbox
 

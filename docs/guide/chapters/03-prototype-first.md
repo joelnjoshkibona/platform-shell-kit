@@ -35,4 +35,4 @@ Every screen is checked at 1280px wide in light mode and 390px wide in dark mode
 
 ## The phone app's prototype
 
-A product with a phone app draws it separately in `docs/design/prototype-phone/` (from the kit's `prototype-phone/`). It is drawn for a phone only, 360 to 430 pixels wide, with its own shell (bottom bar, sheets) and its own screens. It shares the data and the decisions with the web prototype, not its components.
+A product with a phone app draws it separately in `docs/design/prototype-phone/` (from the kit's `prototype-phone/`: take its shell, not its example shop). It is drawn for a phone only, 360 to 430 pixels wide, with its own shell (bottom bar, sheets) and its own screens. It shares the data and the decisions with the web prototype, not its components.
