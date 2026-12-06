@@ -11,7 +11,7 @@ Screens and their screenshot names are in `docs/design/SCREENS.md`. Behaviour ru
 ## Phase 0: Foundation (no product screens yet)
 
 **Backend (`api/`)**
-- Start from Bootbox: `python3 tools/new-product/new_product.py` (name, slug, accent, phone app id and data mode, optional modules) writes `api/`, `web/`, `mobile/` and `packages/shared` under {{PRODUCT_NAME}}'s name, with `product.json` and `kit.json`.
+- Start from Bootbox: `python3 tools/new-product/new_product.py` (name, slug, accent, phone app id and data mode, optional modules) writes `api/`, `web/` and `phone/`, each a complete project (P140), under {{PRODUCT_NAME}}'s name, with `product.json` and `kit.json`.
   - Keep `laravel/framework ^13` (D45).
   - Switch off the optional modules {{PRODUCT_NAME}} does not use (approvals, reports, announcements, phone releases) with the tool's switches. Never edit or delete a Kernel or Core module: Bootbox's later changes must keep applying (Bootbox guide, chapter 9).
   - If you are unsure about one, ask in the PR before switching it off.
@@ -26,7 +26,6 @@ Screens and their screenshot names are in `docs/design/SCREENS.md`. Behaviour ru
 - `BaseService` (execute → validateData → process in a transaction; only validated keys reach the model; services resolved from the container), the list contract (`ListService`: operators, allowlists, default filters, bulk, export, grouped counts), the P88 response shape (`code` equals the status, `errors`, `version` and 409).
 - `RecordLink` and its registry; the child-tab routes (`/{parent}/{uuid}/{child}/...`).
 - The convention tests (P90) on both sides.
-- The npm workspace at the root (`web`, `mobile/resources/spa`, `packages/*`) and `packages/shared` (from `templates/shared/`): the API client and generated types, permission names, status workflows, formatters, module keys, used by `web/` and, later, `mobile/` (P93).
 - `docs/IMPLEMENTATION_PLAN.md` (from `templates/IMPLEMENTATION_PLAN.md`) with every phase broken into steps, `docs/PROGRESS.md`, `docs/guide/` (from `templates/guide/`, plus the kit's `tools/guide/build.py` and `check.sh`; `templates/guide/build.args` goes to `tools/guide/build.args`), and `tools/guide/check.sh` in CI.
 
 **Frontend (`web/`)**

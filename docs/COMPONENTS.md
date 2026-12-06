@@ -7,14 +7,14 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 ## Index
 
 - **Actions**: Button
-- **Forms**: Input, Select, Checkbox · Switch · Radio, Pin input (OTP), Document lines, Locked field, File picker · Media library, Media viewer, File drop, API select, Rich text, Date picker, Accent picker, Icon picker
-- **Display**: Badge · Status pill, Overview sections · Row picture · Gallery, Meter, Motion pieces, Card · KPI tile, App icon and splash, Product loader
+- **Forms**: Input, Select, Checkbox · Switch · Radio, Pin input (OTP), Document lines, Locked field, File picker · Media library, API select, Rich text, Date picker, Accent picker
+- **Display**: Badge · Status pill, Meter, Motion pieces, Card · KPI tile, App icon and splash, Product loader
 - **Navigation**: Tabs, Sidebar item, Record link, Core module page, Top-bar search, Organisation switcher
 - **Overlays**: DropdownMenu, Dialog · Sheet, AppDialog · Record dialog
 - **Feedback**: Tooltip · Toast, Empty · Skeleton · No access, Drafts, Job progress · Job page, View as banner
 - **Data**: List rows, Charts, List toolbar · Filters, Document flow · trail, List card, Batch mode, Report table · Chart builder, Approval steps
 - **Help**: Help · How do I…
-- **Phone**: Phone foundations, Lock screen, Session ended, Permission ask, Action sheet, Scan view, Printer picker, Freshness stamp, Bottom bar, No connection, App updates, Back key hint, Splash open, Page transition, Done moment, Item catalogue · Quantity sheet · Cart bar, Backend adapter (phone)
+- **Phone**: Phone foundations, Lock screen, Session ended, Permission ask, Action sheet, Scan view, Printer picker, Freshness stamp, Bottom bar, No connection, App updates, Back key hint
 
 ## Actions
 
@@ -75,7 +75,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 - Do: Raw Input + Label + error <p> for plain text fields
 - Do: Required = CSS asterisk on the Label
-- Don't: type=date|time|file (use DatePicker, TimeField, FilePicker; FileDrop for a file read in the browser)
+- Don't: type=date|time|file (use DatePicker, TimeField, FilePicker)
 
 ### Select
 
@@ -200,10 +200,12 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Fill lots oldest first (FIFO) in the line form and let the person change them
 - Do: Show subtotal, discount, VAT and total under the list; stock kind shows lines and units
 - Do: Keep header and lines in one form with one draft and one save
+- Do: Set pricesIncludeVat when the price people quote is the price the customer pays
 - Don't: Put inputs in the list rows
 - Don't: Use a <table> or native number spinners
 - Don't: Ask for YES to delete a line (it is an unsaved change of the document)
 - Don't: Let lines change after the document leaves draft
+- Don't: Add VAT on top of a price that already includes it, or show a VAT-inclusive price under an "excl. VAT" label
 
 ### Locked field
 
@@ -227,15 +229,6 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Keep it read-only; the form sends the parent id
 - Don't: An editable select that happens to be prefilled
 - Don't: Hiding the parent completely: people must see what the record belongs to
-
-### File drop
-
-`ui FileDrop`
-
-A file the browser reads and never uploads (an import, a settings file): a dashed drop zone with a Choose button over
-the browser's own file input, which is never shown. It hands the chosen `File` to `@file`; the page reads it. Props:
-`label` (the input's accessible name), `chooseLabel`, `hint` (before a file is chosen), `chosen` (its name after),
-`accept`, `error`. For a file kept on the server, use the file picker.
 
 ### File picker · Media library
 
@@ -269,20 +262,6 @@ the browser's own file input, which is never shown. It hands the chosen `File` t
 - Do: Per-file reason on failure
 - Don't: <input type=file> outside this component
 - Don't: Send File objects with the record form
-
-### Media viewer
-
-`src/components/app/media/MediaViewer.vue` (web), `src/components/ui/MediaViewer.vue` (phone) (P131 amended)
-
-| Spec | Value |
-| --- | --- |
-| Shows | an image full size; a PDF inline (web); any other file as its icon, name, type and size |
-| Files | a library file (by its item / column value) or one still on this device (`file`, "not sent yet") |
-| Actions | Download (web), Share (phone: Android's share list), Close |
-| Opened by | a picker row, `MediaValue` (Overview, list thumbnails; `@click.stop`), `MediaView` on the phone |
-
-- Do: Open every shown file in it; never a thumbnail that does nothing
-- Don't: Build a per-page preview dialog
 
 ### API select
 
@@ -421,30 +400,6 @@ the browser's own file input, which is never shown. It hands the chosen `File` t
 - Don't: Use the accent for status, chart or background colours
 - Don't: Use a native colour input
 
-### Icon picker
-
-`src/components/app/icon-picker/IconPicker.vue` (P133)
-
-| Spec | Value |
-| --- | --- |
-| Trigger | ApiSelect's: the icon in a 24px muted tile, its name in words, ChevronsUpDown |
-| Panel | portalled popover, 20rem: a search box, then a 6-column grid of icons (each drawn), the highlighted one's name under it |
-| Search | every Lucide name, by words (`rec` → Receipt, Rectangle); names that start with it first; at most 60 shown |
-| Empty search | the current icon, then common ones |
-| Keys | arrows move (rows of 6), Enter picks, Esc closes |
-| Used in | Menu Management (a menu's icon), the Project Generator's spec editor (a module's and a sidebar section's icon) |
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `modelValue` | `string \| null` | `null` | A Lucide name |
-| `label` | `string` | | Shown above, as every field's label |
-| `names` | `string[]` | every icon | For tests or a narrowed set |
-
-**Emits:** `update:modelValue` (string)
-
-- Do: Use it wherever a person picks an icon
-- Don't: Offer a fixed short list or a free-text box for an icon
-
 ## Display
 
 ### Badge · Status pill
@@ -473,25 +428,6 @@ the browser's own file input, which is never shown. It hands the chosen `File` t
 - Don't: Colour without a word
 - Don't: Raw coloured spans
 - Don't: if (status.label === …): labels are editable
-
-### Overview sections · Row picture · Gallery
-
-`src/components/app/facts/FactSections.vue`, `src/components/app/media/RowPicture.vue`, `src/components/app/card-grid/CardGrid.vue` (P133, amended 2026-11-23)
-
-| Spec | Value |
-| --- | --- |
-| Sections | one titled Card per section (Details, Amounts, Links, Dates, Notes, Timeline, or the module's own); six fields or fewer between them merge into one Details card |
-| Row | a faint label (no icon) and a bright medium-weight value on one line, a hairline under every row; `mono`, `num` (tabular), `long` (wraps, full row, label on top) |
-| Width | by the card's own width (container queries): wide two columns, medium one (label at most 45%), narrow (<26rem) the label on top |
-| Short values | never wrap: cut with …, whole on hover |
-| Links | on an Overview 56rem or wider, the Links card in a right-hand column (18rem); narrower, in its place |
-| Empty | an empty optional fact is left out, a section with nothing is left out; a required empty one shows "–" |
-| Picture | `picture` (a media uuid or null): a full row, the record's photo, a dashed "No picture yet" without one |
-| Row picture | a list row's 40px thumbnail (ListRows' `#icon` slot), or the module's icon in a muted tile |
-| Gallery | `"list": "grid"`: CardGrid of thumbnails and captions (web), PhotoGrid (phone, 3 across) |
-
-- Do: Draw every generated Overview with it, Timeline last; open every thumbnail in the file viewer
-- Don't: Show rows of "–" for empty optional fields; break a date or a phone number over two lines
 
 ### Meter
 
@@ -629,7 +565,7 @@ the browser's own file input, which is never shown. It hands the chosen `File` t
 | Trigger | 12px x, 4px y, 14px / 500, active = background + shadow |
 | Count | 11px pill inside the trigger |
 | Keys | ← → Home End move and open; only the open tab is in the Tab order (P101) |
-| Overflow | the strip shows the tabs that fit whole and always the open one, never one cut at the edge; More lists every tab (kit 1.59.0); one tab too long for the strip scrolls with faded edges |
+| Overflow | scrolls sideways with faded edges; the open tab scrolls into view; More lists every tab |
 | Variants | inline, full width (phone header row) |
 | Used in | Builder tabs, results sub-tabs, roles detail, status filters. |
 
@@ -885,7 +821,7 @@ the browser's own file input, which is never shown. It hands the chosen `File` t
 | Spec | Value |
 | --- | --- |
 | Tooltip | primary fill, 12px text, 12px x · 6px y, 300ms delay, portal |
-| Toast | max-width 384px, 14px padding, title 14px/500, description 12px, icon 16px, 3.4s (5 s with Undo, P120) |
+| Toast | max-width 384px, 14px padding, title 14px/500, description 12px, icon 16px, 3.4s |
 | Position | toasts bottom-centre on phones, bottom-right from lg |
 | Variants | default, danger (timer) |
 | Used in | Icon buttons, confirmations after every action. |
@@ -1013,7 +949,7 @@ the browser's own file input, which is never shown. It hands the chosen `File` t
 | Row | 16px x · 8px y, min 56px, hover accent/60, whole row clickable; identity cell = 40px icon tile + title line + meta line |
 | Numbers | hero right-aligned, 600, tabular; one-word sub-label when not tight |
 | Folding | by the card's own width (ResizeObserver), highest priority number first: status → badge over the hero; identity badges → title line; meta → meta line (two lines) then +N more |
-| Tight | identity minmax(0,1fr), hero the page's widest (fixed: rows line up), row actions behind one ⋮, title wraps, identity cell top-aligned, toolbar icon-only |
+| Tight | identity minmax(0,1fr), hero max-content, row actions under the meta line, title wraps, identity cell top-aligned, toolbar icon-only |
 | Variants | full table, partly folded, folded row, expanded (+N more strip), empty state |
 | Used in | Every list that shows rows: Users, Roles, Locations, Approvals, product modules. Not Logs or Queue (report tables). |
 
@@ -1283,7 +1219,7 @@ the browser's own file input, which is never shown. It hands the chosen `File` t
 
 ### Phone foundations
 
-`mobile/resources/spa/src/app/ (--sa-*, lifecycle, network, backstack)`
+`phone/ui/src/app/ (--sa-*, lifecycle, network, backstack)`
 
 | Spec | Value |
 | --- | --- |
@@ -1293,7 +1229,7 @@ the browser's own file input, which is never shown. It hands the chosen `File` t
 | Keyboard (P62) | the view shrinks (100dvh); the focused field is scrolled to about 30% from the top after 300 ms; the primary action sits in a BottomBar above the keyboard |
 | Layers (P61) | content 0 · header 30 · dialogs and sheets 50 · toasts 60 · action sheet 96 · back hint 100 · scan 108 · update required 110 · session ended 111 · lock 112 · curtain 120. Back closes the top one first |
 | Touch | phone pieces: 48px buttons, 52px rows, 56px keypad keys. The web shell’s controls keep the sizes they are drawn at |
-| Motion (P118) | P116's tokens and rules; pages push from the right and pop back, tabs and top-level pages fade, wizard steps slide by direction (PageTransition); the splash opens (SplashOpen); a done moment after a write that matters (DoneMoment); lists rise once; sheets rise and settle. Nothing depends on a gesture, nothing blocks a tap; no pull to refresh (an explicit Refresh and the refresh on return, P58); reduced motion removes the movement |
+| Motion | short fades and rises (120 ms); nothing depends on a gesture; no pull to refresh (an explicit Refresh and the refresh on return, P58); reduced motion removes the movement |
 | Variants | header · safe areas · keyboard · layers |
 | Used in | Every screen on a phone. |
 
@@ -1575,255 +1511,3 @@ the browser's own file input, which is never shown. It hands the chosen `File` t
 
 - Do: Close the top layer before showing it
 - Don't: Show it on a forced screen
-
-### Splash open
-
-`mobile/resources/spa/src/app/motion/SplashOpen.vue`
-
-| Spec | Value |
-| --- | --- |
-| When | over the first web frame, which matches the native splash (P55); opens as soon as the app is ready |
-| Look | the closed curtain in the organisation colour with the mark (or the product's P114 `boot` loader, which may build the mark with CSS, up to 150px); opening = a circle closing into the mark |
-| Timing | at most 520ms after ready; never holds a ready app; not ready = stays closed with the mark, the P8 loader after 300ms |
-| Reduced motion | a 120ms fade |
-| Variants | closed · opening · reduced motion |
-| Used in | App start. |
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `ready` | `boolean` | `false` | The app has its session and first screen; opens the curtain |
-
-- Do: Match the native splash exactly in the first frame
-- Don't: Wait for the animation before showing a ready app
-
-### Page transition
-
-`mobile/resources/spa/src/app/motion/PageTransition.vue`
-
-| Spec | Value |
-| --- | --- |
-| Push | a record or deeper page slides in from the right, `--dur-slow`, standard ease |
-| Pop | Back slides it out to the right, faster, exit ease |
-| Tab | bottom-bar tabs and top-level pages fade, `--dur-base` |
-| Steps | wizard steps slide by direction: Next from the right, Back from the left; only the step's body moves (inside the scrolling area), the header, steps and footer stay still |
-| Input | a tap during a transition goes to the new screen |
-| Leaving | the leaving page or step is pinned at its own box, never `inset: 0` |
-| Variants | push · pop · tab · step-next · step-back · reduced motion |
-| Used in | The router view; wizards. |
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `kind` | `'push' \| 'pop' \| 'tab' \| 'step-next' \| 'step-back'` | from the navigation | Set by the router (and the wizard), never by a screen |
-
-- Do: Let the navigation choose the direction
-- Don't: Animate a changed query (filter, search, scope) as a page change
-
-### Done moment
-
-`mobile/resources/spa/src/app/motion/DoneMoment.vue`
-
-| Spec | Value |
-| --- | --- |
-| When | after a write that matters: a record to hand over or act on, goods out, stock received or confirmed, a payment recorded. Everything else keeps the toast (P9) |
-| Look | full screen: a ring and a tick draw (420ms), a soft burst; the title, the record number in mono, one line on what happens next, the facts (who, how many, how much), the primary action and a secondary one |
-| Close | its actions, Back, or the close button; it opens on the record it made |
-| Reduced motion | the check shows already drawn |
-| Variants | with print · without print · reduced motion |
-| Used in | Create flows whose result is handed over (orders, sales, dispatches, receipts). |
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `title` | `string` | – | "Order created" |
-| `ref` | `string` | – | The record number |
-| `text` | `string` | – | What happens next |
-| `facts` | `[string, string][]` | `[]` | Label and value rows |
-| `primary` / `secondary` | `[label, run, icon]` | – | The next actions |
-
-- Do: Say what happens next in one line
-- Don't: Use it for a filter, a setting or a small edit
-
-### Item catalogue · Quantity sheet · Cart bar
-
-`src/components/app/documents/phone/ (ItemCatalogue.vue, QtySheet.vue, CartBar.vue)`
-
-| Spec | Value |
-| --- | --- |
-| When (P115) | on a phone, Add a line of a document opens the catalogue instead of the line form |
-| Catalogue | sticky search (name, SKU, barcode; P64 scan) and category chips; each item with price, stock and the quantity already in the document as a badge; an item that cannot be added says why when tapped |
-| Quantity sheet | the item, price and stock; a large quantity field, − / +, quick steps +10 +20 +50 +100; the line total live; Add · total, or Update and Remove for an item already in the document |
-| Limits | `maxBy` (stock or none) and `room` (a money ceiling, e.g. what is left of a credit limit): the sheet says which limit stopped it and never adds past it |
-| Cart bar | sticky at the bottom: lines, units and total; opens the lines (DocLines) in a sheet |
-| Variants | priced · quantities only · over stock · over the money ceiling · cart open |
-| Used in | Phone create flows with lines (orders, sales, requests, dispatches). |
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `cart` | `DocLinesModel` | – | The document's lines (the same model DocLines edits) |
-| `priced` | `boolean` | `true` | Show prices and totals |
-| `allowOut` | `boolean` | `false` | Items out of stock can still be added (requests) |
-| `maxBy` | `'stock' \| null` | `null` | Cap a line at the stock |
-| `room` | `number \| null` | `null` | A money ceiling for the whole document |
-| `cartTitle` | `string` | `'The lines'` | Title of the lines sheet |
-| `pricesIncludeVat` | `boolean` | `false` | Prices include VAT (P115, 1.39.0): the quantity sheet shows the line total incl. VAT with the excl. figure and the VAT inside; the lines sheet totals read subtotal excl. VAT, VAT, total incl. VAT; the cart bar's total says incl. VAT |
-
-- Do: Keep the catalogue as the step itself (no extra Add button)
-- Don't: Put inputs in the catalogue rows; quantities change in the sheet
-
-### Swipe row (P120)
-
-`mobile/resources/spa/src/components/SwipeRow.vue`
-
-| Spec | Value |
-| --- | --- |
-| When | a list row with a frequent action (archive, done) |
-| Gesture | sideways past 96px arms the side (the label grows, an 8 ms vibration); letting go runs it after the row slides away (200 ms); less springs back; a vertical drag over 8px cancels so the list scrolls |
-| Long press | 480 ms (12 ms vibration) emits `menu`: the row's menu, which holds every swipe action too |
-| Variants | one side · both sides · armed · settling |
-| Used in | conversation lists, inboxes, task lists |
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `left` | `{ label, icon }` | – | The action shown when swiping right |
-| `right` | `{ label, icon }` | – | The action shown when swiping left |
-
-- Do: Put the same action in the long-press menu
-- Don't: Make a swipe the only way to an action
-
-### Toast with Undo (P120)
-
-`src/components/app/toast/toast.ts` (`toast(title, { undo })`)
-
-| Spec | Value |
-| --- | --- |
-| When | a step that can be put back was just done on a phone: archived, deleted, moved |
-| Look | the toast with Undo on the right and a 2px bar that drains over 5 s |
-| Undo | runs the product's undo and closes; a delete is held until the time is up, so Undo only puts the row back |
-
-- Do: "Archived" · Undo
-- Don't: Ask "Are you sure?" for something that can be undone
-
-### First run (P120)
-
-`mobile/resources/spa/src/components/FirstRun.vue`
-
-| Spec | Value |
-| --- | --- |
-| When | what the app needs before it works (a role, permissions, a maker's setting), the first time it opens |
-| Look | full screen: a progress bar of the steps, a 72px glyph tile, the title, one line of why, the main button, Not now; a note in a muted box after a no |
-| Rules | one thing at a time, reason first (P63); a step already done is not shown; Not now on every step the app can work without |
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `steps` | `{ key, icon, title, text, action, later? }[]` | – | `later`: the step can wait |
-| `index` | `number` | – | The step shown |
-| `busy` | `boolean` | `false` | While Android's dialog is open |
-| `note` | `string` | – | What changes after a no |
-
-- Do: Say what still works without it
-- Don't: Ask everything up front, or for something already allowed
-
-### Message bubble · Composer (P120)
-
-`mobile/resources/spa/src/components/ (MessageBubble.vue, Composer.vue) · src/app/textParts.ts`
-
-| Spec | Value |
-| --- | --- |
-| Bubble | max 80% wide, 15px text, radius 16 with the tail corner 6; sent in primary on the right, received in muted on the left; 180 ms entrance for a new one |
-| State | under a sent bubble: Sending (clock), Sent (check), Delivered (double check), Not sent (alert, destructive) with Retry; the time beside it |
-| Selected · found | an outline for a long-pressed message; a ring for the one a search opened |
-| Composer | field in muted, radius 24, grows to 120px; under it the SIM chip (two SIMs only) and `{chars} · {parts} SMS`; a 48px round Send |
-| Parts | GSM 03.38: 160 in one, 153 each when split (€ [ ] { } \\ ~ ^ \| count twice); anything else 70 / 67 |
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `dir` | `'in' \| 'out'` | – | Bubble |
-| `status` | `'queued' \| 'sending' \| 'sent' \| 'delivered' \| 'failed'` | – | Bubble; emits `retry` |
-| `v-model` | `string` | – | Composer text |
-| `sim` | `string` | – | Composer: the chip's words; left out on one SIM |
-| `sending` | `boolean` | `false` | Composer: Send off |
-
-- Do: One state per message
-- Don't: Show a state per SMS part
-
-### Passphrase fields · Recovery key (P121)
-
-`mobile/resources/spa/src/components/ (PassphraseFields.vue, RecoveryKey.vue)`
-
-| Spec | Value |
-| --- | --- |
-| When | setting or changing the passphrase of a hidden space (P121), and the key shown once at its setup |
-| Fields | two password fields (h-11), labelled Passphrase and Passphrase again; under 8 characters an amber line: "A short passcode can be guessed from a copied phone in hours"; after the first try "Use at least 4 characters" or "The two passphrases don't match" |
-| Key | monospace 18px semibold in a dashed box; groups of 4 never break across lines; selectable; "This is the only time it is shown"; one button, I wrote it down |
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `action` | `string` | – | PassphraseFields: the button's words |
-| `busy` | `boolean` | `false` | Both: the button off |
-| `min` · `weakBelow` | `number` | `4` · `8` | PassphraseFields |
-| `value` | `string` | – | RecoveryKey: groups joined by `-` |
-
-- Do: Warn about a short passphrase and let the person choose
-- Don't: Show the recovery key a second time, or keep it after I wrote it down
-
-### Choice sheet (P121)
-
-`mobile/resources/spa/src/components/ChoiceSheet.vue`
-
-| Spec | Value |
-| --- | --- |
-| When | an action whose one choice must be made before it runs (Block: also move the existing messages) |
-| Look | the sheet: title as the question, a muted line, one tick box (20px) with its words, Cancel and the action side by side |
-| Tone | `destructive` paints the action red |
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `open` · `title` · `action` | – | – | |
-| `text` · `choice` | `string` | – | The line; the tick box's words (no box without it) |
-| `checked` | `boolean` | `true` | The box as it opens |
-
-- Do: Tick the choice most people want
-- Don't: Use it for a plain yes or no: that is Confirm
-
-### Message details (P121)
-
-`mobile/resources/spa/src/components/MessageDetails.vue`
-
-| Spec | Value |
-| --- | --- |
-| When | a message is tapped (outside selection) |
-| Rows | sent: Written, Sent (or Sending), Delivered (or Not yet), or Not sent; received: Sent by them, Received; then SIM and SMS parts; each with its icon, date and time to the second |
-| Unknown | a time not recorded says "Not recorded" |
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `message` | `{ direction, status, ts, sent_at?, delivered_at?, smsc_at?, parts? }` | – | |
-| `sim` · `who` | `string` | – | The SIM's name; who the conversation is with |
-
-- Do: Show what the network reported
-- Don't: Guess a time that was not recorded
-
-### Hidden space helpers (P121)
-
-`mobile/resources/spa/src/app/hiddenSpace.ts`
-
-| Spec | Value |
-| --- | --- |
-| `guardHiddenSpace(router, { routes, isOpen, lock, home })` | locks on any route outside `routes`; in the background locks and, inside the space, replaces the route with `home` |
-| `tryOpen(words, unlock)` | search's first step: empty words never call `unlock`; a failure answers false (an ordinary search) |
-
-### Backend adapter (phone)
-
-`mobile/resources/spa/src/app/backend/ (index.ts, types.ts, product.ts) · product: src/backend/index.ts`
-
-| Spec | Value |
-| --- | --- |
-| What (P117) | the only place that knows API paths: headers, sign-in and the code step, password reset by code, profile, organisations, menu, lists, errors, records (P102 connected layer) |
-| Default | the kit's own API; a product overrides with `defineBackend({...})` in product code |
-| Capabilities | organisations, serverMenus, notifications, approvals, push, sync, forgotPassword, twoFactor, drafts, media; missing = hidden |
-| Token | secure storage (P57); a 401 opens Session ended |
-| Variants | kit backend · another backend (Picker switch in the phone prototype) |
-| Used in | Every store and screen through `backend()`. |
-
-- Do: Map the backend's envelope, flags and pagination inside the adapter
-- Don't: Call the HTTP client with a path from a store or a screen
-

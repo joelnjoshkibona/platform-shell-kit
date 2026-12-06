@@ -1614,7 +1614,7 @@
   ]
  },
  "Phone foundations": {
-  "file": "mobile/resources/spa/src/app/ (--sa-*, lifecycle, network, backstack)",
+  "file": "phone/ui/src/app/ (--sa-*, lifecycle, network, backstack)",
   "props": [],
   "emits": [],
   "slots": [],
@@ -2578,7 +2578,7 @@
   ]
  },
  "Splash open": {
-  "file": "mobile/resources/spa/src/app/motion/SplashOpen.vue",
+  "file": "phone/ui/src/app/motion/SplashOpen.vue",
   "props": [
    [
     "ready",
@@ -2603,7 +2603,7 @@
   ]
  },
  "Page transition": {
-  "file": "mobile/resources/spa/src/app/motion/PageTransition.vue",
+  "file": "phone/ui/src/app/motion/PageTransition.vue",
   "props": [
    [
     "kind",
@@ -2628,7 +2628,7 @@
   ]
  },
  "Done moment": {
-  "file": "mobile/resources/spa/src/app/motion/DoneMoment.vue",
+  "file": "phone/ui/src/app/motion/DoneMoment.vue",
   "props": [
    [
     "title",
@@ -2752,7 +2752,7 @@
   ]
  },
  "Backend adapter (phone)": {
-  "file": "mobile/resources/spa/src/app/backend/index.ts",
+  "file": "phone/ui/src/app/backend/index.ts",
   "props": [],
   "emits": [],
   "slots": [],
@@ -2766,7 +2766,7 @@
   ]
  },
  "Swipe row (P120)": {
-  "file": "mobile/resources/spa/src/components/SwipeRow.vue",
+  "file": "phone/ui/src/components/SwipeRow.vue",
   "props": [
    [
     "left",
@@ -2831,7 +2831,7 @@
   ]
  },
  "First run (P120)": {
-  "file": "mobile/resources/spa/src/components/FirstRun.vue",
+  "file": "phone/ui/src/components/FirstRun.vue",
   "props": [
    [
     "steps",
@@ -2879,7 +2879,7 @@
   ]
  },
  "Message bubble · Composer (P120)": {
-  "file": "mobile/resources/spa/src/components/ (MessageBubble.vue, Composer.vue)",
+  "file": "phone/ui/src/components/ (MessageBubble.vue, Composer.vue)",
   "props": [
    [
     "dir",
@@ -2950,7 +2950,7 @@
   ]
  },
  "Passphrase fields (P121)": {
-  "file": "mobile/resources/spa/src/components/PassphraseFields.vue",
+  "file": "phone/ui/src/components/PassphraseFields.vue",
   "props": [
    [
     "action",
@@ -2999,7 +2999,7 @@
   ]
  },
  "Recovery key (P121)": {
-  "file": "mobile/resources/spa/src/components/RecoveryKey.vue",
+  "file": "phone/ui/src/components/RecoveryKey.vue",
   "props": [
    [
     "value",
@@ -3030,7 +3030,7 @@
   "slots": []
  },
  "Choice sheet (P121)": {
-  "file": "mobile/resources/spa/src/components/ChoiceSheet.vue",
+  "file": "phone/ui/src/components/ChoiceSheet.vue",
   "props": [
    [
     "open",
@@ -3096,7 +3096,7 @@
   "slots": []
  },
  "Message details (P121)": {
-  "file": "mobile/resources/spa/src/components/MessageDetails.vue",
+  "file": "phone/ui/src/components/MessageDetails.vue",
   "props": [
    [
     "open",
@@ -3139,7 +3139,7 @@
   "slots": []
  },
  "Hidden space helpers (P121)": {
-  "file": "mobile/resources/spa/src/app/hiddenSpace.ts",
+  "file": "phone/ui/src/app/hiddenSpace.ts",
   "props": [
    [
     "guardHiddenSpace",

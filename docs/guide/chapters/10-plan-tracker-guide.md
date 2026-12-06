@@ -1,6 +1,6 @@
 # The plan, the tracker and the guide
 
-Five things are delivered with every product (P92, P98): the **prototype**, the **implementation plan**, the **progress tracker**, the **build guide** and the **user guide**. The last three are updated in the same pull request as the code they describe. `tools/guide/check.sh` fails a pull request that changes `api/`, `web/`, `mobile/` or `packages/` without them.
+Five things are delivered with every product (P92, P98): the **prototype**, the **implementation plan**, the **progress tracker**, the **build guide** and the **user guide**. The last three are updated in the same pull request as the code they describe. `tools/guide/check.sh` fails a pull request that changes `api/`, `web/`, `phone/` or `packages/` without them.
 
 ## The implementation plan: `docs/IMPLEMENTATION_PLAN.md`
 

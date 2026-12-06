@@ -3,10 +3,10 @@
 A product's phone app is its own app, crafted for a phone only (360 to 430 pixels wide) (P93). It is not the web app squeezed or rebuilt. It talks to the same API and follows the same rules for data, permissions and modules; it has its own shell, components and screens, and its own small Laravel inside the app for the phone's own work.
 
 ```
-mobile/
+phone/
   app/Http/Controllers/Native/   insets, keyboard, Back, files, camera, voice, alarms, updates, drafts, app log
   routes/web.php  routes/api.php the interface for every path · /api/native/*, /api/drafts, /api/cache
-  resources/spa/src/
+  ui/src/
     app/                         start-up, session, the phone's behaviour, the frame (bars, drawer, sheets)
     components/                  the phone kit's pieces
     modules/{module}/            module.ts, screens/, sheets/, locales/, tests/
@@ -15,8 +15,8 @@ mobile/
 
 ## What is the same as the web
 
-- The modules: `mobile/resources/spa/src/modules/{module}/`, under the same names as the API and web modules, only for the modules the phone shows.
-- Shared code: only `packages/shared` (talking to the API and its types, permission names, statuses, formatting). Never the web app's screens or components. A phone usually shows fewer modules (a task tracker: my work, tasks, tickets, alerts).
+- The modules: `phone/ui/src/modules/{module}/`, under the same names as the API and web modules, only for the modules the phone shows.
+- Shared code: none (P140). The phone app owns its own copy of the API client and the helpers it uses; never the web app's screens or components. A phone usually shows fewer modules (a task tracker: my work, tasks, tickets, alerts).
 - Links: a `RecordLink` on the phone opens a bottom sheet.
 - Strict TypeScript, the convention tests, the plan, tracker and guide.
 
@@ -34,7 +34,7 @@ The screens never know which one is on: they read and write through one data lay
 
 Every remote call goes through one **backend adapter**, the phone's twin of the web's (P105): sign-in and the code step, a password reset
 by code, the profile and permissions, organisations, the menu, lists and errors. The kit's own API is the default. A product whose API
-already exists writes `mobile/resources/spa/src/backend/index.ts` with `defineBackend({...})` and maps its answers to the kit's shapes
+already exists writes `phone/ui/src/backend/index.ts` with `defineBackend({...})` and maps its answers to the kit's shapes
 there; nothing else in the app knows a path. The adapter also says what the backend can do (organisations, notifications, approvals,
 push, sync, forgot password …); what it cannot do is left out of the app instead of shown broken.
 

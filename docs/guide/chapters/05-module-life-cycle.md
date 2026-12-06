@@ -44,7 +44,7 @@ In `web/src/modules/{module}/`:
 
 ## 7. The phone side (if the phone shows it)
 
-In `mobile/resources/spa/src/modules/{module}/`: its own `module.ts` (the same key and permissions as the API), its screens and sheets drawn from the phone prototype, its composables, locales and tests. It reuses only `packages/shared` (the API client and types, statuses, formatters), never the web module's pages or components (P93).
+In `phone/ui/src/modules/{module}/`: its own `module.ts` (the same key and permissions as the API), its screens and sheets drawn from the phone prototype, its composables, locales and tests. It owns its own copy of the API client (P140), never the web module's pages or components (P93).
 
 ## 8. Explain it
 
