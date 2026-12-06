@@ -48,6 +48,10 @@ _Avoid_: Person, people
 **Location**:
 A place in an organization's tree; a user assigned to one reaches its records and those of every location below it.
 
+**Term**:
+One of the platform's key nouns, organization or location, which a product may rename in its words file (a location called a depot).
+_Avoid_: Label, alias
+
 ## Modules
 
 **Module**:
