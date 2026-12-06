@@ -189,7 +189,7 @@
     </form>`
   };
   defineForm('Locations', { title: 'New location', size: 'md', component: LocationForm, labels: { name: 'Name', code: 'Code', type: 'Type', parent: 'Parent' },
-    splash: (ctx) => { const pid = (ctx.lock || {}).parent || (ctx.hide || {}).parent; if (pid && (!locById(pid) || !inScope(pid))) return { refused: "You can't add locations under that one." }; return null; } });
+    check: (ctx) => { const pid = (ctx.lock || {}).parent || (ctx.hide || {}).parent; if (pid && (!locById(pid) || !inScope(pid))) return { refused: "You can't add locations under that one." }; return null; } });
   const NewLocationDialog = { template: `` };   /* kept so pages that mount it still build; G.newLoc now opens the form (P100) */
 
   /* ---------- Locations list: tree table (cards on phones) */

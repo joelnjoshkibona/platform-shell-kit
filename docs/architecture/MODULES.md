@@ -14,8 +14,8 @@ api/app/Modules/Custom/Work/Tasks/
   Migrations/                     real foreign keys, cascade or restrict per relation
   Seeders/TasksSeeder.php         upserts the module's permissions and its menu row
   Services/                       one class per operation (section 4)
-    TasksListService.php  TasksViewService.php  TasksCreateService.php  TasksCreateSplashService.php
-    TasksEditService.php  TasksEditSplashService.php  TasksDeleteService.php  TasksDeleteCheckService.php
+    TasksListService.php  TasksViewService.php  TasksCreateService.php
+    TasksEditService.php  TasksDeleteService.php  TasksDeleteCheckService.php
     TasksActivityService.php
   Actions/                        one class per action (section 5)
     TasksMoveService.php  TasksSetStatusService.php

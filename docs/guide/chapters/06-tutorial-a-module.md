@@ -101,7 +101,6 @@ final class TasksCreateService extends BaseService
 ```php
 Route::prefix('tasks')->controller(TasksController::class)->group(function () {
     Route::get('list', 'list')->middleware('permission:Tasks.list');
-    Route::get('create/splash', 'createSplash')->middleware('permission:Tasks.create');
     Route::post('create', 'create')->middleware('permission:Tasks.create');
     Route::get('{uuid}/view', 'view')->middleware('permission:Tasks.view');
     Route::put('{uuid}/edit', 'edit')->middleware('permission:Tasks.edit');

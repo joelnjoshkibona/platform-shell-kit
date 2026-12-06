@@ -17,7 +17,7 @@ Status: **decided** (kit 1.20.0). Amends P26 (the one modal host is now a stack;
 | `draft` | a draft to resume | (from My drafts, or Open full page) |
 
 - **The server enforces it**:
-  - before the form opens, the module's splash (`CreateSplash`, P83) checks the context. A lock to a record the person can't see is refused: a toast says so, and the plain form opens;
+  - before the form opens, the module's `GET /{module}/create/check` (its CreateCheck service, P83) checks the context. A lock to a record the person can't see is refused: a toast says so, and the plain form opens;
   - on save, a locked or hidden field sent with another value gets **422** ("Parent is fixed for this form and can't be changed"). Editing the link changes nothing.
 - **It is in the link**: `?form=locations.create&lock[parent]=aru&hide[type]=branch&prefill[code]=ARU-02&disable[code]=…&ftitle=…&after=open`. A reload, a copied link, Back and Forward keep it. A link without `form=` closes the form (its draft is kept).
 - **P39's scoped create** ("New location under Arusha") is one case of it: `lock: { parent }`.
@@ -58,7 +58,7 @@ Status: **decided** (kit 1.20.0). Amends P26 (the one modal host is now a stack;
 
 ## Extension point
 
-`defineForm(module, { title, size, component, labels, splash(ctx) })`, `openForm()`, `useDialogFooter()`, `keepDraftOnClose(draft, host)`, `checkContext()` in `parts_dialog.js`; `useFormDraft(...).saveNow()` and `.changed()` in `parts_comp.js`. Example: `LocationForm` in `parts_loc.js`.
+`defineForm(module, { title, size, component, labels, check(ctx) })`, `openForm()`, `useDialogFooter()`, `keepDraftOnClose(draft, host)`, `checkContext()` in `parts_dialog.js`; `useFormDraft(...).saveNow()` and `.changed()` in `parts_comp.js`. Example: `LocationForm` in `parts_loc.js`.
 
 ## Tests (kit check)
 
