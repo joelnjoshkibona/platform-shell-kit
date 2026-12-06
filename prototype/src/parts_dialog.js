@@ -110,11 +110,11 @@
   }
 
   /* ================================================================ P100: opening a form with settings (form context)
-     defineForm(module, { title, size, component, labels, splash(ctx) -> { refused } })   a module's create form
+     defineForm(module, { title, size, component, labels, check(ctx) -> { refused } })   a module's create form
      openForm(module, { mode: 'create', prefill, lock, hide, disable: { field: reason }, title, after: 'stay' | 'open' | 'back', draft })
        prefill  filled, can be changed · lock  shown with its value, fixed (LockedField) · hide  not shown, value fixed
        disable  shown greyed with the reason · after  what Save does next · draft  a draft key to resume
-     The server checks the context first (splash: a lock to a record the person can't see is refused) and again on save
+     The server checks the context first (GET /{module}/create/check: a lock to a record the person can't see is refused) and again on save
      (a locked or hidden field sent with another value is a 422), so editing the link changes nothing.
      The form is written once: in a dialog its actions go to the dialog's footer (useDialogFooter); as a page (Open full page)
      the same actions sit in the page's sticky save bar. Closing a changed form saves its draft at once (keepDraftOnClose). */
@@ -123,7 +123,7 @@
   function ctxClean(ctx) { const c = ctx || {}; return { mode: c.mode || 'create', prefill: c.prefill || {}, lock: c.lock || {}, hide: c.hide || {}, disable: c.disable || {}, title: c.title || '', after: c.after || '', draft: c.draft || '' }; }
   function openForm(module, ctx0) {
     const f = (FORM_DEFS || {})[module]; if (!f) return null; let ctx = ctxClean(ctx0);
-    const r = f.splash ? f.splash(ctx) : null;
+    const r = f.check ? f.check(ctx) : null;
     if (r && r.refused) { toast("That form's settings were refused", r.refused, 'ShieldAlert'); ctx = ctxClean({ title: '' }); }
     return openDialog({ kind: 'form', module, size: f.size || 'md', title: ctx.title || f.title, component: f.component, props: { ctx }, formLink: { module, ctx }, prefKey: 'form:' + module,
       fullPage: (d) => { G.formPage = { module, ctx: { ...ctx, draft: d.draftKey || '' } }; nav('form'); } });

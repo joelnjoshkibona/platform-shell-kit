@@ -215,7 +215,6 @@ export default defineBackend(existingApi)</code></pre></div>
 <p><code>Routes/api.php</code>:</p>
 <div class="code"><span class="lang">php</span><button class="copy" type="button" aria-label="Copy">Copy</button><pre><code>Route::prefix(&#x27;tasks&#x27;)-&gt;controller(TasksController::class)-&gt;group(function () {
     Route::get(&#x27;list&#x27;, &#x27;list&#x27;)-&gt;middleware(&#x27;permission:Tasks.list&#x27;);
-    Route::get(&#x27;create/splash&#x27;, &#x27;createSplash&#x27;)-&gt;middleware(&#x27;permission:Tasks.create&#x27;);
     Route::post(&#x27;create&#x27;, &#x27;create&#x27;)-&gt;middleware(&#x27;permission:Tasks.create&#x27;);
     Route::get(&#x27;{uuid}/view&#x27;, &#x27;view&#x27;)-&gt;middleware(&#x27;permission:Tasks.view&#x27;);
     Route::put(&#x27;{uuid}/edit&#x27;, &#x27;edit&#x27;)-&gt;middleware(&#x27;permission:Tasks.edit&#x27;);
