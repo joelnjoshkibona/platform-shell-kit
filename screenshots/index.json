@@ -996,14 +996,14 @@
   {
     "name": "workspace--statuses",
     "route": "workspace",
-    "title": "Settings \u203a Statuses: rename, translate, recolour and reorder a workflow's statuses (P47)",
+    "title": "Settings › Statuses: rename, translate, recolour and reorder a workflow's statuses (P47)",
     "combo": "desktop-light",
     "file": "workspace--statuses__desktop-light.png"
   },
   {
     "name": "workspace--statuses",
     "route": "workspace",
-    "title": "Settings \u203a Statuses: rename, translate, recolour and reorder a workflow's statuses (P47)",
+    "title": "Settings › Statuses: rename, translate, recolour and reorder a workflow's statuses (P47)",
     "combo": "phone-dark",
     "file": "workspace--statuses__phone-dark.png"
   },
@@ -1444,28 +1444,28 @@
   {
     "name": "design--motion",
     "route": "design",
-    "title": "Design system \u203a Motion (prototype)",
+    "title": "Design system › Motion (prototype)",
     "combo": "desktop-light",
     "file": "design--motion__desktop-light.png"
   },
   {
     "name": "design--motion",
     "route": "design",
-    "title": "Design system \u203a Motion (prototype)",
+    "title": "Design system › Motion (prototype)",
     "combo": "phone-dark",
     "file": "design--motion__phone-dark.png"
   },
   {
     "name": "design--phone",
     "route": "design",
-    "title": "Design system \u203a Components \u203a Phone (P51\u2013P70)",
+    "title": "Design system › Components › Phone (P51–P70)",
     "combo": "desktop-light",
     "file": "design--phone__desktop-light.png"
   },
   {
     "name": "design--phone",
     "route": "design",
-    "title": "Design system \u203a Components \u203a Phone (P51\u2013P70)",
+    "title": "Design system › Components › Phone (P51–P70)",
     "combo": "phone-dark",
     "file": "design--phone__phone-dark.png"
   },
@@ -1710,14 +1710,14 @@
   {
     "name": "app--scan-several",
     "route": "dashboard",
-    "title": "Scan several: Done \u00b7 3 scanned (P64)",
+    "title": "Scan several: Done · 3 scanned (P64)",
     "combo": "phone-dark",
     "file": "app--scan-several__phone-dark.png"
   },
   {
     "name": "app--scan-several",
     "route": "dashboard",
-    "title": "Scan several: Done \u00b7 3 scanned (P64)",
+    "title": "Scan several: Done · 3 scanned (P64)",
     "combo": "phone-light",
     "file": "app--scan-several__phone-light.png"
   },
@@ -1766,14 +1766,14 @@
   {
     "name": "app--call-sheet",
     "route": "members",
-    "title": "Call \u00b7 WhatsApp \u00b7 SMS \u00b7 Copy (P64)",
+    "title": "Call · WhatsApp · SMS · Copy (P64)",
     "combo": "phone-dark",
     "file": "app--call-sheet__phone-dark.png"
   },
   {
     "name": "app--call-sheet",
     "route": "members",
-    "title": "Call \u00b7 WhatsApp \u00b7 SMS \u00b7 Copy (P64)",
+    "title": "Call · WhatsApp · SMS · Copy (P64)",
     "combo": "phone-light",
     "file": "app--call-sheet__phone-light.png"
   },
