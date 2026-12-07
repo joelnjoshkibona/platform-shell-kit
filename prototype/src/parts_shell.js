@@ -172,7 +172,7 @@ const ShellMod = (() => {
   /* ---------- Auth */
   const AuthView = {
     setup() {
-      const A = reactive({ rememberOrg: true, id: '', pw: '', show: false, remember: true, err: '', busy: false, caps: false, code: ['', '', '', '', '', ''], codeErr: '', recovery: false, rec: '', trust: true, sent: false, fid: '' });
+      const A = reactive({ rememberOrg: true, id: '', pw: '', show: false, remember: true, err: '', busy: false, caps: false, code: ['', '', '', '', '', ''], codeErr: '', recovery: false, rec: '', trust: true, sent: false, fid: '', fcode: '', fpw: '', fpw2: '', ferr: '' });
       const idIcon = computed(() => A.id.includes('@') ? 'Mail' : /^[+\d][\d\s]*$/.test(A.id.trim()) && A.id.trim() ? 'Phone' : 'User');
       const idKind = computed(() => ({ Mail: 'email', Phone: 'phone number', User: 'username' })[idIcon.value]);
       function signIn() {
@@ -203,7 +203,16 @@ const ShellMod = (() => {
       function capsCheck(e) { A.caps = e.getModifierState && e.getModifierState('CapsLock'); }
       const mask = computed(() => { const v = A.fid || A.id || 'amina.juma@kilimaretail.co.tz'; return v.includes('@') ? v[0] + '•••@' + v.split('@')[1] : v.length > 4 ? v.slice(0, 4) + '•••' + v.slice(-2) : v; });
       function pickOrg(o) { switchOrg(o.id, { instant: true }); o.lastUsed = 'Now'; nav('dashboard'); G.toast('Welcome back, Amina', `Signed in to ${o.name}${A.trust ? '. This device is remembered for 30 days.' : '.'}`, 'LogIn'); }
-      return { G, A, idIcon, signIn, google, refs, onInput, onKey, verify, capsCheck, mask, ORGS, ROLE, formCount, pickOrg };
+      // Reset by code: the API sends a 6-digit code (email or SMS) and takes it back with the new password, which follows the password rules
+      const pwRules = computed(() => [['8 characters or more', A.fpw.length >= 8], ['Upper and lower case', /[a-z]/.test(A.fpw) && /[A-Z]/.test(A.fpw)], ['A number', /\d/.test(A.fpw)], ['A symbol', /[^A-Za-z0-9]/.test(A.fpw)]]);
+      function resetPw() {
+        if (A.fcode !== '123456') { A.ferr = 'That code is not right, or it has expired. Send a new one.'; return; }
+        if (!pwRules.value.every(r => r[1])) { A.ferr = 'The new password does not meet the rules below.'; return; }
+        if (A.fpw !== A.fpw2) { A.ferr = 'The two passwords are not the same.'; return; }
+        Object.assign(A, { sent: false, fcode: '', fpw: '', fpw2: '', ferr: '' }); G.route = 'login';
+        G.toast('Password changed', 'Sign in with your new password.', 'Check');
+      }
+      return { G, A, idIcon, signIn, google, refs, onInput, onKey, verify, capsCheck, mask, ORGS, ROLE, formCount, pickOrg, pwRules, resetPw };
     },
     template: `
     <div class="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -278,14 +287,21 @@ const ShellMod = (() => {
           <!-- FORGOT -->
           <div v-else key="f" class="grid gap-5">
             <template v-if="!A.sent">
-              <div><h1 class="text-2xl font-semibold tracking-tight">Reset your password</h1><p class="mt-1 text-sm text-muted-foreground">We send a reset link by email, or a code by SMS if you use your phone number.</p></div>
-              <div class="grid gap-1.5"><label for="fp" class="text-sm font-medium">Email, phone or username</label><Input id="fp" class="!h-10" v-model="A.fid"/></div>
-              <Button class="!h-10" @click="A.sent = true" :disabled="!A.fid.trim()">Send reset instructions</Button>
+              <div><h1 class="text-2xl font-semibold tracking-tight">Reset your password</h1><p class="mt-1 text-sm text-muted-foreground">We send a 6-digit code to your email, or by SMS if you use your phone number.</p></div>
+              <div class="grid gap-1.5"><label for="fp" class="text-sm font-medium">Email or phone number</label><Input id="fp" class="!h-10" v-model="A.fid"/></div>
+              <Button class="!h-10" @click="A.sent = true" :disabled="!A.fid.trim()">Send the code</Button>
             </template>
-            <template v-else>
-              <span class="grid h-11 w-11 place-items-center rounded-full bg-primary/10 text-primary"><Icon name="MailCheck" :size="20"/></span>
-              <div><h1 class="text-2xl font-semibold tracking-tight">Check your inbox</h1><p class="mt-1 text-sm text-muted-foreground">If an account matches <span class="font-medium text-foreground">{{ mask }}</span>, instructions are on the way. The link expires in 60 minutes.</p></div>
-            </template>
+            <!-- the code and the new password, on the same screen: a code alone resets nothing -->
+            <form v-else class="grid gap-4" novalidate @submit.prevent="resetPw">
+              <div><h1 class="text-2xl font-semibold tracking-tight">Enter the code</h1><p class="mt-1 text-sm text-muted-foreground">If an account matches <span class="font-medium text-foreground">{{ mask }}</span>, a 6-digit code is on its way. It expires in 5 minutes.</p></div>
+              <div class="grid gap-1.5"><label for="fc" class="text-sm font-medium">Code</label><Input id="fc" class="!h-10 tnum tracking-[0.3em]" v-model="A.fcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" @input="A.ferr = ''"/></div>
+              <div class="grid gap-1.5"><label for="fn" class="text-sm font-medium">New password</label><Input id="fn" type="password" class="!h-10" v-model="A.fpw" autocomplete="new-password" @input="A.ferr = ''"/>
+                <ul class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs"><li v-for="r in pwRules" :key="r[0]" :class="['flex items-center gap-1.5', r[1] ? 'text-foreground' : 'text-muted-foreground']"><Icon :name="r[1] ? 'Check' : 'Circle'" :size="12"/>{{ r[0] }}</li></ul></div>
+              <div class="grid gap-1.5"><label for="fn2" class="text-sm font-medium">Confirm new password</label><Input id="fn2" type="password" class="!h-10" v-model="A.fpw2" autocomplete="new-password" @input="A.ferr = ''"/></div>
+              <p v-if="A.ferr" class="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive" role="alert"><Icon name="CircleAlert" :size="15" class="mt-0.5"/>{{ A.ferr }}</p>
+              <Button type="submit" class="!h-10" :disabled="A.fcode.length < 6 || !A.fpw || !A.fpw2">Set the new password</Button>
+              <button type="button" class="justify-self-start text-sm font-medium text-primary underline-offset-4 hover:underline" @click="A.fcode = ''; A.ferr = ''; G.toast('Code sent again', 'The new code replaces the last one.', 'MailCheck')">Send a new code</button>
+            </form>
             <button type="button" class="justify-self-start text-sm font-medium text-primary underline-offset-4 hover:underline" @click="G.route='login'"><Icon name="ArrowLeft" :size="14" class="mr-1 inline"/>Back to sign in</button>
           </div>
           </Transition>
