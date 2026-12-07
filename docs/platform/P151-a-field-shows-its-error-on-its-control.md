@@ -2,8 +2,8 @@
 
 **Amends** FRONTEND_RULES' form rules ("error under that in `text-xs text-destructive`") and the API select's `error`.
 **Owner**, 2026-12-07, from a product built on the kit where Save is always pressable and pressing it marks every
-missing or wrong field: some marked fields stayed grey, with "Required." under a control that kept its normal border.
-Confirmed on Bootbox's own New location form: both the Name and Code messages show, and both boxes stay grey.
+missing or wrong field: some marked fields stayed gray, with "Required." under a control that kept its normal border.
+Confirmed on Bootbox's own New location form: both the Name and Code messages show, and both boxes stay gray.
 
 ## Why
 

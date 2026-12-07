@@ -31,7 +31,8 @@ tailwind.config = {
 <style>
 /* P151: a control marked aria-invalid draws the destructive border and focus ring, whichever control it is */
 [aria-invalid="true"]{border-color:hsl(var(--destructive))!important}
-[aria-invalid="true"]:focus-visible{--tw-ring-color:hsl(var(--destructive));box-shadow:0 0 0 1px hsl(var(--destructive))}
+/* the ring's color only: Tailwind writes its focus-visible: utilities after this sheet, so it must be important */
+[aria-invalid="true"]:focus-visible{--tw-ring-color:hsl(var(--destructive))!important}
 /* Layout: Google-Forms-style centred canvas (720px) on a tinted ground, floating tool rail on md+, bottom action bar on phones. shadcn zinc tokens, one brand accent (teal); each form carries its own accent (--form-accent). */
 :root{
   --background:0 0% 100%; --foreground:240 10% 3.9%; --canvas:220 14% 96%;
