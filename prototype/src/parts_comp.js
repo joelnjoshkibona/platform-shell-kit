@@ -32,14 +32,18 @@
 
   /* ---------- File picker: Upload or Media library; uploads become media ids at once (rules) */
   const FilePicker = {
-    props: { modelValue: [Array, String], multiple: Boolean, accept: { default: 'any' }, maxSize: { default: 10 }, maxFiles: { default: 5 }, label: String, required: Boolean, help: String, id: { default: () => ulid('fp') } },
+    props: { modelValue: [Array, String, Object], multiple: Boolean, local: Boolean, extensions: { type: Array, default: () => [] }, accept: { default: 'any' }, maxSize: { default: 10 }, maxFiles: { default: 5 }, label: String, required: Boolean, help: String, id: { default: () => ulid('fp') } },
     emits: ['update:modelValue'],
     setup(p, { emit }) {
       const F = reactive({ drag: false, items: [], lib: false, preview: null });
-      const ids = computed(() => p.multiple ? (p.modelValue || []) : (p.modelValue ? [p.modelValue] : []));
-      const files = computed(() => ids.value.map(mediaById).filter(Boolean));
-      const acceptAttr = { image: 'image/*', pdf: '.pdf', any: '' }[p.accept];
-      const acceptText = { image: 'Images (PNG, JPG, WEBP)', pdf: 'PDF documents', any: 'Any file type' }[p.accept];
+      // P150: local keeps the File in the page (v-model is the File or Files, no Media library); extensions limits the endings
+      const endings = p.extensions.map(e => '.' + String(e).replace(/^\./, '').toLowerCase());
+      const asList = () => p.multiple ? (p.modelValue || []) : (p.modelValue ? [p.modelValue] : []);
+      const localId = (f) => f.__fp || (f.__fp = ulid('lf'));
+      const ids = computed(() => p.local ? asList().map(localId) : asList());
+      const files = computed(() => p.local ? asList().map(f => { const t = typeOfName(f.name, f.type); return { id: localId(f), name: f.name, type: t, size: f.size, url: t === 'image' ? URL.createObjectURL(f) : null }; }) : ids.value.map(mediaById).filter(Boolean));
+      const acceptAttr = endings.length ? endings.join(',') : { image: 'image/*', pdf: '.pdf', any: '' }[p.accept];
+      const acceptText = endings.length ? endings.join(', ') : { image: 'Images (PNG, JPG, WEBP)', pdf: 'PDF documents', any: 'Any file type' }[p.accept];
       const room = computed(() => p.multiple ? p.maxFiles - ids.value.length - F.items.filter(i => i.state === 'uploading').length : (ids.value.length || F.items.some(i => i.state === 'uploading') ? 0 : 1));
       const input = ref(null), cam = ref(null);
       function setIds(list) { emit('update:modelValue', p.multiple ? list : (list[list.length - 1] || '')); }
@@ -48,8 +52,9 @@
         if (!p.multiple) list = list.slice(0, 1);
         list.forEach((file, i) => {
           const t = typeOfName(file.name, file.type);
-          const it = reactive({ key: ulid('up'), name: file.name, size: file.size, type: t, url: t === 'image' ? URL.createObjectURL(file) : null, progress: 0, state: 'uploading', error: '' });
-          if (p.accept === 'image' && t !== 'image') { it.state = 'failed'; it.error = 'Not an image. Allowed: ' + acceptText + '.'; }
+          const it = reactive({ key: ulid('up'), file: Vue.markRaw(file), name: file.name, size: file.size, type: t, url: t === 'image' ? URL.createObjectURL(file) : null, progress: 0, state: 'uploading', error: '' });
+          if (endings.length && !endings.some(e => file.name.toLowerCase().endsWith(e))) { it.state = 'failed'; it.error = 'Not an allowed file. Allowed: ' + acceptText + '.'; }
+          else if (p.accept === 'image' && t !== 'image') { it.state = 'failed'; it.error = 'Not an image. Allowed: ' + acceptText + '.'; }
           else if (p.accept === 'pdf' && t !== 'pdf') { it.state = 'failed'; it.error = 'Only PDF files are allowed.'; }
           else if (file.size > p.maxSize * 1048576) { it.state = 'failed'; it.error = 'Too large: ' + fmtSize(file.size) + '. The limit is ' + p.maxSize + ' MB.'; }
           else if (p.multiple && i >= room.value) { it.state = 'failed'; it.error = 'Only ' + p.maxFiles + ' files allowed here.'; }
@@ -58,6 +63,7 @@
         });
       }
       function run(it) {
+        if (p.local) { const cur = asList(); emit('update:modelValue', p.multiple ? [...cur, it.file] : it.file); F.items.splice(F.items.indexOf(it), 1); return; }
         it.state = 'uploading'; it.error = ''; it.progress = 0;
         it.timer = setInterval(() => {
           it.progress = Math.min(100, it.progress + 8 + Math.random() * 18);
@@ -71,7 +77,7 @@
       }
       function cancel(it) { clearInterval(it.timer); F.items.splice(F.items.indexOf(it), 1); }
       function retry(it) { if (/Too large|Not an|Only/.test(it.error)) return; run(it); }
-      function remove(id) { setIds(ids.value.filter(x => x !== id)); }
+      function remove(id) { if (p.local) { const left = asList().filter(f => localId(f) !== id); emit('update:modelValue', p.multiple ? left : null); return; } setIds(ids.value.filter(x => x !== id)); }
       function onDrop(e) { F.drag = false; if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); }
       function onPaste(e) { const fs = [...(e.clipboardData ? e.clipboardData.files : [])]; if (fs.length) { e.preventDefault(); addFiles(fs); } }
       function fromLibrary(list) { setIds(p.multiple ? [...new Set([...ids.value, ...list])].slice(0, p.maxFiles) : list.slice(-1)); F.lib = false; }
@@ -86,8 +92,8 @@
         <p class="text-sm"><span class="hidden sm:inline">Drag {{ multiple ? 'files' : 'a file' }} here, paste an image, or </span><span class="sm:hidden">Add {{ multiple ? 'files' : 'a file' }} from </span></p>
         <div class="flex flex-wrap justify-center gap-2">
           <Button size="sm" variant="outline" @click="input.click()"><Icon name="FolderUp" :size="14"/>{{ isPhoneNow() ? 'Files' : 'Browse' }}</Button>
-          <Button v-if="accept==='image' || accept==='any'" size="sm" variant="outline" class="sm:hidden" @click="cam.click()"><Icon name="Camera" :size="14"/>Camera</Button>
-          <Button size="sm" variant="outline" @click="F.lib=true"><Icon name="Library" :size="14"/>Media library</Button></div>
+          <Button v-if="(accept==='image' || accept==='any') && !extensions.length" size="sm" variant="outline" class="sm:hidden" @click="cam.click()"><Icon name="Camera" :size="14"/>Camera</Button>
+          <Button v-if="!local" size="sm" variant="outline" @click="F.lib=true"><Icon name="Library" :size="14"/>Media library</Button></div>
         <p class="text-xs text-muted-foreground">{{ acceptText }} · up to {{ maxSize }} MB<template v-if="multiple"> · {{ maxFiles }} files max</template></p>
         <input ref="input" type="file" class="hidden" :accept="acceptAttr" :multiple="multiple" @change="addFiles($event.target.files); $event.target.value=''">
         <input ref="cam" type="file" class="hidden" accept="image/*" capture="environment" @change="addFiles($event.target.files); $event.target.value=''">
@@ -105,7 +111,7 @@
           <button type="button" class="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" :aria-label="'Preview ' + m.name" @click="F.preview = m"><MediaThumb :m="m" size="sm"/></button>
           <div class="min-w-0 flex-1"><p class="truncate text-sm font-medium">{{ m.name }}</p><p class="text-xs text-muted-foreground">{{ FTYPE[m.type].label }} · {{ fmtSize(m.size) }}<template v-if="m.unattached"> · uploaded</template></p></div>
           <Tooltip content="Preview" side="left"><Button variant="ghost" size="icon-sm" :aria-label="'Preview ' + m.name" @click="F.preview = m"><Icon name="Eye" :size="15"/></Button></Tooltip>
-          <Tooltip content="Download" side="left"><Button variant="ghost" size="icon-sm" :aria-label="'Download ' + m.name" @click="G.toast('Downloading ' + m.name, 'Fetched as a blob with your session token.', 'Download')"><Icon name="Download" :size="15"/></Button></Tooltip>
+          <Tooltip v-if="!local" content="Download" side="left"><Button variant="ghost" size="icon-sm" :aria-label="'Download ' + m.name" @click="G.toast('Downloading ' + m.name, 'Fetched as a blob with your session token.', 'Download')"><Icon name="Download" :size="15"/></Button></Tooltip>
           <Tooltip content="Remove" side="left"><Button variant="ghost" size="icon-sm" :aria-label="'Remove ' + m.name" @click="remove(m.id)"><Icon name="X" :size="15"/></Button></Tooltip>
         </li>
       </ul>
@@ -266,11 +272,11 @@
     template: `<div class="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       <span v-if="label" :id="uid" :class="['text-sm font-medium', required && 'after:ml-0.5 after:text-destructive after:content-[\\'*\\']']">{{ label }}</span>
       <div class="relative" ref="root">
-        <button type="button" :disabled="disabled" @click="open ? close() : openIt()" role="combobox" :aria-expanded="open || sheet" :aria-labelledby="label ? uid : null" :class="['flex min-h-9 w-full items-center gap-1.5 rounded-md border bg-transparent py-1 pl-3 pr-2 text-left text-sm shadow-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50', error ? 'border-destructive' : stale.length ? 'border-warning/60' : 'border-input']">
+        <button type="button" :disabled="disabled" @click="open ? close() : openIt()" role="combobox" :aria-expanded="open || sheet" :aria-invalid="error ? 'true' : null" :aria-labelledby="label ? uid : null" :class="['flex min-h-9 w-full items-center gap-1.5 rounded-md border bg-transparent py-1 pl-3 pr-2 text-left text-sm shadow-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50', stale.length ? 'border-warning/60' : 'border-input']">
           <span v-if="!selected.length" class="flex-1 truncate text-muted-foreground">{{ placeholder }}</span>
           <span v-else-if="!multiple" class="flex min-w-0 flex-1 items-center gap-1.5">
             <span v-if="selected[0].status==='loading'" class="h-3.5 w-28 animate-pulse rounded bg-muted" aria-label="Loading"></span>
-            <template v-else><Icon v-if="selected[0].status==='restricted'" name="Lock" :size="13" class="shrink-0 text-muted-foreground"/><span :class="['truncate', ['archived','restricted','missing'].includes(selected[0].status) && 'text-muted-foreground']">{{ selected[0].label }}</span><span v-if="selected[0].status==='archived'" class="shrink-0 text-xs text-warning">(archived)</span></template></span>
+            <template v-else><Icon v-if="selected[0].status==='restricted'" name="Lock" :size="13" class="shrink-0 text-muted-foreground"/><span :class="['min-w-0 break-words', ['archived','restricted','missing'].includes(selected[0].status) && 'text-muted-foreground']">{{ selected[0].label }}</span><span v-if="selected[0].status==='archived'" class="shrink-0 text-xs text-warning">(archived)</span></template></span>
           <span v-else class="flex min-w-0 flex-1 flex-wrap gap-1">
             <span v-for="s in selected.slice(0, 3)" :key="s.value" :class="['inline-flex max-w-[10rem] items-center gap-1 rounded-md py-0.5 pl-1.5 pr-0.5 text-xs', ['archived','restricted','missing'].includes(s.status) ? 'border border-warning/50 bg-warning/10 text-muted-foreground' : 'bg-secondary']">
               <span v-if="s.status==='loading'" class="h-3 w-14 animate-pulse rounded bg-muted-foreground/20"></span><template v-else><Icon v-if="s.status==='restricted'" name="Lock" :size="10" class="shrink-0"/><Icon v-else-if="s.status==='archived'" name="Archive" :size="10" class="shrink-0 text-warning"/><span class="truncate" :title="s.status==='archived' ? s.label + ' (archived)' : s.label">{{ s.label }}</span></template>
@@ -290,7 +296,7 @@
                 <p v-if="A.pinned.length" class="px-2 pb-0.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Selected</p>
                 <button v-for="(r, i) in options" :key="r.value" type="button" role="option" :aria-selected="vals.includes(r.value)" :disabled="['restricted','missing'].includes(r.status)" @mouseenter="A.hi=i" @click="choose(r)" :class="['opt-in flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left disabled:cursor-default', A.hi===i ? 'bg-accent' : '', i===A.pinned.length && A.pinned.length ? 'mt-1 border-t pt-2' : '']">
                   <span v-if="multiple" :class="['grid h-4 w-4 shrink-0 place-items-center rounded-sm border border-primary', vals.includes(r.value) && 'bg-primary text-primary-foreground']"><Icon v-if="vals.includes(r.value)" name="Check" :size="11" stroke-width="3"/></span>
-                  <span class="min-w-0 flex-1"><span :class="['flex items-center gap-1.5 truncate text-sm', ['archived','restricted','missing'].includes(r.status) && 'text-muted-foreground']"><Icon v-if="r.status==='restricted'" name="Lock" :size="12"/><span class="truncate"><template v-for="(part, pi) in mark(r.label)" :key="pi"><mark v-if="pi===1" class="rounded-sm bg-primary/15 text-foreground">{{ part }}</mark><template v-else>{{ part }}</template></template></span><span v-if="r.status==='archived'" class="shrink-0 text-xs text-warning">(archived)</span></span><span v-if="r.sub" class="block truncate text-xs text-muted-foreground">{{ r.sub }}</span></span>
+                  <span class="min-w-0 flex-1"><span :class="['flex items-center gap-1.5 break-words text-sm', ['archived','restricted','missing'].includes(r.status) && 'text-muted-foreground']"><Icon v-if="r.status==='restricted'" name="Lock" :size="12"/><span class="truncate"><template v-for="(part, pi) in mark(r.label)" :key="pi"><mark v-if="pi===1" class="rounded-sm bg-primary/15 text-foreground">{{ part }}</mark><template v-else>{{ part }}</template></template></span><span v-if="r.status==='archived'" class="shrink-0 text-xs text-warning">(archived)</span></span><span v-if="r.sub" class="block break-words text-xs text-muted-foreground">{{ r.sub }}</span></span>
                   <Icon v-if="!multiple && vals.includes(r.value)" name="Check" :size="14"/></button>
                 <div v-if="A.loading && !options.length" class="grid gap-1 p-1"><div v-for="n in 5" :key="n" class="h-9 animate-pulse rounded-sm bg-muted/70"></div></div>
                 <p v-else-if="!A.loading && !options.length" class="flex flex-col items-center gap-1 px-3 py-6 text-center text-sm text-muted-foreground"><Icon name="SearchX" :size="22" class="text-muted-foreground/60"/>No {{ src.noun }} match "{{ A.q.trim() }}".</p>
@@ -521,7 +527,7 @@
     template: `<span v-if="id == null || id === ''" class="text-muted-foreground">–</span>
       <span v-else-if="gone" class="inline-flex items-center gap-1 text-muted-foreground" title="That record no longer exists"><Icon name="CircleSlash" :size="13"/>No longer exists</span>
       <span v-else-if="!def || !allowed" class="inline-flex items-center gap-1" :title="why"><span :class="isDeleted ? 'text-muted-foreground line-through' : ''">{{ text }}</span><Icon v-if="def" name="Lock" :size="12" class="text-muted-foreground"/></span>
-      <span v-else><a :href="href" @click="click" class="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline" :aria-label="(def.page ? 'Open ' : 'Preview ') + text"><Icon :name="def.page ? 'PanelTop' : 'PanelRightOpen'" :size="13"/><span :class="isDeleted ? 'line-through' : ''">{{ text }}</span></a><Badge v-if="isDeleted" variant="secondary" class="ml-1.5">Deleted</Badge>
+      <span v-else><a :href="href" @click="click" class="-my-1.5 py-1.5 text-primary underline-offset-4 hover:underline [&>svg]:mr-1 [&>svg]:inline [&>svg]:align-[-2px]" :aria-label="(def.page ? 'Open ' : 'Preview ') + text"><Icon :name="def.page ? 'PanelTop' : 'PanelRightOpen'" :size="13"/><span :class="isDeleted ? 'line-through' : ''">{{ text }}</span></a><Badge v-if="isDeleted" variant="secondary" class="ml-1.5">Deleted</Badge>
         <Sheet :open="open" @update:open="v => open = v"><div class="flex h-full min-h-0 flex-col">
           <div class="flex items-center gap-2 border-b p-4 pr-12"><span class="text-xs font-medium text-muted-foreground">{{ def.label }}</span><span class="flex-1"></span><Button size="sm" variant="outline" @click="full"><Icon name="Maximize2" :size="14"/>View full page</Button></div>
           <p v-if="isDeleted" class="mx-4 mt-3 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">This record was deleted. It is shown read-only.</p>

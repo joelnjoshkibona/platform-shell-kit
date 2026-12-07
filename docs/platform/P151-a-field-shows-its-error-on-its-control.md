@@ -30,5 +30,5 @@ did not. There is no kit field (label, control, help, error), so every form writ
 
 ## What changes in the kit
 
-FRONTEND_RULES (through a D number), the controls' specs, a Field spec and API, the prototype's form controls; in
+FRONTEND_RULES, the controls' specs, a Field spec and API, the prototype's form controls; in
 Bootbox, the controls' styles, `Field`, and its forms moved onto it.

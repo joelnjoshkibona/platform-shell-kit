@@ -1,7 +1,7 @@
 # P148 — List rows keep long values and links
 
 **Amends** P40 (priority columns) and P85 (related records are links). **Owner**, 2026-12-07, from a product built on
-the kit whose names are long and differ only at the end ("NPK 17:17:17 50 kg …", "Mbeya Agrovet Shop Branch 2 …"), and
+the kit whose names are long and differ only at the end ("Fertilizer NPK 17:17:17, 50 kg bag …", "Arusha Branch, Njiro Road Depot 2 …"), and
 after a before/after review of the changes on Bootbox's own lists at 390 and 1280 px.
 
 ## Why
@@ -47,5 +47,5 @@ under its header, so one text cannot read well in both places.
 ## What changes in the kit
 
 `ListColumn` gains `wrap`, `foldText` and `foldSlot`; `ListRows` and `fold.ts` apply points 1 to 5; the prototype's list
-rows (`parts_listcard.js`), the List rows spec and its API follow, with a long-names dataset in the P40 page. Bootbox
+rows (`parts_listcard.js`), the List rows spec and its API follow, with a long name in the Design system page's List rows demo. Bootbox
 builds it in `ListRows`, sets `foldSlot` on its related-record columns, and adds the convention test.

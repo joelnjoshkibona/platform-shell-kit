@@ -50,6 +50,56 @@
    "Omit type inside a form (it submits)"
   ]
  },
+ "Field": {
+  "file": "src/components/ui/field/Field.vue",
+  "props": [
+   [
+    "label",
+    "string",
+    "",
+    ""
+   ],
+   [
+    "required",
+    "boolean",
+    "false",
+    "A CSS star on the label"
+   ],
+   [
+    "help",
+    "string",
+    "",
+    "Under the control"
+   ],
+   [
+    "error",
+    "string",
+    "",
+    "Under the help; marks the control aria-invalid and describes it with the message"
+   ],
+   [
+    "id",
+    "string",
+    "a new id",
+    "Ties the message to the control (aria-describedby)"
+   ]
+  ],
+  "emits": [],
+  "slots": [
+   [
+    "default",
+    "The control: Input, Select, Textarea, DatePicker, TimeField, ApiSelect, …"
+   ]
+  ],
+  "do": [
+   "Use it for every form field: label above, the control, help, the error (P151)",
+   "Let a refused submit focus the first field with an error; the field reads its own message"
+  ],
+  "dont": [
+   "role=\"alert\" on the message: a submit that marks every field would read them all at once",
+   "Write the label, help and error stack by hand"
+  ]
+ },
  "Input": {
   "file": "src/components/ui/input",
   "props": [
@@ -81,7 +131,7 @@
   ],
   "slots": [],
   "do": [
-   "Raw Input + Label + error <p> for plain text fields",
+   "Inside a Field (label, help, error) (P151)",
    "Required = CSS asterisk on the Label"
   ],
   "dont": [
@@ -448,7 +498,7 @@
     "columns",
     "ListColumn[]",
     "",
-    "key, label, short?, identity?, hero?, status?, priority, fold: 'badge' | 'meta' | 'more', metaLabel? (P40 amended 1.58.0 and 1.59.0: 'more' goes straight to \"+N more\", labelled; metaLabel puts the label before a number or date on the meta line), min (px), sort? (a list.sorts value), text(row), variant?(row), mono?, right?, muted?, sub?, indent?(row) for trees"
+    "key, label, short?, identity?, hero?, status?, priority, fold: 'badge' | 'meta' | 'more', metaLabel? (P40 amended 1.58.0 and 1.59.0: 'more' goes straight to \"+N more\", labelled; metaLabel puts the label before a number or date on the meta line), min (px), sort? (a list.sorts value), text(row), variant?(row), mono?, right?, muted?, sub?, indent?(row) for trees; wrap? (P148: shown whole: title, own cell, folded on the meta line), foldText?(row) (P148: its text where it folds, no header beside it), foldSlot? (P148: its #cell-<key> slot is drawn where it folds, with folded: true)"
    ],
    [
     "rows",
@@ -513,7 +563,7 @@
    ],
    [
     "cell-<key>",
-    "Grid cell for one column; a status column's slot is reused where it folds"
+    "Grid cell for one column; a status column's slot is reused where it folds; with foldSlot also where the column folds (title line, meta line, +N more strip), with folded: true"
    ],
    [
     "actions",
@@ -526,14 +576,18 @@
    "On a tight card, let the status and hero stack under the title when the widest title would not fit beside them (P112); one decision per list",
    "Header shows unfolded columns only; header click sorts",
    "Top-align the identity cell when the title can wrap; keep the icon level with the first line",
-   "Status columns: give them a #cell-<key> slot if they use a custom pill; it renders in the column and in the folded position"
+   "Status columns: give them a #cell-<key> slot if they use a custom pill; it renders in the column and in the folded position",
+   "Show the first folded meta value whole, and wrap values in the +N more strip (P148)",
+   "Set wrap on a column whose names decide an action, and foldText where a folded value needs its label (P148)",
+   "Set foldSlot on a column whose cell is a related record's link (P85), so it stays a link where it folds; a convention test checks it (P148)"
   ],
   "dont": [
    "A table/cards switch, a view toggle or per-user view memory",
    "Sideways scroll inside a ListCard (report tables with no identity are not ListCards)",
    "A column that hides without folding (every value stays reachable: meta line, strip or details)",
    "Expand state in the URL",
-   "Let a record number or code break mid-word beside a right-hand status or hero column (P112)"
+   "Let a record number or code break mid-word beside a right-hand status or hero column (P112)",
+   "Set foldSlot on a cell slot that holds block content or reads only under its header (P148)"
   ]
  },
  "Charts": {
@@ -701,13 +755,25 @@
     "modelValue",
     "string | string[]",
     "",
-    "media_id or ids"
+    "media_id or ids; with local, the File or Files"
    ],
    [
     "multiple",
     "boolean",
     "false",
     ""
+   ],
+   [
+    "local",
+    "boolean",
+    "false",
+    "P150: the file stays in the page, v-model is the File, no Media library (an import, a file the form sends itself)"
+   ],
+   [
+    "extensions",
+    "string[]",
+    "[]",
+    "P150: only these endings (['csv']): listed in the limits line, others refused when dropped or pasted, no camera"
    ],
    [
     "accept",
@@ -757,11 +823,12 @@
   "do": [
    "Uploads go to Media first (POST /media/create)",
    "Show limits before choosing",
-   "Per-file reason on failure"
+   "Per-file reason on failure",
+   "One component for every file a form takes: local when the form reads the file or sends it itself (P150)"
   ],
   "dont": [
    "<input type=file> outside this component",
-   "Send File objects with the record form"
+   "Send File objects with the record form, except from a local picker (P150)"
   ]
  },
  "API select": {
@@ -837,7 +904,7 @@
     "error",
     "string",
     "",
-    ""
+    "Marks the control aria-invalid (P151) and shows the message under it"
    ],
    [
     "disabled",
@@ -870,7 +937,8 @@
    "Search from 2 letters, 300ms debounce; cancel the previous request",
    "Labels: record sends { id, label, sub } → batched ids[] lookup per module per tick → shared label store",
    "Pin current choices under 'Selected' on page 1 and exclude them from later pages",
-   "Keep archived, restricted or deleted values, flagged, with a warning under the field"
+   "Keep archived, restricted or deleted values, flagged, with a warning under the field",
+   "Let a single pick wrap its chosen value and its options' labels and sub lines, never cut them short (P149)"
   ],
   "dont": [
    "Load a whole table into a static Select",
@@ -2028,7 +2096,8 @@
    "Use it for every value that points at another record: list cells, overview fields, child rows, activity lines (P85)",
    "Let a plain click open the record's details page in the record dialog (P111); declare page in defineModule so it can",
    "Let a modifier or middle click open the full page in a new tab",
-   "Show the reason when the person cannot open it"
+   "Show the reason when the person cannot open it",
+   "Let it flow as text: an inline link with its icon inline, keeping a 32px tap area (P149)"
   ],
   "dont": [
    "Show a related record as plain text or a raw id",

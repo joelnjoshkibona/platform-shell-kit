@@ -426,7 +426,7 @@ app.config.globalProperties.ACCENTS = ACCENTS;
 app.config.globalProperties.RESP = ResponsesMod.RESP;
 app.config.globalProperties.PRODUCT = PRODUCT;
 Object.entries(Object.assign(
-  { Icon, Button, Input, Textarea, Label, Switch, Checkbox, RadioGroupItem, Badge, Card, Separator, Select, DropdownMenu, Tooltip, Dialog, Sheet, Tabs, Num, Collapse, TabPanel, Meter, ScreensPill, PhoneFrame, Curtain,
+  { Icon, Button, Input, Textarea, Field, Label, Switch, Checkbox, RadioGroupItem, Badge, Card, Separator, Select, DropdownMenu, Tooltip, Dialog, Sheet, Tabs, Num, Collapse, TabPanel, Meter, ScreensPill, PhoneFrame, Curtain,
     BuilderView: BuilderMod.BuilderView, RespondentView: RespondentMod.RespondentView, ResponsesView: ResponsesMod.ResponsesView, AuthView: ShellMod.AuthView, ShellView: ShellMod.ShellView },
   BuilderMod.comps, RespondentMod.comps, ResponsesMod.comps, ShellMod.comps)).forEach(([n, c]) => app.component(n, c));
 app.mount('#app');
