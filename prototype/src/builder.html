@@ -29,6 +29,9 @@ tailwind.config = {
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.453.0/dist/umd/lucide.min.js"></script>
 <style>
+/* P151: a control marked aria-invalid draws the destructive border and focus ring, whichever control it is */
+[aria-invalid="true"]{border-color:hsl(var(--destructive))!important}
+[aria-invalid="true"]:focus-visible{--tw-ring-color:hsl(var(--destructive));box-shadow:0 0 0 1px hsl(var(--destructive))}
 /* Layout: Google-Forms-style centred canvas (720px) on a tinted ground, floating tool rail on md+, bottom action bar on phones. shadcn zinc tokens, one brand accent (teal); each form carries its own accent (--form-accent). */
 :root{
   --background:0 0% 100%; --foreground:240 10% 3.9%; --canvas:220 14% 96%;

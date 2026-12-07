@@ -212,6 +212,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 **Fields**
 
 - Label above, help text under, error under that in `text-xs text-destructive`. No error summary box at the top.
+- A field with an error draws its control with the destructive border and `aria-invalid`, described by the message (`aria-describedby`); never `role="alert"` (P151). Use the kit's `Field`.
 - Required: a CSS asterisk on the label (`after:content-['*']`), never a literal `*` in the text.
 - A quarter grid (P133, amended): label on top, each field spans 1–4 quarters (default 2; long text, files and lines 4; the spec's `span` overrides); halves on a tablet, one column on a phone; headed groups by section on long forms. Required fields first in their section; every field has a visible label, dates too.
 - A field the system fills (`fill`: the signed-in user, a workflow action, the server) is never in a form; it shows on the Overview.

@@ -7,7 +7,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 ## Index
 
 - **Actions**: Button
-- **Forms**: Input, Select, Checkbox · Switch · Radio, Pin input (OTP), Document lines, Locked field, File picker · Media library, API select, Rich text, Date picker, Accent picker
+- **Forms**: Field, Input, Select, Checkbox · Switch · Radio, Pin input (OTP), Document lines, Locked field, File picker · Media library, API select, Rich text, Date picker, Accent picker
 - **Display**: Badge · Status pill, Meter, Motion pieces, Card · KPI tile, App icon and splash, Product loader
 - **Navigation**: Tabs, Sidebar item, Record link, Core module page, Top-bar search, Organisation switcher
 - **Overlays**: DropdownMenu, Dialog · Sheet, AppDialog · Record dialog
@@ -51,6 +51,33 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 ## Forms
 
+### Field
+
+`src/components/ui/field/Field.vue`
+
+| Spec | Value |
+| --- | --- |
+| Stack | label above, the control, help under it, the error under that; gap-1.5 |
+| Required | a CSS star on the label |
+| Error | text-xs destructive; the control is marked aria-invalid and described by the message (aria-describedby); no role=alert: a refused submit focuses the first field with an error, which reads its own |
+| Variants | plain · required · with help · with an error |
+| Used in | Every form field (P151) |
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `label` | `string` | – |  |
+| `required` | `boolean` | `false` | A CSS star on the label |
+| `help` | `string` | – | Under the control |
+| `error` | `string` | – | Under the help; marks the control aria-invalid and describes it with the message |
+| `id` | `string` | `a new id` | Ties the message to the control (aria-describedby) |
+
+**Slots:** `#default` The control: Input, Select, Textarea, DatePicker, TimeField, ApiSelect, …
+
+- Do: Use it for every form field: label above, the control, help, the error (P151)
+- Do: Let a refused submit focus the first field with an error; the field reads its own message
+- Don't: role="alert" on the message: a submit that marks every field would read them all at once
+- Don't: Write the label, help and error stack by hand
+
 ### Input
 
 `src/components/ui/input`
@@ -60,7 +87,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Height | 36px (auth screens 40px) |
 | Padding | 12px x, 4px y; 32px left with a leading icon |
 | Font | 14px |
-| Border | 1px input token, focus ring 1px ring token |
+| Border | 1px input token, focus ring 1px ring token; aria-invalid: destructive border and ring (P151) |
 | Radius | rounded-md |
 | Variants | with leading icon, with trailing button, line-input (builder titles) |
 | Used in | Settings, search, sign-in, builder. |
@@ -73,7 +100,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 **Emits:** `update:modelValue` (string)
 
-- Do: Raw Input + Label + error <p> for plain text fields
+- Do: Inside a Field (label, help, error) (P151)
 - Do: Required = CSS asterisk on the Label
 - Don't: type=date|time|file (use DatePicker, TimeField, FilePicker)
 
@@ -237,17 +264,21 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Spec | Value |
 | --- | --- |
 | Sources | Upload (drop, browse, paste, camera on phones) or Media library |
+| Local (P150) | local: the file stays in the page (v-model is the File), no Media library: an import, a file the form sends itself |
+| Endings (P150) | extensions: only those endings (.csv), listed in the limits line, others refused when dropped or pasted, no camera |
 | Limits | types, max size and max files shown before choosing |
 | Row | thumb 40px, name, type · size, progress bar 6px, Cancel / Retry + reason |
 | Value | media ids; uploads land in Media at once |
 | Library | searchable grid, type chips, single or multi select |
-| Variants | single · multiple · image only · PDF only |
-| Used in | Location photo, workspace logo, Media page |
+| Variants | single · multiple · image only · PDF only · local · file endings |
+| Used in | Location photo, workspace logo, Media page, imports |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `modelValue` | `string \| string[]` | – | media_id or ids |
+| `modelValue` | `string \| string[]` | – | media_id or ids; with local, the File or Files |
 | `multiple` | `boolean` | `false` |  |
+| `local` | `boolean` | `false` | P150: the file stays in the page, v-model is the File, no Media library (an import, a file the form sends itself) |
+| `extensions` | `string[]` | `[]` | P150: only these endings (['csv']): listed in the limits line, others refused when dropped or pasted, no camera |
 | `accept` | `'any' \| 'image' \| 'pdf'` | `'any'` |  |
 | `maxSize` | `number (MB)` | `10` |  |
 | `maxFiles` | `number` | `5` | multiple only |
@@ -260,8 +291,9 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Uploads go to Media first (POST /media/create)
 - Do: Show limits before choosing
 - Do: Per-file reason on failure
+- Do: One component for every file a form takes: local when the form reads the file or sends it itself (P150)
 - Don't: <input type=file> outside this component
-- Don't: Send File objects with the record form
+- Don't: Send File objects with the record form, except from a local picker (P150)
 
 ### API select
 
@@ -277,6 +309,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Stale | archived = greyed + (archived); restricted = lock + "Restricted record"; deleted = "Deleted record"; warning under the field; never cleared silently |
 | Cache | same module + filters + search reopens instantly, refreshes in the background (60s) |
 | Phone | bottom sheet with Done |
+| Long names (P149) | a single pick wraps its chosen value and its options' labels and sub lines; the button grows; a multiple pick's chips are unchanged |
 | Variants | single · multiple · cursor · with labels from the record · stale values |
 | Used in | Location parent and ward, invite locations, delegations, new request |
 
@@ -293,7 +326,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `placeholder` | `string` | `'Select'` |  |
 | `required` | `boolean` | `false` |  |
 | `help` | `string` | – |  |
-| `error` | `string` | – |  |
+| `error` | `string` | – | Marks the control aria-invalid (P151) and shows the message under it |
 | `disabled` | `boolean` | `false` |  |
 
 **Emits:** `update:modelValue` (id | id[]), `create` (query string)
@@ -306,6 +339,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Labels: record sends { id, label, sub } → batched ids[] lookup per module per tick → shared label store
 - Do: Pin current choices under 'Selected' on page 1 and exclude them from later pages
 - Do: Keep archived, restricted or deleted values, flagged, with a warning under the field
+- Do: Let a single pick wrap its chosen value and its options' labels and sub lines, never cut them short (P149)
 - Don't: Load a whole table into a static Select
 - Don't: Clear a value silently because it is no longer listed
 - Don't: One lookup request per picker
@@ -612,6 +646,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Spec | Value |
 | --- | --- |
 | Look | primary text, PanelTop 13px ("Open …"; PanelRightOpen "Preview …" for the sheet), underline on hover |
+| Flow (P149) | an inline link, its icon inline: a long name wraps word by word inside a sentence; a 32px tap area from padding with a matching negative margin |
 | Click | plain: the record's details page in a record dialog, on Overview or the link's tab (P111); a module with no page: its preview in the side sheet with View full page · modifier or middle: new tab |
 | Address | a real href #/{path}/{id}; View full page keeps ?tab= and stamps ?back= |
 | No permission | plain text + lock, the reason in the tooltip |
@@ -631,6 +666,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Let a plain click open the record's details page in the record dialog (P111); declare page in defineModule so it can
 - Do: Let a modifier or middle click open the full page in a new tab
 - Do: Show the reason when the person cannot open it
+- Do: Let it flow as text: an inline link with its icon inline, keeping a 32px tap area (P149)
 - Don't: Show a related record as plain text or a raw id
 - Don't: Keep a hand-made map of routes for links; register the module with defineModule
 - Don't: Open a summary that is not the module's own page (or, for a module with no page, its own preview)
@@ -950,12 +986,13 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Numbers | hero right-aligned, 600, tabular; one-word sub-label when not tight |
 | Folding | by the card's own width (ResizeObserver), highest priority number first: status → badge over the hero; identity badges → title line; meta → meta line (two lines) then +N more |
 | Tight | identity minmax(0,1fr), hero max-content, row actions under the meta line, title wraps, identity cell top-aligned, toolbar icon-only |
-| Variants | full table, partly folded, folded row, expanded (+N more strip), empty state |
+| Long values (P148) | the first folded meta value joins an empty meta line whole; the +N more strip wraps; a wrap column is shown whole everywhere; foldText is its text where it folds; a foldSlot column draws its cell slot where it folds |
+| Variants | full table, partly folded, folded row, expanded (+N more strip), long name (wrap), empty state |
 | Used in | Every list that shows rows: Users, Roles, Locations, Approvals, product modules. Not Logs or Queue (report tables). |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `columns` | `ListColumn[]` | – | key, label, short?, identity?, hero?, status?, priority, fold: 'badge' | 'meta' | 'more', metaLabel? (P40 amended 1.58.0 and 1.59.0: 'more' goes straight to "+N more", labelled; metaLabel puts the label before a number or date on the meta line), min (px), sort? (a list.sorts value), text(row), variant?(row), mono?, right?, muted?, sub?, indent?(row) for trees |
+| `columns` | `ListColumn[]` | – | key, label, short?, identity?, hero?, status?, priority, fold: 'badge' | 'meta' | 'more', metaLabel? (P40 amended 1.58.0 and 1.59.0: 'more' goes straight to "+N more", labelled; metaLabel puts the label before a number or date on the meta line), min (px), sort? (a list.sorts value), text(row), variant?(row), mono?, right?, muted?, sub?, indent?(row) for trees; wrap? (P148: shown whole: title, own cell, folded on the meta line), foldText?(row) (P148: its text where it folds, no header beside it), foldSlot? (P148: its #cell-<key> slot is drawn where it folds, with folded: true) |
 | `rows` | `array` | – | From useList() |
 | `list` | `useList() object` | – | Header sort; folded columns stay sortable through the Sort control |
 | `rowKey` | `(row) => string` | `r => r.id` |  |
@@ -967,7 +1004,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 **Emits:** `open` (row)
 
-**Slots:** `#icon` 40px tile or avatar per row (#icon="{ row }"), `#cell-<key>` Grid cell for one column; a status column's slot is reused where it folds, `#actions` Row actions above the link; behind one ⋮ when tight
+**Slots:** `#icon` 40px tile or avatar per row (#icon="{ row }"), `#cell-<key>` Grid cell for one column; a status column's slot is reused where it folds; with foldSlot also where the column folds (title line, meta line, +N more strip), with folded: true, `#actions` Row actions above the link; behind one ⋮ when tight
 
 - Do: One identity column (never folds, 40% floor) and at most one hero (never folds, right-aligned, tabular)
 - Do: Fold by the card's own width, highest priority number first; status folds right above the hero; identity badges fold to the title line; meta columns fill two lines then a +N more chip
@@ -975,11 +1012,15 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Header shows unfolded columns only; header click sorts
 - Do: Top-align the identity cell when the title can wrap; keep the icon level with the first line
 - Do: Status columns: give them a #cell-<key> slot if they use a custom pill; it renders in the column and in the folded position
+- Do: Show the first folded meta value whole, and wrap values in the +N more strip (P148)
+- Do: Set wrap on a column whose names decide an action, and foldText where a folded value needs its label (P148)
+- Do: Set foldSlot on a column whose cell is a related record's link (P85), so it stays a link where it folds; a convention test checks it (P148)
 - Don't: A table/cards switch, a view toggle or per-user view memory
 - Don't: Sideways scroll inside a ListCard (report tables with no identity are not ListCards)
 - Don't: A column that hides without folding (every value stays reachable: meta line, strip or details)
 - Don't: Expand state in the URL
 - Don't: Let a record number or code break mid-word beside a right-hand status or hero column (P112)
+- Don't: Set foldSlot on a cell slot that holds block content or reads only under its header (P148)
 
 ### Charts
 

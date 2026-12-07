@@ -35,6 +35,24 @@ const Textarea = {
   props: { modelValue: String, rows: { default: 3 } }, emits: ['update:modelValue'],
   template: `<textarea :rows="rows" :value="modelValue" @input="$emit('update:modelValue', $event.target.value)" class="flex min-h-[60px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"></textarea>`
 };
+/* P151: a field (label, control, help, error). With an error it marks its first control aria-invalid and describes it with
+   the message; both go when the error does. No role=alert: a refused submit focuses the first field with an error. */
+const Field = {
+  props: { label: String, required: Boolean, help: String, error: String, id: { default: () => 'fld-' + Math.random().toString(36).slice(2, 8) } },
+  setup(p) {
+    const root = Vue.ref(null); let marked = null;
+    const mark = () => {
+      const el = root.value && root.value.querySelector('input, textarea, select, [role=combobox]');
+      if (marked && marked !== el) { marked.removeAttribute('aria-invalid'); marked.removeAttribute('aria-describedby'); marked = null; }
+      if (!el) return;
+      if (p.error) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', p.id + '-err'); marked = el; }
+      else if (marked === el) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); marked = null; }
+    };
+    Vue.onMounted(mark); Vue.watch(() => p.error, () => Vue.nextTick(mark));
+    return { root };
+  },
+  template: `<div ref="root" class="grid gap-1.5"><label v-if="label" :class="['text-sm font-medium', required && 'after:ml-0.5 after:text-destructive after:content-[\\'*\\']']">{{ label }}</label><slot/><p v-if="help" class="text-xs text-muted-foreground">{{ help }}</p><p v-if="error" :id="id + '-err'" class="text-xs text-destructive">{{ error }}</p></div>`
+};
 const Label = { template: `<label class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"><slot/></label>` };
 const Switch = {
   props: { modelValue: Boolean, disabled: Boolean, id: String }, emits: ['update:modelValue'],

@@ -1456,6 +1456,20 @@
     "file": "design--motion__phone-dark.png"
   },
   {
+    "name": "design--doclines",
+    "route": "design",
+    "title": "Design system › Components › Document lines (P115, prices incl. VAT)",
+    "combo": "desktop-light",
+    "file": "design--doclines__desktop-light.png"
+  },
+  {
+    "name": "design--doclines",
+    "route": "design",
+    "title": "Design system › Components › Document lines (P115, prices incl. VAT)",
+    "combo": "phone-dark",
+    "file": "design--doclines__phone-dark.png"
+  },
+  {
     "name": "design--phone",
     "route": "design",
     "title": "Design system › Components › Phone (P51–P70)",

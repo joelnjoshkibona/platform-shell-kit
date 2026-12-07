@@ -178,11 +178,15 @@
         return { stack, gridCols, actCol, actTop, actBelow, liveCols, folded, tight, hero, statusF, badgeF: folded.filter(c => c.fold === 'badge' && !c.status), metaF: folded.filter(c => c.fold !== 'badge' && !c.status), tpl: tplS.join(' '), cap: Math.max(80, (identW - 52) * 2 - 76) };
       });
       // greedy meta fill: folded meta columns join the meta line in priority order while two lines hold them
+      // P148: where a column folds it shows foldText (no header beside it), else its text; the first folded part joins an
+      // empty line whole, and a `wrap` column always joins whole; each part keeps its column, so a foldSlot column draws its slot
+      const ft = (c, r) => (c.foldText ? c.foldText(r) : c.text(r));
       function meta(r) {
         const base = p.baseMeta(r) || ''; const shown = []; const rest = []; let line = base;
-        for (const c of P.value.metaF) { const t = c.text(r); if (t === '' || t == null) continue; const nx = line ? line + ' · ' + t : t; if (!rest.length && lrMeasure(nx) <= P.value.cap) { shown.push(t); line = nx; } else rest.push(c); }
+        for (const c of P.value.metaF) { const t = ft(c, r); if (t === '' || t == null) continue; const nx = line ? line + ' · ' + t : t; if (!rest.length && (!line || c.wrap || lrMeasure(nx) <= P.value.cap)) { shown.push({ t, c }); line = nx; } else rest.push(c); }
         const k = p.rowKey(r); const isOpen = rest.length > 0 && !!open[k];
-        return { parts: isOpen ? [base].filter(Boolean) : [base, ...shown].filter(Boolean), rest, isOpen, k };
+        const parts = (base ? [{ t: base, c: null }] : []).concat(isOpen ? [] : shown);
+        return { parts, rest, isOpen, k };
       }
       function toggle(k) { open[k] = !open[k]; }
       const bOn = computed(() => !!(p.list && p.list.batch && p.list.batch.on));
@@ -193,7 +197,7 @@
       function onRow(e, r) { if (pressed) { pressed = false; return; } if (bOn.value) { if (e.target.closest('a,[data-stop]')) return; p.list.batch.tick(r); return; } if (!p.clickable) return; if (e.target.closest('button,a,input,select,textarea,label,[role=combobox],[data-stop]')) return; emit('open', r); }
       function sortBy(c) { const L = p.list; if (!L || !c.sort) return; if (L.S.sort === c.sort) L.S.dir = L.S.dir === 'asc' ? 'desc' : 'asc'; else { L.S.sort = c.sort; L.S.dir = 'asc'; } L.refresh(); }
       const LM = useListMotion(() => p.rows || [], p.rowKey, () => (p.list && p.list.sig ? p.list.sig.value : ''));
-      return { root, P, meta, toggle, onRow, sortBy, slots, bOn, pressStart, pressEnd, onCtx, LM };
+      return { root, P, meta, ft, toggle, onRow, sortBy, slots, bOn, pressStart, pressEnd, onCtx, LM };
     },
     template: `<div ref="root" class="min-w-0" :class="P.tight && 'lr-tight'">
       <div class="grid h-9 items-center gap-x-4 border-b px-4 text-xs font-medium text-muted-foreground" :style="{ gridTemplateColumns: P.tpl }">
@@ -216,13 +220,13 @@
               <div v-if="slots.icon" class="mt-px shrink-0"><slot name="icon" :row="r"/></div>
               <div class="min-w-0 flex-1">
                 <div class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-                  <span :class="['min-w-0 font-medium', P.tight ? 'break-words' : 'truncate', c.mono && 'font-mono text-[13px]']"><slot :name="'cell-' + c.key" :row="r">{{ c.text(r) }}</slot></span>
-                  <template v-for="b in P.badgeF" :key="b.key"><Badge v-if="b.text(r)" :variant="b.variant ? b.variant(r) : 'outline'" :class="b.mono && 'font-mono font-medium'">{{ b.text(r) }}</Badge></template>
+                  <span :class="['min-w-0 font-medium', P.tight || c.wrap ? 'break-words' : 'truncate', c.mono && 'font-mono text-[13px]']"><slot :name="'cell-' + c.key" :row="r">{{ c.text(r) }}</slot></span>
+                  <template v-for="b in P.badgeF" :key="b.key"><template v-if="ft(b, r)"><slot v-if="b.foldSlot" :name="'cell-' + b.key" :row="r" :folded="true"/><Badge v-else :variant="b.variant ? b.variant(r) : 'outline'" :class="b.mono && 'font-mono font-medium'">{{ ft(b, r) }}</Badge></template></template>
                 </div>
                 <div v-if="P.stack && ((P.statusF && P.statusF.text(r)) || P.hero)" class="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" data-testid="lr-stack">
                   <slot v-if="P.statusF && P.statusF.text(r)" :name="'cell-' + P.statusF.key" :row="r"><Badge :variant="P.statusF.variant ? P.statusF.variant(r) : 'secondary'">{{ P.statusF.text(r) }}</Badge></slot>
                   <span v-if="P.hero" class="tnum text-sm font-semibold"><slot :name="'cell-' + P.hero.key" :row="r">{{ P.hero.text(r) }}</slot></span></div>
-                <p v-if="m.parts.length || m.rest.length" class="lr-meta mt-0.5 text-xs leading-[1.5] text-muted-foreground [overflow-wrap:anywhere]"><span v-for="(t, i) in m.parts" :key="i"><span v-if="i" class="text-muted-foreground/60"> · </span>{{ t }}</span>
+                <p v-if="m.parts.length || m.rest.length" class="lr-meta mt-0.5 text-xs leading-[1.5] text-muted-foreground [overflow-wrap:anywhere]"><span v-for="(x, i) in m.parts" :key="i"><span v-if="i" class="text-muted-foreground/60"> · </span><slot v-if="x.c && x.c.foldSlot" :name="'cell-' + x.c.key" :row="r" :folded="true"/><template v-else>{{ x.t }}</template></span>
                   <button v-if="m.rest.length" type="button" class="relative z-10 ml-1.5 inline-flex min-h-[22px] items-center rounded-full border bg-card px-2 text-[11px] font-medium text-foreground hover:bg-accent" :aria-expanded="m.isOpen" @click.stop="toggle(m.k)">{{ m.isOpen ? 'Show less' : '+' + m.rest.length + ' more' }}</button></p>
                 <div v-if="P.actBelow && !bOn" class="relative z-10 mt-2 flex flex-wrap items-center gap-1" data-stop><slot name="actions" :row="r"/></div>
               </div>
@@ -233,7 +237,7 @@
               <p v-if="c.sub && !P.tight && !P.statusF" class="truncate text-[11px] text-muted-foreground">{{ c.sub }}</p>
             </div>
             <div v-else-if="c.status || c.fold === 'badge'" class="min-w-0"><slot :name="'cell-' + c.key" :row="r"><Badge v-if="c.text(r)" :variant="c.variant ? c.variant(r) : (c.status ? 'secondary' : 'outline')" :class="c.mono && 'font-mono font-medium'">{{ c.text(r) }}</Badge></slot></div>
-            <div v-else :class="['min-w-0 truncate text-sm', c.right && 'tnum text-right', c.mono && 'font-mono text-xs', c.muted && 'text-muted-foreground']"><slot :name="'cell-' + c.key" :row="r">{{ c.text(r) }}</slot></div>
+            <div v-else :class="['min-w-0 text-sm', c.wrap ? 'break-words' : 'truncate', c.right && 'tnum text-right', c.mono && 'font-mono text-xs', c.muted && 'text-muted-foreground']"><slot :name="'cell-' + c.key" :row="r">{{ c.text(r) }}</slot></div>
           </template>
           <div v-if="P.statusF && !P.hero && !P.stack" class="text-right"><slot :name="'cell-' + P.statusF.key" :row="r"><Badge v-if="P.statusF.text(r)" :variant="P.statusF.variant ? P.statusF.variant(r) : 'secondary'">{{ P.statusF.text(r) }}</Badge></slot></div>
           <div v-if="P.actCol" class="relative z-10 flex items-center justify-end gap-1" data-stop><slot v-if="!bOn" name="actions" :row="r"/></div>
@@ -241,7 +245,7 @@
           <Icon v-else-if="clickable" name="ChevronRight" :size="16" :class="['justify-self-end text-muted-foreground/70', P.tight && 'mt-3']"/><span v-else></span>
         </div>
         <Collapse><div v-if="meta(r).isOpen" class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-6 border-b bg-accent/60 px-4 pb-3 pt-1 text-xs" :class="!P.tight && slots.icon && 'pl-[68px]'">
-          <div v-for="c in meta(r).rest" :key="c.key" class="flex min-w-0 justify-between gap-3 border-b border-dashed py-1"><span class="text-muted-foreground">{{ c.label }}</span><span class="tnum min-w-0 truncate text-right">{{ c.text(r) }}</span></div>
+          <div v-for="c in meta(r).rest" :key="c.key" class="flex min-w-0 justify-between gap-3 border-b border-dashed py-1"><span class="text-muted-foreground">{{ c.label }}</span><span class="tnum min-w-0 break-words text-right"><slot v-if="c.foldSlot" :name="'cell-' + c.key" :row="r" :folded="true"/><template v-else>{{ c.text(r) }}</template></span></div>
         </div></Collapse>
       </div>
       </TransitionGroup>
