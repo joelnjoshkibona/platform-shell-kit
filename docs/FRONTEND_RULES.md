@@ -73,6 +73,10 @@ Every screen is built against these rules. Where code and the prototype disagree
 - Footer order: Cancel on the left (`outline`), primary on the right. Destructive actions use the `destructive` variant.
 - On phones dialogs rise from the bottom; sheets fill the width.
 
+**Forgot password**
+
+- A reset is by code: "Forgot password?" sends a 6-digit code to the email or, for a phone number, by SMS (the answer is the same whether or not an account matches), then the same screen asks for the code, the new password (its rules shown as they are met) and the password again. "Send a new code" replaces the last one. Success goes back to Sign in with a toast; the code alone never resets anything, and nothing waits for a link.
+
 **Page transitions (D13)**
 
 - The curtain plays on first load and on every page change, sidebar included; not between sign-in steps or between tabs inside a page.
