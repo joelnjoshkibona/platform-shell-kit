@@ -6,7 +6,7 @@
      subtotals, saved views (mine or shared), exports as background jobs (P95: Excel, CSV, PDF made by the server), and a chart
      builder on HIGHCHARTS ONLY (owner, 2026-11-07): type, X axis, measures with their aggregate, series, top N; chart images
      (PNG, SVG, PDF) and the chart's data are made in the browser by Highcharts' offline exporting.
-     Highcharts needs a licence for commercial use: each product records it in its decision log (P96). */
+     Highcharts needs a license for commercial use: each product records it in its decision log (P96). */
   const HC_VER = '11.4.8';
   let hcPromise = null;
   function loadHighcharts() {

@@ -58,6 +58,6 @@ node tools/help/build.js            # pictures, docs/help/index.html, help.json 
 node tools/help/build.js --check    # what CI runs: fails if a marker no longer finds its element
 ```
 
-When you change a screen, change its articles in the same pull request. `tools/guide/check.sh` fails otherwise, unless a commit message has a line `Help: no change` saying why (for example, only colours changed).
+When you change a screen, change its articles in the same pull request. `tools/guide/check.sh` fails otherwise, unless a commit message has a line `Help: no change` saying why (for example, only colors changed).
 
 > **Watch out**: Give every button a name a person would read (its text, or an `aria-label` for an icon button). The guide's markers, the tests and screen readers all find it by that name.

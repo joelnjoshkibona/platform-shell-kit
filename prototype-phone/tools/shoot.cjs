@@ -31,10 +31,10 @@ const only = process.argv[3] ? process.argv[3].split(',') : null;
     'motion-done-dark': () => set(() => { S.dark = true; S.route = 'home'; done({ title: 'Order made', ref: 'SO-0042', text: 'Baraka Mushi pays when the goods are picked up.', facts: [['Customer', 'Baraka Mushi'], ['Lines', '2 lines · 18 units'], ['Total', money(14600)]], primary: ['Print the order', null, 'Printer'], secondary: ['Make another order', null, 'Plus'] }); }),
     'motion-printing': () => set(() => { S.receipt = SALES[2]; S.route = 'receipt'; S.print = 'printing'; }),
     'motion-reduced': () => set(() => { S.reduce = true; S.route = 'home'; done({ title: 'Order made', ref: 'SO-0042', text: 'With reduced motion the check is already drawn.', facts: [['Total', money(14600)]], primary: ['Print the order', null, 'Printer'] }); }),
-    /* P115 on a phone: lines from the catalogue */
+    /* P115 on a phone: lines from the catalog */
     'lines-customer': () => set(() => { DOC.c = 'c2'; S.stack = ['home']; S.route = 'neworder'; }),
-    'lines-catalogue': () => set(() => { DOC.c = 'c2'; DOC.step = 1; docSet('p1', 12); docSet('p4', 6); S.stack = ['home']; S.route = 'neworder'; }),
-    'lines-catalogue-dark': () => set(() => { S.dark = true; DOC.c = 'c2'; DOC.step = 1; docSet('p1', 12); docSet('p4', 6); S.stack = ['home']; S.route = 'neworder'; }),
+    'lines-catalog': () => set(() => { DOC.c = 'c2'; DOC.step = 1; docSet('p1', 12); docSet('p4', 6); S.stack = ['home']; S.route = 'neworder'; }),
+    'lines-catalog-dark': () => set(() => { S.dark = true; DOC.c = 'c2'; DOC.step = 1; docSet('p1', 12); docSet('p4', 6); S.stack = ['home']; S.route = 'neworder'; }),
     'lines-qty': () => set(() => { DOC.c = 'c2'; DOC.step = 1; docSet('p1', 12); S.stack = ['home']; S.route = 'neworder'; DOC.qtyId = 'p3'; S.sheet = 'qty'; }),
     'lines-qty-update': () => set(() => { DOC.c = 'c2'; DOC.step = 1; docSet('p1', 12); S.stack = ['home']; S.route = 'neworder'; DOC.qtyId = 'p1'; S.sheet = 'qty'; }),
     'lines-qty-over-stock': () => set(() => { DOC.c = 'c2'; DOC.step = 1; S.stack = ['home']; S.route = 'neworder'; DOC.qtyStart = 4; DOC.qtyId = 'p2'; S.sheet = 'qty'; }),

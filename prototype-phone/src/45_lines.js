@@ -1,5 +1,5 @@
-/* ============================================================ P115 on a phone: Add a line picks from the catalogue
-   ItemCatalogue (the step itself: sticky search, category chips, price, stock, the quantity already in the document) → a tap opens QtySheet
+/* ============================================================ P115 on a phone: Add a line picks from the catalog
+   ItemCatalog (the step itself: sticky search, category chips, price, stock, the quantity already in the document) → a tap opens QtySheet
    (large quantity, − / +, +10 … +100, the line total, Add / Update / Remove; limits by stock and by a money ceiling) → LinesBar opens the lines.
    The lines, the draft, the save and the server rules are P115's. Drawn here as a customer order (a document with lines), next to the till,
    which keeps its own tap-to-add pattern. */
@@ -56,13 +56,13 @@ const LinesSheet = { props: { title: { type: String, default: 'The order' } }, c
     <template #footer><div class="pb-1"><template v-if="DOC_INC"><div class="flex justify-between text-xs text-muted-foreground tnum"><span>Subtotal excl. VAT</span><span>{{ money(docTotal - docVat) }}</span></div><div class="flex justify-between text-xs text-muted-foreground tnum"><span>VAT</span><span>{{ money(docVat) }}</span></div></template>
       <div class="flex items-center justify-between"><span class="text-sm text-muted-foreground">{{ DOC_INC ? 'Total incl. VAT' : 'Total' }}</span><span class="text-lg font-bold tnum">{{ money(docTotal) }}</span></div></div></template></Sheet>` };
 
-/* LinesBar: sticky at the bottom of the catalogue */
+/* LinesBar: sticky at the bottom of the catalog */
 const LinesBar = { components: { Icon }, setup() { return { S, DOC, DOC_INC, money, docTotal, docUnits }; },
   template: `<transition name="pop"><button v-if="DOC.lines.length" type="button" class="press sticky bottom-3 z-10 mx-3 mb-3 flex w-[calc(100%-1.5rem)] items-center gap-3 rounded-xl bg-primary px-4 py-3 text-left text-primary-foreground shadow-lg" @click="S.sheet = 'doclines'">
     <span class="grid h-9 w-9 place-items-center rounded-full bg-white/20"><Icon name="ClipboardList" :size="18"/></span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold">{{ DOC.lines.length }} lines · {{ docUnits }} units</span><span class="block text-xs opacity-80">Tap to see the lines</span></span><span class="text-right"><span class="block text-base font-bold tnum">{{ money(docTotal) }}</span><span v-if="DOC_INC" class="block text-[11px] opacity-80">incl. VAT</span></span></button></transition>` };
 
-/* ItemCatalogue: the catalogue is the step itself */
-const ItemCatalogue = { components: { Icon, Tile, Pill, LinesBar },
+/* ItemCatalog: the catalog is the step itself */
+const ItemCatalog = { components: { Icon, Tile, Pill, LinesBar },
   setup() {
     const cats = ['All', ...new Set(Object.values(CATEGORY))];
     const list = computed(() => PRODUCTS.filter(p => (DOC.cat === 'All' || CATEGORY[p.id] === DOC.cat) && p.name.toLowerCase().includes(DOC.q.trim().toLowerCase())));
@@ -82,7 +82,7 @@ const ItemCatalogue = { components: { Icon, Tile, Pill, LinesBar },
 
 /* NewOrder: a document with lines, three steps; the steps slide by direction (PageTransition 'step-next' / 'step-back'); it ends in the done moment */
 /* the sheets sit on the screen, not inside the scrolling step, so the app is their frame */
-const NewOrder = { components: { Header, Icon, Av, Btn, FooterBar, ItemCatalogue, Seg, Tile, QtySheet, LinesSheet },
+const NewOrder = { components: { Header, Icon, Av, Btn, FooterBar, ItemCatalog, Seg, Tile, QtySheet, LinesSheet },
   setup() {
     const steps = ['Customer', 'Lines', 'Check'];
     const people = CUSTOMERS.filter(c => !c.walkin);
@@ -103,7 +103,7 @@ const NewOrder = { components: { Header, Icon, Av, Btn, FooterBar, ItemCatalogue
     <div class="scroll relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden"><transition :name="'pg-' + DOC.dir" @before-leave="pinLeaving"><div :key="DOC.step">
       <div v-if="DOC.step === 0" class="space-y-3 p-3"><Seg v-model="DOC.pay" :tabs="[{ id: 'cash', label: 'Cash' }, { id: 'credit', label: 'Credit' }]"/>
         <button v-for="c in people" :key="c.id" type="button" :class="['press flex w-full items-center gap-3 rounded-xl border p-3 text-left', DOC.c === c.id ? 'border-primary bg-primary/5' : 'bg-card']" @click="DOC.c = c.id"><Av :c="c" :size="40"/><span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold">{{ c.name }}</span><span class="block text-xs text-muted-foreground">{{ c.limit ? 'Credit limit ' + money(c.limit) + (c.owes > 0 ? ' · owes ' + money(c.owes) : '') : 'No credit' }}</span></span><Icon v-if="DOC.c === c.id" name="CircleCheck" :size="20" class="text-primary"/></button></div>
-      <ItemCatalogue v-else-if="DOC.step === 1"><div v-if="room != null" :class="['mx-3 mt-3 rounded-xl border p-3 text-xs', room < 0 ? 'border-destructive/40 bg-destructive/5 text-destructive' : 'bg-card text-muted-foreground']">Credit left for this order: <span class="font-semibold tnum">{{ money(Math.max(0, room)) }}</span> of {{ money(cust(DOC.c).limit) }}</div></ItemCatalogue>
+      <ItemCatalog v-else-if="DOC.step === 1"><div v-if="room != null" :class="['mx-3 mt-3 rounded-xl border p-3 text-xs', room < 0 ? 'border-destructive/40 bg-destructive/5 text-destructive' : 'bg-card text-muted-foreground']">Credit left for this order: <span class="font-semibold tnum">{{ money(Math.max(0, room)) }}</span> of {{ money(cust(DOC.c).limit) }}</div></ItemCatalog>
       <div v-else class="space-y-3 p-3"><div class="rounded-xl border bg-card"><div class="flex justify-between px-4 py-2.5 text-sm"><span class="text-muted-foreground">Customer</span><span class="font-medium">{{ cust(DOC.c).name }}</span></div><div class="flex justify-between border-t px-4 py-2.5 text-sm"><span class="text-muted-foreground">Payment</span><span class="font-medium">{{ DOC.pay === 'credit' ? 'Credit' : 'Cash' }}</span></div></div>
         <div class="rounded-xl border bg-card"><div v-for="l in DOC.lines" :key="l.id" class="flex items-center gap-3 border-t px-4 py-2.5 first:border-t-0"><Tile :p="prod(l.id)" :size="34"/><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ prod(l.id).name }}</span><span class="block text-xs text-muted-foreground tnum">{{ num(l.q) }} × {{ money(prod(l.id).price) }}</span></span><span class="text-sm font-semibold tnum">{{ money(l.q * prod(l.id).price) }}</span></div></div>
         <div class="flex items-center justify-between rounded-xl bg-primary px-4 py-3.5 text-primary-foreground"><span class="text-sm opacity-80">Total · {{ docUnits }} units</span><span class="text-xl font-bold tnum">{{ money(docTotal) }}</span></div></div></div></transition></div>

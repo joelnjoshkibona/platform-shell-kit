@@ -7,7 +7,7 @@ phone/
   app/Http/Controllers/Native/   insets, keyboard, Back, files, camera, voice, alarms, updates, drafts, app log
   routes/web.php  routes/api.php the interface for every path · /api/native/*, /api/drafts, /api/cache
   ui/src/
-    app/                         start-up, session, the phone's behaviour, the frame (bars, drawer, sheets)
+    app/                         start-up, session, the phone's behavior, the frame (bars, drawer, sheets)
     components/                  the phone kit's pieces
     modules/{module}/            module.ts, screens/, sheets/, locales/, tests/
   scripts/build-web.sh           builds resources/spa into public/spa
@@ -33,9 +33,9 @@ The screens never know which one is on: they read and write through one data lay
 ## Talking to the backend (P117)
 
 Every remote call goes through one **backend adapter**, the phone's twin of the web's (P105): sign-in and the code step, a password reset
-by code, the profile and permissions, organisations, the menu, lists and errors. The kit's own API is the default. A product whose API
+by code, the profile and permissions, organizations, the menu, lists and errors. The kit's own API is the default. A product whose API
 already exists writes `phone/ui/src/backend/index.ts` with `defineBackend({...})` and maps its answers to the kit's shapes
-there; nothing else in the app knows a path. The adapter also says what the backend can do (organisations, notifications, approvals,
+there; nothing else in the app knows a path. The adapter also says what the backend can do (organizations, notifications, approvals,
 push, sync, forgot password …); what it cannot do is left out of the app instead of shown broken.
 
 ## How it moves (P118)
@@ -43,7 +43,7 @@ push, sync, forgot password …); what it cannot do is left out of the app inste
 The phone follows the web's motion rules (P116) and adds its own: the splash opens into the app as soon as it is ready, a record slides
 in from the right and Back slides it away, tabs fade, wizard steps slide by direction (only the step moves; the header and the steps stay still), lists rise once, and a write that matters (an
 order made, goods out, stock received) ends in a done moment with the number and what happens next instead of a toast. A document's
-lines are added from an item catalogue with a quantity sheet (P115). Reduced motion turns all of it off.
+lines are added from an item catalog with a quantity sheet (P115). Reduced motion turns all of it off.
 
 ## What is the phone's own (P51 to P79)
 

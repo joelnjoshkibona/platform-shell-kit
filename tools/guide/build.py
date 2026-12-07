@@ -8,7 +8,7 @@ No dependencies. Copy this file into a product as tools/guide/build.py.
       --page "Progress=docs/PROGRESS.md" --out docs/guide/index.html
 
 Markdown it understands: # to #### headings, paragraphs, - and 1. lists (nested by two spaces), ``` code fences ```,
-| tables |, > quotes (a quote starting with **Note**, **Tip** or **Watch out** becomes a coloured box), **bold**,
+| tables |, > quotes (a quote starting with **Note**, **Tip** or **Watch out** becomes a colored box), **bold**,
 *italic*, `code`, [links](url), --- rules. The first # heading of a chapter is its title.
 """
 import argparse, glob, html, os, re, shlex, sys

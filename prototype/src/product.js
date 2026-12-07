@@ -6,11 +6,11 @@ const PRODUCT = {
   icon: 'ClipboardList',        // Lucide icon next to the name, used when there is no logo
   logo: null,                   // P48: optional inline 24×24 SVG in currentColor (sidebar, sign-in, curtain, favicon)
   loader: null,                 // P114: optional { page, boot }: inline SVGs that replace the curtain's ring (page change; first load + phone splash).
-                                //   One colour (currentColor, its opacities; cut-outs in var(--cut)), motion as CSS inside the SVG, no script.
+                                //   One color (currentColor, its opacities; cut-outs in var(--cut)), motion as CSS inside the SVG, no script.
   domain: 'bootbox.app',        // used in copied links
   city: 'Dar es Salaam',        // footer
   storageKey: 'bootbox',        // prefix for localStorage keys (theme, list views, recent searches, last accent)
-  accent: 'teal',               // default brand colour: a preset key or '#rrggbb' (P46); the tokens in builder.html are its values
+  accent: 'teal',               // default brand color: a preset key or '#rrggbb' (P46); the tokens in builder.html are its values
   signin: {                     // P48: the sign-in brand panel (wide screens)
     headline: 'Assessments and surveys your teams can trust.',
     points: [['Timer', 'Timed sections the server keeps honest'], ['ShieldCheck', 'Full screen, one tab, no copy and paste'], ['ChartBarBig', 'Live results, filters and Excel export']],

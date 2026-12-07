@@ -262,8 +262,8 @@
    "Compare codes in code, show labels to people"
   ],
   "dont": [
-   "Colour without a word",
-   "Raw coloured spans",
+   "Color without a word",
+   "Raw colored spans",
    "if (status.label === …): labels are editable"
   ]
  },
@@ -619,8 +619,8 @@
    "Animate in once; respect reduced motion"
   ],
   "dont": [
-   "More than 5 coloured series",
-   "Colour as the only label"
+   "More than 5 colored series",
+   "Color as the only label"
   ]
  },
  "Sidebar item": {
@@ -1189,7 +1189,7 @@
    "Global search outside the Dashboard (offer 'Search everywhere' instead)"
   ]
  },
- "Organisation switcher": {
+ "Organization switcher": {
   "file": "app OrgSwitcher",
   "props": [
    [
@@ -1520,7 +1520,7 @@
     "compact",
     "boolean",
     "false",
-    "Swatches and hex field only, no preview (create organisation)"
+    "Swatches and hex field only, no preview (create organization)"
    ]
   ],
   "emits": [
@@ -1532,19 +1532,19 @@
    [
     "change",
     "string",
-    "On a deliberate pick (swatch, suggested colour): save and toast"
+    "On a deliberate pick (swatch, suggested color): save and toast"
    ]
   ],
   "slots": [],
   "do": [
    "Save the value the owner picked; the API derives and stores the tokens and returns them",
-   "Show the adjusted note whenever the light colour had to change",
+   "Show the adjusted note whenever the light color had to change",
    "Keep the preview in both themes next to the picker"
   ],
   "dont": [
-   "Let anyone type a foreground or curtain colour: they are always derived",
-   "Use the accent for status, chart or background colours",
-   "Use a native colour input"
+   "Let anyone type a foreground or curtain color: they are always derived",
+   "Use the accent for status, chart or background colors",
+   "Use a native color input"
   ]
  },
  "Brand mark": {
@@ -1561,11 +1561,11 @@
   "slots": [],
   "do": [
    "Use it wherever the product identifies itself: sidebar header, sign-in, curtain",
-   "Put it on a primary or primary-foreground/15 tile so it follows the brand colour"
+   "Put it on a primary or primary-foreground/15 tile so it follows the brand color"
   ],
   "dont": [
    "Hard-code a Lucide icon for the product",
-   "Colour the SVG itself: it draws in currentColor"
+   "Color the SVG itself: it draws in currentColor"
   ]
  },
  "Back button": {
@@ -1675,7 +1675,7 @@
   "emits": [],
   "slots": [],
   "do": [
-   "The product mark on the default brand colour (P55)"
+   "The product mark on the default brand color (P55)"
   ],
   "dont": [
    "Draw a different logo for the app"
@@ -2176,7 +2176,7 @@
   "do": [
    "Keep the header row, pinned columns and totals row fixed while the table scrolls both ways",
    "Take totals of every filtered row from the server",
-   "Use Highcharts only, loaded on report pages, with the kit's chart colours",
+   "Use Highcharts only, loaded on report pages, with the kit's chart colors",
    "Take the quick tabs and sorts from the report's definition (P109)"
   ],
   "dont": [
@@ -2348,12 +2348,12 @@
   "emits": [],
   "slots": [],
   "do": [
-   "Put it only on the curtain colour: the boot curtain, the page curtain, the phone splash",
+   "Put it only on the curtain color: the boot curtain, the page curtain, the phone splash",
    "Draw in currentColor and cut details out with var(--cut); carry motion as CSS inside the SVG"
   ],
   "dont": [
    "Use it in buttons, Refresh or inline saves (they keep LoaderCircle)",
-   "Add colours, images or script to the SVG"
+   "Add colors, images or script to the SVG"
   ]
  },
  "Document lines": {
@@ -2581,7 +2581,7 @@
   "slots": [],
   "do": [
    "Use it for every percentage bar: the track is your element, the Meter is the fill",
-   "Colour it with a class (bg-primary, bg-c1…)"
+   "Color it with a class (bg-primary, bg-c1…)"
   ],
   "dont": [
    "Animate a bar's width yourself",
@@ -2751,8 +2751,8 @@
    "Use it for a filter, a setting or a small edit"
   ]
  },
- "Item catalogue · Quantity sheet · Lines bar": {
-  "file": "src/components/app/documents/phone/ItemCatalogue.vue",
+ "Item catalog · Quantity sheet · Lines bar": {
+  "file": "src/components/app/documents/phone/ItemCatalog.vue",
   "props": [
    [
     "lines",
@@ -2812,11 +2812,11 @@
    ]
   ],
   "do": [
-   "Keep the catalogue as the step itself",
+   "Keep the catalog as the step itself",
    "Say which limit stopped a quantity"
   ],
   "dont": [
-   "Put inputs in the catalogue rows",
+   "Put inputs in the catalog rows",
    "Add past a stock or money limit"
   ]
  },

@@ -6,7 +6,7 @@
 
 ## What it is
 
-{{PRODUCT_NAME}} is a multi-tenant SaaS form builder in the spirit of Google Forms, built for organisations with many locations, such as a Tanzanian retail group with zones, branches and warehouses. Organisations use it to:
+{{PRODUCT_NAME}} is a multi-tenant SaaS form builder in the spirit of Google Forms, built for organizations with many locations, such as a Tanzanian retail group with zones, branches and warehouses. Organizations use it to:
 - build forms;
 - share them publicly or privately;
 - collect responses under strict integrity rules;
@@ -18,7 +18,7 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
 
 | Person | What they do |
 | --- | --- |
-| Owner / Admin | Runs the organisation: users, roles, locations, settings, menus, approval workflows |
+| Owner / Admin | Runs the organization: users, roles, locations, settings, menus, approval workflows |
 | Editor | Builds and publishes forms, reads results, exports (subject to approvals) |
 | Viewer | Reads results and reports |
 | Location roles (custom) | e.g. Branch supervisor, Zone manager. Given at a location and everything below it, added on top of the main role (D19, D21) |
@@ -27,8 +27,8 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
 ## Tenancy and URLs
 
 - **Path-based tenants:** `/{org}/…` for the admin app, `/{org}/f/{formSlug}` for respondents.
-- **Membership:** one user can belong to several organisations, with a role in each. They choose at sign-in and switch from the sidebar; switching plays the page curtain and reloads every list.
-- **Locations:** each organisation has a location tree (organisation → zones → branches → warehouses). Forms can be owned by a location (D23); a private form is shared only with that location's people or with invited respondents.
+- **Membership:** one user can belong to several organizations, with a role in each. They choose at sign-in and switch from the sidebar; switching plays the page curtain and reloads every list.
+- **Locations:** each organization has a location tree (organization → zones → branches → warehouses). Forms can be owned by a location (D23); a private form is shared only with that location's people or with invited respondents.
 
 ## Forms (v1)
 
@@ -41,7 +41,7 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
   - integrity: single tab, fullscreen, block copy/paste, and the violation policy (warn and log, auto-submit after N, or void);
   - sharing: anyone with the link, or invited emails; bot protection;
   - schedule: opens/closes;
-  - presentation: the form's accent colour (tenant-overridable).
+  - presentation: the form's accent color (tenant-overridable).
 - **Templates:** new forms can start from a template.
 
 ## Respondent flow
@@ -58,7 +58,7 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
 ## Results
 
 - **Summary:** a KPI strip, then a chart per question.
-  - Chart views have three levels: built-in per type, an organisation default per type (Settings), and a per-question override (D6).
+  - Chart views have three levels: built-in per type, an organization default per type (Settings), and a per-question override (D6).
   - Charts use one shared palette (c1–c5, then Other) and animate in.
 - **Individual:** a table of responses (status, duration, violations), each opening in a side sheet with a timeline.
 - **Filters:** by answer, date range and status.
@@ -72,7 +72,7 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
 
 ## Platform core (from Bootbox)
 
-- **Sign-in (D7):** email, phone or username plus password, then TOTP 2FA. Optional 30-day trusted device; organisations can require 2FA.
+- **Sign-in (D7):** email, phone or username plus password, then TOTP 2FA. Optional 30-day trusted device; organizations can require 2FA.
 - **Users:** each has one **main role** (Owner, Admin, Editor, Viewer). Custom roles are given at locations. Direct grants and denies are kept as JSON overrides (D20). The effective permission is main role + custom roles at the location chain + granted − denied, and a deny wins (D21).
 - **Roles:**
   - a list page plus a details page (D39);
@@ -91,7 +91,7 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
   - there is no "Act as".
 - **Search (D29, D30):** inside a module, the top-bar search filters that module. On the Dashboard it is global, grouped by module, with "See all in X".
 - **Lists:** Refresh, Filters (simple/advanced), Clear, Sort, then the module's own actions (D31, D32, D38).
-- **Shared form behaviour (D33):**
+- **Shared form behavior (D33):**
   - server-side drafts with autosave;
   - API select with paging and label resolution (D36);
   - the file picker plus Media library;
@@ -107,7 +107,7 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
 
 ## Look and feel
 
-- **Visual base:** shadcn-vue in a neutral zinc base with one brand accent (a preset or any colour, P46; set `PRODUCT.accent`) that each organisation can change in Settings. Font: Geist.
+- **Visual base:** shadcn-vue in a neutral zinc base with one brand accent (a preset or any color, P46; set `PRODUCT.accent`) that each organization can change in Settings. Font: Geist.
 - **Every screen:**
   - works in light and dark, and responsive from 360px to desktop;
   - has the page-transition curtain (bright teal in light, deep green in dark);

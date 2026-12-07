@@ -12,7 +12,7 @@ Every screen in the prototype, where it lives in the real app, what gates it, an
 | --- | --- | --- | --- | --- |
 | Sign in | `/login` | AuthView (parts_shell.js) | `—` | 1 |
 | Two-step verification | `/login/2fa` | AuthView | `—` | 1 |
-| Choose organisation | `/orgs` | AuthView | `—` | 1 |
+| Choose organization | `/orgs` | AuthView | `—` | 1 |
 | Dashboard | `/{org}` | DashboardPage (parts_list.js) | `— (home)` | 1 |
 | Forms list | `/{org}/forms` | FormsList (parts_shell.js) | `Forms.list` | 3 |
 | Templates | `/{org}/templates` | TemplatesPage | `Templates.list` | 3 |
@@ -46,11 +46,11 @@ TOTP 6-digit code boxes; "Trust this device for 30 days"; recovery code link.
 
 - **Two-step verification** — [desktop-light](screenshots/twofa__desktop-light.png), [desktop-dark](screenshots/twofa__desktop-dark.png), [phone-light](screenshots/twofa__phone-light.png), [phone-dark](screenshots/twofa__phone-dark.png)
 
-### Choose organisation  ·  `/orgs`
+### Choose organization  ·  `/orgs`
 
-Choose organisation after sign-in; shows role per org; create organisation.
+Choose organization after sign-in; shows role per org; create organization.
 
-- **Choose organisation** — [desktop-light](screenshots/orgpick__desktop-light.png), [desktop-dark](screenshots/orgpick__desktop-dark.png), [phone-light](screenshots/orgpick__phone-light.png), [phone-dark](screenshots/orgpick__phone-dark.png)
+- **Choose organization** — [desktop-light](screenshots/orgpick__desktop-light.png), [desktop-dark](screenshots/orgpick__desktop-dark.png), [phone-light](screenshots/orgpick__phone-light.png), [phone-dark](screenshots/orgpick__phone-dark.png)
 
 ### Dashboard  ·  `/{org}`
 
@@ -197,7 +197,7 @@ Email + OTP in one card, rules screen, timed sections, violation overlays, edge 
 
 ## In the menu but not designed
 
-These menu items exist (with permissions) but the prototype shows a placeholder. Build them in Phase 7 with the standard list + details pattern from `FRONTEND_RULES.md`, using Bootbox's backend behaviour for the module. Raise a question in the PR if a screen needs more than the pattern gives.
+These menu items exist (with permissions) but the prototype shows a placeholder. Build them in Phase 7 with the standard list + details pattern from `FRONTEND_RULES.md`, using Bootbox's backend behavior for the module. Raise a question in the PR if a screen needs more than the pattern gives.
 
 | Menu | Permission |
 | --- | --- |

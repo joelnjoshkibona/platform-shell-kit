@@ -8,7 +8,7 @@
 #   - a line that carries the marker  kit-terms: allow  (say why next to it), for a word that is legitimate in context;
 #   - in Swahili locale files (a path with /sw/ or a file named sw.json), the names that are also Swahili words:
 #     "fomu" (form), "jumla" (total, wholesale) and "ongeza" (add; also kuongeza, kumwongeza, …).
-# Demo organisations and people (Kilima Retail, Pwani Agro Dealers, Amina, …) are demo data, not products.
+# Demo organizations and users (Kilima Retail, Pwani Agro Dealers, Amina, …) are demo data, not products.
 Fomu
 Cobley
 DevBiz

@@ -109,7 +109,7 @@ vibrate); installed version and code; battery saver / low memory (the process ma
 
 1. **Tolerant, not offline-first:** the app opens with the last data and never logs a person out for lack of signal; a
    sale or payment is never lost or doubled. A true offline queue stays for later (it came later as P102's sync mode).
-2. **A lock the organisation can switch on** (fingerprint or PIN; off by default; locks after a few minutes away;
+2. **A lock the organization can switch on** (fingerprint or PIN; off by default; locks after a few minutes away;
    sign-out clears the cart and drafts).
 3. **Phone actions, in this order:** call/WhatsApp a customer, scan a barcode, print receipts over Bluetooth, push alerts.
 4. Web debugging off in release builds; NativePHP v4 is the target and the Android plugins are checked on v4.

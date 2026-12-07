@@ -107,11 +107,11 @@ const TESTS = {
     // an empty registry: the shell runs with the core modules only
     let s = await open(b, 'permissions', { html: registry('{ permissions: [], roles: {}, detailRoutes: [] }') });
     let t = await s.p.locator('main').innerText();
-    ok(t.includes('Users.list') && !t.includes('Forms.list'), 'P110: with an empty registry the catalogue is not the core one');
+    ok(t.includes('Users.list') && !t.includes('Forms.list'), 'P110: with an empty registry the catalog is not the core one');
     await go(s.p, () => nav('dashboard'));
     ok(!(await s.p.locator('aside').first().innerText()).includes('Forms'), 'P110: with an empty registry the product\'s menu still shows (no role gets Forms.list)');
     await s.done('P110 empty registry');
-    // the example's registry: its catalogue and role defaults
+    // the example's registry: its catalog and role defaults
     s = await open(b, 'roles');
     t = await s.p.locator('main').innerText();
     ok(t.includes('Reads results and reports only.'), 'P110: the registry\'s role description is not used');

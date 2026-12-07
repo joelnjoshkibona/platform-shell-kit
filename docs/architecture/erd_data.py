@@ -2,8 +2,8 @@
 # Generates system_erd.md (Mermaid) and erd.html (review page).
 
 SECTIONS = [
-    ("01", "Platform core: identity & access", "The shared kernel (the same table and column names in every product) plus organization_id for tenancy. Users, statuses, organisations, roles with JSON permissions, menus. Builder URLs are path-based: /{org.slug}/forms."),
-    ("01B", "Platform core: locations", "The location tree (parent_id + closure table, typed by location_types) scoped per organisation. user_locations carries several custom roles per location plus JSON grants and denials. Reference lists: countries, wards."),
+    ("01", "Platform core: identity & access", "The shared kernel (the same table and column names in every product) plus organization_id for tenancy. Users, statuses, organizations, roles with JSON permissions, menus. Builder URLs are path-based: /{org.slug}/forms."),
+    ("01B", "Platform core: locations", "The location tree (parent_id + closure table, typed by location_types) scoped per organization. user_locations carries several custom roles per location plus JSON grants and denials. Reference lists: countries, wards."),
     ("01C", "Platform core: approvals", "The approval workflow: request types with ordered steps (roles, permissions or users, OR/AND), requests per location, approval turns and delegations."),
     ("02", "Forms & Versions", "The form record holds settings and the autosaved draft. Publishing freezes the draft into an immutable version. A form can belong to a location."),
     ("03", "Distribution & Respondents", "Private-form invitations, global respondent identities, and email OTP verification."),
@@ -25,10 +25,10 @@ ent("01", "STATUSES", [
     ("string", "name", "UK", "Active, Pending, Inactive, Suspended..."),
     ("string", "color", "", "default #6b7280"),
     ("text", "description", "", ""),
-], "Platform core. Master-data tables (users, organisations, locations, roles, request types) use status_id. Workflow states use one lookup table per workflow (P47, amends P16).")
+], "Platform core. Master-data tables (users, organizations, locations, roles, request types) use status_id. Workflow states use one lookup table per workflow (P47, amends P16).")
 ent("01", "WORKFLOW_STATUSES (pattern)", [
     ("bigint", "id", "PK", "one table per workflow, e.g. request_statuses (P47)"),
-    ("bigint", "organization_id", "FK", "tenant; seeded per organisation"),
+    ("bigint", "organization_id", "FK", "tenant; seeded per organization"),
     ("string", "code", "UK", "UNIQUE(organization_id, code); fixed after seeding"),
     ("string", "label", "", "editable"),
     ("string", "label_sw", "", "second locale, editable"),
@@ -51,7 +51,7 @@ ent("01", "USERS", [
     ("text", "two_factor_recovery_codes", "", "Kit addition, encrypted"),
     ("timestamp", "two_factor_confirmed_at", "", "Kit addition; NULL = 2FA off"),
     ("enum", "theme_preference", "", "light | dark | system"),
-] + STD, "Platform users + the kit's 2FA columns. Global: one user can belong to several organisations. Related auth tables kept as-is: otps, user_invitations, force_password_resets, personal_access_tokens, user_device_tokens.")
+] + STD, "Platform users + the kit's 2FA columns. Global: one user can belong to several organizations. Related auth tables kept as-is: otps, user_invitations, force_password_resets, personal_access_tokens, user_device_tokens.")
 
 ent("01", "USER_TRUSTED_DEVICES", [
     ("bigint", "id", "PK", ""),
@@ -79,7 +79,7 @@ ent("01", "PERMISSIONS", [
     ("string", "title", "", "human name shown in Roles"),
     ("string", "module", "", "grouping in the Roles checklist"),
     ("text", "description", "", ""),
-] + STD, "Platform core catalogue, seeded by the app (Module.action naming). Global, not editable by tenants.")
+] + STD, "Platform core catalog, seeded by the app (Module.action naming). Global, not editable by tenants.")
 
 ent("01", "MENUS", [
     ("bigint", "id", "PK", ""),
@@ -117,7 +117,7 @@ ent("01B", "LOCATION_TYPES", [
     ("bigint", "organization_id", "FK", "NULL = system type"),
     ("string", "name", "", "organization, company, zone, cluster, branch, shop, warehouse"),
     ("string", "code", "", "UNIQUE(organization_id, code)"),
-    ("string", "color", "", "badge colour"),
+    ("string", "color", "", "badge color"),
 ] + STD, "Platform core + organization_id so tenants can add their own types.")
 
 ent("01B", "LOCATIONS", [
@@ -126,7 +126,7 @@ ent("01B", "LOCATIONS", [
     ("string", "name", "", "UNIQUE(organization_id, name)"),
     ("string", "code", "", "UNIQUE(organization_id, code), e.g. ARU-01"),
     ("bigint", "location_type_id", "FK", ""),
-    ("bigint", "parent_id", "FK", "self; NULL = a root location, which is an organisation (P103)"),
+    ("bigint", "parent_id", "FK", "self; NULL = a root location, which is an organization (P103)"),
     ("string", "slug", "UK", "only on a root location: the path segment /{org} (P103)"),
     ("bigint", "status_id", "FK", "statuses.id"),
     ("string", "address", "", "Kit addition"),
@@ -149,12 +149,12 @@ ent("01B", "USER_LOCATIONS", [
     ("char", "id", "PK", "uuid()"),
     ("bigint", "user_id", "FK", ""),
     ("bigint", "location_id", "FK", ""),
-    ("boolean", "is_primary", "", "one primary per user per organisation"),
+    ("boolean", "is_primary", "", "one primary per user per organization"),
     ("bigint", "role_id", "FK", "MAIN role (role_type = system), on the primary row only (P103)"),
     ("json", "roles", "", "several CUSTOM role ids (role_type = custom)"),
     ("json", "granted_permissions", "", "extra permission names at this location"),
     ("json", "denied_permissions", "", "removed here; deny always wins"),
-] + STD, "Platform core. Membership (P103): a row anywhere in the organisation's tree; the main role is role_id on the primary row. Applies to the location and its descendants. UNIQUE(user_id, location_id). Multi-valued indexes on the three JSON arrays; changes written to the activity log.")
+] + STD, "Platform core. Membership (P103): a row anywhere in the organization's tree; the main role is role_id on the primary row. Applies to the location and its descendants. UNIQUE(user_id, location_id). Multi-valued indexes on the three JSON arrays; changes written to the activity log.")
 
 ent("01B", "COUNTRIES", [
     ("bigint", "id", "PK", ""),
@@ -273,7 +273,7 @@ ent("02", "FORMS", [
     ("ulid", "id", "PK", ""),
     ("bigint", "organization_id", "FK", "tenant"),
     ("bigint", "created_by", "FK", "users.id"),
-    ("bigint", "location_id", "FK", "owning location, NULL = organisation-wide"),
+    ("bigint", "location_id", "FK", "owning location, NULL = organization-wide"),
     ("boolean", "include_descendants", "", "share with child locations too"),
     ("string", "title", "", ""),
     ("text", "description", "", "nullable"),
@@ -302,7 +302,7 @@ ent("02", "FORMS", [
     ("text", "confirmation_message", "", ""),
     ("json", "embed_domains", "", "allowed iframe parents"),
     ("json", "summary_views", "", "per-question chart view override {question_key: view}; type default when absent"),
-    ("int", "response_count", "", "denormalised counter"),
+    ("int", "response_count", "", "denormalized counter"),
     ("timestamp", "published_at", "", ""),
     ("timestamp", "deleted_at", "", "soft delete"),
 ], "Settings are real columns (not JSON) because the server enforces them. Per-section time limits live inside the definition.")
@@ -352,7 +352,7 @@ ent("03", "FORM_INVITATIONS", [
     ("timestamp", "opened_at", "", ""),
     ("timestamp", "responded_at", "", ""),
     ("timestamp", "expires_at", "", "nullable"),
-], "Private forms only. UNIQUE(form_id, email). OTP still required; the invite only authorises the email.")
+], "Private forms only. UNIQUE(form_id, email). OTP still required; the invite only authorizes the email.")
 
 ent("03", "RESPONDENTS", [
     ("bigint", "id", "PK", ""),
@@ -458,7 +458,7 @@ ent("05", "RESPONSE_REVISIONS", [
 
 ent("05", "RESPONSE_ANSWERS", [
     ("bigint", "id", "PK", ""),
-    ("ulid", "form_id", "FK", "denormalised for summaries"),
+    ("ulid", "form_id", "FK", "denormalized for summaries"),
     ("ulid", "response_id", "FK", ""),
     ("bigint", "revision_id", "FK", ""),
     ("string", "section_key", "", ""),
@@ -517,18 +517,18 @@ ent("06", "FORM_EXPORTS", [
 # relationships: (left, card, right, label, owning_section)
 R = [
     ("USERS", "||--o{", "USER_TRUSTED_DEVICES", "remembers", "01"),
-    ("LOCATIONS", "|o--o{", "ROLES", "organisation defines custom", "01"),
+    ("LOCATIONS", "|o--o{", "ROLES", "organization defines custom", "01"),
     ("STATUSES", "||--o{", "USERS", "status of", "01"),
     ("STATUSES", "||--o{", "ROLES", "status of", "01"),
     ("MENUS", "|o--o{", "MENUS", "parent of", "01"),
-    ("LOCATIONS", "||--o{", "IMPERSONATION_SESSIONS", "organisation audits", "01"),
+    ("LOCATIONS", "||--o{", "IMPERSONATION_SESSIONS", "organization audits", "01"),
     ("USERS", "||--o{", "IMPERSONATION_SESSIONS", "views as", "01"),
     ("ROLES", "|o--o{", "IMPERSONATION_SESSIONS", "previewed in", "01"),
     ("LOCATIONS", "|o--o{", "IMPERSONATION_SESSIONS", "context of", "01"),
 
-    ("LOCATIONS", "||--o{", "LOCATIONS", "organisation has", "01B"),
+    ("LOCATIONS", "||--o{", "LOCATIONS", "organization has", "01B"),
     ("LOCATION_TYPES", "||--o{", "LOCATIONS", "classifies", "01B"),
-    ("LOCATIONS", "|o--o{", "LOCATION_TYPES", "organisation defines", "01B"),
+    ("LOCATIONS", "|o--o{", "LOCATION_TYPES", "organization defines", "01B"),
     ("LOCATIONS", "|o--o{", "LOCATIONS", "parent of", "01B"),
     ("LOCATIONS", "||--o{", "LOCATION_CLOSURES", "ancestor in", "01B"),
     ("STATUSES", "||--o{", "LOCATIONS", "status of", "01B"),
@@ -537,7 +537,7 @@ R = [
     ("USERS", "||--o{", "USER_LOCATIONS", "assigned at", "01B"),
     ("LOCATIONS", "||--o{", "USER_LOCATIONS", "staffed by", "01B"),
 
-    ("LOCATIONS", "||--o{", "REQUEST_TYPES", "organisation defines", "01C"),
+    ("LOCATIONS", "||--o{", "REQUEST_TYPES", "organization defines", "01C"),
     ("REQUEST_TYPES", "||--|{", "REQUEST_TYPE_STEPS", "has steps", "01C"),
     ("REQUEST_TYPES", "||--o{", "REQUESTS", "typed as", "01C"),
     ("USERS", "||--o{", "REQUESTS", "raises", "01C"),
@@ -552,7 +552,7 @@ R = [
     ("USERS", "||--o{", "NOTIFICATION_DELIVERIES", "receives", "01C"),
     ("USERS", "||--o{", "USER_NOTIFICATION_PREFERENCES", "sets", "01C"),
 
-    ("LOCATIONS", "||--o{", "FORMS", "organisation owns", "02"),
+    ("LOCATIONS", "||--o{", "FORMS", "organization owns", "02"),
     ("USERS", "||--o{", "FORMS", "creates", "02"),
     ("LOCATIONS", "|o--o{", "FORMS", "owns", "02"),
     ("FORMS", "||--o{", "FORM_VERSIONS", "versioned as", "02"),
@@ -560,23 +560,23 @@ R = [
     ("USERS", "||--o{", "FORM_VERSIONS", "publishes", "02"),
     ("FORMS", "||--o{", "FORM_COLLABORATORS", "shared with", "02"),
     ("USERS", "||--o{", "FORM_COLLABORATORS", "collaborates", "02"),
-    ("LOCATIONS", "|o--o{", "FORM_TEMPLATES", "organisation keeps", "02"),
+    ("LOCATIONS", "|o--o{", "FORM_TEMPLATES", "organization keeps", "02"),
     ("USERS", "|o--o{", "FORM_TEMPLATES", "authors", "02"),
 
     ("FORMS", "||--o{", "FORM_INVITATIONS", "invites", "03"),
     ("USERS", "||--o{", "FORM_INVITATIONS", "sends", "03"),
     ("FORMS", "||--o{", "RESPONDENT_OTPS", "issues", "03"),
 
-    ("LOCATIONS", "||--o{", "FORM_ATTEMPTS", "organisation scopes", "04"),
+    ("LOCATIONS", "||--o{", "FORM_ATTEMPTS", "organization scopes", "04"),
     ("FORMS", "||--o{", "FORM_ATTEMPTS", "receives", "04"),
     ("FORM_VERSIONS", "||--o{", "FORM_ATTEMPTS", "rendered as", "04"),
     ("RESPONDENTS", "||--o{", "FORM_ATTEMPTS", "starts", "04"),
-    ("FORM_INVITATIONS", "|o--o{", "FORM_ATTEMPTS", "authorises", "04"),
+    ("FORM_INVITATIONS", "|o--o{", "FORM_ATTEMPTS", "authorizes", "04"),
     ("FORM_RESPONSES", "|o--o{", "FORM_ATTEMPTS", "edited via", "04"),
     ("FORM_ATTEMPTS", "||--o{", "FORM_ATTEMPT_SECTIONS", "times", "04"),
     ("FORM_ATTEMPTS", "||--o{", "FORM_ATTEMPT_EVENTS", "logs", "04"),
 
-    ("LOCATIONS", "||--o{", "FORM_RESPONSES", "organisation scopes", "05"),
+    ("LOCATIONS", "||--o{", "FORM_RESPONSES", "organization scopes", "05"),
     ("FORMS", "||--o{", "FORM_RESPONSES", "collects", "05"),
     ("RESPONDENTS", "||--o{", "FORM_RESPONSES", "submits", "05"),
     ("LOCATIONS", "|o--o{", "FORM_RESPONSES", "snapshotted at", "05"),
@@ -587,7 +587,7 @@ R = [
     ("FORM_VERSIONS", "||--o{", "RESPONSE_REVISIONS", "answered on", "05"),
     ("RESPONSE_REVISIONS", "||--|{", "RESPONSE_ANSWERS", "contains", "05"),
     ("FORM_RESPONSES", "||--o{", "RESPONSE_ANSWERS", "holds", "05"),
-    ("FORMS", "||--o{", "RESPONSE_ANSWERS", "summarised from", "05"),
+    ("FORMS", "||--o{", "RESPONSE_ANSWERS", "summarized from", "05"),
 
     ("FORMS", "||--o{", "FORM_NOTIFICATION_SUBSCRIPTIONS", "notifies", "06"),
     ("USERS", "||--o{", "FORM_NOTIFICATION_SUBSCRIPTIONS", "subscribes", "06"),
@@ -694,33 +694,33 @@ OPEN_DECISIONS = [
     ("D3", "Retention of IP, user agent, integrity events", "Life of the response; purged with the response or form."),
     ("D4", "ID strategy", "ULID for forms, attempts, responses; bigint for internal tables."),
     ("D5", "Respondent identity scope", "Global respondents table."),
-    ("D6", "Summary chart views", "Three levels: built-in default per type, organisation default per type (the organisation's summary_view_defaults setting), per-question override (forms.summary_views)."),
+    ("D6", "Summary chart views", "Three levels: built-in default per type, organization default per type (the organization's summary_view_defaults setting), per-question override (forms.summary_views)."),
     ("D8", "Roles and menu access", "JSON roles (spatie removed). roles.permissions is a JSON array of permission names in Module.action form (Forms.list, Forms.create, Responses.export; see D28). One permission per child menu; parent visible if any child is (OR); empty parents hidden. Missing permissions go to a role first, to a single user (granted_permissions on user_locations) only as an exception."),
     ("D9", "Menus, selects and popovers never clip", "Always use shadcn-vue *Content components (DropdownMenuContent, SelectContent, PopoverContent, TooltipContent) with their portal on and collisionPadding 8. Never position a menu with absolute inside a scrolling or overflow-hidden container (tables, card lists, dialog bodies)."),
     ("D10", "Clickable cards with actions", "A card that opens on click uses a stretched link; its action buttons (menus, toggles) sit above it with relative z-10 so they stay tappable."),
     ("D11", "Tables on phones", "Below 640px every data table switches to a compact card list (forms list, responses, members). The table/cards toggle only applies from 640px up."),
     ("D12", "Server-side access matches the menu", "Every route and API endpoint behind a menu checks the same permission (Laravel middleware can:<permission>). Hidden menu = 403 on direct visit, shown as a 'No access' page with a request button."),
-    ("D13", "Page transitions", "Curtain plays on first app load (starts closed with 'Loading…', opens once the app is ready; the closed curtain is in the server HTML so nothing flashes) and on every page change, sidebar navigation included (revised 10 Oct). Not between sign-in steps or between tabs inside a page. Loader appears only if the next page takes longer than 300ms. Skipped with prefers-reduced-motion and switchable off in the prototype. Curtain colour has its own tokens: bright teal (--curtain 170 62% 46%, dark text) in light mode, deep green (166 58% 13%, light text) in dark mode."),
+    ("D13", "Page transitions", "Curtain plays on first app load (starts closed with 'Loading…', opens once the app is ready; the closed curtain is in the server HTML so nothing flashes) and on every page change, sidebar navigation included (revised 10 Oct). Not between sign-in steps or between tabs inside a page. Loader appears only if the next page takes longer than 300ms. Skipped with prefers-reduced-motion and switchable off in the prototype. Curtain color has its own tokens: bright teal (--curtain 170 62% 46%, dark text) in light mode, deep green (166 58% 13%, light text) in dark mode."),
     ("D14", "Sidebar menu animation", "Animation follows the display mode by default (dropdown: expand + stagger, panel: slide, rail flyout: fade); per-menu override in Menu Management. Dropdowns are always accordion. Forms and Configuration cannot be hidden."),
     ("D15", "Product name", "The example is named 'Bootbox'; a product keeps its name in one config value (APP_NAME) so it can change everywhere at once."),
     ("D16", "Menu Management layout", "The page is information only: parent/child rows (drag to reorder, drag a child onto another parent to move it) showing type, permission, who sees it and status. All editing happens in a gear popup: name, icon, parent, position, group heading, display mode, animation, permission and visibility. Parents stay top level."),
-    ("D17", "Design system reference", "The prototype's Design system page is the source of truth for tokens (colour, type, spacing, radius, shadow, motion, z-index, breakpoints), the component inventory with sizes and variants, and layout rules. The build copies its values into tailwind.config and the shadcn-vue theme CSS; any change is made there first."),
-    ("D18", "Shared platform core", "Identity, organisations, roles, permissions, menus, statuses, locations, wards and approvals reuse the platform core (Bootbox). Every tenant-owned core table gets organization_id; system rows (roles, location types, statuses) keep it NULL and are shared."),
-    ("D19", "Main role vs location roles", "One MAIN role per organisation member (user_locations.role_id on the member's primary row in the organisation, role_type = system: owner, admin, editor, viewer; P103). Several CUSTOM roles per location in user_locations.roles (JSON array of role ids, role_type = custom). A main role can never be stored as a location role; validated on save."),
+    ("D17", "Design system reference", "The prototype's Design system page is the source of truth for tokens (color, type, spacing, radius, shadow, motion, z-index, breakpoints), the component inventory with sizes and variants, and layout rules. The build copies its values into tailwind.config and the shadcn-vue theme CSS; any change is made there first."),
+    ("D18", "Shared platform core", "Identity, organizations, roles, permissions, menus, statuses, locations, wards and approvals reuse the platform core (Bootbox). Every tenant-owned core table gets organization_id; system rows (roles, location types, statuses) keep it NULL and are shared."),
+    ("D19", "Main role vs location roles", "One MAIN role per organization member (user_locations.role_id on the member's primary row in the organization, role_type = system: owner, admin, editor, viewer; P103). Several CUSTOM roles per location in user_locations.roles (JSON array of role ids, role_type = custom). A main role can never be stored as a location role; validated on save."),
     ("D20", "Overrides stay JSON", "granted_permissions / denied_permissions / roles stay JSON on user_locations. Mitigations: MySQL 8 multi-valued indexes (CAST(... AS CHAR(80) ARRAY)) for 'who has X' queries, a FormRequest rule that every value exists in permissions.name, every change written to the activity log with before/after, and a migration that renames values when a permission is renamed."),
     ("D21", "Effective permission rule", "At a location: main role permissions UNION custom-role permissions at that location and every ancestor (via location_closures) UNION granted_permissions, MINUS denied_permissions. Deny always wins. Result cached per user + location, busted when any input changes."),
-    ("D22", "Statuses", "Master-data status (users, organisations, locations, roles, request types) uses the statuses table (status_id). Workflow states that drive code (forms, attempts, responses, requests) stay ENUM columns."),
-    ("D23", "Forms owned by locations", "forms.location_id (NULL = organisation-wide) with include_descendants. Private forms are open only to users assigned at that location (or its descendants when included) and to invitees; public forms to anyone with the link. form_responses.location_id snapshots where the response belongs so reports survive form moves. Managers see only forms and results of their locations."),
+    ("D22", "Statuses", "Master-data status (users, organizations, locations, roles, request types) uses the statuses table (status_id). Workflow states that drive code (forms, attempts, responses, requests) stay ENUM columns."),
+    ("D23", "Forms owned by locations", "forms.location_id (NULL = organization-wide) with include_descendants. Private forms are open only to users assigned at that location (or its descendants when included) and to invitees; public forms to anyone with the link. form_responses.location_id snapshots where the response belongs so reports survive form moves. Managers see only forms and results of their locations."),
     ("D24", "View as", "Admins with Users.impersonate can preview the app as another user or as a role (D37): read-only, a banner shows who is being viewed, no writes, no OTP or emails. Each session is recorded in impersonation_sessions (who, whom, location, started, ended)."),
     ("D25", "Approvals are core", "The platform's approval engine (request_types, steps with role/permission/user approvers and or/and combinators, requests, request_approvals, delegations) is part of the core. First request types: Publish form, Export responses, Reset respondent. Approvers are resolved at the request's location and its ancestors."),
     ("D26", "Locations screens", "List is a tree table (expand/collapse, search keeps matching rows with their ancestors) that becomes an indented card list on phones. Detail has Overview, Details, Users and Forms tabs. Users shows direct assignments plus people inherited from above (one row per person, sources listed); roles and JSON overrides are edited in a side sheet with a live effective-permission preview. View as starts from a user row or the top bar and opens on the Forms list."),
-    ("D27", "Frontend rules source", "The original shell's frontend code was discarded; its backend and behaviour rules were kept. Where they and the prototype disagree on look (list shape, fonts, theme), the prototype wins. Rules live in three places kept in sync: the frontend rules doc, FRONTEND_RULES.md in the repo (read by CLAUDE.md), and the Rules tab on the prototype's Design system page."),
+    ("D27", "Frontend rules source", "The original shell's frontend code was discarded; its backend and behavior rules were kept. Where they and the prototype disagree on look (list shape, fonts, theme), the prototype wins. Rules live in three places kept in sync: the frontend rules doc, FRONTEND_RULES.md in the repo (read by CLAUDE.md), and the Rules tab on the prototype's Design system page."),
     ("D28", "Permission action names", "Module.action with the platform's verbs: list (was view), view (one record), create, edit, delete, plus module-specific actions (Forms.publish, Responses.export, Users.impersonate). Menus are gated by Module.list."),
     ("D29", "Contextual search", "The top-bar search box follows the page. Inside a module it searches that module only and filters the list in place through the module's own search filter (kept in the URL); a last line offers 'Search everywhere for ...'. On a details page it searches the parent module and shows a small dropdown. On pages with nothing to search the box is hidden. Every module declares a search filter field."),
     ("D30", "Global search and Dashboard", "A Dashboard is the new home page. Its search is global: GET /search?q= runs each searchable module's existing select search and returns the top 5 per module, permission- and location-scoped, grouped with 'See all in X' links that open the filtered list. On phones a search icon expands into a full-width bar; on the Dashboard results open full screen with recent searches."),
     ("D31", "List toolbar", "Order: Refresh, Filters (n), Clear, Sort, then the cards/table toggle and the primary New button on the right; Export/Import only when the backend has them. Filters dialog has Simple (natural operator per field) and Advanced (operator per field) modes; one request on Apply; filters, sort and page live in the URL. Status tabs stay as quick filters and stay in sync with the dialog. On phones the toolbar shows icons with counts and the dialog opens as a bottom sheet."),
     ("D32", "Refresh everywhere", "Every viewable page (lists, details, results, dashboard) has a Refresh button with an 'Updated x ago' hint. Refreshing keeps the current content on screen, dimmed, until new data arrives; only a first load with nothing on screen shows a spinner."),
-    ("D33", "Shared form behaviour", "Server-side drafts on every create/edit form (autosave 4s; create keeps several drafts with a picker; edit keeps one with a restore banner; never files or secrets; never in action wizards). No native pickers (select, file, date, time). Deletes need 'type YES'. Required fields use a CSS asterisk. Modals open through one modal host. Details tabs live in ?tab=. Related records open as a preview of the target's own details panel."),
+    ("D33", "Shared form behavior", "Server-side drafts on every create/edit form (autosave 4s; create keeps several drafts with a picker; edit keeps one with a restore banner; never files or secrets; never in action wizards). No native pickers (select, file, date, time). Deletes need 'type YES'. Required fields use a CSS asterisk. Modals open through one modal host. Details tabs live in ?tab=. Related records open as a preview of the target's own details panel."),
     ("D34", "Approvals screens", "Approvals menu: Inbox (Waiting for me / My requests / All or My locations) and Delegations; Configuration › Approval workflows. Request page shows the step timeline with resolved approvers and why, approve/reject (reason required), delegation labels and terminal banners. Actions behind an active workflow offer 'Request to …'. Nobody qualifying at the location chain escalates to owners and admins."),
     ("D35", "Component library", "COMPONENTS.md is generated from the prototype's component inventory (specs) and components_api.json (props, emits, slots, do/don't). Screens are built only from it; a missing control is added to the library first. Contracts used by another module are extended, never changed."),
     ("D36", "API select paging and labels", "Mixed paging per module: page= for small tables, opaque after= cursor for big or busy ones; has_more instead of totals; next page loads when an end marker scrolls into view. Selected labels: view endpoints return foreign keys as { id, label, sub } (selected-options), then one batched ids[] lookup per module per tick, then a shared label store. Current choices pinned on page 1. Archived, restricted and deleted values stay, flagged, with a warning; never cleared silently. 60-second cache with background refresh."),
@@ -731,7 +731,7 @@ OPEN_DECISIONS = [
     ("D41", "Results actions behind approvals", "Export responses and Reset respondent (Responses.export / Responses.void) check for an active workflow first. If one applies, the button opens “This needs approval” with the subject (form, format, row count, or respondent), the route preview and a note; the action runs by itself when approved. An open request for the same subject blocks a duplicate. Reset buttons read “Request another attempt” and show “Reset requested” with the request number while it is open. No workflow = the action runs directly with its normal confirm."),
     ("D42", "Staged role edits", "Permission and menu ticks on a role are staged. A sticky bar shows +added / −removed and how many people it affects, with Discard and Save. Copy permissions from stages too. Leaving with unsaved changes (any nav, breadcrumb, sidebar, search, or closing the tab) asks Stay / Discard and leave / Save and leave. Save is one PUT /roles/{id}/permissions with the full set and is audited as one change."),
     ("D43", "Approval notifications", "Channels: in-app (always), email, SMS via NJIWA, push (NativePHP). Workflow sets default channels and events: step waiting (approvers), reminder every N hours up to M times (approvers who have not acted), escalation or short step (Owner), decision (requester). A step may override channels and mark them required. People opt out of email/SMS/push in Notification settings; required steps ignore that. Every send is a notification_deliveries row (sent or skipped with reason) shown on the request’s Notifications tab; requesters and admins can send a reminder now. Email carries a link to the request, never one-click approve."),
-    ("D44", "Approval email and quiet hours", "Approval emails carry a link to the request only; approvers sign in (with 2FA) to decide. No signed one-click links. Organisations set quiet hours (default 20:00–07:00 EAT, on): SMS and push raised inside the window are held (notification_deliveries.status = held) and sent when it ends; in-app and email go at once; steps marked notify_required ignore quiet hours. Stored in organizations.settings.quiet_hours {on, from, to}."),
+    ("D44", "Approval email and quiet hours", "Approval emails carry a link to the request only; approvers sign in (with 2FA) to decide. No signed one-click links. Organizations set quiet hours (default 20:00–07:00 EAT, on): SMS and push raised inside the window are held (notification_deliveries.status = held) and sent when it ends; in-app and email go at once; steps marked notify_required ignore quiet hours. Stored in organizations.settings.quiet_hours {on, from, to}."),
     ("D45", "Repository and stack", "One monorepo per product: api/ = Laravel (laravel/framework ^13, from Bootbox, the base; optional modules the product does not need are switched off in Phase 0), web/ = Vue 3 + Vite + TypeScript + Tailwind + shadcn-vue SPA. docs/ holds the runnable prototype (the visual source of truth), screenshots, decisions, ERD, frontend rules and component specs. Work is delivered in phases, one PR each, with screenshots compared against the prototype."),
     ("D7", "Admin sign-in", "Email, phone or username + password, then TOTP 2FA (Fortify). Optional 30-day trusted device; org can require 2FA."),
 ]

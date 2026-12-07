@@ -1,6 +1,6 @@
 
   /* ================================================================ LOCATIONS (platform core: locations tree + closure, user_locations with custom roles + JSON overrides) */
-  const LTYPES = { org: { label: 'Organisation', icon: 'Building2' }, zone: { label: 'Zone', icon: 'Map' }, branch: { label: 'Branch', icon: 'Store' }, warehouse: { label: 'Warehouse', icon: 'Warehouse' }, office: { label: 'Office', icon: 'Briefcase' } };
+  const LTYPES = { org: { label: 'Organization', icon: 'Building2' }, zone: { label: 'Zone', icon: 'Map' }, branch: { label: 'Branch', icon: 'Store' }, warehouse: { label: 'Warehouse', icon: 'Warehouse' }, office: { label: 'Office', icon: 'Briefcase' } };
   const LSTAT = { active: { label: 'Active', cls: 'bg-c1/15 text-foreground', dot: 'bg-c1' }, inactive: { label: 'Inactive', cls: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/60' } };
   const L = (id, name, code, type, parent, extra = {}) => ({ id, uuid: '9f' + id.padEnd(6, '0') + '-4c1e-8b2a-' + (id.length * 977).toString(16).padStart(4, '0') + 'e51d07a3', photo: '', notes: '', createdAt: '12 Mar 2025', createdBy: 'amina.juma@kilimaretail.co.tz', updatedAt: '2 Oct 2026', updatedBy: 'neema.kimaro@kilimaretail.co.tz', id, name, code, type, parent, status: 'active', country: 'Tanzania', hours: type === 'branch' ? 'Mon–Sat 08:00–20:00, Sun 10:00–16:00' : 'Mon–Fri 08:00–17:00', resp: 0, spark: null, ...extra });
   const LOCS = reactive({
@@ -20,7 +20,7 @@
     ],
     w: [
       L('w0', 'Kilima Wholesale', 'KW', 'org', null, { region: 'Dar es Salaam', district: 'Temeke', ward: 'Kurasini', address: 'Mandela Road, Plot 3', phone: '+255 22 286 0010', email: 'info@kilimawholesale.co.tz' }),
-      L('wdc', 'Dar Distribution Centre', 'KW-DC1', 'warehouse', 'w0', { region: 'Dar es Salaam', district: 'Temeke', ward: 'Kurasini', address: 'Mandela Road, Plot 5', phone: '+255 22 286 0020', email: 'dc1@kilimawholesale.co.tz', resp: 38, spark: [3, 4, 4, 3, 5, 4, 3, 4, 4, 4] }),
+      L('wdc', 'Dar Distribution Center', 'KW-DC1', 'warehouse', 'w0', { region: 'Dar es Salaam', district: 'Temeke', ward: 'Kurasini', address: 'Mandela Road, Plot 5', phone: '+255 22 286 0020', email: 'dc1@kilimawholesale.co.tz', resp: 38, spark: [3, 4, 4, 3, 5, 4, 3, 4, 4, 4] }),
       L('wad', 'Arusha Depot', 'KW-ARD', 'warehouse', 'w0', { region: 'Arusha', district: 'Arusha City', ward: 'Unga Limited', address: 'Njiro Road, Plot 14', phone: '+255 27 254 7700', email: 'arusha@kilimawholesale.co.tz', resp: 17, spark: [1, 2, 2, 1, 2, 2, 1, 2, 2, 2] }),
     ],
     p: [
@@ -49,7 +49,7 @@
       A('godfrey@pwaniagro.co.tz', 'p0', [], { primary: true }), A('happiness@pwaniagro.co.tz', 'pbg', ['supervisor'], { primary: true }), A('amina.juma@kilimaretail.co.tz', 'p0', [], { primary: true }),
     ],
   });
-  /* P45: recent activity belongs to one organisation; each entry names the location it happened at (null = the organisation itself) */
+  /* P45: recent activity belongs to one organization; each entry names the location it happened at (null = the organization itself) */
   const ACTIVITY = reactive({
     k: [
       { icon: 'Send', text: 'Form published', who: 'Baraka Mushi', when: '2h ago', what: 'Customer Feedback: Mwanza Branch', loc: 'mwz' },
@@ -67,7 +67,7 @@
       { icon: 'UserPlus', text: 'Person assigned', who: 'Godfrey Laizer', when: '3 days ago', what: 'Shop supervisor, Bagamoyo Shop', loc: 'pbg' },
     ],
   });
-  /* the organisation's feed, narrowed to a location's subtree (location page) and to what the viewer can see (View as, P23) */
+  /* the organization's feed, narrowed to a location's subtree (location page) and to what the viewer can see (View as, P23) */
   const activityOf = (locId) => { const ids = locId ? new Set(subtreeIds(locId)) : null; return (ACTIVITY[G.org.id] || []).filter(e => (!ids || (e.loc && ids.has(e.loc))) && (!e.loc || inScope(e.loc))).slice(0, 5); };
   const logActivity = (e) => { (ACTIVITY[G.org.id] || (ACTIVITY[G.org.id] = [])).unshift({ who: ME.name, when: 'Just now', loc: null, what: '', ...e }); };
 
@@ -253,7 +253,7 @@
     },
     template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3">
-        <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Locations</h2><p class="text-sm text-muted-foreground">{{ G.viewAs ? 'Only the locations ' + G.viewAs.name.split(' ')[0] + ' is assigned to, and everything under them.' : 'Every place in ' + G.org.name + ', from the organisation down to warehouses.' }}</p></div>
+        <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Locations</h2><p class="text-sm text-muted-foreground">{{ G.viewAs ? 'Only the locations ' + G.viewAs.name.split(' ')[0] + ' is assigned to, and everything under them.' : 'Every place in ' + G.org.name + ', from the organization down to warehouses.' }}</p></div>
       </div>
       <div class="grid grid-cols-2 gap-2 lg:grid-cols-4 [&>*]:min-w-0">
         <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Locations</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="MapPin" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.total"/></p><p class="mt-1 text-[11px] text-muted-foreground">{{ kpi.active }} active · {{ kpi.branches }} branches</p></div>
@@ -308,7 +308,7 @@
       <template v-if="row && person">
         <div class="border-b p-4 pr-12"><div class="flex items-center gap-3"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold uppercase text-primary">{{ initials(person.name) }}</span><div class="min-w-0"><h2 class="truncate font-semibold">{{ person.name }}</h2><p class="truncate text-xs text-muted-foreground">at {{ loc.name }} · main role {{ ROLE[person.role] }}</p></div></div></div>
         <div class="flex-1 overflow-y-auto overscroll-contain p-4"><div class="grid gap-5">
-          <section class="grid gap-2"><div><h3 class="text-sm font-semibold">Roles here</h3><p class="text-xs text-muted-foreground">Custom roles only. They apply at {{ loc.name }} and every location under it. Owner, Admin, Editor and Viewer are main roles set on the organisation.</p></div>
+          <section class="grid gap-2"><div><h3 class="text-sm font-semibold">Roles here</h3><p class="text-xs text-muted-foreground">Custom roles only. They apply at {{ loc.name }} and every location under it. Owner, Admin, Editor and Viewer are main roles set on the organization.</p></div>
             <div class="grid gap-1.5"><label v-for="r in customRoles" :key="r.id" class="flex cursor-pointer items-start gap-3 rounded-lg border p-2.5 hover:bg-muted/40" :class="E.roles.includes(r.id) ? 'border-primary/50 bg-primary/5' : ''"><Checkbox class="mt-0.5" :model-value="E.roles.includes(r.id)" @update:model-value="toggleRole(r.id)"/><span class="min-w-0"><span class="block text-sm font-medium">{{ r.name }}</span><span class="block text-xs text-muted-foreground">{{ r.desc }} {{ r.perms.length }} permissions.</span></span></label></div></section>
           <section class="flex items-start justify-between gap-4 rounded-lg border p-3"><div><p class="text-sm font-medium">Primary location</p><p class="text-xs text-muted-foreground">Their default location after sign-in. One per person; turning this on moves it here.</p></div><Switch v-model="E.primary"/></section>
           <section class="grid gap-2"><div class="flex items-end justify-between gap-2"><div><h3 class="text-sm font-semibold">Permission overrides</h3><p class="text-xs text-muted-foreground">Exceptions for this person here. Deny always wins.</p></div><Badge v-if="changed" variant="warning">{{ changed }} set</Badge></div>
@@ -356,7 +356,7 @@
         <div v-if="locOpts.length > 1" class="grid gap-1.5"><span class="text-sm font-medium">Start at location</span><Select v-model="V.loc" :options="locOpts"/></div>
       </div>
       <div v-else class="grid grid-cols-[minmax(0,1fr)] gap-3">
-        <p class="text-xs text-muted-foreground">Build a role the way you would assign it: a main role for the organisation, plus a custom role at a location. No real person is used.</p>
+        <p class="text-xs text-muted-foreground">Build a role the way you would assign it: a main role for the organization, plus a custom role at a location. No real person is used.</p>
         <div class="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0"><div class="grid gap-1.5"><span class="text-sm font-medium">Main role</span><Select v-model="V.main" :options="mainOpts"/></div><div class="grid gap-1.5"><span class="text-sm font-medium">Custom role</span><Select v-model="V.custom" :options="customOpts"/></div></div>
         <ApiSelect v-if="V.custom" v-model="V.rloc" module="locations" label="At location" required help="Their access covers this location and everything under it."/>
         <div class="grid gap-2 rounded-lg border bg-muted/30 p-3 text-sm">
@@ -504,7 +504,7 @@
       function newFormHere() { if (G.viewAs) return readOnly(); nav('builder'); toast('Prototype opens the sample form', 'A real form here starts with location ' + loc.value.code + ' and private to its people.', 'Info'); }
       return { QU, LSU, ucols, uTabs, uQuick, exportUsers, draft, cancelEdit, coordErr, usePosition, H, HIST, moreHist, X, deps, blocking, doDelete, moreItems, onMore, G, T, D, loc, crumbs, kids, direct, people, forms, tabs, bars, kpi, LTYPES, LSTAT, STAT, ACCENTS, activityOf, ROLE, openLoc, nav, memberByEmail, roleById, initials, canEditLoc, canAssign, canViewAs, startEdit, saveEdit, parentOpts, typeOpts, statusOpts, assignable, openAssign, doAssign, userMenu, onUser, customRoles, toggleRole, usersAt, respOf, audienceOf, locName, openForm, newFormHere, refresh, startViewAs, inScope, ME, myPerms, mediaById, subtreeIds, locById };
     },
-    template: `<div v-if="!loc || !inScope(loc.id)" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><Icon name="MapPinOff" :size="22" class="text-muted-foreground"/></span><h2 class="text-lg font-semibold">{{ loc ? 'Not one of their locations' : 'Location not found' }}</h2><p class="text-sm text-muted-foreground">{{ loc ? G.viewAs.name + ' is not assigned here or above it, so this page returns 403 for them.' : 'It may have been removed or belong to another organisation.' }}</p><Button class="mt-2" variant="outline" @click="nav('locations')"><Icon name="ArrowLeft" :size="14"/>All locations</Button></div>
+    template: `<div v-if="!loc || !inScope(loc.id)" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><Icon name="MapPinOff" :size="22" class="text-muted-foreground"/></span><h2 class="text-lg font-semibold">{{ loc ? 'Not one of their locations' : 'Location not found' }}</h2><p class="text-sm text-muted-foreground">{{ loc ? G.viewAs.name + ' is not assigned here or above it, so this page returns 403 for them.' : 'It may have been removed or belong to another organization.' }}</p><Button class="mt-2" variant="outline" @click="nav('locations')"><Icon name="ArrowLeft" :size="14"/>All locations</Button></div>
     <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto max-w-[1200px]']">
       <nav v-if="!embedId" class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><button type="button" class="hover:text-foreground" @click="nav('locations')">Locations</button><template v-for="c in crumbs" :key="c.id"><Icon name="ChevronRight" :size="12"/><button type="button" class="hover:text-foreground disabled:hover:text-muted-foreground" :disabled="!inScope(c.id)" @click="openLoc(c.id)">{{ c.name }}</button></template><Icon name="ChevronRight" :size="12"/><span class="font-medium text-foreground">{{ loc.name }}</span></nav>
       <div v-if="!embedId" class="flex flex-wrap items-start justify-between gap-3">
@@ -610,7 +610,7 @@
 
       <!-- USERS -->
       <template v-if="T.tab==='users'">
-        <p class="text-sm text-muted-foreground">Main role comes from the organisation. Roles here are custom roles for {{ loc.name }} and everything under it.</p>
+        <p class="text-sm text-muted-foreground">Main role comes from the organization. Roles here are custom roles for {{ loc.name }} and everything under it.</p>
         <ListCard :list="LSU" :tabs="uTabs" v-model:quick="uQuick" v-model:search="QU.q" :refresh="false" placeholder="Search people or roles">
           <template #actions><ListShare :export-fn="exportUsers"/><Button v-if="canAssign()" size="sm" @click="openAssign"><Icon name="UserPlus" :size="15"/><span class="hidden sm:inline">Assign person</span></Button></template>
           <ListRows v-if="LSU.rows.value.length" :list="LSU" :rows="LSU.rows.value" :columns="ucols" :row-key="a => a.id + (a.from ? a.from.id : '')" :base-meta="a => a.from ? 'Inherited from ' + a.fromAll.join(', ') : a.email" :row-class="a => a.from ? 'bg-muted/30' : ''" :clickable="false" :actions-width="72">
@@ -647,7 +647,7 @@
               <button type="button" class="mt-2 block w-full text-left after:absolute after:inset-0 after:content-['']" @click="openForm(f)"><h3 class="truncate text-sm font-semibold">{{ f.title }}</h3></button>
               <div class="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground"><span class="flex min-w-0 items-center gap-1.5"><Icon :name="audienceOf(f).icon" :size="12" class="shrink-0"/><span class="truncate">{{ audienceOf(f).label }}</span></span><span class="shrink-0 tnum"><span class="font-semibold text-foreground">{{ f.responses }}</span> responses</span></div>
             </div></article></div>
-        <div v-else class="grid place-items-center rounded-xl border border-dashed p-10 text-center"><Icon name="ClipboardList" :size="22" class="text-muted-foreground"/><p class="mt-2 font-medium">No forms owned here</p><p class="text-sm text-muted-foreground">Organisation-wide forms still reach people here.</p></div>
+        <div v-else class="grid place-items-center rounded-xl border border-dashed p-10 text-center"><Icon name="ClipboardList" :size="22" class="text-muted-foreground"/><p class="mt-2 font-medium">No forms owned here</p><p class="text-sm text-muted-foreground">Organization-wide forms still reach people here.</p></div>
       </template>
       </TabPanel>
       <!-- HISTORY -->

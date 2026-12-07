@@ -33,7 +33,7 @@ tailwind.config = {
 [aria-invalid="true"]{border-color:hsl(var(--destructive))!important}
 /* the ring's color only: Tailwind writes its focus-visible: utilities after this sheet, so it must be important */
 [aria-invalid="true"]:focus-visible{--tw-ring-color:hsl(var(--destructive))!important}
-/* Layout: Google-Forms-style centred canvas (720px) on a tinted ground, floating tool rail on md+, bottom action bar on phones. shadcn zinc tokens, one brand accent (teal); each form carries its own accent (--form-accent). */
+/* Layout: Google-Forms-style centered canvas (720px) on a tinted ground, floating tool rail on md+, bottom action bar on phones. shadcn zinc tokens, one brand accent (teal); each form carries its own accent (--form-accent). */
 :root{
   --background:0 0% 100%; --foreground:240 10% 3.9%; --canvas:220 14% 96%;
   --card:0 0% 100%; --card-foreground:240 10% 3.9%; --popover:0 0% 100%; --popover-foreground:240 10% 3.9%;
@@ -971,7 +971,7 @@ const SettingsTab = {
         </div></div></Card>
 
       <Card id="set-presentation" class="scroll-mt-24"><div class="p-4 sm:p-5">
-        <h3 class="font-semibold">Presentation</h3><p class="text-sm text-muted-foreground">Colour of this form for respondents. Defaults to your organisation's accent.</p>
+        <h3 class="font-semibold">Presentation</h3><p class="text-sm text-muted-foreground">Color of this form for respondents. Defaults to your organization's accent.</p>
         <div class="mt-4 flex flex-wrap gap-3" role="radiogroup" aria-label="Form accent">
           <button v-for="(a, k) in ACCENTS" :key="k" type="button" role="radio" :aria-checked="S.settings.accent===k" @click="S.settings.accent=k" :aria-label="a.label"
             class="form-theme grid h-9 w-9 place-items-center rounded-full ring-offset-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -1201,8 +1201,8 @@ const App = {
           <div class="overflow-x-auto"><table class="w-full text-left"><tbody class="divide-y">
             <tr><td class="py-2 pr-3 font-mono text-xs">&lt; 640</td><td class="py-2">Phone. Tabs on row 2 (full width). Header icons collapse to a More menu. Bottom action bar (Question · Section · Preview). Option logic selects drop below the option.</td></tr>
             <tr><td class="py-2 pr-3 font-mono text-xs">640–767</td><td class="py-2">Large phone / small tablet. Copy link, theme and spec icons return. Type select sits beside the title.</td></tr>
-            <tr><td class="py-2 pr-3 font-mono text-xs">768–1023</td><td class="py-2">Tablet. Canvas centred at 720px; bottom action bar stays (thumb reach on tablets).</td></tr>
-            <tr><td class="py-2 pr-3 font-mono text-xs">≥ 1024</td><td class="py-2">Desktop. Floating tool rail (sticky, right of canvas) replaces the bottom bar. Tabs centred in header. Settings gets a left group nav.</td></tr>
+            <tr><td class="py-2 pr-3 font-mono text-xs">768–1023</td><td class="py-2">Tablet. Canvas centered at 720px; bottom action bar stays (thumb reach on tablets).</td></tr>
+            <tr><td class="py-2 pr-3 font-mono text-xs">≥ 1024</td><td class="py-2">Desktop. Floating tool rail (sticky, right of canvas) replaces the bottom bar. Tabs centered in header. Settings gets a left group nav.</td></tr>
           </tbody></table></div>
           <p class="mt-2 text-muted-foreground">Canvas max 720px. Respondent form max 680px; grids switch to stacked rows via a container query at 560px, so embeds behave the same.</p></section>
         <section><h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Components</h3>

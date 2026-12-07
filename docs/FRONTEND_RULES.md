@@ -10,7 +10,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 - **Constrained-creative**: pick from an established shape; never invent a new one.
 - **Free**: per-module judgement, no standard imposed.
 - When unsure which tier applies, choose Locked for anything a user would see as inconsistent between modules, and Free for anything about a module's own data.
-- The prototype's Design system page is the visual source of truth (D17). These rules are the behaviour source of truth.
+- The prototype's Design system page is the visual source of truth (D17). These rules are the behavior source of truth.
 
 ## Locked: component library
 
@@ -25,7 +25,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 - Sidebar opened by a hamburger with the word "Menu" under it. On phones it opens as a sheet from the left.
 - Menus come from the database (`menus` table). Display modes: dropdown (always accordion), panel, section. Animation follows the mode unless the menu overrides it (D14, D16).
 - One permission per child menu. A parent shows if any child shows; an empty parent is hidden (D8).
-- Organisation switcher and location context sit at the top of the sidebar. Switching plays the curtain and reloads every list.
+- Organization switcher and location context sit at the top of the sidebar. Switching plays the curtain and reloads every list.
 
 **Permissions**
 
@@ -45,7 +45,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 
 **Recent activity (P45)**
 
-- Current organisation only; a location page shows its subtree; View as narrows it; session actions appear at once; an empty feed says so.
+- Current organization only; a location page shows its subtree; View as narrows it; session actions appear at once; an empty feed says so.
 
 **Demo clock (P44)**
 
@@ -81,8 +81,8 @@ Every screen is built against these rules. Where code and the prototype disagree
 
 - The curtain plays on first load and on every page change, sidebar included; not between sign-in steps or between tabs inside a page.
 - Loader text appears only after 300ms. Skipped under `prefers-reduced-motion`.
-- Curtain colours: bright teal in light mode, deep green in dark mode.
-- The product may replace the ring and mark with its own loader (P114, `PRODUCT.loader`): `page` on page changes, `boot` on the first load and the phone splash. One colour (`currentColor`, cut-outs in `var(--cut)`), motion as CSS inside the SVG, still under reduced motion. Never in buttons or inline saves.
+- Curtain colors: bright teal in light mode, deep green in dark mode.
+- The product may replace the ring and mark with its own loader (P114, `PRODUCT.loader`): `page` on page changes, `boot` on the first load and the phone splash. One color (`currentColor`, cut-outs in `var(--cut)`), motion as CSS inside the SVG, still under reduced motion. Never in buttons or inline saves.
 
 **View as (D24, D37)**
 
@@ -136,14 +136,14 @@ Every screen is built against these rules. Where code and the prototype disagree
 **State and loading**
 
 - Page, per-page, sort and filters live in the URL (`?page=2&sort=name&f[status][operator]=in...`), so any view can be bookmarked or shared and survives a reload. Other query params such as `?tab=` are kept.
-- First load with no rows: a centred spinner. Every later fetch keeps rows visible and dimmed.
+- First load with no rows: a centered spinner. Every later fetch keeps rows visible and dimmed.
 - Footer: `1–10 of 84`, per-page picker, Previous / Next.
 
 **Shape (prototype wins, D27)**
 
 - One row shape at every width: the table at the top of the range and the folded row (icon tile, title, badges, meta line, status over the hero, chevron) at the bottom are the same component (P40). No cards/table choice, nothing remembered per user.
 - A row opens on click with a stretched link; its actions menu and the `+N more` chip sit above it (`relative z-10`) (D10).
-- Empty list: centred icon (`size-6`, muted 60%), one specific line ("No forms match."), and Clear filters when filters are active. Never a second New button.
+- Empty list: centered icon (`size-6`, muted 60%), one specific line ("No forms match."), and Clear filters when filters are active. Never a second New button.
 - No horizontal page scroll at 360px, and no sideways scroll inside a `ListCard`: columns fold (P40). Only report tables with no identity column scroll inside their own card.
 
 ## Locked: details pages
@@ -300,7 +300,7 @@ Motion answers what just happened: something arrived, left, moved, changed or wa
 - A refused submit focuses the first field with an error and shakes it once (`motionInvalid`); error text slides down.
 - Every percentage bar is a `Meter`; every changing number in a KPI, count or total is a `Num`; every Highcharts chart takes `chartMotion()` (through `loadHighcharts`). Data draws in on first view (`useDrawIn`) and on a real change of value, never on a re-render, never behind the page curtain.
 - `prefers-reduced-motion`: everything off, values shown at once, nothing shakes, staggers or tweens, and everything still works. Waits that hold an element while it leaves use `motionMs()`, which is 0 then.
-- Nothing loops (spinners aside); nothing moves on hover beyond colour.
+- Nothing loops (spinners aside); nothing moves on hover beyond color.
 
 **Constrained-creative**: stagger caps (8 rows, 12 bars), which numbers tween on a page (KPIs, counts and totals that change; not every figure), a module's own chart types through `chartMotion`.
 
@@ -312,14 +312,14 @@ shadcn-vue components and Tailwind with semantic tokens only; never a raw hex or
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `--primary`, `--ring`, `--primary-foreground` | the organisation's accent (product default: teal `174 72% 26%`) | derived (teal `170 62% 46%`) | Primary buttons, links, focus, active controls. Set by `applyAccent` from the organisation's brand colour (P41, P46), never by hand |
+| `--primary`, `--ring`, `--primary-foreground` | the organization's accent (product default: teal `174 72% 26%`) | derived (teal `170 62% 46%`) | Primary buttons, links, focus, active controls. Set by `applyAccent` from the organization's brand color (P41, P46), never by hand |
 | Neutrals | zinc scale | zinc scale | Background, cards, borders, muted text |
 | `--warning` / `--destructive` | semantic | semantic | Approaching a limit / errors and danger |
 | Chart c1–c5 | #14937f #d06d0a #2f6fe0 #d6456a #7c5ad8 | #1f9e89 #c97514 #4c82e8 #dc5577 #8f73e3 | Charts only, max 5 series then Other (#94a3b8 / #64748b) |
 | `--curtain`, `--curtain-fg` | derived from the accent (teal: `170 62% 46%`, dark text) | derived (teal: `166 58% 13%`, light text) | Page transition only; at least 6:1 |
-| Form accent | per form | per form | A form's own brand colour, tenant-overridable |
+| Form accent | per form | per form | A form's own brand color, tenant-overridable |
 
-- **Brand colour (P46)**: the organisation picks a preset or any hex; everything else is derived and checked (button text ≥ 4.5:1, primary vs page ≥ 3:1, curtain ≥ 6:1, both themes). Nothing but primary, ring, the curtain and the org badge follows it: never status, chart, background or border colours. Components never read the accent value; they use `primary` (or `.acc-chip` + `accChip()` for another organisation's colour, e.g. the switcher).
+- **Brand color (P46)**: the organization picks a preset or any hex; everything else is derived and checked (button text ≥ 4.5:1, primary vs page ≥ 3:1, curtain ≥ 6:1, both themes). Nothing but primary, ring, the curtain and the org badge follows it: never status, chart, background or border colors. Components never read the accent value; they use `primary` (or `.acc-chip` + `accChip()` for another organization's color, e.g. the switcher).
 - **Product identity (P48)**: name, mark (`BrandMark`), sign-in headline, points and art come from the product config only; the shell never hard-codes a product's icon, words or picture. The mark is a 24×24 SVG in `currentColor`.
 - **Back (P49)**: every record page starts its breadcrumb with `BackButton`: to the screen the person came from (record, tab and list view kept), else the record's list. Never only the browser's back.
 - **Row actions (P50)**: on tight rows (phones) a row's actions sit where the chevron was, level with the title, while the identity keeps 140px; otherwise (a labelled button, buttons beside a hero) they wait behind one ⋮ in the chevron's place (amended 1.58.0: a line of their own made a phone row about 110px).
@@ -329,7 +329,7 @@ shadcn-vue components and Tailwind with semantic tokens only; never a raw hex or
 - **Spacing**: `gap-4` between sections and fields, `p-4` card padding (`p-3.5` for KPI tiles), `gap-1.5` inside a label/input/error stack, `gap-2` between inline items.
 - **Radius**: `rounded-md` controls, `rounded-lg` dialogs and popovers, `rounded-xl` cards, `rounded-full` pills and avatars.
 - **Icons**: Lucide, `size-4` next to text, `size-6` for empty states. Same field shape, same icon everywhere.
-- **Status**: short badges or pills with a dot; colour never carries meaning alone (always a word).
+- **Status**: short badges or pills with a dot; color never carries meaning alone (always a word).
 - **Workflow status (P47)**: a pill reads its label and tone from the workflow's lookup table (`StatusPill workflow="request" :code="r.status"`). Code, filters, quick tabs and sort compare the `code`, never the label; tone is one of muted, info, wait, warn, live, ok, bad, off and maps to tokens (`ok` = `--success`, `wait`/`warn` = `--warning`, `bad` = `--destructive`, `live` pulses). Quick tabs, filter options and lane order follow the table's `sort_order`. An unknown code shows as a muted pill with the raw code.
 - **Motion**: cards rise in with a 40–60ms stagger, sparklines draw in, bars grow from the left; 150–250ms for UI transitions. Everything decorative stops under `prefers-reduced-motion`.
 - **Dark mode**: every screen is checked in light and dark before merging. Theme choice: Light, Dark, System.
@@ -349,7 +349,7 @@ The phone app is the web shell inside a product's Android app (NativePHP web vie
 - **Safe areas and keyboard (P62)**: `--sa-*` from the injected inset with `env()` behind; everything fixed to an edge adds its inset; never assume the view shrinks with the keyboard (P71: Android 10 lays it on top; Android 15 and 16 shrink only the visual viewport and scroll it, so the app frame follows the visual viewport and the lift is only what the keyboard still covers); the focused field scrolls into view by its nearest edge; the primary action sits in a BottomBar.
 - **Permissions (P54, P63)**: ask at the moment of need, reason first, say what still works without it; never block on the answer; denied for good offers Open Settings and the fallback.
 - **Phone actions (P64)**: phone numbers open the Action sheet (Call, WhatsApp, SMS, Copy); Scan always offers Type the code; printing uses a remembered, chosen Bluetooth printer.
-- **Lock (P65)**: an organisation setting, off by default; locks after time away and after a kill; fingerprint, then PIN; the system in front for our request is not "away".
+- **Lock (P65)**: an organization setting, off by default; locks after time away and after a kill; fingerprint, then PIN; the system in front for our request is not "away".
 - **Notifications and links (P66)**: register after sign-in, re-register on rotation, unregister before sign-out; a tap opens the record.
 - **Updates (P53, P67, P79)**: compare the installed integer version code; never read a cached answer; resumable, verified download; the forced screen cannot be left. From a download page (P79): the app's own server reads the feed (`/api/native/update/*`), so the APK address and hash never reach the interface; the offer is one short dialog ("<product> X is ready", summary and size, Later and Update side by side), registered in every data mode, Later kept per version code; the update page is one card (facts, changes, one button per step, the Play Protect hint, a privacy line); the required screen in feed mode never speaks of a server and says "needs build N or newer".
 - **Background health (P119)**: a module whose work runs with the app closed supplies its checks with `defineModule({ health })`; the screen knows no plugin. Each check says what it is now in words and offers the one action that fixes it; it re-reads on return (visibility and window focus). Auto-start is the one shared card (the maker's path, Open settings, I allowed it, Not allowed? Ask again; proven, confirmed, disproven or blocked; the answer kept per build). The reminders' checks appear only when a module has reminders.
@@ -368,7 +368,7 @@ Guide: `docs/architecture/MODULES.md`.
 - **One manifest, found by glob (P81, P82)**: `module.json` on the API, `defineModule()` in `module.ts` on web and phone. No central registry, menu file or picker trait. Adding a module is adding a folder.
 - **One service per operation, container instances (P83)**: `{Module}{Op}Service`, `execute → validateData → process`; models take only validated data plus server fields.
 - **Actions declared once (P84)**: service + route + `{Module}.{action}` + button placement + form type in one manifest entry.
-- **A product registry (P110)**: the product's permission catalogue, role defaults and detail pages are declared once (`web/src/product/registry.ts`; the prototype's `parts_product.js`) and loaded before the shell; the shell's files name no product route, permission or role.
+- **A product registry (P110)**: the product's permission catalog, role defaults and detail pages are declared once (`web/src/product/registry.ts`; the prototype's `parts_product.js`) and loaded before the shell; the shell's files name no product route, permission or role.
 - **Related records are links (P85)** and **child tabs are the child's scoped list (P86)**.
 - **List contract (P87)** and **API shape (P88)**: see the backend contract below.
 - **Strict TypeScript (P89)**; **every convention has a test (P90)**.
@@ -402,7 +402,7 @@ Guide: `docs/architecture/MODULES.md`.
 ## Locked: the user guide (P98)
 
 - Every task a person does on a screen has an article in `docs/help/articles/`, and the screen is in its `screens:` so How do I… offers it.
-- Pictures are never drawn by hand: write the shot spec and run `tools/help/build.js`. A marker points at a selector a person would recognise (a label, an aria-label), not at a position.
+- Pictures are never drawn by hand: write the shot spec and run `tools/help/build.js`. A marker points at a selector a person would recognize (a label, an aria-label), not at a position.
 - Changing a screen changes its articles in the same pull request (or the commit says `Help: no change` and why).
 - Give every control a name (text or aria-label): the guide, tests and screen readers all find it by that name.
 
@@ -412,7 +412,7 @@ Guide: `docs/architecture/MODULES.md`.
 - A report names its own quick-tab field (`quick`) and its sorts (`sorts`); without them it has no quick tabs and sorts by its date and number fields (P109). The report page never names a report's field.
 - A report table may scroll both ways inside its card; its header row, pinned columns and totals row always stay put.
 - The totals row is for the rows shown; the aggregate strip (a switch) is for every row the filters match, computed by the server.
-- Charts are Highcharts only, loaded on report pages, in the kit's chart colours; chart pictures and data are made in the browser; table exports run as background jobs.
+- Charts are Highcharts only, loaded on report pages, in the kit's chart colors; chart pictures and data are made in the browser; table exports run as background jobs.
 
 ## Locked: background work (P95)
 
@@ -437,14 +437,14 @@ Guide: `docs/architecture/MODULES.md`.
 - Lots (`lots: true`) are picked in the line form, oldest first (FIFO), changeable; the list shows "n of m picked"; stock actions refuse lines not fully picked.
 - Document forms open as AppDialog `xl` when priced, `lg` for quantities only (P100). `DocFlow` and `DocTrail` sit at the top of the Overview.
 - Prices including VAT (`pricesIncludeVat`, sale and purchase; off by default): the price entered includes VAT and its field says so, with the excl. figure live; the list shows the unit price excl. and incl. VAT; VAT per line = total × rate / (100 + rate), total and VAT each rounded to 2 decimals (half away from zero), excl. = total − VAT; totals read subtotal excl. VAT, VAT, total incl. VAT; the server uses the same rule and wins. Never add VAT on top of an inclusive price.
-- On a phone, Add a line opens `ItemCatalogue`: a tap opens `QtySheet` (large quantity, − / +, +10 to +100, line total, Add / Update / Remove; limits by stock and by a money ceiling, and it says which limit stopped it); `LinesBar` opens the lines. Lines, draft, save and server rules are the same.
+- On a phone, Add a line opens `ItemCatalog`: a tap opens `QtySheet` (large quantity, − / +, +10 to +100, line total, Add / Update / Remove; limits by stock and by a money ceiling, and it says which limit stopped it); `LinesBar` opens the lines. Lines, draft, save and server rules are the same.
 
 ## Locked: the phone on another backend (P117)
 
-- The phone reaches its API only through the adapter (`backend()`): headers, sign-in and the code step, password reset by code, profile, organisations, menu, lists (P87), errors (`check`, P88), and P102's connected data layer. No store, composable or screen calls the HTTP client with a path of its own; the convention test fails on it.
+- The phone reaches its API only through the adapter (`backend()`): headers, sign-in and the code step, password reset by code, profile, organizations, menu, lists (P87), errors (`check`, P88), and P102's connected data layer. No store, composable or screen calls the HTTP client with a path of its own; the convention test fails on it.
 - The default adapter is the kit's API. A product with its own API writes `phone/ui/src/backend/index.ts` with `defineBackend({...})` in product code; kit files stay untouched.
 - The token lives in secure storage (P57); a 401 (or what the adapter's `check` calls one) clears it and opens Session ended.
-- Missing capabilities hide their parts: no organisation picker or switcher, bell and inbox, Approvals, push, sync mode or "Forgot password?" when the backend lacks them. One organisation skips the picker. Without server menus the menu comes from the modules and permissions.
+- Missing capabilities hide their parts: no organization picker or switcher, bell and inbox, Approvals, push, sync mode or "Forgot password?" when the backend lacks them. One organization skips the picker. Without server menus the menu comes from the modules and permissions.
 - The code step is one screen for every kind (`OtpBoxes`, length from the step, resend countdown, one-time-code autofill) and says where the code went.
 
 ## Locked: phone motion (P118)
@@ -460,16 +460,16 @@ Guide: `docs/architecture/MODULES.md`.
 
 **Constrained-creative** (pick an existing shape):
 
-- List rows (P40): which columns a list has, their priorities, which column is the identity and which is the hero, the base meta line, the quick tabs and the search placeholder are per module; the fold mechanics and the column look are fixed. Identity leads with what a person recognises (a name, a document number), never a bare id; the id folds to a mono badge.
+- List rows (P40): which columns a list has, their priorities, which column is the identity and which is the hero, the base meta line, the quick tabs and the search placeholder are per module; the fold mechanics and the column look are fixed. Identity leads with what a person recognizes (a name, a document number), never a bare id; the id folds to a mono badge.
 - Details header title: a name, a code or a document number, whichever identifies the record; a person always gets an avatar with initials.
 - Overview cards: field grid inside a card; grouping and card names per module (Information, Amounts, Rule, Timeline).
 - KPI strip: 2 columns on phones, 4 on desktop; each tile = label, icon chip, number, one line of context or a sparkline/progress bar.
-- Charts: the views in the chart catalogue (bars, donut, columns, rating, stacked, heatmap) with the shared palette.
+- Charts: the views in the chart catalog (bars, donut, columns, rating, stacked, heatmap) with the shared palette.
 
 **Free**:
 
 - Which tabs a details page has between Overview and History.
-- Domain visualisations a module's data calls for (the location tree, a permission editor, a timer pill).
+- Domain visualizations a module's data calls for (the location tree, a permission editor, a timer pill).
 - Empty-state wording and illustrations within the empty-state shape.
 
 ## Backend contract the frontend relies on
@@ -512,7 +512,7 @@ Guide: `docs/architecture/MODULES.md`.
 - [ ] Lists that show rows are one ListCard stacked toolbar · tabs · search · chips · header · rows · footer; columns fold by priority as the card narrows (dragged from 1280 to 360 with the sidebar open): identity and hero never fold, status folds right above the hero (under the title when the titles would not fit beside it, P112), `+N more` only when the meta line would overflow two lines, nothing scrolls sideways
 - [ ] Tabs that show records use the module list with a scope (parent filter/column/search removed, own search, Export, Copy link, create with the parent locked)
 - [ ] Top-bar search filters this module; "Search everywhere" works; top-bar actions sit at the right edge with or without search
-- [ ] Activity, KPIs and lists show only the current organisation after a switch
+- [ ] Activity, KPIs and lists show only the current organization after a switch
 - [ ] Create/edit form has drafts (or is listed as an exception with a reason)
 - [ ] No native pickers; required asterisks are CSS; errors sit under fields
 - [ ] Buttons and menus respect permissions; a direct URL without permission shows No access

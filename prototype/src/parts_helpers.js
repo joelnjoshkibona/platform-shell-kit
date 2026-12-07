@@ -25,7 +25,7 @@ const ACCENTS = {   // P41 presets: primary light/dark, dark-theme foreground wh
   slate:  { label: 'Slate',  l: '215 25% 27%', d: '215 20% 72%', cl: '215 20% 72%', clfg: '215 80% 8%', cd: '215 25% 15%', cdfg: '215 20% 92%' },
 };
 
-/* ---------------------------------------------------------------- P46: the organisation's accent (any colour, contrast enforced)
+/* ---------------------------------------------------------------- P46: the organization's accent (any color, contrast enforced)
    One input (a preset key or #rrggbb) -> every token, both themes. The server runs the same derivation (docs/platform/p46-accent-vectors.json)
    and stores the result; the web only derives for the live preview. ACCENT-CORE-START */
 const ACC_PAGE = { l: [0, 0, 100], d: [240, 10, 3.9] };            // --background per theme
@@ -78,7 +78,7 @@ function accentCss(t) {
   return ':root:root{' + L + '}@media (prefers-color-scheme: dark){:root:root:not([data-theme="light"]){' + D + '}}:root:root[data-theme="dark"]{' + D + '}';
 }
 function accChip(value) { const t = deriveAccent(value) || deriveAccent(PRODUCT.accent || 'teal'); return { '--a-l': t.l, '--a-lfg': t.lfg, '--a-d': t.d, '--a-dfg': t.dfg }; }
-function setFavicon(t) {   // P48: the product's mark (or initial) on the organisation's accent
+function setFavicon(t) {   // P48: the product's mark (or initial) on the organization's accent
   const fg = 'hsl(' + t.lfg + ')', bg = 'hsl(' + t.l + ')';
   const inner = PRODUCT.logo ? PRODUCT.logo.replace('<svg', '<svg x="6" y="6" width="20" height="20"').replace(/currentColor/g, fg)
     : '<text x="16" y="22" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="' + fg + '">' + PRODUCT.name[0] + '</text>';
@@ -86,7 +86,7 @@ function setFavicon(t) {   // P48: the product's mark (or initial) on the organi
   let l = document.querySelector('link[rel=icon]'); if (!l) { l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); }
   l.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
-function applyAccent(value) {   // sign-in, organisation switch, first load, and the moment the owner changes it
+function applyAccent(value) {   // sign-in, organization switch, first load, and the moment the owner changes it
   const t = deriveAccent(value) || deriveAccent(PRODUCT.accent || 'teal');
   let el = document.getElementById('org-accent'); if (!el) { el = document.createElement('style'); el.id = 'org-accent'; document.head.appendChild(el); }
   const css = accentCss(t); el.textContent = css;

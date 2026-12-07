@@ -1,8 +1,8 @@
   /* ================================================================ PRODUCT REGISTRY (P110): what the product gives the shell.
-     assemble.py loads this file first, inside the shell module, because the shell builds its permission catalogue, its roles,
+     assemble.py loads this file first, inside the shell module, because the shell builds its permission catalog, its roles,
      its route check and its page titles from it as it starts. The kit's own modules (Users, Roles, Locations, Approvals,
      Reports, …) register themselves; this is only the product's. In the app: web/src/product/registry.ts (module manifests, P81).
-       permissions   the product's Module.action catalogue (P21), merged into the shell's PERMS (before the core ones)
+       permissions   the product's Module.action catalog (P21), merged into the shell's PERMS (before the core ones)
        roles         { <role id>: { perms, desc? } }: what each role gets of the product's permissions by default (merged into
                      ROLES before its core permissions); desc describes the role in the product's words. The Owner gets everything.
        detailRoutes  [{ route, title(G), parent? }]: the product's pages that live inside the shell (breadcrumb, Back). title is
