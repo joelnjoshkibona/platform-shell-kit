@@ -306,7 +306,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Search | from 2 letters, 300ms after typing stops; new search cancels the old request; exact → starts with → contains |
 | Selected label | a) record sends { id, label, sub } · b) one batched ids[] lookup per module per tick · c) shared label store |
 | Pinned | current choices first under "Selected", left out of later pages |
-| Stale | archived = greyed + (archived); restricted = lock + "Restricted record"; deleted = "Deleted record"; warning under the field; never cleared silently |
+| Stale | archived = grayed + (archived); restricted = lock + "Restricted record"; deleted = "Deleted record"; warning under the field; never cleared silently |
 | Cache | same module + filters + search reopens instantly, refreshes in the background (60s) |
 | Phone | bottom sheet with Done |
 | Long names (P149) | a single pick wraps its chosen value and its options' labels and sub lines; the button grows; a multiple pick's chips are unchanged |
@@ -646,7 +646,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Spec | Value |
 | --- | --- |
 | Look | primary text, PanelTop 13px ("Open …"; PanelRightOpen "Preview …" for the sheet), underline on hover |
-| Flow (P149) | an inline link, its icon inline: a long name wraps word by word inside a sentence; a 32px tap area from padding with a matching negative margin |
+| Flow (P149) | an inline link, its icon inline and kept with the first word: a long name wraps word by word inside a sentence; a 32px tap area from padding with a matching negative margin |
 | Click | plain: the record's details page in a record dialog, on Overview or the link's tab (P111); a module with no page: its preview in the side sheet with View full page · modifier or middle: new tab |
 | Address | a real href #/{path}/{id}; View full page keeps ?tab= and stamps ?back= |
 | No permission | plain text + lock, the reason in the tooltip |
@@ -1029,7 +1029,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Spec | Value |
 | --- | --- |
 | Bars | ≤ 20px thick, 4px rounded end, square at baseline, 700ms grow, 40ms stagger |
-| Palette | c1 teal, c2 amber, c3 blue, c4 rose, c5 violet; max 5 then grey "Other" (validated) |
+| Palette | c1 teal, c2 amber, c3 blue, c4 rose, c5 violet; max 5 then gray "Other" (validated) |
 | Text | labels and values in text tokens, never series colour |
 | Hover | tooltip on every mark; table view always available |
 | Variants | bars, donut, columns, 100% stacked, heatmap, rating summary, table |

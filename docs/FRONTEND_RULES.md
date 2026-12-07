@@ -249,7 +249,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 - Search from 2 letters, 300ms after typing stops. A new search cancels the previous request. Results rank exact, then starts-with, then contains.
 - Selected labels come from three layers: (a) view endpoints return every foreign key as `{ id, label, sub }` and the form passes it as `selected-options`; (b) anything still missing goes into one batched `ids[]` lookup per module per tick, across every picker on the page; (c) every label lands in a shared label store.
 - Current choices are pinned under "Selected" on page 1 and excluded from later pages.
-- A chosen value that is archived shows greyed with "(archived)"; one the user cannot see shows a lock and "Restricted record"; a deleted one shows "Deleted record". A warning sits under the field. Values are never cleared silently.
+- A chosen value that is archived shows grayed with "(archived)"; one the user cannot see shows a lock and "Restricted record"; a deleted one shows "Deleted record". A warning sits under the field. Values are never cleared silently.
 - Results for the same module, filters and search are cached for 60 seconds: reopening shows them at once and refreshes in the background.
 - Desktop opens a popover with the search focused; phones open a bottom sheet. Footer "Create new …" when the user has `Module.create`.
 
@@ -304,7 +304,7 @@ Motion answers what just happened: something arrived, left, moved, changed or wa
 
 ## Locked: visual
 
-shadcn-vue components and Tailwind with semantic tokens only; never a raw hex or grey class in a component. Values come from the prototype's Design system page (D17).
+shadcn-vue components and Tailwind with semantic tokens only; never a raw hex or gray class in a component. Values come from the prototype's Design system page (D17).
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |

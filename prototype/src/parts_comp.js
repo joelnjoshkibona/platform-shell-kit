@@ -522,12 +522,14 @@
       const why = computed(() => def.value ? "You can't open " + def.value.plural + ' (' + def.value.perm + ')' : '');
       function click(e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return; e.preventDefault(); if (def.value.page) { G.openRecordTab(p.module, p.id, p.tab || 'overview'); return; } open.value = true; }   // P111: the record's details page in a record dialog (P101); the sheet only when there is no page
       function full() { open.value = false; def.value.open(p.id, p.tab); }
-      return { open, def, text, gone, isDeleted, allowed, href, why, click, full, isPhoneNow };
+      // the icon stays on the line of the label's first word: a long name wraps after it, never between them
+      const words = computed(() => { const i = text.value.indexOf(' '); return i < 0 ? [text.value, ''] : [text.value.slice(0, i), text.value.slice(i)]; });
+      return { open, def, text, words, gone, isDeleted, allowed, href, why, click, full, isPhoneNow };
     },
     template: `<span v-if="id == null || id === ''" class="text-muted-foreground">–</span>
       <span v-else-if="gone" class="inline-flex items-center gap-1 text-muted-foreground" title="That record no longer exists"><Icon name="CircleSlash" :size="13"/>No longer exists</span>
       <span v-else-if="!def || !allowed" class="inline-flex items-center gap-1" :title="why"><span :class="isDeleted ? 'text-muted-foreground line-through' : ''">{{ text }}</span><Icon v-if="def" name="Lock" :size="12" class="text-muted-foreground"/></span>
-      <span v-else><a :href="href" @click="click" class="-my-1.5 py-1.5 text-primary underline-offset-4 hover:underline [&>svg]:mr-1 [&>svg]:inline [&>svg]:align-[-2px]" :aria-label="(def.page ? 'Open ' : 'Preview ') + text"><Icon :name="def.page ? 'PanelTop' : 'PanelRightOpen'" :size="13"/><span :class="isDeleted ? 'line-through' : ''">{{ text }}</span></a><Badge v-if="isDeleted" variant="secondary" class="ml-1.5">Deleted</Badge>
+      <span v-else><a :href="href" @click="click" class="-my-1.5 py-1.5 text-primary underline-offset-4 hover:underline [&_svg]:mr-1 [&_svg]:inline [&_svg]:align-[-2px]" :aria-label="(def.page ? 'Open ' : 'Preview ') + text"><span :class="isDeleted ? 'line-through' : ''"><span class="whitespace-nowrap"><Icon :name="def.page ? 'PanelTop' : 'PanelRightOpen'" :size="13"/>{{ words[0] }}</span>{{ words[1] }}</span></a><Badge v-if="isDeleted" variant="secondary" class="ml-1.5">Deleted</Badge>
         <Sheet :open="open" @update:open="v => open = v"><div class="flex h-full min-h-0 flex-col">
           <div class="flex items-center gap-2 border-b p-4 pr-12"><span class="text-xs font-medium text-muted-foreground">{{ def.label }}</span><span class="flex-1"></span><Button size="sm" variant="outline" @click="full"><Icon name="Maximize2" :size="14"/>View full page</Button></div>
           <p v-if="isDeleted" class="mx-4 mt-3 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">This record was deleted. It is shown read-only.</p>

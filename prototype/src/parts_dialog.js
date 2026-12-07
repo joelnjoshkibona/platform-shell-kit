@@ -113,7 +113,7 @@
      defineForm(module, { title, size, component, labels, check(ctx) -> { refused } })   a module's create form
      openForm(module, { mode: 'create', prefill, lock, hide, disable: { field: reason }, title, after: 'stay' | 'open' | 'back', draft })
        prefill  filled, can be changed · lock  shown with its value, fixed (LockedField) · hide  not shown, value fixed
-       disable  shown greyed with the reason · after  what Save does next · draft  a draft key to resume
+       disable  shown grayed with the reason · after  what Save does next · draft  a draft key to resume
      The server checks the context first (GET /{module}/create/check: a lock to a record the person can't see is refused) and again on save
      (a locked or hidden field sent with another value is a 422), so editing the link changes nothing.
      The form is written once: in a dialog its actions go to the dialog's footer (useDialogFooter); as a page (Open full page)
