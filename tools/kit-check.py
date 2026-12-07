@@ -89,7 +89,7 @@ if shell:
     reg = src('parts_product.js')
     mods = sorted(set(re.findall(r"name: '(\w+)\.\w+'", reg)))   # the product's permission modules (the example: Forms, Responses, Templates)
     words = [r"'%s\." % m for m in mods] or [r'(?!)']
-    names_none('P110: the shell\'s permission catalogue and roles (parts_shell.js)', part(shell, 'const PERMS = [', 'const DIRECT = '), words)
+    names_none('P110: the shell\'s permission catalog and roles (parts_shell.js)', part(shell, 'const PERMS = [', 'const DIRECT = '), words)
     names_none('P110: the shell\'s route check and page titles (parts_shell.js)', (part(shell, 'const isShell = ', '\n') or '') + (part(shell, 'const titles = new Proxy', '\n') or '') if 'const isShell = ' in shell else None,
                [r"r === '%s'" % d for d in re.findall(r"route: '([\w-]+)'", reg)] + words or [r'(?!)'])
     asm = src('assemble.py')
@@ -116,6 +116,24 @@ if name_re:
                 named.append(f'{f}:{i} ({m.group(1)})')
     if named:
         errors.append(f"{len(named)} line(s) name a product (speak in kit terms; tools/product-names.txt): " + ', '.join(named[:20]) + (' …' if len(named) > 20 else ''))
+
+# ---- American spelling (CONTEXT.md): no British form in a live file. Dated records keep the words they were written in:
+# the decision log and its specs, the proposals, and the glossary's own "Avoid" lines. "cancelled" stays: it is a stored code.
+BRITISH = re.compile(r'(?i)(?<![a-z])(organis(?:e|es|ed|ing|ation|ations)|(?:re)?colour(?:s|ed|ing|ful)?|behaviours?'
+                     r'|catalogues?|centre[sd]?|licence|grey(?:ed)?|favourites?|(?:recogni|summari|customi|authori|visuali|initiali|normali|denormali|prioriti|optimi|minimi|seriali)s(?:e|es|ed|ing|ation|ations)'
+                     r'|analys(?:e|ed|ing))(?![a-z])')
+SPELLING_SKIP = re.compile(r'^(docs/platform/|docs/proposals/|docs/PLATFORM_DECISIONS\.md$|CONTEXT\.md$|tools/kit-check\.py$)|/screenshots/|\.lock$|package-lock\.json$')
+british = []
+for f in subprocess.run(['git', '-C', ROOT, 'ls-files', '-z'], capture_output=True, text=True).stdout.split('\0'):
+    if not f or SPELLING_SKIP.search(f): continue
+    try: text = open(os.path.join(ROOT, f), encoding='utf-8').read()
+    except (UnicodeDecodeError, FileNotFoundError, IsADirectoryError): continue
+    for i, line in enumerate(text.splitlines(), 1):
+        if 'spelling: allow' in line: continue
+        for m in BRITISH.finditer(line):
+            british.append(f'{f}:{i} ({m.group(1)})')
+if british:
+    errors.append(f"{len(british)} British spelling(s) (American spelling, CONTEXT.md; a line may say 'spelling: allow'): " + ', '.join(british[:20]) + (' …' if len(british) > 20 else ''))
 
 if errors:
     print('\n'.join('kit-check: ' + e for e in errors)); sys.exit(1)

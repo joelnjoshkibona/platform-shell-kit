@@ -115,11 +115,11 @@ extra_css = '''
 .spark-area{animation:fadeIn 500ms 300ms linear both}
 @media (prefers-reduced-motion:reduce){.spark,.spark-wait{stroke-dashoffset:0}}
 @keyframes draw{to{stroke-dashoffset:0}}
-/* P46: anything drawn in an organisation's accent outside the primary tokens (org badge, swatches) */
+/* P46: anything drawn in an organization's accent outside the primary tokens (org badge, swatches) */
 .acc-chip{background:hsl(var(--a-l));color:hsl(var(--a-lfg))}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .acc-chip{background:hsl(var(--a-d));color:hsl(var(--a-dfg))} }
 :root[data-theme="dark"] .acc-chip{background:hsl(var(--a-d));color:hsl(var(--a-dfg))}
-/* page transition curtain: the product default here; the organisation's accent overrides it (P41, P46) */
+/* page transition curtain: the product default here; the organization's accent overrides it (P41, P46) */
 :root{ --curtain:170 62% 46%; --curtain-fg:174 80% 8% }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --curtain:166 58% 13%; --curtain-fg:166 40% 92% } }
 :root[data-theme="dark"]{ --curtain:166 58% 13%; --curtain-fg:166 40% 92% }
@@ -134,7 +134,7 @@ extra_css = '''
 @keyframes bootspin{to{transform:rotate(360deg)}}
 /* P101 tab strip: no scrollbar on any engine (scrollbar-width alone is ignored by older Chrome and Android web views, which then draw a bar inside the strip and push the tabs up) */
 .tabs-scroll{scrollbar-width:none;-ms-overflow-style:none}.tabs-scroll::-webkit-scrollbar{display:none;width:0;height:0}
-/* P114: a product's own loader: one colour (the curtain text), cut-outs in the curtain colour, its own CSS motion */
+/* P114: a product's own loader: one color (the curtain text), cut-outs in the curtain color, its own CSS motion */
 .p-loader{display:grid;place-items:center;color:hsl(var(--curtain-fg));--cut:hsl(var(--curtain))}
 .p-loader svg{display:block;max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){.p-loader *{animation:none!important}}
@@ -240,7 +240,7 @@ atoms = re.sub(r'const Sheet = \{.*?\n\};', lambda m: sheet_new, atoms, count=1,
 views_block = re.search(r'const VIEWS = \{.*?\n\};\nconst TYPE_VIEWS = \{.*?\n\};\n', resp, re.S).group(0)
 resp = resp.replace(views_block, '')
 shared = '''
-/* ================================================================ GLOBAL: router, theme, organisation */
+/* ================================================================ GLOBAL: router, theme, organization */
 const __SRC = document.documentElement.outerHTML;
 const IN_PHONE = !!window.__PHONE;
 let storedTheme = 'system'; try { storedTheme = localStorage.getItem(PRODUCT.storageKey + '-theme') || 'system'; } catch (e) {}
@@ -320,7 +320,7 @@ const ScreensPill = {
   setup() {
     const open = ref(false), root = ref(null);
     const groups = [
-      { label: 'Admin', items: [['login', 'Sign in', 'LogIn'], ['twofa', 'Two-step verification', 'ShieldCheck'], ['orgpick', 'Choose organisation', 'Building2'], ['dashboard', 'Dashboard', 'LayoutDashboard'], ['forms', 'Forms list', 'ClipboardList'], ['templates', 'Templates', 'LayoutTemplate'], ['members', 'Users', 'Users'], ['locations', 'Locations', 'MapPin'], ['approvals', 'Approvals inbox', 'Stamp'], ['request-types', 'Approval workflows', 'Workflow'], ['location', 'Location detail', 'Store'], ['roles', 'Roles', 'Shield'], ['role', 'Role detail', 'ShieldCheck'], ['workspace', 'Settings', 'Settings'], ['menus', 'Menu Management', 'ListTree'], ['design', 'Design system', 'Palette']] },
+      { label: 'Admin', items: [['login', 'Sign in', 'LogIn'], ['twofa', 'Two-step verification', 'ShieldCheck'], ['orgpick', 'Choose organization', 'Building2'], ['dashboard', 'Dashboard', 'LayoutDashboard'], ['forms', 'Forms list', 'ClipboardList'], ['templates', 'Templates', 'LayoutTemplate'], ['members', 'Users', 'Users'], ['locations', 'Locations', 'MapPin'], ['approvals', 'Approvals inbox', 'Stamp'], ['request-types', 'Approval workflows', 'Workflow'], ['location', 'Location detail', 'Store'], ['roles', 'Roles', 'Shield'], ['role', 'Role detail', 'ShieldCheck'], ['workspace', 'Settings', 'Settings'], ['menus', 'Menu Management', 'ListTree'], ['design', 'Design system', 'Palette']] },
       { label: 'Inside a form', items: [['builder', 'Builder: questions and settings', 'PencilRuler'], ['responses', 'Results and responses', 'ChartBarBig']] },
       { label: 'Respondent', items: [['respondent', 'Live form (respondent flow)', 'Smartphone']] },
     ];
@@ -351,7 +351,7 @@ const ScreensPill = {
     <button type="button" @click="open=!open" :aria-expanded="open" class="inline-flex items-center gap-2 rounded-full border bg-popover px-3 py-2 text-xs font-medium text-popover-foreground shadow-lg hover:bg-accent"><Icon name="Map" :size="14"/>Screens</button>
   </div>`
 };
-const ROUTE_LABEL = new Proxy({ login: 'Sign in', twofa: 'Sign in', orgpick: 'Organisations', forgot: 'Sign in', forms: 'Forms', templates: 'Templates', members: 'Users', workspace: 'Settings', menus: 'Menu Management', design: 'Design system', builder: 'Builder', responses: 'Results', respondent: 'Live form' }, { get: (t, k) => t[k] || (typeof k === 'string' ? k.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : undefined) });
+const ROUTE_LABEL = new Proxy({ login: 'Sign in', twofa: 'Sign in', orgpick: 'Organizations', forgot: 'Sign in', forms: 'Forms', templates: 'Templates', members: 'Users', workspace: 'Settings', menus: 'Menu Management', design: 'Design system', builder: 'Builder', responses: 'Results', respondent: 'Live form' }, { get: (t, k) => t[k] || (typeof k === 'string' ? k.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : undefined) });
 const Curtain = {
   setup() { return { G, ROUTE_LABEL, PRODUCT }; },
   template: `<div class="curtain pointer-events-none fixed inset-0 z-[120]" :data-state="G.curtain" aria-hidden="true" :class="G.curtain!=='idle' && 'pointer-events-auto'">
@@ -396,7 +396,7 @@ const PhoneFrame = {
 const RootApp = {
   setup() {
     watch(() => G.theme, applyGlobalTheme, { immediate: true });
-    // P46: the organisation's accent applies once someone is signed in (sign-in, switch, first load); sign-in keeps the last one this browser saw
+    // P46: the organization's accent applies once someone is signed in (sign-in, switch, first load); sign-in keeps the last one this browser saw
     watch(() => [G.org && G.org.accent, AREA(G.view) === 'auth'], ([a, auth]) => { if (!auth && a) applyAccent(a); }, { immediate: true });
     // initial load: curtain starts closed (also in the static HTML), opens once the app is ready (D13)
     onMounted(async () => {

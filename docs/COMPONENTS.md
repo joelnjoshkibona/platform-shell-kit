@@ -9,7 +9,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - **Actions**: Button
 - **Forms**: Field, Input, Select, Checkbox · Switch · Radio, Pin input (OTP), Document lines, Locked field, File picker · Media library, API select, Rich text, Date picker, Accent picker
 - **Display**: Badge · Status pill, Meter, Motion pieces, Card · KPI tile, App icon and splash, Product loader
-- **Navigation**: Tabs, Sidebar item, Record link, Core module page, Top-bar search, Organisation switcher
+- **Navigation**: Tabs, Sidebar item, Record link, Core module page, Top-bar search, Organization switcher
 - **Overlays**: DropdownMenu, Dialog · Sheet, AppDialog · Record dialog
 - **Feedback**: Tooltip · Toast, Empty · Skeleton · No access, Drafts, Job progress · Job page, View as banner
 - **Data**: List rows, Charts, List toolbar · Filters, Document flow · trail, List card, Batch mode, Report table · Chart builder, Approval steps
@@ -165,7 +165,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | --- | --- |
 | Box | 48×48 (44 wide on phones), 18px / 600 tabular, rounded-md |
 | Focus | accent border + 2px ring at 30% |
-| Behaviour | auto-advance, backspace goes back, paste fills all, submit on 6th digit |
+| Behavior | auto-advance, backspace goes back, paste fills all, submit on 6th digit |
 | Variants | respondent email code (form accent), admin 2FA (primary) |
 | Used in | Respondent verification, two-step sign-in. |
 
@@ -413,26 +413,26 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Spec | Value |
 | --- | --- |
 | Swatches | six presets + Custom, 36px round, radiogroup; selected = 2px foreground ring + check |
-| Custom | hex field (mono, #RRGGBB) with live chip + 12 suggested colours; no native colour picker |
-| Derived | dark shade, button text and curtain pair come from the one colour |
-| Adjusted | warning-tint note with before → after chips when the light colour had to darken |
+| Custom | hex field (mono, #RRGGBB) with live chip + 12 suggested colors; no native color picker |
+| Derived | dark shade, button text and curtain pair come from the one color |
+| Adjusted | warning-tint note with before → after chips when the light color had to darken |
 | Preview | light and dark panels: button, link, focus ring, curtain, the six contrast ratios with their minimums |
-| Variants | full (Settings) · compact (create organisation) |
-| Used in | Settings › Brand colour, Create organisation |
+| Variants | full (Settings) · compact (create organization) |
+| Used in | Settings › Brand color, Create organization |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `modelValue` | `string` | `product accent` | A preset key (teal, blue, violet, rose, amber, slate) or '#rrggbb' |
-| `compact` | `boolean` | `false` | Swatches and hex field only, no preview (create organisation) |
+| `compact` | `boolean` | `false` | Swatches and hex field only, no preview (create organization) |
 
 **Emits:** `update:modelValue` (string), `change` (string)
 
 - Do: Save the value the owner picked; the API derives and stores the tokens and returns them
-- Do: Show the adjusted note whenever the light colour had to change
+- Do: Show the adjusted note whenever the light color had to change
 - Do: Keep the preview in both themes next to the picker
-- Don't: Let anyone type a foreground or curtain colour: they are always derived
-- Don't: Use the accent for status, chart or background colours
-- Don't: Use a native colour input
+- Don't: Let anyone type a foreground or curtain color: they are always derived
+- Don't: Use the accent for status, chart or background colors
+- Don't: Use a native color input
 
 ## Display
 
@@ -444,7 +444,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | --- | --- |
 | Badge | 12px / 600, 8px x · 2px y, rounded-md |
 | Pill | 11px / 500, 8px x · 2px y, rounded-full, 6px dot |
-| Colour | state colour at 15% fill, text in text token (never series colour) |
+| Color | state color at 15% fill, text in text token (never series color) |
 | Variants | default, secondary, outline, destructive, warning, success; StatusPill (P47) reads label and tone from the workflow lookup |
 | Used in | Form status, request status, invite status, roles, violations. |
 
@@ -459,8 +459,8 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Status pill = dot + word; label and tone from the workflow lookup (P47)
 - Do: warning token for 'approaching a limit'
 - Do: Compare codes in code, show labels to people
-- Don't: Colour without a word
-- Don't: Raw coloured spans
+- Don't: Color without a word
+- Don't: Raw colored spans
 - Don't: if (status.label === …): labels are editable
 
 ### Meter
@@ -470,7 +470,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Spec | Value |
 | --- | --- |
 | Fill | every percentage bar: 0 → value on first view (600ms), old → new on a change; never on a re-render |
-| Track | the bar's own element (rounded-full, a muted or tinted track); the Meter is the fill inside it, coloured by its class |
+| Track | the bar's own element (rounded-full, a muted or tinted track); the Meter is the fill inside it, colored by its class |
 | Axis | x by default; axis="y" grows a column from its baseline |
 | Stagger | delay in 40ms steps, at most 12 |
 | Live | instant for a live meter (a countdown): starts at its value |
@@ -488,7 +488,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `instant` | `boolean` | `false` | a live meter (a countdown) starts at its value |
 
 - Do: Use it for every percentage bar: the track is your element, the Meter is the fill
-- Do: Colour it with a class (bg-primary, bg-c1…)
+- Do: Color it with a class (bg-primary, bg-c1…)
 - Don't: Animate a bar's width yourself
 - Don't: Replay it on a re-render or a changed filter
 
@@ -557,7 +557,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 | Spec | Value |
 | --- | --- |
-| Icon | the product mark (BrandMark) on the default brand colour; adaptive icon, mark at 46% of the tile, corner 22% |
+| Icon | the product mark (BrandMark) on the default brand color; adaptive icon, mark at 46% of the tile, corner 22% |
 | Splash | the closed boot curtain: --curtain background, the mark in a 15% tile, "Loading <product>…" |
 | Sizes | 512 store · 192 · 96 · 48 launcher |
 | Variants | icon, splash |
@@ -571,7 +571,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | --- | --- |
 | Page change | PRODUCT.loader.page: an inline SVG on a square grid, at 56px in place of the ring and mark tile (P8) |
 | First load | PRODUCT.loader.boot (else page): the boot curtain and the phone splash (P55), up to 150px wide |
-| Colour | currentColor (the curtain text) and its opacities; cut-outs in var(--cut) (the curtain); nothing else, so P41/P46 contrast holds for any brand colour |
+| Color | currentColor (the curtain text) and its opacities; cut-outs in var(--cut) (the curtain); nothing else, so P41/P46 contrast holds for any brand color |
 | Motion | CSS inside the SVG only, since the boot curtain is plain HTML before the app runs; stopped under reduced motion |
 | Not for | buttons, Refresh and inline saves: they keep LoaderCircle |
 | Variants | page · boot · none set (the ring) |
@@ -582,10 +582,10 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `kind` | `'page' \| 'boot'` | `'page'` | page = page change; boot = first load and phone splash (falls back to page) |
 | `size` | `number` | `56` | Pixel width; a page loader is square |
 
-- Do: Put it only on the curtain colour: the boot curtain, the page curtain, the phone splash
+- Do: Put it only on the curtain color: the boot curtain, the page curtain, the phone splash
 - Do: Draw in currentColor and cut details out with var(--cut); carry motion as CSS inside the SVG
 - Don't: Use it in buttons, Refresh or inline saves (they keep LoaderCircle)
-- Don't: Add colours, images or script to the SVG
+- Don't: Add colors, images or script to the SVG
 
 ## Navigation
 
@@ -728,7 +728,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Don't: A second search box inside a list page
 - Don't: Global search outside the Dashboard (offer 'Search everywhere' instead)
 
-### Organisation switcher
+### Organization switcher
 
 `app OrgSwitcher`
 
@@ -737,7 +737,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Trigger | avatar 32px, name 14/600, role · address 12px |
 | Popover | 288px, portalled, opens right of the rail when collapsed |
 | Row | avatar, name, role · form count, check or ⌥n shortcut |
-| Footer | Create organisation |
+| Footer | Create organization |
 | Variants | expanded · rail |
 | Used in | Sidebar top |
 
@@ -858,7 +858,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | --- | --- |
 | Tooltip | primary fill, 12px text, 12px x · 6px y, 300ms delay, portal |
 | Toast | max-width 384px, 14px padding, title 14px/500, description 12px, icon 16px, 3.4s |
-| Position | toasts bottom-centre on phones, bottom-right from lg |
+| Position | toasts bottom-center on phones, bottom-right from lg |
 | Variants | default, danger (timer) |
 | Used in | Icon buttons, confirmations after every action. |
 
@@ -884,7 +884,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Skeleton | muted/70 fill, pulse, same radius as the real element |
 | No access | lock circle, names the missing permission, Request access |
 | Variants | empty list, filtered empty, loading, 403 |
-| Used in | New organisation, search with no results, org switching, hidden pages. |
+| Used in | New organization, search with no results, org switching, hidden pages. |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
@@ -1030,7 +1030,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | --- | --- |
 | Bars | ≤ 20px thick, 4px rounded end, square at baseline, 700ms grow, 40ms stagger |
 | Palette | c1 teal, c2 amber, c3 blue, c4 rose, c5 violet; max 5 then gray "Other" (validated) |
-| Text | labels and values in text tokens, never series colour |
+| Text | labels and values in text tokens, never series color |
 | Hover | tooltip on every mark; table view always available |
 | Variants | bars, donut, columns, 100% stacked, heatmap, rating summary, table |
 | Used in | Results summary, sparklines in KPI tiles and form cards. |
@@ -1044,8 +1044,8 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 - Do: Palette c1–c5 then Other
 - Do: Animate in once; respect reduced motion
-- Don't: More than 5 coloured series
-- Don't: Colour as the only label
+- Don't: More than 5 colored series
+- Don't: Color as the only label
 
 ### List toolbar · Filters
 
@@ -1195,7 +1195,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 - Do: Keep the header row, pinned columns and totals row fixed while the table scrolls both ways
 - Do: Take totals of every filtered row from the server
-- Do: Use Highcharts only, loaded on report pages, with the kit's chart colours
+- Do: Use Highcharts only, loaded on report pages, with the kit's chart colors
 - Do: Take the quick tabs and sorts from the report's definition (P109)
 - Don't: Total only the page and call it the total
 - Don't: Build table exports in the browser
@@ -1372,7 +1372,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | --- | --- |
 | Use | the actions a phone has that a desktop does not: call, WhatsApp, SMS, copy, share |
 | Look | bottom sheet, rounded top 16px, handle, title and a sub line (the number), rows 52px with a 36px icon tile, hint on the right, Cancel last (outline, 44px) |
-| Behaviour | tap an action opens the other app (tel:, wa.me, sms:) and the app expects to come back (P58); Back and a tap outside close it |
+| Behavior | tap an action opens the other app (tel:, wa.me, sms:) and the app expects to come back (P58); Back and a tap outside close it |
 | Safe area | bottom padding adds --sa-bottom |
 | Where | a customer’s number anywhere it is shown, and Share on a receipt |
 | Variants | call · WhatsApp · SMS · copy |

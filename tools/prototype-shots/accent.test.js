@@ -4,8 +4,8 @@
  *   node accent.test.js            # unit checks + browser checks; fails if the vectors file is out of date
  *   node accent.test.js --write    # regenerate docs/platform/p46-accent-vectors.json (the server's test vectors)
  *
- * Unit: every preset and 5,000 random colours pass all six contrast rules after derivation.
- * Browser: a custom colour sets --primary/--ring/--curtain in both themes, and the next load (sign-in)
+ * Unit: every preset and 5,000 random colors pass all six contrast rules after derivation.
+ * Browser: a custom color sets --primary/--ring/--curtain in both themes, and the next load (sign-in)
  * paints the last accent before the app starts.
  */
 const fs = require('fs');
@@ -26,7 +26,7 @@ const random = Array.from({ length: 5000 }, () => '#' + Math.floor(rnd() * 0xfff
 let adjusted = 0;
 for (const hex of random) { const t = A.deriveAccent(hex); if (t.adjusted) adjusted++; A.accentChecks(t).filter(c => !c.pass).forEach(c => fail(`${hex} ${c.theme} ${c.what} ${c.ratio}`)); }
 for (const bad of ['', 'teal2', '#12345', '#gggggg', 'rgb(0,0,0)', null]) if (A.deriveAccent(bad)) fail('accepted ' + bad);
-console.log(`unit: 6 presets, ${random.length} random colours (${adjusted} adjusted), all rules pass: ${failed === 0}`);
+console.log(`unit: 6 presets, ${random.length} random colors (${adjusted} adjusted), all rules pass: ${failed === 0}`);
 
 // ---- vectors (the API ports deriveAccent and must reproduce these exactly)
 const sample = [...Object.keys(A.ACCENTS), '#000000', '#ffffff', '#ffd400', '#00ff00', '#0000ff', '#808080', '#166445', '#e11d48', ...random.slice(0, 40)];
@@ -57,7 +57,7 @@ const prop = (p, n) => p.evaluate(n => getComputedStyle(document.documentElement
     const ctx = await b.newContext({ colorScheme: scheme, viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
     const { p, errs } = await page(ctx, 'workspace');
     await p.goto('http://proto/#workspace'); await p.waitForTimeout(900);
-    await p.click('main [aria-label="Custom colour"]'); await p.fill('#w-acc-hex', '#ffd400'); await p.waitForTimeout(300);
+    await p.click('main [aria-label="Custom color"]'); await p.fill('#w-acc-hex', '#ffd400'); await p.waitForTimeout(300);
     const t = A.deriveAccent('#ffd400'), want = scheme === 'light' ? [t.l, t.cl] : [t.d, t.cd];
     const got = [await prop(p, '--primary'), await prop(p, '--curtain')];
     if (got.join('|') !== want.join('|')) fail(`${scheme}: --primary/--curtain ${got} != ${want}`);
@@ -77,19 +77,19 @@ const prop = (p, n) => p.evaluate(n => getComputedStyle(document.documentElement
     [...errs, ...e2].forEach(e => fail(`${scheme}: page error ${e}`));
     await ctx.close();
   }
-  // organisation switch: Kilima Wholesale is amber
+  // organization switch: Kilima Wholesale is amber
   const ctx = await b.newContext({ colorScheme: 'light', viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
   const { p } = await page(ctx, 'dashboard'); await p.goto('http://proto/#dashboard'); await p.waitForTimeout(900);
   const first = await p.evaluate(() => G.org.accent);
-  if (await prop(p, '--primary') !== A.deriveAccent(first).l) fail('first load is not the organisation accent');
+  if (await prop(p, '--primary') !== A.deriveAccent(first).l) fail('first load is not the organization accent');
   const other = await p.evaluate(() => (G.orgs.find(o => o !== G.org && o.accent !== G.org.accent && !o.disabled) || {}).id);
-  if (other) {   // organisation switch applies that organisation's accent (kit demo: Kilima Wholesale, amber)
+  if (other) {   // organization switch applies that organization's accent (kit demo: Kilima Wholesale, amber)
     await p.evaluate(id => G.switchOrg(id), other); await p.waitForTimeout(2200);
     const acc = await p.evaluate(() => G.org.accent);
-    if (await prop(p, '--primary') !== A.deriveAccent(acc).l) fail('switching organisation did not apply its accent');
+    if (await prop(p, '--primary') !== A.deriveAccent(acc).l) fail('switching organization did not apply its accent');
   }
   await ctx.close();
   await b.close();
-  console.log(failed ? `${failed} failed` : 'browser: custom accent applies in both themes; sign-in paints the last accent; first load and org switch apply each organisation\'s own accent, ok');
+  console.log(failed ? `${failed} failed` : 'browser: custom accent applies in both themes; sign-in paints the last accent; first load and org switch apply each organization\'s own accent, ok');
   process.exit(failed ? 1 : 0);
 })();

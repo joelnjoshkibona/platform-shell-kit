@@ -23,11 +23,11 @@ Then open `docs/design/prototype/index.html` with Playwright and read the protot
 
 Rules you must follow:
 - **The prototype is the visual source of truth.**
-  - Port its layout, Tailwind classes, spacing, radius, type sizes, icons, colours/tokens (light and dark), motion, copy, empty, loading and error states, and phone layouts.
+  - Port its layout, Tailwind classes, spacing, radius, type sizes, icons, colors/tokens (light and dark), motion, copy, empty, loading and error states, and phone layouts.
   - When the screenshots and your result differ, your result is wrong unless a documented rule or decision says otherwise.
-- **`FRONTEND_RULES.md` and the decision log are the behaviour source of truth.**
+- **`FRONTEND_RULES.md` and the decision log are the behavior source of truth.**
   - If anything is ambiguous or two sources conflict, stop and list the question in the PR description (or open an issue). Never decide silently.
-  - A new behaviour needs a new decision (D46+) in `docs/architecture/erd_data.py`, then run `python3 build.py` in that folder.
+  - A new behavior needs a new decision (D46+) in `docs/architecture/erd_data.py`, then run `python3 build.py` in that folder.
 - **Build only from the component library.** If a screen needs a component that isn't there, add it to `COMPONENTS.md` / `components_api.json` first, in the same PR, with a reason.
 - **Backend:**
   - build on Bootbox's `api/` and follow its module architecture and its list/select/drafts/media/approvals contracts;

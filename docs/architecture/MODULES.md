@@ -39,7 +39,7 @@ phone/                            the phone app, its own app (P93), a complete p
                                   the update feed, drafts, the app log, the last-data cache
   routes/web.php  routes/api.php  the interface for every path · /api/native/*, /api/drafts, /api/cache
   ui/src/
-    app/                          start-up, loader, languages, session, the phone's behaviour (P57–P79), the frame
+    app/                          start-up, loader, languages, session, the phone's behavior (P57–P79), the frame
     components/                   the phone kit's pieces
     modules/tasks/                module.ts · screens/ (TasksScreen, TaskScreen) · sheets/ (NewTaskSheet, MoveSheet)
                                   composables/ · locales/ · tests/  — only for the modules the phone shows
@@ -71,9 +71,9 @@ API `module.json`:
 ```
 
 `"platform_only": true` (optional, P122) makes the module a platform tool: its permissions are held only by the developer
-role, like Menus and Logs. Only for screens whose rows belong to no one organisation.
+role, like Menus and Logs. Only for screens whose rows belong to no one organization.
 
-`"scope": "organisation" | "location" | "global"` (P123) records who a module's rows belong to; `bootbox:module --scope=`
+`"scope": "organization" | "location" | "global"` (P123) records who a module's rows belong to; `bootbox:module --scope=`
 writes it. A module made with `--generated` marks its body with named slots that a code generator fills; everything
 outside a slot belongs to people (P123, `docs/platform/P123-generated-modules.md`).
 

@@ -1,7 +1,7 @@
 /* ============================================================ P117: the phone on a backend it did not come with
    In the app every remote call goes through one adapter (`backend()`); the kit's API is the default and a product writes its own in product
    code. The Picker's Backend switch draws "another" backend whose capabilities differ: sign-in by username, a 4-digit code by SMS after the
-   password, a password reset by code, one organisation (no picker or switcher), the menu built from the permissions, and no notifications
+   password, a password reset by code, one organization (no picker or switcher), the menu built from the permissions, and no notifications
    (no Alerts tab, no Notifications in the menu). Screens are the same; only what the adapter declares changes. */
 const BACKEND = reactive({
   kind: 'kit', user: 'rehema.k', codeErr: false, wait: 0,

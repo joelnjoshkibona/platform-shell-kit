@@ -30,4 +30,4 @@ When you port a component, copy its Tailwind classes and its states (hover, focu
 
 ## Data in the prototype
 
-The demo data covers three organisations: Kilima Retail (Owner, the main one), Kilima Wholesale and Pwani Agro Dealers. Kilima Retail has locations, roles, requests, delegations and responses. Use it to write the seeders, so the app renders the same content as the screenshots.
+The demo data covers three organizations: Kilima Retail (Owner, the main one), Kilima Wholesale and Pwani Agro Dealers. Kilima Retail has locations, roles, requests, delegations and responses. Use it to write the seeders, so the app renders the same content as the screenshots.

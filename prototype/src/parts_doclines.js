@@ -18,7 +18,7 @@
      DocFlow    the document's lifecycle as a stepper: the path it takes, the step it is on, the side exits (cancelled, expired).
      DocTrail   the chain a document belongs to (offer → order → delivery / invoice → payment), each a RecordLink.
      The kit names no product record: items, prices and lots come from props (itemOf, priceOf, lotsOf); the item picker is an
-     ApiSelect module (itemModule). The Design system page's demos use the example catalogue below. */
+     ApiSelect module (itemModule). The Design system page's demos use the example catalog below. */
   const money = (n) => Math.round(+n || 0).toLocaleString('en-US');
   const DL_VAT = 18;
   /* to the currency's minor unit (2 decimals), half away from zero */
@@ -249,7 +249,7 @@
   };
 
   /* ---- Example content for the Design system page only (a product brings its own items, prices and lots).
-     A small office-supplies catalogue, picker module 'catalogue', prices without a currency. */
+     A small office-supplies catalog, picker module 'catalog', prices without a currency. */
   const DL_ITEMS = [
     { id: 'ci1', name: 'Printer paper A4, 500 sheets', sku: 'PAP-A4-500', unit: 'ream', price: 12500 },
     { id: 'ci2', name: 'Ballpoint pens, box of 50', sku: 'PEN-BLU-50', unit: 'box', price: 18000 },
@@ -263,7 +263,7 @@
     ci3: [{ id: 'lt3', code: 'L-2026-0097', qty: 3, at: '2026-07-22' }, { id: 'lt4', code: 'L-2026-0124', qty: 8, at: '2026-10-02' }],
     ci6: [{ id: 'lt5', code: 'L-2026-0110', qty: 120, at: '2026-08-30' }],
   };
-  SELECT_SOURCES.catalogue = { noun: 'items', paging: 'page', all: () => DL_ITEMS.map(i => ({ value: i.id, label: i.name, sub: i.sku + ' · ' + money(i.price) + ' per ' + i.unit, status: 'active' })) };
+  SELECT_SOURCES.catalog = { noun: 'items', paging: 'page', all: () => DL_ITEMS.map(i => ({ value: i.id, label: i.name, sub: i.sku + ' · ' + money(i.price) + ' per ' + i.unit, status: 'active' })) };
   const DL_DEMO = {
     itemOf: (id) => { const i = DL_ITEMS.find(x => x.id === id); return i ? { name: i.name, sku: i.sku, unit: i.unit } : { name: String(id) }; },
     priceOf: (id) => { const i = DL_ITEMS.find(x => x.id === id); return i ? { price: i.price, list: 'Standard prices' } : null; },

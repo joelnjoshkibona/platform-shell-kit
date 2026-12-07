@@ -17,7 +17,7 @@ A new product **starts from this kit and adds only its own modules.** It never r
 | `docs/architecture/MODULES.md` | How a product's code is laid out, found and wired (P80–P90): module folders, manifests, loading, services, actions, links, child tabs |
 | `docs/guide/index.html` | **The build guide**: how a product is built on this kit, from an empty folder, explained for a beginner (P91). Source: `docs/guide/chapters/*.md`, built by `python3 tools/guide/build.py` |
 | `docs/help/index.html` | **The user guide** for the people using a product: how to do each task, with marked pictures (P98). Source: `docs/help/articles/`, built by `node tools/help/build.js`. The kit's core articles; products add theirs. |
-| `docs/FRONTEND_RULES.md` | Behaviour rules: Locked / Constrained-creative / Free, plus the review checklist |
+| `docs/FRONTEND_RULES.md` | Behavior rules: Locked / Constrained-creative / Free, plus the review checklist |
 | `docs/COMPONENTS.md`, `docs/components_api.json` | The component library: specs, props, emits, slots, do/don't |
 | `docs/SCREENS.core.md` | The core screens, their routes, permissions and screenshots |
 | `docs/architecture/CORE_ERD.md` | Core tables (identity, locations, approvals, notifications), constraints, lifecycles, jobs |
@@ -48,26 +48,26 @@ The kit is the design and the decisions; **[Bootbox](https://github.com/joelnjos
 | Extension point | File | What the example does there |
 | --- | --- | --- |
 | Sidebar menu items + permissions | `parts_shell.js` → `MENU` | Forms, Templates (+ core items) |
-| Permission catalogue (P110) | `parts_product.js` → `permissions` (the product registry, loaded before the shell; merged into the shell's `PERMS`) | `Forms.*`, `Responses.*`, `Templates.*` |
+| Permission catalog (P110) | `parts_product.js` → `permissions` (the product registry, loaded before the shell; merged into the shell's `PERMS`) | `Forms.*`, `Responses.*`, `Templates.*` |
 | Role defaults (P110) | `parts_product.js` → `roles` (merged into the shell's `ROLES`) | which of its permissions each role gets, and how its roles are described |
 | Pages per route | `parts_shell.js` → `ShellView` template | `FormsList`, `TemplatesPage` |
 | Detail pages inside the shell (P110) | `parts_product.js` → `detailRoutes` (`[{ route, title(G), parent? }]`): the route check, page titles and sidebar highlight | none (the example's own views are full-screen) |
 | Routes outside the shell (full-screen views) | `assemble.py` → `App` | `BuilderView`, `ResponsesView`, `RespondentView` |
 | Global search groups | `parts_list.js` → `GROUPS` | forms, responses, templates |
 | Dashboard KPIs and charts | `parts_list.js` → `DashboardPage` | forms and responses |
-| Demo data per organisation | `parts_shell.js` → `ORGS` / `FORMS` | the three demo organisations |
+| Demo data per organization | `parts_shell.js` → `ORGS` / `FORMS` | the three demo organizations |
 | Records owned by a location | `parts_loc.js` → `formsAt`, `formVisible` | forms per location |
 | Actions behind approvals (P107, P108) | `parts_appr.js` → `ACTIONS` (label, icon, effect, `pick`) + `approvalGate(action, { kind, id, label, loc, note? })`; what a decided request does is the action's `apply(req)` / `reject(req)`, set from the module's own parts | publish, export, reset; their effects and form picker in `parts_example.js`, `loc: form.loc` |
 | Sign-in panel and mark (P48) | `product.js` → `signin`, `logo`; art component registered in `comps` | the example's headline, points and `ExampleSignInArt` |
-| Curtain loader (P114) | `product.js` → `loader: { page, boot }` (inline SVGs, one colour, CSS motion); shown by `ProductLoader` on the page curtain, the boot curtain and the phone splash | none: the example keeps the ring |
-| Documents with lines (P115) | `DocLines` (+ `DocFlow`, `DocTrail`) in the module's form and details page; the product passes `itemOf`, `priceOf`, `lotsOf` and registers its item picker as an ApiSelect source (`itemModule`) | the Design system page demos them on an example catalogue (`parts_doclines.js`) |
+| Curtain loader (P114) | `product.js` → `loader: { page, boot }` (inline SVGs, one color, CSS motion); shown by `ProductLoader` on the page curtain, the boot curtain and the phone splash | none: the example keeps the ring |
+| Documents with lines (P115) | `DocLines` (+ `DocFlow`, `DocTrail`) in the module's form and details page; the product passes `itemOf`, `priceOf`, `lotsOf` and registers its item picker as an ApiSelect source (`itemModule`) | the Design system page demos them on an example catalog (`parts_doclines.js`) |
 | Motion (P116) | `parts_motion.js`: `Meter` for any percentage bar, `Num` for a changing number, `Collapse`, `TabPanel`, `useListMotion` (already in `ListRows`), `useDrawIn` for a module's own drawing, `motionInvalid` after a refused submit; `chartMotion()` is applied to every Highcharts chart by `loadHighcharts` | the example's KPIs, bars, sparks, results charts and dashboard |
-| Phone backend (P117) | `phone/ui/src/backend/index.ts` (product code): `defineBackend({...})` maps the product's API (sign-in and code step, reset by code, profile, organisations, menu, lists, errors) and declares capabilities; the default is the kit's API | the phone prototype's Backend switch |
+| Phone backend (P117) | `phone/ui/src/backend/index.ts` (product code): `defineBackend({...})` maps the product's API (sign-in and code step, reset by code, profile, organizations, menu, lists, errors) and declares capabilities; the default is the kit's API | the phone prototype's Backend switch |
 | Phone motion (P118) | `SplashOpen`, `PageTransition`, `DoneMoment` in `phone/.../app/motion/`; `done({...})` after a write that matters | the phone prototype's Motion group |
 | Phone app states and movements (P51–P79) | `parts_appshell.js` → `appState`, `APP`, the phone components; Screens pill › Phone app and Phone movements | the states and movements with the example's name and mark |
 | Background health checks (P119) | the phone app's `module.ts` → `health: HealthSource` (Bootbox's `phone/ui/src/app/health.ts`); `autostartCheck` for the makers' auto-start lists | `prototype-phone` › Profile › Background health: the example's checks and the auto-start card |
 | Settings tabs (P42) | `parts_shell.js` → `SETTINGS_TABS` | the example's Results tab (chart defaults) |
-| Recent activity (P45) | `parts_loc.js` → `ACTIVITY` per organisation + `logActivity` | form, people and location events per demo organisation |
+| Recent activity (P45) | `parts_loc.js` → `ACTIVITY` per organization + `logActivity` | form, people and location events per demo organization |
 | Screens pill (prototype-only) | `assemble.py` → `ScreensPill` | lists the product's screens |
 | Modules: links, previews, deep links, Back (P39, P49, P81, P85) | `parts_links.js` → `defineModule({ key, route, path, label, plural, perm, get, set, linkId, find, preview, backParent })`; the preview component next to the module | Roles, Locations, Requests (`RolePreview`, `LocationPreview`, `RequestPreview`); `RecordLink module id` anywhere a related record shows; a plain click opens the record's `page` in the record dialog (P111), the preview sheet only without one. `LINK_DETAIL` and `BACK_PARENT` still accept direct entries from older products |
 | Forms with settings (P100) | `defineForm(module, { title, size, component, labels, splash })`, `openForm(module, ctx)`, `useDialogFooter()` in `parts_dialog.js` | Locations: New location (parent locked from a location, New branch demo on the design page) |

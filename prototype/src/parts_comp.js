@@ -135,7 +135,7 @@
       return { M, list, toggle, types, fmtSize, emit };
     },
     template: `<Dialog :open="open" @update:open="v => emit('update:open', v)">
-      <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Media library</h2><p class="text-sm text-muted-foreground">Pick {{ multiple ? 'up to ' + max + ' files' : 'a file' }} already uploaded to this organisation.</p></div>
+      <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Media library</h2><p class="text-sm text-muted-foreground">Pick {{ multiple ? 'up to ' + max + ' files' : 'a file' }} already uploaded to this organization.</p></div>
       <div class="grid gap-2"><div class="relative"><Icon name="Search" :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input class="pl-8" v-model="M.q" placeholder="Search files"/></div>
         <div v-if="types.length > 2" class="flex flex-wrap gap-1.5"><button v-for="t in types" :key="t.value" type="button" :aria-pressed="M.type===t.value" @click="M.type=t.value" :class="['h-7 rounded-full border px-3 text-xs font-medium', M.type===t.value ? 'border-primary bg-primary/10' : 'text-muted-foreground hover:bg-accent']">{{ t.label }}</button></div></div>
       <div class="grid max-h-[50vh] grid-cols-2 gap-2 overflow-y-auto overscroll-contain p-0.5 sm:grid-cols-3" role="listbox" :aria-multiselectable="multiple" aria-label="Files">
@@ -377,7 +377,7 @@
     </div>`
   };
 
-  /* ---------- Drafts (the platform's useFormDraft behaviour; server store simulated) */
+  /* ---------- Drafts (the platform's useFormDraft behavior; server store simulated) */
   const DRAFTS = reactive([
     { id: 'd1', module: 'Locations', form: 'create', key: 'k-loc-1', title: 'New location: Dodoma Branch', org: 'k', payload: { name: 'Dodoma Branch', code: 'DOD-01', type: 'branch', parent: 'cz' }, at: Date.now() - 3 * 3600e3 },
     { id: 'd2', module: 'Locations', form: 'edit', key: 'aru', title: 'Arusha Branch: details', org: 'k', payload: { hours: 'Mon–Sat 07:30–21:00, Sun 10:00–16:00', phone: '+255 27 254 1120' }, at: Date.now() - 2 * 3600e3 },

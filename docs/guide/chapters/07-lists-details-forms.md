@@ -69,7 +69,7 @@ A list never shows tick boxes until someone asks for them. The **Batch** button 
 
 ```js
 useBatch(LS, { noun: 'users', actions: [
-  { key: 'remove', label: 'Remove from the organisation', danger: true, typeYes: true,
+  { key: 'remove', label: 'Remove from the organization', danger: true, typeYes: true,
     can: m => m.role === 'owner' ? "the owner can't be removed" : true, apply: m => api.remove(m) },
 ] })
 ```

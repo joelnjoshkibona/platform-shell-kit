@@ -2,7 +2,7 @@
 
 # {{PRODUCT_NAME}}: agent guide
 
-{{PRODUCT_NAME}} (placeholder name) is a multi-tenant, Google Forms-like form builder: organisations build choice-only forms, share them publicly or privately, run timed attempts with integrity rules, verify respondents by email OTP, and read results. It runs on the platform core from Bootbox (users, locations, roles, menus, approvals), scoped per organisation.
+{{PRODUCT_NAME}} (placeholder name) is a multi-tenant, Google Forms-like form builder: organizations build choice-only forms, share them publicly or privately, run timed attempts with integrity rules, verify respondents by email OTP, and read results. It runs on the platform core from Bootbox (users, locations, roles, menus, approvals), scoped per organization.
 
 Everything here was designed and agreed before code. **Your job is to build it exactly as designed, not to redesign it.**
 
@@ -12,7 +12,7 @@ Everything here was designed and agreed before code. **Your job is to build it e
    Then `docs/IMPLEMENTATION_PLAN.md` (the phases as numbered steps), `docs/PROGRESS.md` (where each step stands) and `docs/guide/index.html` (the build guide). These three are deliverables like the code (P91, P92).
 2. `docs/product/PRODUCT.md`: what the product does and why.
 3. `docs/design/SCREENS.md`: every screen with its route, states, permissions and screenshots.
-4. `docs/frontend/FRONTEND_RULES.md`: behaviour rules (Locked / Constrained-creative / Free) and the review checklist.
+4. `docs/frontend/FRONTEND_RULES.md`: behavior rules (Locked / Constrained-creative / Free) and the review checklist.
 5. `docs/frontend/COMPONENTS.md` + `docs/frontend/components_api.json`: the component library (specs, props, emits, slots, do/don't).
 6. `docs/architecture/ERD.md`: every table, constraint, status lifecycle, async job, and the **decision log D1–D45** at the end.
 7. `docs/design/prototype/`: the clickable prototype. **It is the visual source of truth.**
@@ -21,14 +21,14 @@ Everything here was designed and agreed before code. **Your job is to build it e
 
 | Question | Answer lives in | Wins over |
 | --- | --- | --- |
-| How does it look (layout, spacing, colour, motion, copy)? | Prototype + `docs/design/screenshots/` | Everything else, including any older frontend |
+| How does it look (layout, spacing, color, motion, copy)? | Prototype + `docs/design/screenshots/` | Everything else, including any older frontend |
 | How does it behave? | `FRONTEND_RULES.md`, then the decision log | Your own preferences |
 | What data exists and how is it constrained? | `ERD.md` (generated from `docs/architecture/erd_data.py`) | Any older schema where they differ |
 | How is the code laid out and wired (modules, manifests, services, actions, links)? | `docs/architecture/MODULES.md` (kit P80–P90) | Any older code layout |
 | How does the backend work (lists, selects, drafts, media, approvals)? | `api/` (from Bootbox) + its guide in `docs/bootbox/` | — |
 | How was it built, step by step? | `docs/guide/` (chapters → `index.html`), `docs/IMPLEMENTATION_PLAN.md`, `docs/PROGRESS.md` | — |
 
-If two sources disagree, stop and ask in the PR (or as an issue). Don't pick one quietly. A new behaviour needs a new decision (`D46`, `D47`, …) added to `erd_data.py`, then regenerate with `cd docs/architecture && python3 build.py`.
+If two sources disagree, stop and ask in the PR (or as an issue). Don't pick one quietly. A new behavior needs a new decision (`D46`, `D47`, …) added to `erd_data.py`, then regenerate with `cd docs/architecture && python3 build.py`.
 
 ## Repository layout
 

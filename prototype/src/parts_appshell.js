@@ -88,7 +88,7 @@
     <div v-if="APP.closed" class="fixed inset-0 z-[115] grid place-items-center bg-muted/95 px-6 text-center"><div class="grid justify-items-center gap-3"><p class="text-sm text-muted-foreground">{{ PRODUCT.name }} closed (the phone shows its home screen).</p><Button variant="outline" @click="APP.closed=false">Open the app again</Button></div></div></Teleport>`
   };
 
-  /* P55: the app's icon is the product mark on its default brand colour; the splash is the closed boot curtain (P8),
+  /* P55: the app's icon is the product mark on its default brand color; the splash is the closed boot curtain (P8),
      so the first frame, the splash and the web view's first paint are the same picture. */
   const AppSplash = {
     setup() { return { APP, PRODUCT }; },

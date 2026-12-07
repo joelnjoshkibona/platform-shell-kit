@@ -18,10 +18,10 @@ How to write a step:
 ## Phase 0: Foundation
 
 ### 0.1 Repository and tooling
-- **Goal**: `api/`, `web/` (and `phone/`) exist, install and start; CI runs on every pull request.
-- **Files**: `api/`, `web/package.json`, `web/tsconfig.json` (strict, P89), `.github/workflows/ci.yml`, `tools/guide/`.
+- **Goal**: `api/`, `web/` (and `phone/`) exist, install and start; the local CI runs before every pull request.
+- **Files**: `api/`, `web/package.json`, `web/tsconfig.json` (strict, P89), each part's `ci.yml`, `tools/ci/run.py`, `tools/guide/`.
 - **Commands**: `cd api && composer install && php artisan key:generate`; `cd web && npm i && npm run dev`.
-- **Check**: CI is green: Pest, `vue-tsc --noEmit`, lint, unit tests, `tools/guide/check.sh`.
+- **Check**: `python3 tools/ci/run.py` is green: Pest, `vue-tsc --noEmit`, lint, unit tests, `tools/guide/check.sh`.
 - **Guide**: `chapters/02-setting-up.md`.
 
 ### 0.2 Modules load themselves (P80–P82)

@@ -4,7 +4,7 @@
 
 ## 01. Platform core: identity & access
 
-The shared kernel (the same table and column names in every product) plus organization_id for tenancy. Users, statuses, roles with JSON permissions, menus. An organisation is the root of its location tree (P103). Builder URLs are path-based: /{org.slug}/forms.
+The shared kernel (the same table and column names in every product) plus organization_id for tenancy. Users, statuses, roles with JSON permissions, menus. An organization is the root of its location tree (P103). Builder URLs are path-based: /{org.slug}/forms.
 
 ```mermaid
 erDiagram
@@ -16,7 +16,7 @@ erDiagram
     }
     WORKFLOW_STATUSES {
         bigint id PK "pattern (P47): one table per workflow, e.g. request_statuses"
-        bigint organization_id FK "tenant; seeded per organisation"
+        bigint organization_id FK "tenant; seeded per organization"
         string code UK "UNIQUE(organization_id, code); fixed after seeding, the only value code compares"
         string label "editable by admins"
         string label_sw "second locale, editable"
@@ -110,29 +110,29 @@ erDiagram
     }
 
     USERS ||--o{ USER_TRUSTED_DEVICES : "remembers"
-    LOCATIONS |o--o{ ROLES : "organisation defines custom"
+    LOCATIONS |o--o{ ROLES : "organization defines custom"
     STATUSES ||--o{ USERS : "status of"
     STATUSES ||--o{ ROLES : "status of"
     MENUS |o--o{ MENUS : "parent of"
-    LOCATIONS ||--o{ IMPERSONATION_SESSIONS : "organisation audits"
+    LOCATIONS ||--o{ IMPERSONATION_SESSIONS : "organization audits"
     USERS ||--o{ IMPERSONATION_SESSIONS : "views as"
     ROLES |o--o{ IMPERSONATION_SESSIONS : "previewed in"
     LOCATIONS |o--o{ IMPERSONATION_SESSIONS : "context of"
 ```
 
-- **STATUSES**: platform core. Master-data tables (users, organisations, locations, roles, request types) use status_id. Workflow states use one lookup table per workflow (P47, amends P16).
-- **WORKFLOW_STATUSES (pattern)**: P47. Every workflow people see and filter by (requests in the core; forms, attempts, responses, invitations in the example; a product's bookings, invoices, orders) has its own `<workflow>_statuses` table. Code, transitions, guards, posting rules, tests and reports use `code` only; labels, Swahili, tone and order are edited in Settings › Statuses and audited. Adding a code is a migration plus a transition in code, never an admin action. Records hold `<workflow>_status_id`; no denormalised code copy. Technical pipeline states nobody relabels (notification deliveries, device tokens, exports, webhook deliveries) stay enums.
-- **USERS**: Platform users + the kit's 2FA columns. Global: one user can belong to several organisations. Related auth tables kept as-is: otps, user_invitations, force_password_resets, personal_access_tokens, user_device_tokens.
+- **STATUSES**: platform core. Master-data tables (users, organizations, locations, roles, request types) use status_id. Workflow states use one lookup table per workflow (P47, amends P16).
+- **WORKFLOW_STATUSES (pattern)**: P47. Every workflow people see and filter by (requests in the core; forms, attempts, responses, invitations in the example; a product's bookings, invoices, orders) has its own `<workflow>_statuses` table. Code, transitions, guards, posting rules, tests and reports use `code` only; labels, Swahili, tone and order are edited in Settings › Statuses and audited. Adding a code is a migration plus a transition in code, never an admin action. Records hold `<workflow>_status_id`; no denormalized code copy. Technical pipeline states nobody relabels (notification deliveries, device tokens, exports, webhook deliveries) stay enums.
+- **USERS**: Platform users + the kit's 2FA columns. Global: one user can belong to several organizations. Related auth tables kept as-is: otps, user_invitations, force_password_resets, personal_access_tokens, user_device_tokens.
 - **USER_TRUSTED_DEVICES**: Kit addition. Skips the 2FA step on a remembered device.
 - **ROLES**: Platform roles + organization_id. System (main) roles are assigned on the member's primary user_locations row (role_id); custom roles only in user_locations.roles (never as a main role). Multi-valued index on permissions.
-- **PERMISSIONS**: platform core catalogue, seeded by the app (Module.action naming). Global, not editable by tenants.
+- **PERMISSIONS**: platform core catalog, seeded by the app (Module.action naming). Global, not editable by tenants.
 - **MENUS**: Platform menus + three display columns. Parent visible when ANY child is visible (OR).
 - **IMPERSONATION_SESSIONS**: Kit addition: audit for 'View as'. Read-only mode; every write is refused while a session is open.
 
 
 ## 01B. Platform core: locations
 
-The location tree (parent_id + closure table, typed by location_types) scoped per organisation. user_locations carries several custom roles per location plus JSON grants and denials. Reference lists: countries, wards.
+The location tree (parent_id + closure table, typed by location_types) scoped per organization. user_locations carries several custom roles per location plus JSON grants and denials. Reference lists: countries, wards.
 
 ```mermaid
 erDiagram
@@ -141,7 +141,7 @@ erDiagram
         bigint organization_id FK "NULL = system type"
         string name "organization, company, zone, cluster, branch, shop, warehouse"
         string code "UNIQUE(organization_id, code)"
-        string color "badge colour"
+        string color "badge color"
         bigint created_by_id FK "users.id"
         bigint updated_by_id FK "users.id, nullable"
         timestamp deleted_at "soft delete"
@@ -153,7 +153,7 @@ erDiagram
         string name "UNIQUE(organization_id, name)"
         string code "UNIQUE(organization_id, code), e.g. ARU-01"
         bigint location_type_id FK
-        bigint parent_id FK "self; NULL = a root location, which is an organisation (P103)"
+        bigint parent_id FK "self; NULL = a root location, which is an organization (P103)"
         string slug UK "only on a root location: the path segment /{org} (P103)"
         bigint status_id FK "statuses.id"
         string address "Kit addition"
@@ -178,7 +178,7 @@ erDiagram
         char id PK "uuid()"
         bigint user_id FK
         bigint location_id FK
-        boolean is_primary "one primary per user per organisation"
+        boolean is_primary "one primary per user per organization"
         bigint role_id FK "MAIN role (role_type = system: owner | admin | editor | viewer), on the primary row only (P103)"
         json roles "several CUSTOM role ids (role_type = custom)"
         json granted_permissions "extra permission names at this location"
@@ -205,9 +205,9 @@ erDiagram
         bigint region_id
     }
 
-    LOCATIONS ||--o{ LOCATIONS : "organisation (root) holds, via organization_id"
+    LOCATIONS ||--o{ LOCATIONS : "organization (root) holds, via organization_id"
     LOCATION_TYPES ||--o{ LOCATIONS : "classifies"
-    LOCATIONS |o--o{ LOCATION_TYPES : "organisation defines"
+    LOCATIONS |o--o{ LOCATION_TYPES : "organization defines"
     LOCATIONS |o--o{ LOCATIONS : "parent of"
     LOCATIONS ||--o{ LOCATION_CLOSURES : "ancestor in"
     STATUSES ||--o{ LOCATIONS : "status of"
@@ -218,9 +218,9 @@ erDiagram
 ```
 
 - **LOCATION_TYPES**: platform core + organization_id so tenants can add their own types.
-- **LOCATIONS**: The location tree + organization_id and contact/geo columns. **A root location (parent_id NULL) is an organisation (P103)**: it carries the slug, its id is the organization_id of every row in its tree (itself included), and its own settings (branding, require_2fa, time zone, quiet hours) live in settings rows scoped to it. The manager is not stored here: it is whoever holds a Manager custom role in user_locations.
+- **LOCATIONS**: The location tree + organization_id and contact/geo columns. **A root location (parent_id NULL) is an organization (P103)**: it carries the slug, its id is the organization_id of every row in its tree (itself included), and its own settings (branding, require_2fa, time zone, quiet hours) live in settings rows scoped to it. The manager is not stored here: it is whoever holds a Manager custom role in user_locations.
 - **LOCATION_CLOSURES**: platform core. Every ancestor/descendant pair, so 'this location and everything under it' is one indexed query. Maintained on create/move.
-- **USER_LOCATIONS**: platform core. Membership (P103): a person is a member of an organisation when they have a row anywhere in its tree; their one MAIN role is role_id on their primary row in that organisation (is_primary, one per organisation). Applies to the location and its descendants. UNIQUE(user_id, location_id). Multi-valued indexes on the three JSON arrays; changes written to the activity log.
+- **USER_LOCATIONS**: platform core. Membership (P103): a person is a member of an organization when they have a row anywhere in its tree; their one MAIN role is role_id on their primary row in that organization (is_primary, one per organization). Applies to the location and its descendants. UNIQUE(user_id, location_id). Multi-valued indexes on the three JSON arrays; changes written to the activity log.
 - **COUNTRIES**: Reference list (global).
 - **WARDS**: Reference list of Tanzanian wards (global).
 
@@ -352,7 +352,7 @@ erDiagram
         char uuid UK "uuid()"
     }
 
-    LOCATIONS ||--o{ REQUEST_TYPES : "organisation defines"
+    LOCATIONS ||--o{ REQUEST_TYPES : "organization defines"
     REQUEST_TYPES ||--|{ REQUEST_TYPE_STEPS : "has steps"
     REQUEST_TYPES ||--o{ REQUESTS : "typed as"
     USERS ||--o{ REQUESTS : "raises"

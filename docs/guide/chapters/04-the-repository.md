@@ -16,7 +16,7 @@ web/                      the web app: Vue 3 + TypeScript
 phone/                   the phone app, its own app (P93), if the product has one
   app/  routes/  database/        its small Laravel: the phone's own work (device, drafts, log, updates)
   ui/src/
-    app/  components/             its start-up and phone behaviour, its own pieces
+    app/  components/             its start-up and phone behavior, its own pieces
     modules/{module}/             only the modules the phone shows
 docs/
   product/                PRODUCT.md, DECISIONS.md (the D-log)

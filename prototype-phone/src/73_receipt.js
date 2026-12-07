@@ -31,7 +31,7 @@ const LOGO = (() => {
 const WIDTH = 32;
 const rdate = (day) => day === 'Today' ? '18 Oct 2026' : day === 'Yesterday' ? '17 Oct 2026' : day;
 const wrapText = (t, w = WIDTH) => { const out = []; let cur = ''; String(t).split(/\s+/).filter(Boolean).forEach(word => { if ((cur + ' ' + word).trim().length > w) { if (cur) out.push(cur); cur = word; } else cur = (cur + ' ' + word).trim(); }); if (cur) out.push(cur); return out; };
-const centre = (t) => ' '.repeat(Math.max(0, Math.floor((WIDTH - t.length) / 2))) + t;
+const center = (t) => ' '.repeat(Math.max(0, Math.floor((WIDTH - t.length) / 2))) + t;
 const leftRight = (l, r) => l + ' '.repeat(Math.max(1, WIDTH - l.length - r.length)) + r;
 const fillIn = (t, d) => String(t || '').replace(/\{(\w+)\}/g, (m, k) => ({ shop: SHOP.name, phone: SHOP.phone, lipa: SHOP.lipa, address: RT.address, tin: RT.tin, number: d.number, date: rdate(d.day), cashier: d.by, customer: d.cust || 'Walk-in customer', balance: d.balText })[k] ?? m);
 
@@ -59,12 +59,12 @@ function printLines(d) {
   const B = RT.blocks, o = [], rule = { t: '-'.repeat(WIDTH) }, add = (t, b) => o.push({ t, b });
   if (d.cancelled) o.push({ banner: 'CANCELLED' });
   if (B.logo && RT.logo) o.push({ logo: true });
-  if (B.shop) wrapText(SHOP.name.toUpperCase()).forEach(t => add(centre(t), true));
-  if (B.contact) { wrapText(RT.address).forEach(t => add(centre(t))); add(centre(SHOP.phone)); if (RT.tin) add(centre('TIN ' + RT.tin)); }
-  if (B.header && RT.header) wrapText(fillIn(RT.header, d)).forEach(t => add(centre(t)));
+  if (B.shop) wrapText(SHOP.name.toUpperCase()).forEach(t => add(center(t), true));
+  if (B.contact) { wrapText(RT.address).forEach(t => add(center(t))); add(center(SHOP.phone)); if (RT.tin) add(center('TIN ' + RT.tin)); }
+  if (B.header && RT.header) wrapText(fillIn(RT.header, d)).forEach(t => add(center(t)));
   o.push(rule);
   if (B.meta) { add((d.kind === 'payment' ? 'Payment ' : 'Receipt ') + d.number, true); add(rdate(d.day) + '  ' + d.time); add('Served by ' + d.by); if (d.cust) wrapText('Customer ' + d.cust).forEach(t => add(t)); o.push(rule); }
-  if (d.copy) { o.push({ banner: 'COPY' }); add(centre('Printed again 18 Oct 2026 11:05')); o.push(rule); }
+  if (d.copy) { o.push({ banner: 'COPY' }); add(center('Printed again 18 Oct 2026 11:05')); o.push(rule); }
   add(leftRight('ITEM', 'TZS'), true);
   d.lines.forEach(l => { if (l.qty) { wrapText(l.name).forEach(t => add(t)); add(leftRight('  ' + l.qty + ' x ' + num(l.unit), num(l.total))); } else add(leftRight(l.name, num(l.total))); });
   o.push(rule);
@@ -75,8 +75,8 @@ function printLines(d) {
     else { if (d.paid > 0) add(leftRight('Paid', num(d.paid))); add(leftRight('On credit', num(d.total - d.paid)), true); }
     if (d.cust && d.balance !== 0) add(leftRight('Balance owed', num(d.balance)));
   }
-  if (B.how && d.balance > 0 && !d.cancelled) { o.push(rule); add(centre('Pay by Lipa Namba')); add(centre(SHOP.lipa.split(' ')[0])); }
-  if (B.footer && RT.footer) { o.push(rule); wrapText(fillIn(RT.footer, d)).forEach(t => add(centre(t))); }
+  if (B.how && d.balance > 0 && !d.cancelled) { o.push(rule); add(center('Pay by Lipa Namba')); add(center(SHOP.lipa.split(' ')[0])); }
+  if (B.footer && RT.footer) { o.push(rule); wrapText(fillIn(RT.footer, d)).forEach(t => add(center(t))); }
   return o;
 }
 
@@ -164,7 +164,7 @@ const ReceiptSettings = { components: { Header, Icon, Btn, Toggle, Seg, Sheet, F
       <section class="rounded-xl border bg-card p-3.5"><h2 class="text-sm font-semibold">Logo</h2>
         <div v-if="RT.logo"><div class="mt-3 grid grid-cols-2 gap-2"><div><p class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Your logo</p><div class="grid h-[72px] place-items-center rounded-lg border bg-white p-1"><img :src="LOGO.color" alt="Your logo" class="max-h-full w-auto"></div></div>
           <div><p class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Printed as</p><div class="grid h-[72px] place-items-center rounded-lg border bg-white p-1"><img :src="LOGO.bw" alt="The logo as the printer prints it" class="max-h-full w-auto" style="image-rendering: pixelated"></div></div></div>
-          <p class="mt-2.5 flex gap-2 text-xs text-muted-foreground"><Icon name="Info" :size="14" class="mt-0.5"/>Printers print black and white only. Light colours disappear, and photos turn into smudges. A bold, simple logo prints best.</p>
+          <p class="mt-2.5 flex gap-2 text-xs text-muted-foreground"><Icon name="Info" :size="14" class="mt-0.5"/>Printers print black and white only. Light colors disappear, and photos turn into smudges. A bold, simple logo prints best.</p>
           <div class="mt-3 grid grid-cols-2 gap-2"><Btn v="outline" size="md" @click="setLogo(true)"><Icon name="Upload" :size="15"/>Change logo</Btn><Btn v="destructive-outline" size="md" @click="setLogo(false)">Remove</Btn></div></div>
         <div v-else class="mt-2 flex items-center gap-3"><span class="grid h-12 w-12 place-items-center rounded-lg border border-dashed text-muted-foreground"><Icon name="Image" :size="22"/></span><p class="min-w-0 flex-1 text-xs text-muted-foreground">No logo. The receipt starts with the shop's name. PNG or JPG, up to 2 MB.</p><Btn size="md" @click="setLogo(true)"><Icon name="Upload" :size="15"/>Add</Btn></div></section>
       <section class="rounded-xl border bg-card p-3.5"><h2 class="text-sm font-semibold">What shows</h2><p class="text-xs text-muted-foreground">The order is fixed. Items and the total always show.</p>

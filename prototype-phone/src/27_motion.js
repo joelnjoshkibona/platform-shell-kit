@@ -2,7 +2,7 @@
    One token set (P116, in 00_head.html). The navigation chooses the page motion (S.nav: go = push, back = pop, tab = fade); a screen never does.
    Nothing waits for an animation: a tap during a slide lands on the new screen. Reduced motion (the system, or the Picker's switch) turns it all off. */
 
-/* An example P114 boot loader: one colour (currentColor), CSS motion only. It builds a generic mark (three bars, then the roof) while the
+/* An example P114 boot loader: one color (currentColor), CSS motion only. It builds a generic mark (three bars, then the roof) while the
    curtain is closed; at most 150px wide. A product passes its own. */
 const BootMark = { props: { size: { type: Number, default: 112 } },
   template: `<svg class="boot-mark" :width="size" :height="size" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">

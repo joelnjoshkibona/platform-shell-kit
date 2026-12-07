@@ -58,28 +58,28 @@
   {
     "name": "orgpick",
     "route": "orgpick",
-    "title": "Choose organisation",
+    "title": "Choose organization",
     "combo": "desktop-light",
     "file": "orgpick__desktop-light.png"
   },
   {
     "name": "orgpick",
     "route": "orgpick",
-    "title": "Choose organisation",
+    "title": "Choose organization",
     "combo": "desktop-dark",
     "file": "orgpick__desktop-dark.png"
   },
   {
     "name": "orgpick",
     "route": "orgpick",
-    "title": "Choose organisation",
+    "title": "Choose organization",
     "combo": "phone-light",
     "file": "orgpick__phone-light.png"
   },
   {
     "name": "orgpick",
     "route": "orgpick",
-    "title": "Choose organisation",
+    "title": "Choose organization",
     "combo": "phone-dark",
     "file": "orgpick__phone-dark.png"
   },
@@ -996,35 +996,35 @@
   {
     "name": "workspace--statuses",
     "route": "workspace",
-    "title": "Settings › Statuses: rename, translate, recolour and reorder a workflow's statuses (P47)",
+    "title": "Settings › Statuses: rename, translate, recolor and reorder a workflow's statuses (P47)",
     "combo": "desktop-light",
     "file": "workspace--statuses__desktop-light.png"
   },
   {
     "name": "workspace--statuses",
     "route": "workspace",
-    "title": "Settings › Statuses: rename, translate, recolour and reorder a workflow's statuses (P47)",
+    "title": "Settings › Statuses: rename, translate, recolor and reorder a workflow's statuses (P47)",
     "combo": "phone-dark",
     "file": "workspace--statuses__phone-dark.png"
   },
   {
     "name": "workspace--custom-accent",
     "route": "workspace",
-    "title": "Brand colour: a custom colour, adjusted for readability, with the light and dark preview (P46)",
+    "title": "Brand color: a custom color, adjusted for readability, with the light and dark preview (P46)",
     "combo": "desktop-light",
     "file": "workspace--custom-accent__desktop-light.png"
   },
   {
     "name": "workspace--custom-accent",
     "route": "workspace",
-    "title": "Brand colour: a custom colour, adjusted for readability, with the light and dark preview (P46)",
+    "title": "Brand color: a custom color, adjusted for readability, with the light and dark preview (P46)",
     "combo": "desktop-dark",
     "file": "workspace--custom-accent__desktop-dark.png"
   },
   {
     "name": "workspace--custom-accent",
     "route": "workspace",
-    "title": "Brand colour: a custom colour, adjusted for readability, with the light and dark preview (P46)",
+    "title": "Brand color: a custom color, adjusted for readability, with the light and dark preview (P46)",
     "combo": "phone-light",
     "file": "workspace--custom-accent__phone-light.png"
   },

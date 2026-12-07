@@ -10,7 +10,7 @@ Every screen in the prototype, where it lives in the real app, what gates it, an
 | --- | --- | --- | --- | --- |
 | Sign in | `/login` | AuthView (parts_shell.js) | `—` | 1 |
 | Two-step verification | `/login/2fa` | AuthView | `—` | 1 |
-| Choose organisation | `/orgs` | AuthView | `—` | 1 |
+| Choose organization | `/orgs` | AuthView | `—` | 1 |
 | Dashboard | `/{org}` | DashboardPage (parts_list.js) | `— (home)` | 1 |
 | Users | `/{org}/users` | MembersPage | `Users.list` | 2 |
 | Roles list | `/{org}/roles` | RolesPage (parts_shell.js) | `Roles.list` | 2 |
@@ -39,11 +39,11 @@ TOTP 6-digit code boxes; "Trust this device for 30 days"; recovery code link.
 
 - **Two-step verification** — [desktop-light](screenshots/twofa__desktop-light.png), [desktop-dark](screenshots/twofa__desktop-dark.png), [phone-light](screenshots/twofa__phone-light.png), [phone-dark](screenshots/twofa__phone-dark.png)
 
-### Choose organisation  ·  `/orgs`
+### Choose organization  ·  `/orgs`
 
-Choose organisation after sign-in; shows role per org; create organisation.
+Choose organization after sign-in; shows role per org; create organization.
 
-- **Choose organisation** — [desktop-light](screenshots/orgpick__desktop-light.png), [desktop-dark](screenshots/orgpick__desktop-dark.png), [phone-light](screenshots/orgpick__phone-light.png), [phone-dark](screenshots/orgpick__phone-dark.png)
+- **Choose organization** — [desktop-light](screenshots/orgpick__desktop-light.png), [desktop-dark](screenshots/orgpick__desktop-dark.png), [phone-light](screenshots/orgpick__phone-light.png), [phone-dark](screenshots/orgpick__phone-dark.png)
 
 ### Dashboard  ·  `/{org}`
 
@@ -119,10 +119,10 @@ Media library; the same library opens from the FilePicker.
 
 ### Settings  ·  `/{org}/settings`
 
-One page of tabs (P42), `?tab=` in the link: General (identity, branding, brand colour: preset or any colour, derived and contrast-checked, light and dark preview; P41, P46) · product tabs (the example's: Results, chart view defaults) · Statuses (workflow labels, Swahili, tone and order; P47) · Notifications (quiet hours, D44) · Security (2FA, timeout).
+One page of tabs (P42), `?tab=` in the link: General (identity, branding, brand color: preset or any color, derived and contrast-checked, light and dark preview; P41, P46) · product tabs (the example's: Results, chart view defaults) · Statuses (workflow labels, Swahili, tone and order; P47) · Notifications (quiet hours, D44) · Security (2FA, timeout).
 
 - **Settings** — [desktop-light](screenshots/workspace__desktop-light.png), [desktop-dark](screenshots/workspace__desktop-dark.png), [phone-light](screenshots/workspace__phone-light.png), [phone-dark](screenshots/workspace__phone-dark.png)
-- **Brand colour: custom, adjusted for readability (P46)** — [desktop-light](screenshots/workspace--custom-accent__desktop-light.png), [desktop-dark](screenshots/workspace--custom-accent__desktop-dark.png), [phone-light](screenshots/workspace--custom-accent__phone-light.png)
+- **Brand color: custom, adjusted for readability (P46)** — [desktop-light](screenshots/workspace--custom-accent__desktop-light.png), [desktop-dark](screenshots/workspace--custom-accent__desktop-dark.png), [phone-light](screenshots/workspace--custom-accent__phone-light.png)
 
 ### Menu management  ·  `/{org}/menus`
 
