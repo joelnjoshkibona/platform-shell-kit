@@ -63,6 +63,8 @@ A report is declared once in the module, and the page is built from it; it names
 
 Anything that takes more than a few seconds runs in the background. The button says so and you keep working. When it ends, a notification opens its **job page**: what you asked for, the result with Download and its first rows, or what went wrong in plain words, and Run again. Everything you started is under **My exports and reports** in the avatar menu.
 
+An import (P152) is a module's choice: its `module.json` declares an `import` block, its fields and how a cell names a related record, and the list's toolbar gets **Import**. The wizard takes a CSV or Excel file (the template has the right headers), maps its columns to the fields, asks once what each unknown value means, and checks every row before anything is written: what to do with a row that exists (skip or update) and with a wrong one (import nothing or skip it). The import then runs as a job, whose page gives back the rows that did not go in, with why, as a file to fix and import again.
+
 ## Batch mode (P99)
 
 A list never shows tick boxes until someone asks for them. The **Batch** button (or a long press on a phone) turns batch mode on; then people tick rows, tick the whole page, or choose **All N that match**, which sends the filter to the server instead of thousands of ids. The module gives its bulk actions to `useBatch`, each saying which rows it can't apply to and why:

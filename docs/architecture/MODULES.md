@@ -66,9 +66,22 @@ API `module.json`:
     "setStatus": { "service": "TasksSetStatusService", "permission": "Tasks.setStatus", "button": "header", "opens": "menu", "bulk": true }
   },
   "tab_on": { "Tasks": { "key": "subtasks", "via": "parent_id", "tab": "Subtasks" } },
+  "import": {
+    "fields": [
+      { "key": "title", "label": "tasks.fields.title", "required": true },
+      { "key": "assignee_id", "label": "tasks.fields.assignee", "by": ["email", "name"] },
+      { "key": "task_status_id", "label": "tasks.fields.status", "choices": "workflow" },
+      { "key": "due_date", "label": "tasks.fields.due" }
+    ],
+    "match": ["title"]
+  },
   "menu": { "group": "Work", "label": "Tasks", "icon": "ListChecks", "order": 10, "permission": "Tasks.list" }
 }
 ```
+
+`"import"` (optional, P152) gives the list an Import: the fields a file may fill (a reference's module comes from
+`references`, `by` says what a cell may name it by, `choices` a workflow's or a field's values) and the `match` fields
+that find an existing record. Each row goes through the module's own create or edit service. No block, no Import.
 
 `"platform_only": true` (optional, P122) makes the module a platform tool: its permissions are held only by the developer
 role, like Menus and Logs. Only for screens whose rows belong to no one organization.
