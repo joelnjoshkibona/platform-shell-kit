@@ -419,6 +419,7 @@ Guide: `docs/architecture/MODULES.md`.
 - Anything that may take more than a few seconds (export, report, import, big bulk action) starts a job: the button says "We'll let you know when it is ready" and never blocks the page.
 - When it ends, a notification opens its job page: what was asked, progress, the result (Download, the first rows, rows, days kept), errors in plain words, Run again, Cancel.
 - My exports and reports (avatar menu) lists the person's runs; Queue lists everyone's.
+- An import (P152) is a wizard before its job, in one dialog: **Upload** (CSV or Excel, refused over the row limit with its count; a template), **Map** (each column to a field or Don't import; a required field left unmapped blocks Next; the last mapping kept), **Values** (each unresolved value once with its row count; a name matching two records is never guessed), **Check** (a dry run: new, existing, wrong; If it exists, If a row is wrong). Its job page gives back the rows that did not go in, with a Why column.
 
 ## Locked: system screens (P97)
 

@@ -12,7 +12,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - **Navigation**: Tabs, Sidebar item, Record link, Core module page, Top-bar search, Organization switcher
 - **Overlays**: DropdownMenu, Dialog · Sheet, AppDialog · Record dialog
 - **Feedback**: Tooltip · Toast, Empty · Skeleton · No access, Drafts, Job progress · Job page, View as banner
-- **Data**: List rows, Charts, List toolbar · Filters, Document flow · trail, List card, Batch mode, Report table · Chart builder, Approval steps
+- **Data**: List rows, Charts, List toolbar · Filters, Document flow · trail, List card, Batch mode, Import wizard, Report table · Chart builder, Approval steps
 - **Help**: Help · How do I…
 - **Phone**: Phone foundations, Lock screen, Session ended, Permission ask, Action sheet, Scan view, Printer picker, Freshness stamp, Bottom bar, No connection, App updates, Back key hint
 
@@ -932,6 +932,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Done | file card (name, rows, size, days kept) + Download + the first rows |
 | Failed | plain-words summary, then one line per problem (Row 7 · …) |
 | Actions | Run again on done, failed, expired; Cancel while running |
+| Import (P152) | imported · updated · skipped · wrong; the rows that did not go in, each with why; Download these rows (the file's own columns + Why) |
 | Variants | waiting · running · done · failed · expired · cancelled |
 | Used in | My exports and reports, every export, report run and import |
 
@@ -943,6 +944,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Start any export, report, import or big bulk action as a job and tell the person they can keep working (P95)
 - Do: Show what was asked, the result with Download and the first rows, and errors in plain words
 - Do: Offer Run again on done, failed and expired runs
+- Do: For an import: count imported, updated, skipped and wrong, list the rows that did not go in with why, and give them back with Download these rows (P152)
 - Don't: Block the page with a spinner while a file is built
 - Don't: Download a large export in the request itself
 - Don't: Show a stack trace to the person who started the job
@@ -1066,14 +1068,14 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `list` | `ServerTable & ListFilters & ListSort` | – | The whole composable object, not decomposed props |
 | `filterFields[].type` | `'text' \| 'number' \| 'date' \| 'boolean' \| 'select' \| 'select_paginated'` | – | select = short fixed sets (≤ 10, e.g. status); select_paginated = anything that grows (locations, people, forms) and renders a multi API select with its module |
 
-**Slots:** `#default` Right side: grid/list layout toggle for card grids only, Export, Import (only when the module declares an `import` block, P152), primary New
+**Slots:** `#default` Right side: grid/list layout toggle for card grids only, Export, Import (only with the module's import block, P152), primary New
 
 - Do: Order: Refresh · Filters (n) · Clear n · Sort
 - Do: Filter fields come from the endpoint's filterFields
 - Do: Search chip shows when the top-bar search is active
 - Do: Location filters include the locations under the chosen ones by default (switch in the dialog); chips say 'and below'
 - Don't: Per-page hand-rolled filter dialogs
-- Don't: an Export button without its route, or an Import without the module's `import` block (P152)
+- Don't: An Export without a backend route, or an Import without an import block
 - Don't: Pill or static select filters for locations, people or forms
 - Don't: A table/cards toggle: lists that show rows have one mode (P40)
 
@@ -1168,6 +1170,41 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Don't: Show tick boxes on a list by default
 - Don't: Send thousands of ids
 - Don't: Fail the whole batch for one row
+
+### Import wizard
+
+`src/components/app/import/ImportWizard.vue, openImport(spec); ListShare importSpec`
+
+| Spec | Value |
+| --- | --- |
+| Opens | Import beside Export in the list toolbar, only with the module's import block and its import permission (Users.import); an AppDialog (lg) with Cancel · Back · Next |
+| Upload | CSV (UTF-8, comma or semicolon) or Excel's first sheet; 10,000 rows and 10 MB (import_rows_limit), refused with the count; Template: the fields as headers, required marked, an example row, a sheet of choices |
+| Map | a select per column (Don't import included); matched by label in either language or key, case and spaces ignored; a required field unmapped blocks Next; the last mapping is kept per person and module |
+| Values | each reference or choice value that names no one record, once, with its row count; pick what it means or leave it; a name that matches two is listed, never guessed |
+| Check | a dry run: new · already exist · wrong, the wrong rows one by one; If it exists: Skip it / Update it (only with a match field); If a row is wrong: Import nothing / Skip it |
+| Scoped | from a scoped list the scope's fields are fixed (shown locked) and their columns not offered |
+| Then | Import starts a job (P95): its page counts imported, updated, skipped, wrong and gives the rows back with a Why column |
+| Variants | upload · map · values · check · refused file · scoped |
+| Used in | Users, Location › Users |
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `importSpec` | `ImportSpec` | – | On ListShare: the module's import block (fields, match, fixed); without it there is no Import |
+| `spec.fields` | `{ key, label, required?, by?, choices? }[]` | – | What a file may fill; a reference says what a cell may name it by (by), a choice lists its values |
+| `spec.match` | `string[]` | `[]` | The fields that find a record that exists; without one mapped, If it exists is not offered |
+| `spec.fixed` | `{ [key]: { value, label } }` | – | From a scoped list: every row gets these and their columns are not offered (as P100 locks a form) |
+| `dialog` | `AppDialog` | – | The dialog it is opened in; the wizard sets its footer (Back, Next, Import) |
+
+- Do: Show Import only when the module declares an import block and the person holds its import permission (Users.import)
+- Do: Refuse a file over the row or size limit at Upload, with its count
+- Do: Match headers by label (either language) or key, ignoring case and spaces; remember the last mapping per person and module
+- Do: List each unresolved value once with its row count; leave the choice to the person
+- Do: Run the check as a dry run, then start the import as a job with the two choices in what was asked
+- Do: Send each row through the module's own create or edit service
+- Don't: Guess a name that matches two records
+- Don't: Write a blank cell over a value when updating
+- Don't: Offer a scoped list's fixed fields as columns
+- Don't: Import in the request itself, or say rows were imported when none were
 
 ### Report table · Chart builder
 

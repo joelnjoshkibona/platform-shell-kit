@@ -29,7 +29,7 @@
       { id: 'j2', name: 'Send notification', detail: 'Approval needed: RQ-2026-0013 to 3 people', queue: 'notifications', status: 'waiting', progress: 0, tries: 0, by: 'System', when: 'Queued just now' },
       { id: 'j3', name: 'Send notification', detail: 'Daily digest to 41 people', queue: 'notifications', status: 'failed', progress: 0, tries: 3, by: 'Scheduled task', when: 'Failed 09:40', error: 'Connection to smtp.mailgun.org:587 timed out (3 tries)' },
       { id: 'j4', name: 'Run report', detail: 'Sales by branch, October', queue: 'reports', status: 'done', progress: 100, tries: 1, by: 'Amina Juma', when: 'Finished 10:14', took: '4.8 s' },
-      { id: 'j5', name: 'Import users', detail: 'staff-arusha.csv, 18 rows', queue: 'imports', status: 'failed', progress: 0, tries: 1, by: 'Neema Kimaro', when: 'Failed yesterday', error: 'Row 7: the email anna@ is not valid. Nothing was imported.' },
+      { id: 'j5', name: 'Import users', detail: 'staff-arusha.csv, 18 rows', queue: 'imports', status: 'failed', progress: 0, tries: 1, by: 'Amina Juma', when: 'Failed yesterday', error: '3 rows are wrong (row 7: the email anna@ is not valid) and Import nothing was chosen, so nothing was imported.' },
       { id: 'j6', name: 'Deliver webhook', detail: 'response.submitted to hooks.kilima.co.tz', queue: 'webhooks', status: 'waiting', progress: 0, tries: 2, by: 'System', when: 'Retry in 4 min' },
     ],
     tasks: [
