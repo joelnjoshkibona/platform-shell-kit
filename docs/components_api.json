@@ -732,7 +732,7 @@
   "slots": [
    [
     "default",
-    "Right side: grid/list layout toggle for card grids only, Export/Import (only if routes exist), primary New"
+    "Right side: grid/list layout toggle for card grids only, Export, Import (only with the module's import block, P152), primary New"
    ]
   ],
   "do": [
@@ -743,7 +743,7 @@
   ],
   "dont": [
    "Per-page hand-rolled filter dialogs",
-   "Export/Import buttons without backend routes",
+   "An Export without a backend route, or an Import without an import block",
    "Pill or static select filters for locations, people or forms",
    "A table/cards toggle: lists that show rows have one mode (P40)"
   ]
@@ -2126,7 +2126,8 @@
   "do": [
    "Start any export, report, import or big bulk action as a job and tell the person they can keep working (P95)",
    "Show what was asked, the result with Download and the first rows, and errors in plain words",
-   "Offer Run again on done, failed and expired runs"
+   "Offer Run again on done, failed and expired runs",
+   "For an import: count imported, updated, skipped and wrong, list the rows that did not go in with why, and give them back with Download these rows (P152)"
   ],
   "dont": [
    "Block the page with a spinner while a file is built",
@@ -2327,6 +2328,57 @@
    "Show tick boxes on a list by default",
    "Send thousands of ids",
    "Fail the whole batch for one row"
+  ]
+ },
+ "Import wizard": {
+  "file": "src/components/app/import/ImportWizard.vue, openImport(spec); ListShare importSpec",
+  "props": [
+   [
+    "importSpec",
+    "ImportSpec",
+    "",
+    "On ListShare: the module's import block (fields, match, fixed); without it there is no Import"
+   ],
+   [
+    "spec.fields",
+    "{ key, label, required?, by?, choices? }[]",
+    "",
+    "What a file may fill; a reference says what a cell may name it by (by), a choice lists its values"
+   ],
+   [
+    "spec.match",
+    "string[]",
+    "[]",
+    "The fields that find a record that exists; without one mapped, If it exists is not offered"
+   ],
+   [
+    "spec.fixed",
+    "{ [key]: { value, label } }",
+    "",
+    "From a scoped list: every row gets these and their columns are not offered (as P100 locks a form)"
+   ],
+   [
+    "dialog",
+    "AppDialog",
+    "",
+    "The dialog it is opened in; the wizard sets its footer (Back, Next, Import)"
+   ]
+  ],
+  "emits": [],
+  "slots": [],
+  "do": [
+   "Show Import only when the module declares an import block and the person holds its import permission (Users.import)",
+   "Refuse a file over the row or size limit at Upload, with its count",
+   "Match headers by label (either language) or key, ignoring case and spaces; remember the last mapping per person and module",
+   "List each unresolved value once with its row count; leave the choice to the person",
+   "Run the check as a dry run, then start the import as a job with the two choices in what was asked",
+   "Send each row through the module's own create or edit service"
+  ],
+  "dont": [
+   "Guess a name that matches two records",
+   "Write a blank cell over a value when updating",
+   "Offer a scoped list's fixed fields as columns",
+   "Import in the request itself, or say rows were imported when none were"
   ]
  },
  "Product loader": {

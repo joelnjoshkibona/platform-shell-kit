@@ -1057,6 +1057,48 @@
     "file": "location--users-scoped__phone-dark.png"
   },
   {
+    "name": "members--import-map",
+    "route": "members",
+    "title": "Import wizard: Map, columns matched by label or key (P152)",
+    "combo": "desktop-light",
+    "file": "members--import-map__desktop-light.png"
+  },
+  {
+    "name": "members--import-map",
+    "route": "members",
+    "title": "Import wizard: Map, columns matched by label or key (P152)",
+    "combo": "phone-dark",
+    "file": "members--import-map__phone-dark.png"
+  },
+  {
+    "name": "members--import-check",
+    "route": "members",
+    "title": "Import wizard: Check, a dry run with its two choices (P152)",
+    "combo": "desktop-light",
+    "file": "members--import-check__desktop-light.png"
+  },
+  {
+    "name": "members--import-check",
+    "route": "members",
+    "title": "Import wizard: Check, a dry run with its two choices (P152)",
+    "combo": "phone-dark",
+    "file": "members--import-check__phone-dark.png"
+  },
+  {
+    "name": "job--import",
+    "route": "job",
+    "title": "Job page of an import that skipped rows: counts, the rows with why, Download these rows (P152)",
+    "combo": "desktop-light",
+    "file": "job--import__desktop-light.png"
+  },
+  {
+    "name": "job--import",
+    "route": "job",
+    "title": "Job page of an import that skipped rows: counts, the rows with why, Download these rows (P152)",
+    "combo": "phone-dark",
+    "file": "job--import__phone-dark.png"
+  },
+  {
     "name": "location--details",
     "route": "location",
     "title": "Location details tab",

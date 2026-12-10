@@ -5,7 +5,7 @@
                 search: pass a string for the list's own search box (scoped lists, page-level tabs); leave it out to follow
                 the top bar (P22). refresh: false inside details tabs (the page header refreshes).
                 Card grids (forms, media, delegations) keep ListToolbar: cards inside a card read badly.
-     ListShare  Export CSV + Copy link, in the ListCard actions slot.
+     ListShare  Export CSV, Import (with an import spec, P152) + Copy link, in the ListCard actions slot.
      LockedField a parent value set by the page you came from: shown, locked, not editable (create from a scoped tab).
      exportList CSV of exactly the rows the list shows; the parent goes into the file name.
      A details tab that shows records is the module's own list with useList({ scope: () => ({ fieldKey: parentId }) }). */
@@ -252,18 +252,19 @@
     </div>`
   };
 
-  /* Export + Copy link, placed in the list toolbar */
+  /* Export, Import + Copy link, placed in the list toolbar */
   const ListShare = {
-    props: { exportFn: Function, exportTitle: String },
+    props: { exportFn: Function, exportTitle: String, importSpec: Object },   /* P152: importSpec = the module's import block; no block, no Import */
     /* P95: an export runs in the background; the job's Download produces the file (here the prototype's CSV) */
     setup(p) {
       const startExport = () => { const label = p.exportTitle || (findLeaf(G.view) || {}).label || 'This list';
         const run = startJobRun({ kind: 'export', title: label, format: 'CSV', file: label.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv', download: p.exportFn,
           params: [['Module', label], ['Filters', 'As the list was filtered when you started it'], ['Columns', 'The list\'s columns'], ['Format', 'CSV']] });
         return run; };
-      return { copyLink, startExport };
+      const canImport = computed(() => !!p.importSpec && !G.viewAs && (!p.importSpec.perm || myPerms.value.includes(p.importSpec.perm)));
+      return { copyLink, startExport, canImport, openImport };
     },
-    template: `<span class="inline-flex gap-1.5"><Button v-if="exportFn" size="sm" variant="outline" @click="startExport" aria-label="Export: runs in the background"><Icon name="Download" :size="15"/><span class="hidden xl:inline">Export</span></Button><Button size="sm" variant="outline" @click="copyLink()" aria-label="Copy link to this view"><Icon name="Link" :size="15"/><span class="hidden xl:inline">Copy link</span></Button></span>`
+    template: `<span class="inline-flex gap-1.5"><Button v-if="exportFn" size="sm" variant="outline" @click="startExport" aria-label="Export: runs in the background"><Icon name="Download" :size="15"/><span class="hidden xl:inline">Export</span></Button><Button v-if="canImport" size="sm" variant="outline" @click="openImport(importSpec)" aria-label="Import from a file" data-testid="list-import"><Icon name="Upload" :size="15"/><span class="hidden xl:inline">Import</span></Button><Button size="sm" variant="outline" @click="copyLink()" aria-label="Copy link to this view"><Icon name="Link" :size="15"/><span class="hidden xl:inline">Copy link</span></Button></span>`
   };
 
   /* a parent value set by the page you came from: shown, locked, not editable */
