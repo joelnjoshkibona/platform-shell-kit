@@ -99,7 +99,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 2. Filters, with the active count: `Filters (2)`
 3. Clear 2 (only when filters are active)
 4. Sort: `Name ↑`
-5. Right side: Export / Import only when the backend has those routes, then the primary New button. There is no cards/table toggle (P40).
+5. Right side: Export, and Import when the module declares an `import` block (P152: the Upload, Map, Values, Check wizard, then a job), then the primary New button. There is no cards/table toggle (P40).
 
 - Every primary action has an icon and visible text on desktop. On phones the toolbar shows icons with counts, and the New button keeps its text.
 - Quick-filter tabs (status) sit under the toolbar on their own scrollable row, above the search field (P40), and stay in sync with the Filters dialog.

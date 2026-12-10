@@ -1066,14 +1066,14 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `list` | `ServerTable & ListFilters & ListSort` | – | The whole composable object, not decomposed props |
 | `filterFields[].type` | `'text' \| 'number' \| 'date' \| 'boolean' \| 'select' \| 'select_paginated'` | – | select = short fixed sets (≤ 10, e.g. status); select_paginated = anything that grows (locations, people, forms) and renders a multi API select with its module |
 
-**Slots:** `#default` Right side: grid/list layout toggle for card grids only, Export/Import (only if routes exist), primary New
+**Slots:** `#default` Right side: grid/list layout toggle for card grids only, Export, Import (only when the module declares an `import` block, P152), primary New
 
 - Do: Order: Refresh · Filters (n) · Clear n · Sort
 - Do: Filter fields come from the endpoint's filterFields
 - Do: Search chip shows when the top-bar search is active
 - Do: Location filters include the locations under the chosen ones by default (switch in the dialog); chips say 'and below'
 - Don't: Per-page hand-rolled filter dialogs
-- Don't: Export/Import buttons without backend routes
+- Don't: an Export button without its route, or an Import without the module's `import` block (P152)
 - Don't: Pill or static select filters for locations, people or forms
 - Don't: A table/cards toggle: lists that show rows have one mode (P40)
 
