@@ -240,11 +240,11 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 | Spec | Value |
 | --- | --- |
-| Use | a parent value set by the page you came from (create from a scoped tab) |
+| Use | a value the form was opened with, fixed: a parent set by the page you came from (create from a scoped tab), or a `lock` (P100 on the web, P153 on the phone) |
 | Look | muted box, value + optional sub line, lock icon; not focusable, not editable |
 | Label | same label as the field it replaces |
 | Variants | with sub line · without |
-| Used in | Create from a details tab (for example New sale, Take payment, Receive stock, Move money) |
+| Used in | Create from a details tab (for example New sale, Take payment, Receive stock, Move money); on the phone, the sheet or screen of a form opened with a lock, with "Fixed for this form" beside the lock |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |

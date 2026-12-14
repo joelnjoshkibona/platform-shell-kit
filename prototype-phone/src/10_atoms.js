@@ -85,7 +85,23 @@ function toast(msg) { S.toast = msg; S.toastKey++; clearTimeout(toastT); toastT 
 const TABS = ['home', 'sales', 'customers', 'alerts'];
 function tab(r) { S.nav = 'tab'; S.stack = []; S.drawer = false; S.sheet = null; S.search = false; S.route = r; }
 function go(r, arg) { S.nav = 'push'; S.drawer = false; S.sheet = null; S.search = false; S.stack.push(S.route); if (r === 'sale' && arg) S.saleId = arg; if (r === 'customer' && arg) { S.cid = arg; S.custPane = 'overview'; } S.route = r; }
+/* P153: a module's form opened with settings, as on the web (P100): prefill, lock, hide, disable (with why), title,
+   after (stay, open, back). A lock or a hidden value must be a record on this phone (the phone's copy; connected, the
+   server's create/check): one that is not opens the plain form, with a toast saying so. The settings belong to the
+   open form: leaving it drops them. */
+const FIXABLE = { receive: { sup: (v) => sup(v) } };
+function openForm(r, settings = {}) {
+  const fixed = { ...(settings.lock || {}), ...(settings.hide || {}) };
+  const unseen = Object.entries(fixed).find(([k, v]) => !(FIXABLE[r] && FIXABLE[r][k] && FIXABLE[r][k](v)));
+  if (unseen) { toast('That ' + (unseen[0] === 'sup' ? 'supplier' : unseen[0]) + ' is not on this phone: the plain form opens'); S.form = null; }
+  else S.form = { prefill: {}, lock: {}, hide: {}, disable: {}, title: '', after: 'back', ...settings };
+  go(r);
+}
+/* a field the form was opened with, fixed: its value and a lock, never a control */
+const LockedField = { props: { label: String, value: String, why: { type: String, default: 'Fixed for this form' } }, components: { Icon },
+  template: `<div><p class="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ label }}</p><div class="flex items-center gap-3 rounded-xl border bg-muted/50 p-3" :aria-label="label + ': ' + value + ', ' + why"><slot/><span class="min-w-0 flex-1 truncate text-sm font-medium">{{ value }}</span><span class="flex items-center gap-1 text-xs text-muted-foreground"><Icon name="Lock" :size="13"/>{{ why }}</span></div></div>` };
 function back() {
+  S.form = null;
   if (S.dialog) { S.dialog = null; return; } if (S.sheet) { S.sheet = null; return; } if (S.drawer) { S.drawer = false; return; } if (S.search) { S.search = false; return; }
   if (S.cartOpen) { S.cartOpen = false; return; }
   S.nav = 'pop'; S.route = S.stack.pop() || 'home';
