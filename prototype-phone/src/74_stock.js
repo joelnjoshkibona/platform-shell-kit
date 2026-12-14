@@ -43,22 +43,33 @@ const DeliveryPage = { components: { Header, Icon, Av, Pill, Btn, Card, Row, Foo
     <AmountSheet :open="S.sheet === 'paysup'" title="Pay supplier" :sub="s.name + ' · ' + d.id" :max="left" action="Pay" :methods="Object.assign(['Cash drawer', 'Lipa Namba', 'M-Pesa wallet', 'CRDB bank'], { label: 'Paid from' })" :note="owner ? 'Prepaid credit pays the oldest delivery first.' : 'Paid from the drawer? Amina has to approve it first.'" @close="S.sheet = null" @confirm="pay"/></div>` };
 
 /* a new delivery: supplier, packs per product, paid now or on credit */
-const Receive = { components: { Header, Icon, Av, Tile, Btn, FooterBar, Sheet, Stepper, Pill },
+const Receive = { components: { Header, Icon, Av, Tile, Btn, FooterBar, Sheet, Stepper, Pill, LockedField },
   setup() {
     const r = S.rec; const total = computed(() => r.lines.reduce((t, l) => t + (BATCHES.find(b => b.pid === l.pid) || { cost: 500 }).cost * packSize(l.pid) * l.packs, 0));
     const packSize = (pid) => parseInt((prod(pid).pack.match(/\d+/) || [1])[0]);
     const setPacks = (l, d) => { l.packs = Math.max(0, l.packs + d); if (!l.packs) r.lines.splice(r.lines.indexOf(l), 1); };
     const addP = (pid) => { const l = r.lines.find(x => x.pid === pid); if (l) l.packs++; else r.lines.push({ pid, packs: 1 }); S.sheet = null; };
-    const save = () => { toast(S.role === 'owner' || !r.paidNow ? 'Delivery saved' : 'Sent to Amina to check'); back(); };
-    return { S, r, total, packSize, setPacks, addP, save, sup, SUPPLIERS, PRODUCTS, prod, money };
+    // opened with settings (P153): a locked supplier is set and shown fixed; a disabled switch keeps its value and says why
+    const F = computed(() => S.form);
+    watch(F, (f) => { if (f) { Object.assign(r, f.prefill, f.lock, f.hide); if ('paidNow' in f.disable) r.paidNow = false; } }, { immediate: true });
+    const togglePaid = () => { if (!(F.value && 'paidNow' in F.value.disable)) r.paidNow = !r.paidNow; };
+    const save = () => {
+      toast(S.role === 'owner' || !r.paidNow ? 'Delivery saved' : 'Sent to Amina to check');
+      const after = F.value ? F.value.after : 'back';
+      if (after === 'stay') { r.lines.splice(0); return; }
+      if (after === 'open') { const d = DELIVERIES.find(x => x.s === r.sup) || DELIVERIES[0]; S.form = null; S.route = S.stack.pop() || 'home'; S.delId = d.id; go('delivery'); return; }
+      back();
+    };
+    return { S, F, togglePaid, r, total, packSize, setPacks, addP, save, sup, SUPPLIERS, PRODUCTS, prod, money };
   },
-  template: `<div class="flex min-h-0 flex-1 flex-col"><Header title="Receive stock" pushed hide-search/>
+  template: `<div class="flex min-h-0 flex-1 flex-col"><Header :title="(F && F.title) || 'Receive stock'" pushed hide-search/>
     <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="space-y-4 p-3 pb-6">
-      <div><p class="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">From</p><button type="button" class="press flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left" @click="S.sheet = 'recsup'"><Av :c="sup(r.sup)" :size="36"/><span class="min-w-0 flex-1 truncate text-sm font-medium">{{ sup(r.sup).name }}</span><span class="text-sm font-medium text-primary">Change</span></button></div>
+      <LockedField v-if="F && F.lock.sup" label="From" :value="sup(r.sup).name"><Av :c="sup(r.sup)" :size="36"/></LockedField>
+      <div v-else-if="!(F && F.hide.sup)"><p class="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">From</p><button type="button" class="press flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left" @click="S.sheet = 'recsup'"><Av :c="sup(r.sup)" :size="36"/><span class="min-w-0 flex-1 truncate text-sm font-medium">{{ sup(r.sup).name }}</span><span class="text-sm font-medium text-primary">Change</span></button></div>
       <div><p class="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">What came in</p><div class="overflow-hidden rounded-xl border bg-card"><div v-for="(l, i) in r.lines" :key="l.pid" :class="['flex items-center gap-3 p-3', i ? 'border-t' : '']"><Tile :p="prod(l.pid)" :size="36"/><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ prod(l.pid).name }}</span><span class="block text-xs text-muted-foreground tnum">{{ l.packs }} × {{ prod(l.pid).pack.toLowerCase() }} = {{ l.packs * packSize(l.pid) }} {{ prod(l.pid).units }}</span></span><Stepper size="sm" :q="l.packs" :step="1" :max="999" @sub="setPacks(l, -1)" @add="setPacks(l, 1)"/></div>
         <button type="button" class="press flex h-10 w-full items-center justify-center gap-2 border-t text-sm font-medium text-primary" @click="S.sheet = 'recprod'"><Icon name="Plus" :size="16"/>Add a product</button></div></div>
       <div class="rounded-xl border bg-card p-4"><div class="flex items-center justify-between"><span class="text-sm text-muted-foreground">Delivery total</span><b class="text-xl tnum">{{ money(total) }}</b></div></div>
-      <div class="overflow-hidden rounded-xl border bg-card"><button type="button" class="press flex w-full items-center justify-between px-4 py-3 text-left" @click="r.paidNow = !r.paidNow"><span class="text-sm font-medium">Paid now</span><span role="switch" :aria-checked="r.paidNow" aria-label="Paid now" :class="['relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border-2 border-transparent transition-colors', r.paidNow ? 'bg-primary' : 'bg-input']"><span :class="['block h-4 w-4 rounded-full bg-background shadow transition-transform', r.paidNow ? 'translate-x-4' : '']"></span></span></button>
+      <div class="overflow-hidden rounded-xl border bg-card"><button type="button" :class="['press flex w-full items-center justify-between px-4 py-3 text-left', F && 'paidNow' in F.disable ? 'opacity-60' : '']" :aria-disabled="!!(F && 'paidNow' in F.disable)" @click="togglePaid"><span class="text-sm font-medium">Paid now<span v-if="F && 'paidNow' in F.disable" class="block text-xs font-normal text-muted-foreground">{{ F.disable.paidNow }}</span></span><span role="switch" :aria-checked="r.paidNow" aria-label="Paid now" :class="['relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border-2 border-transparent transition-colors', r.paidNow ? 'bg-primary' : 'bg-input']"><span :class="['block h-4 w-4 rounded-full bg-background shadow transition-transform', r.paidNow ? 'translate-x-4' : '']"></span></span></button>
         <div class="border-t px-4 py-3 text-sm"><p v-if="r.paidNow" class="text-muted-foreground">Paid from the <b class="text-foreground">Cash drawer</b>. {{ S.role === 'owner' ? '' : 'Amina checks deliveries paid from the drawer.' }}</p><p v-else class="text-muted-foreground">On credit. You owe {{ sup(r.sup).name }} {{ money(total) }}, due <b class="text-foreground">{{ r.due }}</b>.</p></div></div></div></div>
     <FooterBar><Btn full :disabled="!r.lines.length" @click="save">{{ S.role !== 'owner' && r.paidNow ? 'Send to Amina' : 'Save delivery' }}</Btn></FooterBar>
     <Sheet :open="S.sheet === 'recsup'" title="Which supplier?" @close="S.sheet = null"><div class="px-3 pb-3"><button v-for="x in SUPPLIERS" :key="x.id" type="button" class="press flex w-full items-center gap-3 rounded-md px-1 py-2 text-left" @click="r.sup = x.id; S.sheet = null"><Av :c="x" :size="36"/><span class="flex-1 text-sm font-medium">{{ x.name }}</span><Icon v-if="r.sup === x.id" name="Check" :size="18" class="text-primary"/></button></div></Sheet>
@@ -82,7 +93,9 @@ const SupplierPage = { components: { Header, Icon, Av, Pill, Btn, Seg, Card, Row
     const tabs = computed(() => [{ id: 'overview', label: 'Overview' }, { id: 'dels', label: 'Deliveries', count: dels.value.length }, { id: 'pays', label: 'Payments' }]);
     const unpaid = computed(() => dels.value.filter(d => d.status !== 'paid' && d.status !== 'waiting' && d.status !== 'rejected'));
     const pay = (a, m) => { S.sheet = null; s.value.owes = Math.max(0, s.value.owes - a); toast(money(a) + ' paid, ' + m); };
-    return { S, s, dels, tabs, unpaid, owner, pay, delSummary, DSTAT, money, go };
+    // P153: the form opened with this supplier fixed, credit only when deliveries are checked by the owner, then the delivery
+    const receiveFrom = () => openForm('receive', { lock: { sup: s.value.id }, title: 'Receive from ' + s.value.name, after: 'open', ...(owner.value ? {} : { disable: { paidNow: 'Amina pays deliveries from this supplier' } }) });
+    return { S, s, dels, tabs, unpaid, owner, pay, receiveFrom, delSummary, DSTAT, money, go };
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header :title="s.name" pushed hide-search/>
     <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="space-y-3 p-3 pb-6">
@@ -94,7 +107,7 @@ const SupplierPage = { components: { Header, Icon, Av, Pill, Btn, Seg, Card, Row
         <Card title="Contact" icon="Contact"><Row k="Phone" :v="s.phone"/><Row k="Usually pays" v="Within 14 days"/></Card></template>
       <div v-else-if="S.supTab === 'dels'" class="overflow-hidden rounded-xl border bg-card"><button v-for="(d, i) in dels" :key="d.id" type="button" :class="['press flex w-full items-center gap-3 px-3.5 py-2.5 text-left', i ? 'border-t' : '']" @click="S.delId = d.id; go('delivery')"><span class="min-w-0 flex-1"><span class="block font-mono text-xs font-medium">{{ d.id }}</span><span class="block truncate text-xs text-muted-foreground">{{ d.date }} · {{ delSummary(d) }}</span></span><span class="flex flex-col items-end gap-1"><span class="text-sm font-semibold tnum">{{ money(d.total) }}</span><Pill :tone="DSTAT[d.status][1]">{{ DSTAT[d.status][0] }}</Pill></span></button></div>
       <div v-else class="rounded-xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground">Payments to {{ s.name }} show here.</div></div></div>
-    <FooterBar><div class="grid grid-cols-2 gap-2"><Btn v="outline" @click="go('receive')">Receive stock</Btn><Btn :disabled="!s.owes" @click="S.sheet = 'paysup2'">{{ owner ? 'Pay supplier' : 'Ask Amina to pay' }}</Btn></div></FooterBar>
+    <FooterBar><div class="grid grid-cols-2 gap-2"><Btn v="outline" @click="receiveFrom">Receive stock</Btn><Btn :disabled="!s.owes" @click="S.sheet = 'paysup2'">{{ owner ? 'Pay supplier' : 'Ask Amina to pay' }}</Btn></div></FooterBar>
     <AmountSheet :open="S.sheet === 'paysup2'" title="Pay supplier" :sub="s.name + ' owes ' + money(s.owes)" :max="s.owes" action="Pay" :methods="Object.assign(['Cash drawer', 'Lipa Namba', 'M-Pesa wallet', 'CRDB bank'], { label: 'Paid from' })" note="It pays the oldest delivery first." @close="S.sheet = null" @confirm="pay"/></div>` };
 
 /* the end of the day: stock, then cash, then send */

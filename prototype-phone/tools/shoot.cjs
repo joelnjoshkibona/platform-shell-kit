@@ -10,6 +10,10 @@ const only = process.argv[3] ? process.argv[3].split(',') : null;
   const shot = async (n) => { await p.waitForTimeout(550); await p.locator('.app').screenshot({ path: OUT + '/' + n + '.png' }); };
   const reset = () => set(() => { if (typeof SYNCS !== 'undefined') { SYNCS.mode = 'connected'; SYNCS.first = 0; } S.stack = []; S.drawer = false; S.sheet = null; S.dialog = null; S.search = false; S.cartOpen = false; S.toast = ''; S.list = 'data'; S.net = 'online'; S.update = null; S.recSrc = null; S.print = 'idle'; S.printFail = null; S.printer = 'RPP02N'; S.map = 'path'; S.phoneNet = 'wifi'; RT.logo = true; UPD.step = 'start'; UPD.pct = 0; HEALTH.exact = false; HEALTH.autostart = 'blocked'; S.dark = false; S.role = 'owner'; S.nav = 'tab'; S.reduce = false; S.slowmo = false; S.splash = null; S.done = null; BACKEND.kind = 'kit'; BACKEND.codeErr = false; docReset(); });
   const steps = {
+    /* P153: a form opened with settings: the supplier locked, Paid now disabled with why; a lock to a supplier not on the phone */
+    'form-with-settings': () => set(() => { S.role = 'cashier'; S.stack = ['suppliers']; S.supId = 's1'; S.route = 'supplier'; openForm('receive', { lock: { sup: 's1' }, title: 'Receive from ' + sup('s1').name, after: 'open', disable: { paidNow: 'Amina pays deliveries from this supplier' } }); }),
+    'form-with-settings-dark': () => set(() => { S.dark = true; S.stack = ['suppliers']; S.supId = 's1'; S.route = 'supplier'; openForm('receive', { lock: { sup: 's1' }, title: 'Receive from ' + sup('s1').name, after: 'open', disable: { paidNow: 'Amina pays deliveries from this supplier' } }); }),
+    'form-lock-refused': () => set(() => { S.route = 'suppliers'; openForm('receive', { lock: { sup: 's-gone' } }); }),
     /* P117: another backend */
     'backend-other-signin': () => set(() => { BACKEND.kind = 'other'; S.route = 'othersignin'; }),
     'backend-other-signin-dark': () => set(() => { BACKEND.kind = 'other'; S.route = 'othersignin'; S.dark = true; }),

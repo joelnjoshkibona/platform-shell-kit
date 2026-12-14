@@ -381,7 +381,7 @@ Guide: `docs/architecture/MODULES.md`.
 
 ## Locked: forms with settings and AppDialog (P100)
 
-- Open a form with `openForm(module, ctx)`, never by building a one-off dialog. Prefill, lock, hide and disable come from the context; the server checks the context and rejects a changed locked or hidden field (422).
+- Open a form with `openForm(module, ctx)`, never by building a one-off dialog. Prefill, lock, hide and disable come from the context; the server checks the context and rejects a changed locked or hidden field (422). The phone app does the same in its own sheet (P153): the phone's copy checks a lock when there is no server, and in sync the server checks the settings again when the create arrives.
 - A form never draws its own buttons: it gives them to its host with `useDialogFooter`, so it works in a dialog and as a page.
 - Closing a changed form saves its draft at once; if that fails the form stays open. Never close a changed form without a draft or the person's explicit "Close without saving".
 - Save as draft (a record with the status Draft) is a workflow button, not the autosaved draft.
