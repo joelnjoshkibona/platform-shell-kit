@@ -109,10 +109,14 @@ const Sheet = { props: { open: Boolean, title: String, sub: String, tall: Boolea
       <div v-if="$slots.footer" class="shrink-0 border-t px-4 pt-3" :style="{ paddingBottom: KB.h ? '12px' : 'calc(12px + var(--sa-bottom))' }"><slot name="footer"/></div>
       <div v-else :style="{ height: KB.h ? '0px' : 'var(--sa-bottom)' }" class="shrink-0"></div></section></transition></div>` };
 
+/* the dialog takes the focus, so a screen reader reads it, keeps Tab inside, and gives the focus back when it closes */
 const Confirm = { components: { Btn },
-  setup() { return { S }; },
-  template: `<div v-if="S.dialog" class="absolute inset-0 z-[80] grid place-items-center bg-black/50 px-6" @click.self="S.dialog = null"><transition name="pop" appear><div class="w-full rounded-xl bg-background p-5 shadow-2xl" role="alertdialog">
-    <h2 class="text-base font-semibold">{{ S.dialog.title }}</h2><p class="mt-1.5 text-sm text-muted-foreground">{{ S.dialog.text }}</p>
+  setup() { const box = ref(null); let before = null;
+    watch(() => !!S.dialog, async (open) => { if (open) before = document.activeElement; await nextTick(); if (open) box.value && box.value.focus({ preventScroll: true }); else if (before && before.isConnected) before.focus({ preventScroll: true }); });
+    const tab = (e) => { const b = [...box.value.querySelectorAll('button')], at = b.indexOf(document.activeElement); e.preventDefault(); b[(at < 0 ? (e.shiftKey ? b.length - 1 : 0) : at + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); };
+    return { S, box, tab }; },
+  template: `<div v-if="S.dialog" class="absolute inset-0 z-[80] grid place-items-center bg-black/50 px-6" @click.self="S.dialog = null"><transition name="pop" appear><div ref="box" tabindex="-1" class="w-full rounded-xl bg-background p-5 shadow-2xl outline-none" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text" @keydown.tab="tab">
+    <h2 id="confirm-title" class="text-base font-semibold">{{ S.dialog.title }}</h2><p id="confirm-text" class="mt-1.5 text-sm text-muted-foreground">{{ S.dialog.text }}</p>
     <div class="mt-5 grid grid-cols-2 gap-2"><Btn v-if="S.dialog.cancel !== false" v="outline" @click="S.dialog = null">{{ S.dialog.cancel || 'Keep it' }}</Btn><Btn :v="S.dialog.tone || 'primary'" @click="S.dialog.ok && S.dialog.ok(); S.dialog = null">{{ S.dialog.action }}</Btn></div></div></transition></div>` };
 
 const Toast = { components: { Icon }, setup() { return { S }; },

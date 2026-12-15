@@ -384,10 +384,14 @@ const Sheet = { props: { open: Boolean, title: String, sub: String, tall: Boolea
       <div v-if="$slots.footer" class="shrink-0 border-t px-4 pt-3" :style="{ paddingBottom: KB.h ? '12px' : 'calc(12px + var(--sa-bottom))' }"><slot name="footer"/></div>
       <div v-else :style="{ height: KB.h ? '0px' : 'var(--sa-bottom)' }" class="shrink-0"></div></section></transition></div>` };
 
+/* the dialog takes the focus, so a screen reader reads it, keeps Tab inside, and gives the focus back when it closes */
 const Confirm = { components: { Btn },
-  setup() { return { S }; },
-  template: `<div v-if="S.dialog" class="absolute inset-0 z-[80] grid place-items-center bg-black/50 px-6" @click.self="S.dialog = null"><transition name="pop" appear><div class="w-full rounded-xl bg-background p-5 shadow-2xl" role="alertdialog">
-    <h2 class="text-base font-semibold">{{ S.dialog.title }}</h2><p class="mt-1.5 text-sm text-muted-foreground">{{ S.dialog.text }}</p>
+  setup() { const box = ref(null); let before = null;
+    watch(() => !!S.dialog, async (open) => { if (open) before = document.activeElement; await nextTick(); if (open) box.value && box.value.focus({ preventScroll: true }); else if (before && before.isConnected) before.focus({ preventScroll: true }); });
+    const tab = (e) => { const b = [...box.value.querySelectorAll('button')], at = b.indexOf(document.activeElement); e.preventDefault(); b[(at < 0 ? (e.shiftKey ? b.length - 1 : 0) : at + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); };
+    return { S, box, tab }; },
+  template: `<div v-if="S.dialog" class="absolute inset-0 z-[80] grid place-items-center bg-black/50 px-6" @click.self="S.dialog = null"><transition name="pop" appear><div ref="box" tabindex="-1" class="w-full rounded-xl bg-background p-5 shadow-2xl outline-none" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text" @keydown.tab="tab">
+    <h2 id="confirm-title" class="text-base font-semibold">{{ S.dialog.title }}</h2><p id="confirm-text" class="mt-1.5 text-sm text-muted-foreground">{{ S.dialog.text }}</p>
     <div class="mt-5 grid grid-cols-2 gap-2"><Btn v-if="S.dialog.cancel !== false" v="outline" @click="S.dialog = null">{{ S.dialog.cancel || 'Keep it' }}</Btn><Btn :v="S.dialog.tone || 'primary'" @click="S.dialog.ok && S.dialog.ok(); S.dialog = null">{{ S.dialog.action }}</Btn></div></div></transition></div>` };
 
 const Toast = { components: { Icon }, setup() { return { S }; },
@@ -575,7 +579,7 @@ const pinLeaving = (el) => { const b = { top: el.offsetTop, left: el.offsetLeft,
    SwipeRow: a row swiped sideways to one thing per side. A side is an action (it runs when let go: archive, mark read)
    or a decision (`decides`: approve, decline, pay): letting go only opens the decision's sheet, it never writes.
    Every side is also in the row's long-press menu or on the record's page: nothing depends on a gesture.
-   HoldBtn: press and hold, for a step that moves money or cannot be put back.
+   HoldBtn: press and hold, for a step that moves money or cannot be put back; a tap asks in a dialog instead.
    AmountPad, AmountField: money typed on big keys, the figure grouped as it is typed. */
 
 const SWIPE_ARM = 96;
@@ -600,19 +604,28 @@ const SwipeRow = { props: { left: Object, right: Object }, emits: ['swipe', 'dec
     <div v-if="side" :class="['absolute inset-0 flex items-center px-6 text-sm font-semibold', dx > 0 ? 'justify-start' : 'justify-end', SWIPE_TONE[side.tone || 'primary']]"><span class="flex items-center gap-2 transition-transform" :class="Math.abs(dx) > SWIPE_ARM ? 'scale-110' : ''"><Icon :name="side.icon" :size="18"/>{{ side.label }}</span></div>
     <div class="relative bg-background" :style="{ transform: dx ? 'translateX(' + dx + 'px)' : '', transition: Math.abs(dx) === 400 || !dx ? 'transform 200ms cubic-bezier(.2,.8,.2,1)' : '' }" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @pointerleave="up" @click.capture="click"><slot/></div></div>` };
 
-/* Press and hold: the bar fills in 0.9 s, then it is done (a short vibration). Letting go early does nothing and says so.
-   Enter or Space confirms at once: the hold guards a thumb, not a keyboard. A screen reader's activation is a click with
-   no press before it, so it confirms at once too (to be tried with TalkBack on a device). */
-const HoldBtn = { props: { label: String, icon: { type: String, default: 'Fingerprint' }, v: { type: String, default: 'primary' }, disabled: Boolean }, emits: ['done'], components: { Icon },
+/* Press and hold: the bar fills in 0.9 s, then it is done (a short vibration). Anything else (a tap, letting go early,
+   Enter or Space, a screen reader's activation) opens the step's yes-or-no dialog (`ask`: title, text, action), so nobody
+   has to hold. Sliding off the button changes nothing. */
+const HoldBtn = { props: { label: String, ask: { type: Object, required: true }, icon: { type: String, default: 'Fingerprint' }, v: { type: String, default: 'primary' }, disabled: Boolean }, emits: ['done'], components: { Icon },
   setup(p, { emit }) {
-    const on = ref(false); let t = null, pressed = false;
-    const finish = () => { on.value = false; t = null; if (navigator.vibrate) navigator.vibrate(20); emit('done'); };
-    const start = () => { if (p.disabled) return; pressed = true; on.value = true; t = setTimeout(finish, 900); };
-    const stop = () => { if (!t) return; clearTimeout(t); t = null; on.value = false; toast('Keep holding to confirm'); };
-    const click = () => { if (pressed) { pressed = false; return; } if (!p.disabled) emit('done'); };
-    return { on, start, stop, click };
+    const on = ref(false); let t = null, late = null, skip = false, mine = null;
+    const question = () => { clearTimeout(late); late = null; if (!p.disabled) S.dialog = mine = { title: p.ask.title, text: p.ask.text, action: p.ask.action, cancel: 'Cancel', tone: p.v === 'destructive' ? 'destructive' : 'primary', ok: () => emit('done') }; };
+    const finish = () => { on.value = false; t = null; skip = true; if (p.disabled) return; if (navigator.vibrate) navigator.vibrate(20); emit('done'); };
+    const start = (e) => { if (p.disabled || e.button) return; skip = false; on.value = true; t = setTimeout(finish, 900); };
+    const stop = () => { if (!t) return false; clearTimeout(t); t = null; on.value = false; return true; };
+    /* the click that follows a short press opens the dialog; after a longer one a phone may send none, so a timer does */
+    const forget = () => setTimeout(() => (skip = false), 150);   /* only this press's own click is skipped, never the next one */
+    const up = (e) => { if (!stop()) { forget(); return; } const r = e.currentTarget.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { skip = true; forget(); return; } late = setTimeout(question, 120); };
+    const cancel = () => { if (stop()) skip = true; forget(); };
+    const click = () => { if (skip) { skip = false; return; } question(); };
+    /* what is confirmed is what the press began with: when the words change, the hold ends and the dialog closes */
+    watch(() => JSON.stringify([p.label, p.ask, p.disabled]), () => { if (stop()) skip = true; clearTimeout(late); if (mine && S.dialog && S.dialog.title === mine.title) S.dialog = null; mine = null; });
+    onBeforeUnmount(() => { clearTimeout(t); clearTimeout(late); });
+    return { on, start, up, cancel, click };
   },
-  template: `<button type="button" :disabled="disabled" :aria-label="label + ', press and hold'" :class="['relative inline-flex h-9 w-full select-none items-center justify-center gap-2 overflow-hidden rounded-md px-4 text-sm font-medium shadow-sm disabled:opacity-50', v === 'destructive' ? 'bg-destructive text-white' : 'bg-primary text-primary-foreground']" style="touch-action: none; -webkit-touch-callout: none" @pointerdown.prevent="start" @pointerup="stop" @pointerleave="stop" @pointercancel="stop" @click="click" @contextmenu.prevent>
+  template: `<button type="button" :disabled="disabled" aria-haspopup="dialog" :class="['relative inline-flex h-12 w-full select-none items-center justify-center gap-2 overflow-hidden rounded-md px-4 text-sm font-medium shadow-sm disabled:opacity-50', v === 'destructive' ? 'bg-destructive text-white' : 'bg-primary text-primary-foreground']" style="touch-action: none; -webkit-touch-callout: none" @pointerdown.prevent="start" @pointerup="up" @pointerleave="cancel" @pointercancel="cancel" @click="click" @contextmenu.prevent>
     <span class="absolute inset-y-0 left-0 bg-black/25" :style="{ width: on ? '100%' : '0%', transition: on ? 'width .9s linear' : 'width .15s' }"></span><Icon :name="icon" :size="16" class="relative"/><span class="relative">{{ label }}</span></button>` };
 
 /* The amount pad: 1 to 9, 000, 0 and delete; whole amounts in the product's currency, grouped as typed. It takes the
@@ -620,7 +633,7 @@ const HoldBtn = { props: { label: String, icon: { type: String, default: 'Finger
 const AmountPad = { props: { modelValue: Number, max: Number }, emits: ['update:modelValue'], components: { Icon },
   setup(p, { emit }) {
     const tap = (k) => { const s = String(p.modelValue || ''); const n = (k === 'del' ? s.slice(0, -1) : s + k).replace(/^0+/, '').slice(0, 12); emit('update:modelValue', Number(n || 0)); };
-    const key = (e) => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (/^[0-9]$/.test(e.key)) tap(e.key); else if (e.key === 'Backspace') tap('del'); };
+    const key = (e) => { if (S.dialog || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (/^[0-9]$/.test(e.key)) tap(e.key); else if (e.key === 'Backspace') tap('del'); };
     onMounted(() => addEventListener('keydown', key)); onBeforeUnmount(() => removeEventListener('keydown', key));
     const over = computed(() => p.max != null && (p.modelValue || 0) > p.max);
     return { tap, over, money, keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'] };
@@ -1165,7 +1178,7 @@ const AmountSheet = { props: { open: Boolean, title: String, sub: String, max: N
       <div v-if="max" class="mt-3 flex justify-center gap-2"><button type="button" class="press h-8 rounded-md border px-3 text-sm font-medium" @click="amt = max">All {{ money(max) }}</button><button v-if="max > 1000" type="button" class="press h-8 rounded-md border px-3 text-sm font-medium" @click="amt = Math.round(max / 2)">Half</button></div>
       <template v-if="methods"><p class="mb-1.5 mt-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ methods.label || 'Paid with' }}</p><div class="flex flex-wrap gap-2"><button v-for="x in methods" :key="x" type="button" @click="m = x" :class="['press h-8 rounded-md px-3 text-sm font-medium', m === x ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground']">{{ x }}</button></div></template>
       <p v-if="note" class="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground"><span>{{ note }}</span></p></div>
-    <template #footer><HoldBtn v-if="hold" :disabled="!amt || (max != null && amt > max)" :label="'Hold to ' + (action || 'save').toLowerCase() + ' ' + money(amt || 0)" @done="ok"/><Btn v-else full :disabled="!amt || (max != null && amt > max)" @click="ok">{{ action || 'Save' }} {{ money(amt || 0) }}</Btn></template></Sheet>` };
+    <template #footer><HoldBtn v-if="hold" :disabled="!amt || (max != null && amt > max)" :label="'Hold to ' + (action || 'save').toLowerCase() + ' ' + money(amt || 0)" :ask="{ title: (action || 'Save') + ' ' + money(amt || 0) + '?', text: [sub, m ? ((methods || {}).label || 'Paid with') + ' ' + m : ''].filter(Boolean).join('. ') + '.', action: action || 'Save' }" @done="ok"/><Btn v-else full :disabled="!amt || (max != null && amt > max)" @click="ok">{{ action || 'Save' }} {{ money(amt || 0) }}</Btn></template></Sheet>` };
 
 const PaymentsList = { components: { Header, Icon, Av, Pill, Empty, Chips, SearchBar, StickyBar, DayHead, RowsCard },
   setup() {
@@ -1610,8 +1623,8 @@ const Expenses = { components: { Header, Icon, Pill, Btn, Empty, Chips, StickyBa
           <IconTile :icon="catIcon(e.cat)" :tone="e.st === 'waiting' ? 'warning' : 'muted'"/><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ e.note }}</span><span class="block truncate text-xs text-muted-foreground tnum">{{ e.id }} · {{ e.acct }} · {{ e.by }}</span></span>
           <span class="flex flex-col items-end gap-1"><span class="text-sm font-semibold tnum">{{ money(e.amt) }}</span><Pill v-if="e.st === 'waiting'" tone="warning">{{ owner ? 'Needs you' : 'Waits for Amina' }}</Pill></span></button></SwipeRow></RowsCard></div></div></div>
     <Fab label="Add an expense" @click="S.sheet = 'newexp'"/>
-    <Sheet :open="!!cur" :title="cur ? cur.note : ''" :sub="cur ? cur.id + ' · ' + cur.cat : ''" @close="S.expOpen = null; S.expAsk = null"><div v-if="cur" class="px-4 pb-4"><p class="text-2xl font-semibold tnum">{{ money(cur.amt) }}</p><p class="mt-1 text-sm text-muted-foreground">Paid from {{ cur.acct }} · {{ cur.day }} · by {{ cur.by }}</p><p v-if="cur.st === 'waiting' && owner && S.expAsk" class="mt-3 text-sm text-muted-foreground">{{ S.expAsk === 'approve' ? 'Approving pays it from ' + cur.acct + '. Press and hold to approve.' : 'Decline it, or close to keep it waiting.' }}</p><p v-if="cur.st === 'waiting' && !owner" class="mt-3 flex items-center gap-2 rounded-md bg-warning/10 p-3 text-sm text-warning"><Icon name="Hourglass" :size="16"/>Waiting for Amina to approve.</p></div>
-      <template v-if="cur && cur.st === 'waiting'" #footer><div v-if="owner" class="grid grid-cols-2 gap-2"><Btn :v="S.expAsk === 'decline' ? 'destructive' : 'outline'" @click="decide(false)">Decline</Btn><HoldBtn label="Hold to approve" icon="Check" @done="decide(true)"/></div><Btn v-else v="outline" full @click="S.expOpen = null; toast('Request taken back')">Take it back</Btn></template></Sheet>
+    <Sheet :open="!!cur" :title="cur ? cur.note : ''" :sub="cur ? cur.id + ' · ' + cur.cat : ''" @close="S.expOpen = null; S.expAsk = null"><div v-if="cur" class="px-4 pb-4"><p class="text-2xl font-semibold tnum">{{ money(cur.amt) }}</p><p class="mt-1 text-sm text-muted-foreground">Paid from {{ cur.acct }} · {{ cur.day }} · by {{ cur.by }}</p><p v-if="cur.st === 'waiting' && owner && S.expAsk" class="mt-3 text-sm text-muted-foreground">{{ S.expAsk === 'approve' ? 'Approving pays it from ' + cur.acct + '. Press and hold, or tap to be asked.' : 'Decline it, or close to keep it waiting.' }}</p><p v-if="cur.st === 'waiting' && !owner" class="mt-3 flex items-center gap-2 rounded-md bg-warning/10 p-3 text-sm text-warning"><Icon name="Hourglass" :size="16"/>Waiting for Amina to approve.</p></div>
+      <template v-if="cur && cur.st === 'waiting'" #footer><div v-if="owner" class="grid grid-cols-2 items-center gap-2"><Btn :v="S.expAsk === 'decline' ? 'destructive' : 'outline'" @click="decide(false)">Decline</Btn><HoldBtn label="Hold to approve" icon="Check" :ask="{ title: 'Approve ' + money(cur.amt) + '?', text: cur.note + ', paid from ' + cur.acct + '.', action: 'Approve' }" @done="decide(true)"/></div><Btn v-else v="outline" full @click="S.expOpen = null; toast('Request taken back')">Take it back</Btn></template></Sheet>
     <Sheet :open="S.sheet === 'newexp'" title="Add an expense" @close="S.sheet = null"><div class="space-y-4 px-4 pb-4">
       <AmountField v-model="S.newExp.amt" label="Amount"/>
       <div><p class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">What for</p><div class="flex flex-wrap gap-2"><button v-for="c in EXP_CATS" :key="c[0]" type="button" @click="S.newExp.cat = c[0]" :class="['press h-8 rounded-md px-3 text-sm font-medium', S.newExp.cat === c[0] ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground']">{{ c[0] }}</button></div></div>
@@ -2124,7 +2137,7 @@ const TrailMap = { components: { Header, Icon, Btn, Empty },
 
 /* ============================================================ the phone kit's own Design system (a screen of the app) */
 const DS_SWATCH = [['Primary', 'bg-primary', 'primary actions, the active tab'], ['Foreground', 'bg-foreground', 'text'], ['Muted', 'bg-muted', 'fields, wells'], ['Success', 'bg-success', 'paid, in stock'], ['Warning', 'bg-warning', 'owed, low, waiting'], ['Destructive', 'bg-destructive', 'unpaid, out, undo']];
-const DS_SIZES = [['Header', '56 + top inset', 'the web top bar: menu or back, title, search, avatar'], ['Bottom bar', '56 + bottom inset', 'four tabs and Sell (a 48 round button)'], ['Button', '36 (h-9)', 'text-sm, rounded-md. D102: nothing is enlarged for a phone'], ['Small button, chip', '32 (h-8)', 'text-xs or text-sm, rounded-md'], ['Field', '36 (h-9)', 'text-sm; an amount is an AmountField, and its pad has 48 keys (P154)'], ['Icon button', '36 (h-9 w-9)', 'header, filter bar, sheet close is 32'], ['Switch', '20 x 36', 'h-5 w-9 as the web'], ['List row', 'py-2.5, about 56', 'avatar 36, two lines, the value on the right'], ['Avatar, tile', '36 (44 on a record)', 'CustAvatar md and lg'], ['Status chip', 'text-[11px], rounded-md', 'age chip is rounded-full'], ['Tabs', 'h-7 in a p-1 track', 'rounded-lg track, rounded-md items'], ['Text', '14 body, 12 meta, 11 labels', 'title text-xl, KPI text-2xl, card title text-sm or base'], ['Radius', 'md 7.6, lg 9.6, xl 12', 'controls md, sheets and dialogs lg or xl, cards xl'], ['Spacing', 'p-4 cards, gap-3 to 4', 'KPI tiles p-3.5; rows px-3.5']];
+const DS_SIZES = [['Header', '56 + top inset', 'the web top bar: menu or back, title, search, avatar'], ['Bottom bar', '56 + bottom inset', 'four tabs and Sell (a 48 round button)'], ['Button', '36 (h-9)', 'text-sm, rounded-md. D102: nothing is enlarged for a phone, except the hold button: 48 (h-12), since a finger stays on it (P154)'], ['Small button, chip', '32 (h-8)', 'text-xs or text-sm, rounded-md'], ['Field', '36 (h-9)', 'text-sm; an amount is an AmountField, and its pad has 48 keys (P154)'], ['Icon button', '36 (h-9 w-9)', 'header, filter bar, sheet close is 32'], ['Switch', '20 x 36', 'h-5 w-9 as the web'], ['List row', 'py-2.5, about 56', 'avatar 36, two lines, the value on the right'], ['Avatar, tile', '36 (44 on a record)', 'CustAvatar md and lg'], ['Status chip', 'text-[11px], rounded-md', 'age chip is rounded-full'], ['Tabs', 'h-7 in a p-1 track', 'rounded-lg track, rounded-md items'], ['Text', '14 body, 12 meta, 11 labels', 'title text-xl, KPI text-2xl, card title text-sm or base'], ['Radius', 'md 7.6, lg 9.6, xl 12', 'controls md, sheets and dialogs lg or xl, cards xl'], ['Spacing', 'p-4 cards, gap-3 to 4', 'KPI tiles p-3.5; rows px-3.5']];
 const DS_NAV = [['Header', 'Menu (or Back on a page you pushed), the page title, search, your avatar. Notifications, theme and settings are in Profile, not here.'], ['Bottom bar', 'Home, Sales, Sell, Customers, Alerts. Sell is the till and opens full screen. Shown on the four roots only, so a record page can keep its action footer.'], ['Drawer', 'Everything else, flat: a colored profile panel, then groups with one row each. No dropdowns. Owner-only groups are hidden from the cashier.'], ['Back', 'Closes the top layer first (dialog, sheet, drawer, search), then goes back a page.']];
 
 const DesignPage = { components: { Header, Icon, Av, Tile, Pill, AgeChip, SaleStatus, LevelBadge, Balance, Seg, Stepper, Btn, Kpi, FooterBar, HoldBtn, AmountField, SwipeRow },
@@ -2153,8 +2166,8 @@ const DesignPage = { components: { Header, Icon, Av, Tile, Pill, AgeChip, SaleSt
         <div class="rounded-xl border bg-card p-4"><p class="text-sm font-semibold">KPI tile</p><p class="mb-3 text-xs text-muted-foreground">Money at text-2xl, so it fits two across without cutting.</p><div class="grid grid-cols-2 gap-3"><Kpi label="Sales today" icon="ShoppingCart" value="TZS 8,500" hint="9 sales"/><Kpi label="Owed to you" icon="HandCoins" tone="warning" value="TZS 75,000" hint="27 customers"/></div></div>
         <div class="rounded-xl border bg-card p-4"><p class="text-sm font-semibold">Segmented tabs</p><p class="mb-3 text-xs text-muted-foreground">Panes of one record or filters of one list. Not for moving between modules.</p><Seg v-model="seg" :tabs="[{ id: 'all', label: 'All' }, { id: 'unpaid', label: 'Unpaid', count: 63 }, { id: 'part', label: 'Part paid' }]"/></div>
         <div class="rounded-xl border bg-card p-4"><p class="text-sm font-semibold">Buttons</p><p class="mb-3 text-xs text-muted-foreground">One primary per screen, in the sticky footer.</p><div class="grid grid-cols-2 gap-2"><Btn @click="toast('Primary')">Primary</Btn><Btn v="outline" @click="toast('Outline')">Outline</Btn><Btn v="soft" size="md">Soft</Btn><Btn v="destructive-outline" size="md">Undo sale</Btn></div></div>
-        <div class="rounded-xl border bg-card p-4"><p class="text-sm font-semibold">Steps that matter (P154)</p><p class="mb-3 text-xs text-muted-foreground">Press and hold for a step that moves money or cannot be put back. An amount is typed on the pad. A swipe that decides only opens the decision.</p>
-          <div class="grid gap-3"><HoldBtn label="Hold to pay TZS 30,000" @done="toast('Paid')"/><AmountField v-model="dsAmt" label="Amount"/>
+        <div class="rounded-xl border bg-card p-4"><p class="text-sm font-semibold">Steps that matter (P154)</p><p class="mb-3 text-xs text-muted-foreground">Press and hold for a step that moves money or cannot be put back; a tap asks first. An amount is typed on the pad. A swipe that decides only opens the decision.</p>
+          <div class="grid gap-3"><HoldBtn label="Hold to pay TZS 30,000" :ask="{ title: 'Pay TZS 30,000?', text: 'Paid from the cash drawer.', action: 'Pay' }" @done="toast('Paid')"/><AmountField v-model="dsAmt" label="Amount"/>
             <div class="overflow-hidden rounded-lg border"><SwipeRow :left="{ label: 'Approve', icon: 'Check', tone: 'success', decides: true }" :right="{ label: 'Decline', icon: 'X', tone: 'destructive', decides: true }" @decide="toast($event === 'left' ? 'The approve sheet opens' : 'The decline sheet opens')"><div class="px-3 py-2.5 text-sm">Swipe to decide: it opens the sheet</div></SwipeRow>
               <SwipeRow class="border-t" :left="{ label: 'Archive', icon: 'Archive' }" @swipe="toast('Archived, with Undo')"><div class="px-3 py-2.5 text-sm">Swipe an action: it runs</div></SwipeRow></div></div></div>
         <div class="rounded-xl border bg-card p-4"><p class="text-sm font-semibold">Sheets and dialogs</p><p class="text-xs text-muted-foreground">A sheet for anything with fields or a list (filters, who is buying, take payment, call). A centered dialog only for a yes or no. Both close with Back.</p></div>

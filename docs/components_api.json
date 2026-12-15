@@ -2949,6 +2949,12 @@
     "What it does, with the amount (\"Hold to pay TZS 30,000\")"
    ],
    [
+    "ask",
+    "{ title, text, action }",
+    "–",
+    "Required: the yes-or-no dialog a tap, a key or a screen reader opens"
+   ],
+   [
     "icon",
     "string",
     "Fingerprint",
@@ -2971,16 +2977,17 @@
    [
     "done",
     "",
-    "Held 0.9 s, or Enter, Space or a screen reader's activation"
+    "Held 0.9 s, or the dialog's action"
    ]
   ],
   "slots": [],
   "do": [
    "Use it for a step that moves money or cannot be put back",
-   "Say the amount in the label"
+   "Say the amount in the label",
+   "Say in the dialog what will happen, with the amount"
   ],
   "dont": [
-   "Add a yes-or-no dialog after it",
+   "Add a yes-or-no dialog after a full hold",
    "Use it for a step that can be put back: that takes Undo (P120)"
   ]
  },
