@@ -384,10 +384,14 @@ const Sheet = { props: { open: Boolean, title: String, sub: String, tall: Boolea
       <div v-if="$slots.footer" class="shrink-0 border-t px-4 pt-3" :style="{ paddingBottom: KB.h ? '12px' : 'calc(12px + var(--sa-bottom))' }"><slot name="footer"/></div>
       <div v-else :style="{ height: KB.h ? '0px' : 'var(--sa-bottom)' }" class="shrink-0"></div></section></transition></div>` };
 
+/* the dialog takes the focus, so a screen reader reads it, keeps Tab inside, and gives the focus back when it closes */
 const Confirm = { components: { Btn },
-  setup() { return { S }; },
-  template: `<div v-if="S.dialog" class="absolute inset-0 z-[80] grid place-items-center bg-black/50 px-6" @click.self="S.dialog = null"><transition name="pop" appear><div class="w-full rounded-xl bg-background p-5 shadow-2xl" role="alertdialog">
-    <h2 class="text-base font-semibold">{{ S.dialog.title }}</h2><p class="mt-1.5 text-sm text-muted-foreground">{{ S.dialog.text }}</p>
+  setup() { const box = ref(null); let before = null;
+    watch(() => !!S.dialog, async (open) => { if (open) before = document.activeElement; await nextTick(); if (open) box.value && box.value.focus({ preventScroll: true }); else if (before && before.isConnected) before.focus({ preventScroll: true }); });
+    const tab = (e) => { const b = [...box.value.querySelectorAll('button')], at = b.indexOf(document.activeElement); e.preventDefault(); b[(at < 0 ? (e.shiftKey ? b.length - 1 : 0) : at + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); };
+    return { S, box, tab }; },
+  template: `<div v-if="S.dialog" class="absolute inset-0 z-[80] grid place-items-center bg-black/50 px-6" @click.self="S.dialog = null"><transition name="pop" appear><div ref="box" tabindex="-1" class="w-full rounded-xl bg-background p-5 shadow-2xl outline-none" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text" @keydown.tab="tab">
+    <h2 id="confirm-title" class="text-base font-semibold">{{ S.dialog.title }}</h2><p id="confirm-text" class="mt-1.5 text-sm text-muted-foreground">{{ S.dialog.text }}</p>
     <div class="mt-5 grid grid-cols-2 gap-2"><Btn v-if="S.dialog.cancel !== false" v="outline" @click="S.dialog = null">{{ S.dialog.cancel || 'Keep it' }}</Btn><Btn :v="S.dialog.tone || 'primary'" @click="S.dialog.ok && S.dialog.ok(); S.dialog = null">{{ S.dialog.action }}</Btn></div></div></transition></div>` };
 
 const Toast = { components: { Icon }, setup() { return { S }; },
@@ -605,9 +609,9 @@ const SwipeRow = { props: { left: Object, right: Object }, emits: ['swipe', 'dec
    has to hold. Sliding off the button changes nothing. */
 const HoldBtn = { props: { label: String, ask: { type: Object, required: true }, icon: { type: String, default: 'Fingerprint' }, v: { type: String, default: 'primary' }, disabled: Boolean }, emits: ['done'], components: { Icon },
   setup(p, { emit }) {
-    const on = ref(false); let t = null, late = null, skip = false;
-    const question = () => { clearTimeout(late); late = null; if (!p.disabled) S.dialog = { title: p.ask.title, text: p.ask.text, action: p.ask.action, cancel: 'Cancel', tone: p.v === 'destructive' ? 'destructive' : 'primary', ok: () => emit('done') }; };
-    const finish = () => { on.value = false; t = null; skip = true; if (navigator.vibrate) navigator.vibrate(20); emit('done'); };
+    const on = ref(false); let t = null, late = null, skip = false, mine = null;
+    const question = () => { clearTimeout(late); late = null; if (!p.disabled) S.dialog = mine = { title: p.ask.title, text: p.ask.text, action: p.ask.action, cancel: 'Cancel', tone: p.v === 'destructive' ? 'destructive' : 'primary', ok: () => emit('done') }; };
+    const finish = () => { on.value = false; t = null; skip = true; if (p.disabled) return; if (navigator.vibrate) navigator.vibrate(20); emit('done'); };
     const start = (e) => { if (p.disabled || e.button) return; skip = false; on.value = true; t = setTimeout(finish, 900); };
     const stop = () => { if (!t) return false; clearTimeout(t); t = null; on.value = false; return true; };
     /* the click that follows a short press opens the dialog; after a longer one a phone may send none, so a timer does */
@@ -616,6 +620,8 @@ const HoldBtn = { props: { label: String, ask: { type: Object, required: true },
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { skip = true; forget(); return; } late = setTimeout(question, 120); };
     const cancel = () => { if (stop()) skip = true; forget(); };
     const click = () => { if (skip) { skip = false; return; } question(); };
+    /* what is confirmed is what the press began with: when the words change, the hold ends and the dialog closes */
+    watch(() => JSON.stringify([p.label, p.ask, p.disabled]), () => { if (stop()) skip = true; clearTimeout(late); if (mine && S.dialog && S.dialog.title === mine.title) S.dialog = null; mine = null; });
     onBeforeUnmount(() => { clearTimeout(t); clearTimeout(late); });
     return { on, start, up, cancel, click };
   },
@@ -627,7 +633,7 @@ const HoldBtn = { props: { label: String, ask: { type: Object, required: true },
 const AmountPad = { props: { modelValue: Number, max: Number }, emits: ['update:modelValue'], components: { Icon },
   setup(p, { emit }) {
     const tap = (k) => { const s = String(p.modelValue || ''); const n = (k === 'del' ? s.slice(0, -1) : s + k).replace(/^0+/, '').slice(0, 12); emit('update:modelValue', Number(n || 0)); };
-    const key = (e) => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (/^[0-9]$/.test(e.key)) tap(e.key); else if (e.key === 'Backspace') tap('del'); };
+    const key = (e) => { if (S.dialog || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (/^[0-9]$/.test(e.key)) tap(e.key); else if (e.key === 'Backspace') tap('del'); };
     onMounted(() => addEventListener('keydown', key)); onBeforeUnmount(() => removeEventListener('keydown', key));
     const over = computed(() => p.max != null && (p.modelValue || 0) > p.max);
     return { tap, over, money, keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'] };

@@ -14,7 +14,9 @@ For a step that moves money or cannot be put back: pay, approve an expense, mark
 | Hold | a darker bar fills the button from the left in 0.9 s; then the step is done, with a short vibration |
 | Tap, or let go early | the bar empties and the step's yes-or-no dialog opens, saying what will happen ("Pay TZS 30,000?", "Paid from Cash drawer."); its action button confirms |
 | Slide off | nothing happens: the way out of a press |
-| Keyboard, screen reader | Enter, Space or a screen reader's activation opens the same dialog; it never confirms by itself. The dialog takes the focus, so a screen reader reads it |
+| Keyboard, screen reader | Enter, Space or a screen reader's activation opens the same dialog; it never confirms by itself |
+| The dialog | takes the focus, so a screen reader reads it; keeps Tab inside; gives the focus back when it closes. The amount pad takes no keys while it is open |
+| The amount changes | a hold ends and its dialog closes when the label, the dialog's words or `disabled` change: what is confirmed is what the press began with |
 | Not | a step that can be put back: that keeps P120's Undo toast. After a full hold no dialog follows |
 
 **Amended 2026-12-15 (kit 2.10.0).** In 2.9.0 letting go early only said "Keep holding to confirm", so someone who uses

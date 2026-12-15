@@ -32,9 +32,9 @@ const SwipeRow = { props: { left: Object, right: Object }, emits: ['swipe', 'dec
    has to hold. Sliding off the button changes nothing. */
 const HoldBtn = { props: { label: String, ask: { type: Object, required: true }, icon: { type: String, default: 'Fingerprint' }, v: { type: String, default: 'primary' }, disabled: Boolean }, emits: ['done'], components: { Icon },
   setup(p, { emit }) {
-    const on = ref(false); let t = null, late = null, skip = false;
-    const question = () => { clearTimeout(late); late = null; if (!p.disabled) S.dialog = { title: p.ask.title, text: p.ask.text, action: p.ask.action, cancel: 'Cancel', tone: p.v === 'destructive' ? 'destructive' : 'primary', ok: () => emit('done') }; };
-    const finish = () => { on.value = false; t = null; skip = true; if (navigator.vibrate) navigator.vibrate(20); emit('done'); };
+    const on = ref(false); let t = null, late = null, skip = false, mine = null;
+    const question = () => { clearTimeout(late); late = null; if (!p.disabled) S.dialog = mine = { title: p.ask.title, text: p.ask.text, action: p.ask.action, cancel: 'Cancel', tone: p.v === 'destructive' ? 'destructive' : 'primary', ok: () => emit('done') }; };
+    const finish = () => { on.value = false; t = null; skip = true; if (p.disabled) return; if (navigator.vibrate) navigator.vibrate(20); emit('done'); };
     const start = (e) => { if (p.disabled || e.button) return; skip = false; on.value = true; t = setTimeout(finish, 900); };
     const stop = () => { if (!t) return false; clearTimeout(t); t = null; on.value = false; return true; };
     /* the click that follows a short press opens the dialog; after a longer one a phone may send none, so a timer does */
@@ -43,6 +43,8 @@ const HoldBtn = { props: { label: String, ask: { type: Object, required: true },
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { skip = true; forget(); return; } late = setTimeout(question, 120); };
     const cancel = () => { if (stop()) skip = true; forget(); };
     const click = () => { if (skip) { skip = false; return; } question(); };
+    /* what is confirmed is what the press began with: when the words change, the hold ends and the dialog closes */
+    watch(() => JSON.stringify([p.label, p.ask, p.disabled]), () => { if (stop()) skip = true; clearTimeout(late); if (mine && S.dialog && S.dialog.title === mine.title) S.dialog = null; mine = null; });
     onBeforeUnmount(() => { clearTimeout(t); clearTimeout(late); });
     return { on, start, up, cancel, click };
   },
@@ -54,7 +56,7 @@ const HoldBtn = { props: { label: String, ask: { type: Object, required: true },
 const AmountPad = { props: { modelValue: Number, max: Number }, emits: ['update:modelValue'], components: { Icon },
   setup(p, { emit }) {
     const tap = (k) => { const s = String(p.modelValue || ''); const n = (k === 'del' ? s.slice(0, -1) : s + k).replace(/^0+/, '').slice(0, 12); emit('update:modelValue', Number(n || 0)); };
-    const key = (e) => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (/^[0-9]$/.test(e.key)) tap(e.key); else if (e.key === 'Backspace') tap('del'); };
+    const key = (e) => { if (S.dialog || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (/^[0-9]$/.test(e.key)) tap(e.key); else if (e.key === 'Backspace') tap('del'); };
     onMounted(() => addEventListener('keydown', key)); onBeforeUnmount(() => removeEventListener('keydown', key));
     const over = computed(() => p.max != null && (p.modelValue || 0) > p.max);
     return { tap, over, money, keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'] };
