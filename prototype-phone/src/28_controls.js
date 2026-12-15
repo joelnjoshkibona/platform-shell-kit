@@ -48,7 +48,7 @@ const HoldBtn = { props: { label: String, ask: { type: Object, required: true },
     onBeforeUnmount(() => { clearTimeout(t); clearTimeout(late); });
     return { on, start, up, cancel, click };
   },
-  template: `<button type="button" :disabled="disabled" aria-haspopup="dialog" :class="['relative inline-flex h-9 w-full select-none items-center justify-center gap-2 overflow-hidden rounded-md px-4 text-sm font-medium shadow-sm disabled:opacity-50', v === 'destructive' ? 'bg-destructive text-white' : 'bg-primary text-primary-foreground']" style="touch-action: none; -webkit-touch-callout: none" @pointerdown.prevent="start" @pointerup="up" @pointerleave="cancel" @pointercancel="cancel" @click="click" @contextmenu.prevent>
+  template: `<button type="button" :disabled="disabled" aria-haspopup="dialog" :class="['relative inline-flex h-12 w-full select-none items-center justify-center gap-2 overflow-hidden rounded-md px-4 text-sm font-medium shadow-sm disabled:opacity-50', v === 'destructive' ? 'bg-destructive text-white' : 'bg-primary text-primary-foreground']" style="touch-action: none; -webkit-touch-callout: none" @pointerdown.prevent="start" @pointerup="up" @pointerleave="cancel" @pointercancel="cancel" @click="click" @contextmenu.prevent>
     <span class="absolute inset-y-0 left-0 bg-black/25" :style="{ width: on ? '100%' : '0%', transition: on ? 'width .9s linear' : 'width .15s' }"></span><Icon :name="icon" :size="16" class="relative"/><span class="relative">{{ label }}</span></button>` };
 
 /* The amount pad: 1 to 9, 000, 0 and delete; whole amounts in the product's currency, grouped as typed. It takes the

@@ -10,7 +10,7 @@ For a step that moves money or cannot be put back: pay, approve an expense, mark
 
 | | |
 | --- | --- |
-| Look | the footer's main button, full width, an icon (Fingerprint by default) and a label that says what it does ("Hold to pay TZS 30,000") |
+| Look | the footer's main button, full width, 48px high (a finger stays on it; other buttons keep 36px), an icon (Fingerprint by default) and a label that says what it does ("Hold to pay TZS 30,000") |
 | Hold | a darker bar fills the button from the left in 0.9 s; then the step is done, with a short vibration |
 | Tap, or let go early | the bar empties and the step's yes-or-no dialog opens, saying what will happen ("Pay TZS 30,000?", "Paid from Cash drawer."); its action button confirms |
 | Slide off | nothing happens: the way out of a press |
