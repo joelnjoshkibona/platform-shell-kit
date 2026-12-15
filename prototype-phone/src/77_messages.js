@@ -16,19 +16,7 @@ const MSG = reactive({
 const msgParts = (t) => { const u = [...t].some(ch => ch.charCodeAt(0) > 127); const n = t.length; if (!n) return ''; const one = u ? 70 : 160, many = u ? 67 : 153; return `${n} · ${n <= one ? 1 : Math.ceil(n / many)} SMS`; };
 const msgUndo = (text, run) => { clearTimeout(msgUndo.t); MSG.undo = { text, run }; msgUndo.t = setTimeout(() => (MSG.undo = null), 5000); };
 
-const SwipeRowP = { props: { label: String, icon: String }, emits: ['swipe', 'open', 'menu'], components: { Icon },
-  setup(p, { emit }) {
-    const dx = ref(0); let x0 = null, t = null, long = false;
-    const down = (e) => { x0 = e.clientX; long = false; t = setTimeout(() => { long = true; emit('menu'); }, 480); };
-    const move = (e) => { if (x0 == null) return; const d = e.clientX - x0; if (Math.abs(d) > 8) clearTimeout(t); dx.value = d; };
-    const up = () => { clearTimeout(t); if (x0 == null) return; const d = dx.value; x0 = null; if (Math.abs(d) > 96) { dx.value = d > 0 ? 400 : -400; setTimeout(() => { emit('swipe'); dx.value = 0; }, 180); } else { dx.value = 0; if (!long && Math.abs(d) < 8) emit('open'); } };
-    return { dx, down, move, up };
-  },
-  template: `<div class="relative select-none overflow-hidden" style="touch-action: pan-y">
-    <div v-if="dx" class="absolute inset-0 flex items-center justify-between bg-primary/15 px-6 text-sm font-semibold text-primary"><span class="flex items-center gap-2" :class="Math.abs(dx) > 96 ? 'scale-110' : ''"><Icon :name="icon" :size="18"/>{{ label }}</span><span class="flex items-center gap-2" :class="Math.abs(dx) > 96 ? 'scale-110' : ''">{{ label }}<Icon :name="icon" :size="18"/></span></div>
-    <div class="relative bg-background" :style="{ transform: dx ? 'translateX(' + dx + 'px)' : '', transition: Math.abs(dx) === 400 || !dx ? 'transform 200ms cubic-bezier(.2,.8,.2,1)' : '' }" @pointerdown="down" @pointermove="move" @pointerup="up" @pointerleave="up"><slot/></div></div>` };
-
-const MessagesList = { components: { Header, Icon, Av, Empty, Sheet, SwipeRowP },
+const MessagesList = { components: { Header, Icon, Av, Empty, Sheet, SwipeRow },
   setup() {
     const rows = computed(() => MSG.threads.filter(t => t.folder === 'inbox').sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)));
     const archive = (t) => { MSG.menu = null; t.folder = 'archive'; msgUndo('Archived', () => (t.folder = 'inbox')); };
@@ -38,11 +26,11 @@ const MessagesList = { components: { Header, Icon, Av, Empty, Sheet, SwipeRowP }
   template: `<div class="relative flex min-h-0 flex-1 flex-col"><Header title="Messages"/>
     <div class="scroll min-h-0 flex-1 overflow-y-auto">
       <Empty v-if="!rows.length" icon="MessageSquare" title="No conversations" text="Texts you send and receive appear here."/>
-      <ul class="divide-y"><li v-for="t in rows" :key="t.id"><SwipeRowP label="Archive" icon="Archive" @swipe="archive(t)" @open="open(t)" @menu="MSG.menu = t">
+      <ul class="divide-y"><li v-for="t in rows" :key="t.id"><SwipeRow :left="{ label: 'Archive', icon: 'Archive' }" :right="{ label: 'Archive', icon: 'Archive' }" @swipe="archive(t)" @open="open(t)" @menu="MSG.menu = t">
         <div class="flex min-h-[72px] items-center gap-3 px-4 py-2.5"><Av :c="t" :size="44"/>
           <div class="min-w-0 flex-1"><div class="flex items-baseline gap-2"><b :class="['min-w-0 flex-1 truncate text-[15px]', t.unread ? 'font-semibold' : 'font-medium']">{{ t.name }}</b><Icon v-if="t.muted" name="BellOff" :size="13" class="text-muted-foreground"/><Icon v-if="t.pinned" name="Pin" :size="13" class="text-muted-foreground"/><time :class="['text-xs tnum', t.unread ? 'font-semibold text-primary' : 'text-muted-foreground']">{{ t.at }}</time></div>
             <div class="flex items-center gap-2"><p v-if="t.failed" class="flex min-w-0 flex-1 items-center gap-1 truncate text-sm font-medium text-destructive"><Icon name="CircleAlert" :size="14"/>Not sent · tap to retry</p><p v-else :class="['min-w-0 flex-1 truncate text-sm', t.unread ? 'font-semibold' : 'text-muted-foreground']">{{ t.out ? 'You: ' : '' }}{{ t.last }}</p><span v-if="t.unread" class="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">{{ t.unread }}</span></div></div></div>
-      </SwipeRowP></li></ul><div class="h-24"></div></div>
+      </SwipeRow></li></ul><div class="h-24"></div></div>
     <button type="button" class="press absolute bottom-5 right-4 z-30 flex h-14 items-center gap-2 rounded-2xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-lg" @click="go('thread')"><Icon name="PenLine" :size="18"/>Start chat</button>
     <Sheet :open="!!MSG.menu" :title="MSG.menu ? MSG.menu.name : ''" @close="MSG.menu = null"><div v-if="MSG.menu" class="px-2 pb-3">
       <button type="button" class="press flex h-12 w-full items-center gap-4 rounded-lg px-3 text-left text-sm" @click="MSG.menu.pinned = !MSG.menu.pinned; MSG.menu = null"><Icon name="Pin" :size="18" class="text-muted-foreground"/>{{ MSG.menu.pinned ? 'Unpin' : 'Pin' }}</button>

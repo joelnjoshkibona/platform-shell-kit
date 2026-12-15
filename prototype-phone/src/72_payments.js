@@ -9,15 +9,15 @@ const IconTile = { props: { icon: String, tone: { type: String, default: 'muted'
   template: `<span :class="['grid h-9 w-9 shrink-0 place-items-center rounded-md', { muted: 'bg-muted text-muted-foreground', primary: 'bg-primary/10 text-primary', success: 'bg-success/15 text-success', warning: 'bg-warning/15 text-warning', destructive: 'bg-destructive/10 text-destructive' }[tone]]"><Icon :name="icon" :size="16"/></span>` };
 const Fab = { props: { icon: { type: String, default: 'Plus' }, label: String }, components: { Icon },
   template: `<button type="button" class="press absolute bottom-4 right-4 z-30 grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg" :aria-label="label"><Icon :name="icon" :size="20"/></button>` };
-const AmountSheet = { props: { open: Boolean, title: String, sub: String, max: Number, init: Number, action: String, methods: Array, note: String }, components: { Sheet, Btn },
-  setup(p, { emit }) { const amt = ref(0), m = ref(''); watch(() => p.open, (v) => { if (v) { amt.value = p.init != null ? p.init : (p.max || 0); m.value = (p.methods || [])[0] || ''; } });
+const AmountSheet = { props: { open: Boolean, title: String, sub: String, max: Number, init: Number, action: String, methods: Array, note: String, hold: Boolean }, components: { Sheet, Btn, AmountPad, HoldBtn },
+  setup(p, { emit }) { const amt = ref(0), m = ref(''); watch(() => p.open, (v) => { if (v) { amt.value = p.init != null ? p.init : (p.max || 0); m.value = (p.methods || [])[0] || ''; } }, { immediate: true });
     return { amt, m, money, ok: () => { const a = Math.min(+amt.value || 0, p.max || 1e12); if (a > 0) emit('confirm', a, m.value); } }; },
   template: `<Sheet :open="open" :title="title" :sub="sub" @close="$emit('close')"><div class="px-4 pb-4">
-      <p class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Amount</p><label class="mt-1.5 flex h-12 items-center gap-2 rounded-md border-2 border-primary px-3"><span class="text-sm text-muted-foreground">TZS</span><input v-model.number="amt" type="text" inputmode="numeric" pattern="[0-9]*" aria-label="Amount" class="min-w-0 flex-1 bg-transparent text-right text-xl font-semibold tnum outline-none"></label>
-      <div v-if="max" class="mt-2 flex gap-2"><button type="button" class="press h-8 rounded-md border px-3 text-sm font-medium" @click="amt = max">All {{ money(max) }}</button><button v-if="max > 1000" type="button" class="press h-8 rounded-md border px-3 text-sm font-medium" @click="amt = Math.round(max / 2)">Half</button></div>
+      <AmountPad v-model="amt" :max="max"/>
+      <div v-if="max" class="mt-3 flex justify-center gap-2"><button type="button" class="press h-8 rounded-md border px-3 text-sm font-medium" @click="amt = max">All {{ money(max) }}</button><button v-if="max > 1000" type="button" class="press h-8 rounded-md border px-3 text-sm font-medium" @click="amt = Math.round(max / 2)">Half</button></div>
       <template v-if="methods"><p class="mb-1.5 mt-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ methods.label || 'Paid with' }}</p><div class="flex flex-wrap gap-2"><button v-for="x in methods" :key="x" type="button" @click="m = x" :class="['press h-8 rounded-md px-3 text-sm font-medium', m === x ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground']">{{ x }}</button></div></template>
       <p v-if="note" class="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground"><span>{{ note }}</span></p></div>
-    <template #footer><Btn full :disabled="!amt" @click="ok">{{ action || 'Save' }} {{ money(Math.min(amt || 0, max || 1e12)) }}</Btn></template></Sheet>` };
+    <template #footer><HoldBtn v-if="hold" :disabled="!amt || (max != null && amt > max)" :label="'Hold to ' + (action || 'save').toLowerCase() + ' ' + money(amt || 0)" @done="ok"/><Btn v-else full :disabled="!amt || (max != null && amt > max)" @click="ok">{{ action || 'Save' }} {{ money(amt || 0) }}</Btn></template></Sheet>` };
 
 const PaymentsList = { components: { Header, Icon, Av, Pill, Empty, Chips, SearchBar, StickyBar, DayHead, RowsCard },
   setup() {

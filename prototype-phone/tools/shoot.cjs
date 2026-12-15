@@ -8,12 +8,18 @@ const only = process.argv[3] ? process.argv[3].split(',') : null;
   await p.goto(FILE); await p.waitForTimeout(1500);
   const set = (fn, arg) => p.evaluate(fn, arg);
   const shot = async (n) => { await p.waitForTimeout(550); await p.locator('.app').screenshot({ path: OUT + '/' + n + '.png' }); };
-  const reset = () => set(() => { if (typeof SYNCS !== 'undefined') { SYNCS.mode = 'connected'; SYNCS.first = 0; } S.stack = []; S.drawer = false; S.sheet = null; S.dialog = null; S.search = false; S.cartOpen = false; S.toast = ''; S.list = 'data'; S.net = 'online'; S.update = null; S.recSrc = null; S.print = 'idle'; S.printFail = null; S.printer = 'RPP02N'; S.map = 'path'; S.phoneNet = 'wifi'; RT.logo = true; UPD.step = 'start'; UPD.pct = 0; HEALTH.exact = false; HEALTH.autostart = 'blocked'; S.dark = false; S.role = 'owner'; S.nav = 'tab'; S.reduce = false; S.slowmo = false; S.splash = null; S.done = null; BACKEND.kind = 'kit'; BACKEND.codeErr = false; docReset(); });
+  const reset = () => set(() => { if (typeof SYNCS !== 'undefined') { SYNCS.mode = 'connected'; SYNCS.first = 0; } S.stack = []; S.expOpen = null; S.expAsk = null; S.drawer = false; S.sheet = null; S.dialog = null; S.search = false; S.cartOpen = false; S.toast = ''; S.list = 'data'; S.net = 'online'; S.update = null; S.recSrc = null; S.print = 'idle'; S.printFail = null; S.printer = 'RPP02N'; S.map = 'path'; S.phoneNet = 'wifi'; RT.logo = true; UPD.step = 'start'; UPD.pct = 0; HEALTH.exact = false; HEALTH.autostart = 'blocked'; S.dark = false; S.role = 'owner'; S.nav = 'tab'; S.reduce = false; S.slowmo = false; S.splash = null; S.done = null; BACKEND.kind = 'kit'; BACKEND.codeErr = false; docReset(); });
   const steps = {
     /* P153: a form opened with settings: the supplier locked, Paid now disabled with why; a lock to a supplier not on the phone */
     'form-with-settings': () => set(() => { S.role = 'cashier'; S.stack = ['suppliers']; S.supId = 's1'; S.route = 'supplier'; openForm('receive', { lock: { sup: 's1' }, title: 'Receive from ' + sup('s1').name, after: 'open', disable: { paidNow: 'Amina pays deliveries from this supplier' } }); }),
     'form-with-settings-dark': () => set(() => { S.dark = true; S.stack = ['suppliers']; S.supId = 's1'; S.route = 'supplier'; openForm('receive', { lock: { sup: 's1' }, title: 'Receive from ' + sup('s1').name, after: 'open', disable: { paidNow: 'Amina pays deliveries from this supplier' } }); }),
     'form-lock-refused': () => set(() => { S.route = 'suppliers'; openForm('receive', { lock: { sup: 's-gone' } }); }),
+    /* P154: a swipe that decides opens the sheet; a hold half filled; the amount pad over a form; a row mid-swipe */
+    'swipe-decide': () => set(() => { S.role = 'owner'; S.route = 'expenses'; S.expAsk = 'approve'; S.expOpen = 'EXP-0036'; }),
+    'swipe-decide-dark': () => set(() => { S.dark = true; S.role = 'owner'; S.route = 'expenses'; S.expAsk = 'approve'; S.expOpen = 'EXP-0036'; }),
+    'swipe-armed': async () => { await set(() => { S.role = 'owner'; S.route = 'expenses'; S.expOpen = null; S.expAsk = null; }); await p.waitForTimeout(400); const r = await p.locator('.app button:has-text("Night guard tip")').boundingBox(); await p.mouse.move(r.x + 40, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x + 100, r.y + r.height / 2, { steps: 4 }); await p.mouse.move(r.x + 170, r.y + r.height / 2, { steps: 4 }); await p.waitForTimeout(100); await p.locator('.app').screenshot({ path: OUT + '/swipe-armed.png' }); await p.mouse.up(); return 'shot'; },
+    'hold-pay': async () => { await set(() => { S.role = 'owner'; S.stack = ['suppliers']; S.supId = 's1'; S.route = 'supplier'; S.sheet = 'paysup2'; }); await p.waitForTimeout(600); const r = await p.locator('.app [aria-label$="press and hold"]').boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.waitForTimeout(450); await p.locator('.app').screenshot({ path: OUT + '/hold-pay.png' }); await p.mouse.up(); return 'shot'; },
+    'amount-pad': async () => { await set(() => { S.route = 'expenses'; S.sheet = 'newexp'; }); await p.waitForTimeout(500); await p.locator('.app [aria-label^="Amount:"]').click(); for (const k of ['1', '2', '000']) await p.locator('.app [aria-label="' + k + '"]').click(); },
     /* P117: another backend */
     'backend-other-signin': () => set(() => { BACKEND.kind = 'other'; S.route = 'othersignin'; }),
     'backend-other-signin-dark': () => set(() => { BACKEND.kind = 'other'; S.route = 'othersignin'; S.dark = true; }),
@@ -120,6 +126,6 @@ const only = process.argv[3] ? process.argv[3].split(',') : null;
     'till-dark': () => set(() => { S.route = 'till'; S.dark = true; }),
     'sale-dark': () => set(() => { S.route = 'sale'; S.saleId = 'S-1304'; S.dark = true; })
   };
-  for (const [n, fn] of Object.entries(steps)) { if (only && !only.includes(n)) continue; await reset(); await fn(); await shot(n); }
+  for (const [n, fn] of Object.entries(steps)) { if (only && !only.includes(n)) continue; await reset(); if (await fn() !== 'shot') await shot(n); }
   console.log('errors:', JSON.stringify(errs)); await b.close();
 })();

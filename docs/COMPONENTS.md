@@ -14,7 +14,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - **Feedback**: Tooltip · Toast, Empty · Skeleton · No access, Drafts, Job progress · Job page, View as banner
 - **Data**: List rows, Charts, List toolbar · Filters, Document flow · trail, List card, Batch mode, Import wizard, Report table · Chart builder, Approval steps
 - **Help**: Help · How do I…
-- **Phone**: Phone foundations, Lock screen, Session ended, Permission ask, Action sheet, Scan view, Printer picker, Freshness stamp, Bottom bar, No connection, App updates, Back key hint
+- **Phone**: Phone foundations, Lock screen, Session ended, Permission ask, Action sheet, Scan view, Printer picker, Freshness stamp, Bottom bar, No connection, App updates, Back key hint, Swipe row (P120), Hold button (P154), Amount field · Amount pad (P154)
 
 ## Actions
 
@@ -240,11 +240,11 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 | Spec | Value |
 | --- | --- |
-| Use | a value the form was opened with, fixed: a parent set by the page you came from (create from a scoped tab), or a `lock` (P100 on the web, P153 on the phone) |
+| Use | a parent value set by the page you came from (create from a scoped tab) |
 | Look | muted box, value + optional sub line, lock icon; not focusable, not editable |
 | Label | same label as the field it replaces |
 | Variants | with sub line · without |
-| Used in | Create from a details tab (for example New sale, Take payment, Receive stock, Move money); on the phone, the sheet or screen of a form opened with a lock, with "Fixed for this form" beside the lock |
+| Used in | Create from a details tab (for example New sale, Take payment, Receive stock, Move money) |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
@@ -1589,3 +1589,86 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 - Do: Close the top layer before showing it
 - Don't: Show it on a forced screen
+
+### Swipe row (P120)
+
+`phone/ui/src/components/SwipeRow.vue`
+
+| Spec | Value |
+| --- | --- |
+| Sides | one per side, { label, icon, tone, decides }: swiping right shows the left side |
+| Arm | at 96px, with a short vibration; less springs back; a vertical drag cancels, so the list still scrolls; once moved, the row keeps the finger until it is let go |
+| An action | runs when let go: the row slides out (archive, mark read), with Undo when it can be put back |
+| A decision | decides: letting go springs back and opens the decision sheet, saying which side was swiped; nothing is written. Approve, decline, pay and anything that moves money or cannot be put back |
+| Long press | 480 ms asks for the row's menu; every side is also there or on the record |
+| Variants | action · decision (success or destructive tone) |
+| Used in | Messages (archive), Expenses (approve and decline a waiting expense). |
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `left` | `{ label, icon, tone?, decides? }` | `–` | Swiping right. tone: primary, success or destructive. decides (P154): letting go opens the decision, never writes |
+| `right` | `{ label, icon, tone?, decides? }` | `–` | Swiping left |
+
+**Emits:** `swipe` ('left' | 'right'), `decide` ('left' | 'right'), `open`, `menu`
+
+**Slots:** `#default` The row
+
+- Do: Put the same action in the long-press menu
+- Do: Make approve, decline, pay and anything that moves money a decision (decides)
+- Don't: Make a swipe the only way to an action
+- Don't: Write anything when a decision side is let go
+
+### Hold button (P154)
+
+`phone/ui/src/components/HoldBtn.vue`
+
+| Spec | Value |
+| --- | --- |
+| Use | a step that moves money or cannot be put back: pay, approve an expense, mark paid |
+| Look | the footer's main button, full width, an icon (Fingerprint) and what it does with the amount |
+| Hold | a darker bar fills it from the left in 0.9 s, then it is done with a short vibration |
+| Early | letting go does nothing; the bar empties and a toast says "Keep holding to confirm" |
+| Keyboard, screen reader | Enter, Space or an activation with no press confirm at once; the name ends ", press and hold". TalkBack to be tried on a device |
+| Variants | primary · destructive |
+| Used in | Pay supplier, approving an expense. |
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `label` | `string` | `–` | What it does, with the amount ("Hold to pay TZS 30,000") |
+| `icon` | `string` | `Fingerprint` | Lucide name |
+| `v` | `'primary' \| 'destructive'` | `primary` |  |
+| `disabled` | `boolean` | `false` |  |
+
+**Emits:** `done`
+
+- Do: Use it for a step that moves money or cannot be put back
+- Do: Say the amount in the label
+- Don't: Add a yes-or-no dialog after it
+- Don't: Use it for a step that can be put back: that takes Undo (P120)
+
+### Amount field · Amount pad (P154)
+
+`phone/ui/src/components/AmountField.vue, AmountPad.vue`
+
+| Spec | Value |
+| --- | --- |
+| Field | the grouped amount (muted at 0), a calculator icon, a lock when disabled; a tap opens the pad in a sheet over the whole phone |
+| Pad | keys 1 to 9, 000, 0 and delete, 48px in three columns; the figure grouped as typed, with the currency |
+| Amounts | whole amounts in the product's currency; at most twelve digits; a keyboard's digits and Backspace work too |
+| Max | above it the pad says "At most …" and the main button stays off |
+| Sheet | Use this amount; the amount sheet (pay, change a payment) has the pad in place of the field |
+| Variants | field · pad in a sheet |
+| Used in | Add an expense, Pay supplier, Change the amount. |
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `modelValue` | `number` | `0` | v-model: whole amounts in the product's currency |
+| `label` | `string` | `–` | AmountField: the field's label and the sheet's title |
+| `max` | `number` | `–` | Above it: "At most …", and the main button stays off |
+| `disabled` | `boolean` | `false` | AmountField: shown with a lock |
+
+**Emits:** `update:modelValue` (number)
+
+- Do: Type every amount on the pad
+- Do: Open the pad over the whole phone, also from a sheet
+- Don't: Open the system keyboard for money
