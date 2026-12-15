@@ -1,6 +1,6 @@
 # P154 · Press and hold, the amount pad, a swipe that decides
 
-Status: **decided** (kit 2.9.0). Amends P120's SwipeRow. The owner, 2026-12-15, from a product's phone prototype: a
+Status: **decided** (kit 2.9.0, amended in 2.10.0). Amends P120's SwipeRow. The owner, 2026-12-15, from a product's phone prototype: a
 step that moves money is confirmed by a hold, money is typed on a pad, and a swipe that decides opens the decision
 instead of making it. Which swipes decide is said per side: an action keeps running when let go.
 
@@ -12,10 +12,16 @@ For a step that moves money or cannot be put back: pay, approve an expense, mark
 | --- | --- |
 | Look | the footer's main button, full width, an icon (Fingerprint by default) and a label that says what it does ("Hold to pay TZS 30,000") |
 | Hold | a darker bar fills the button from the left in 0.9 s; then the step is done, with a short vibration |
-| Let go early | nothing happens; the bar empties and a toast says "Keep holding to confirm" |
-| Keyboard | Enter or Space confirms at once: the hold guards a thumb, not a keyboard |
-| Screen reader | its name ends ", press and hold"; an activation that is a click with no press before it confirms at once. **To be tried with TalkBack on a device** before a product relies on it |
-| Not | a step that can be put back: that keeps P120's Undo toast. A hold replaces the step's yes-or-no dialog, never both |
+| Tap, or let go early | the bar empties and the step's yes-or-no dialog opens, saying what will happen ("Pay TZS 30,000?", "Paid from Cash drawer."); its action button confirms |
+| Slide off | nothing happens: the way out of a press |
+| Keyboard, screen reader | Enter, Space or a screen reader's activation opens the same dialog; it never confirms by itself. The dialog takes the focus, so a screen reader reads it |
+| Not | a step that can be put back: that keeps P120's Undo toast. After a full hold no dialog follows |
+
+**Amended 2026-12-15 (kit 2.10.0).** In 2.9.0 letting go early only said "Keep holding to confirm", so someone who uses
+touch and cannot hold for 0.9 s had no way to confirm; Enter, Space and a screen reader confirmed at once. Now only a
+full hold confirms by itself and everything else asks. The second way is not a button on a toast: a toast goes away.
+
+**To be tried with TalkBack on a device** before a product relies on it: the hold, a tap, and a double-tap.
 
 ## The amount pad (`AmountPad`, `AmountField`)
 
@@ -52,5 +58,5 @@ A side is `{ label, icon, tone?, decides? }`. `tone` is primary (default), succe
 
 The states menu has **Swiped to decide**, **Pay, press and hold** and **Amount pad**. Screenshots:
 - `swipe-armed`, `swipe-decide` and `swipe-decide-dark`;
-- `hold-pay`, half held;
+- `hold-pay`, half held, and `hold-ask`, the dialog a tap opens;
 - `amount-pad`.

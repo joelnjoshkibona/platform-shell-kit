@@ -221,7 +221,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 - A quarter grid (P133, amended): label on top, each field spans 1–4 quarters (default 2; long text, files and lines 4; the spec's `span` overrides); halves on a tablet, one column on a phone; headed groups by section on long forms. Required fields first in their section; every field has a visible label, dates too.
 - A field the system fills (`fill`: the signed-in user, a workflow action, the server) is never in a form; it shows on the Overview.
 - A short fixed list is a choice (Select; OptionPick on the phone), never free text.
-- On the phone (P154), money is typed on the amount pad (AmountField), never the system keyboard; a step that moves money or cannot be put back is confirmed by pressing and holding (HoldBtn); a swipe that approves, declines or pays only opens its sheet (SwipeRow `decides`).
+- On the phone (P154), money is typed on the amount pad (AmountField), never the system keyboard; a step that moves money or cannot be put back is confirmed by pressing and holding (HoldBtn), and a tap, a key or a screen reader opens its yes-or-no dialog instead; a swipe that approves, declines or pays only opens its sheet (SwipeRow `decides`).
 - No native pickers, anywhere: no `<select>`, `<input type=file>`, `type=date|time`. Use Select, API select, Date picker, Time, File picker (File drop for a file read in the browser, never uploaded).
 - Create and edit share one form modal. Edit seeds itself from the record before it is shown.
 

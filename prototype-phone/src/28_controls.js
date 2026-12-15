@@ -2,7 +2,7 @@
    SwipeRow: a row swiped sideways to one thing per side. A side is an action (it runs when let go: archive, mark read)
    or a decision (`decides`: approve, decline, pay): letting go only opens the decision's sheet, it never writes.
    Every side is also in the row's long-press menu or on the record's page: nothing depends on a gesture.
-   HoldBtn: press and hold, for a step that moves money or cannot be put back.
+   HoldBtn: press and hold, for a step that moves money or cannot be put back; a tap asks in a dialog instead.
    AmountPad, AmountField: money typed on big keys, the figure grouped as it is typed. */
 
 const SWIPE_ARM = 96;
@@ -27,19 +27,26 @@ const SwipeRow = { props: { left: Object, right: Object }, emits: ['swipe', 'dec
     <div v-if="side" :class="['absolute inset-0 flex items-center px-6 text-sm font-semibold', dx > 0 ? 'justify-start' : 'justify-end', SWIPE_TONE[side.tone || 'primary']]"><span class="flex items-center gap-2 transition-transform" :class="Math.abs(dx) > SWIPE_ARM ? 'scale-110' : ''"><Icon :name="side.icon" :size="18"/>{{ side.label }}</span></div>
     <div class="relative bg-background" :style="{ transform: dx ? 'translateX(' + dx + 'px)' : '', transition: Math.abs(dx) === 400 || !dx ? 'transform 200ms cubic-bezier(.2,.8,.2,1)' : '' }" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @pointerleave="up" @click.capture="click"><slot/></div></div>` };
 
-/* Press and hold: the bar fills in 0.9 s, then it is done (a short vibration). Letting go early does nothing and says so.
-   Enter or Space confirms at once: the hold guards a thumb, not a keyboard. A screen reader's activation is a click with
-   no press before it, so it confirms at once too (to be tried with TalkBack on a device). */
-const HoldBtn = { props: { label: String, icon: { type: String, default: 'Fingerprint' }, v: { type: String, default: 'primary' }, disabled: Boolean }, emits: ['done'], components: { Icon },
+/* Press and hold: the bar fills in 0.9 s, then it is done (a short vibration). Anything else (a tap, letting go early,
+   Enter or Space, a screen reader's activation) opens the step's yes-or-no dialog (`ask`: title, text, action), so nobody
+   has to hold. Sliding off the button changes nothing. */
+const HoldBtn = { props: { label: String, ask: { type: Object, required: true }, icon: { type: String, default: 'Fingerprint' }, v: { type: String, default: 'primary' }, disabled: Boolean }, emits: ['done'], components: { Icon },
   setup(p, { emit }) {
-    const on = ref(false); let t = null, pressed = false;
-    const finish = () => { on.value = false; t = null; if (navigator.vibrate) navigator.vibrate(20); emit('done'); };
-    const start = () => { if (p.disabled) return; pressed = true; on.value = true; t = setTimeout(finish, 900); };
-    const stop = () => { if (!t) return; clearTimeout(t); t = null; on.value = false; toast('Keep holding to confirm'); };
-    const click = () => { if (pressed) { pressed = false; return; } if (!p.disabled) emit('done'); };
-    return { on, start, stop, click };
+    const on = ref(false); let t = null, late = null, skip = false;
+    const question = () => { clearTimeout(late); late = null; if (!p.disabled) S.dialog = { title: p.ask.title, text: p.ask.text, action: p.ask.action, cancel: 'Cancel', tone: p.v === 'destructive' ? 'destructive' : 'primary', ok: () => emit('done') }; };
+    const finish = () => { on.value = false; t = null; skip = true; if (navigator.vibrate) navigator.vibrate(20); emit('done'); };
+    const start = (e) => { if (p.disabled || e.button) return; skip = false; on.value = true; t = setTimeout(finish, 900); };
+    const stop = () => { if (!t) return false; clearTimeout(t); t = null; on.value = false; return true; };
+    /* the click that follows a short press opens the dialog; after a longer one a phone may send none, so a timer does */
+    const forget = () => setTimeout(() => (skip = false), 150);   /* only this press's own click is skipped, never the next one */
+    const up = (e) => { if (!stop()) { forget(); return; } const r = e.currentTarget.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { skip = true; forget(); return; } late = setTimeout(question, 120); };
+    const cancel = () => { if (stop()) skip = true; forget(); };
+    const click = () => { if (skip) { skip = false; return; } question(); };
+    onBeforeUnmount(() => { clearTimeout(t); clearTimeout(late); });
+    return { on, start, up, cancel, click };
   },
-  template: `<button type="button" :disabled="disabled" :aria-label="label + ', press and hold'" :class="['relative inline-flex h-9 w-full select-none items-center justify-center gap-2 overflow-hidden rounded-md px-4 text-sm font-medium shadow-sm disabled:opacity-50', v === 'destructive' ? 'bg-destructive text-white' : 'bg-primary text-primary-foreground']" style="touch-action: none; -webkit-touch-callout: none" @pointerdown.prevent="start" @pointerup="stop" @pointerleave="stop" @pointercancel="stop" @click="click" @contextmenu.prevent>
+  template: `<button type="button" :disabled="disabled" aria-haspopup="dialog" :class="['relative inline-flex h-9 w-full select-none items-center justify-center gap-2 overflow-hidden rounded-md px-4 text-sm font-medium shadow-sm disabled:opacity-50', v === 'destructive' ? 'bg-destructive text-white' : 'bg-primary text-primary-foreground']" style="touch-action: none; -webkit-touch-callout: none" @pointerdown.prevent="start" @pointerup="up" @pointerleave="cancel" @pointercancel="cancel" @click="click" @contextmenu.prevent>
     <span class="absolute inset-y-0 left-0 bg-black/25" :style="{ width: on ? '100%' : '0%', transition: on ? 'width .9s linear' : 'width .15s' }"></span><Icon :name="icon" :size="16" class="relative"/><span class="relative">{{ label }}</span></button>` };
 
 /* The amount pad: 1 to 9, 000, 0 and delete; whole amounts in the product's currency, grouped as typed. It takes the

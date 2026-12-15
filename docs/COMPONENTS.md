@@ -1627,14 +1627,15 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Use | a step that moves money or cannot be put back: pay, approve an expense, mark paid |
 | Look | the footer's main button, full width, an icon (Fingerprint) and what it does with the amount |
 | Hold | a darker bar fills it from the left in 0.9 s, then it is done with a short vibration |
-| Early | letting go does nothing; the bar empties and a toast says "Keep holding to confirm" |
-| Keyboard, screen reader | Enter, Space or an activation with no press confirm at once; the name ends ", press and hold". TalkBack to be tried on a device |
+| Tap, or let go early | the step's yes-or-no dialog opens and its button confirms; sliding off changes nothing |
+| Keyboard, screen reader | Enter, Space or an activation opens the same dialog. TalkBack to be tried on a device |
 | Variants | primary · destructive |
 | Used in | Pay supplier, approving an expense. |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `label` | `string` | `–` | What it does, with the amount ("Hold to pay TZS 30,000") |
+| `ask` | `{ title, text, action }` | `–` | Required: the yes-or-no dialog a tap, a key or a screen reader opens |
 | `icon` | `string` | `Fingerprint` | Lucide name |
 | `v` | `'primary' \| 'destructive'` | `primary` |  |
 | `disabled` | `boolean` | `false` |  |
@@ -1643,7 +1644,8 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 - Do: Use it for a step that moves money or cannot be put back
 - Do: Say the amount in the label
-- Don't: Add a yes-or-no dialog after it
+- Do: Say in the dialog what will happen, with the amount
+- Don't: Add a yes-or-no dialog after a full hold
 - Don't: Use it for a step that can be put back: that takes Undo (P120)
 
 ### Amount field · Amount pad (P154)
