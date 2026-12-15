@@ -1628,7 +1628,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Look | the footer's main button, full width, 48px high, an icon (Fingerprint) and what it does with the amount |
 | Hold | a darker bar fills it from the left in 0.9 s, then it is done with a short vibration |
 | Tap, or let go early | the step's yes-or-no dialog opens and its button confirms; sliding off changes nothing |
-| Keyboard, screen reader | Enter, Space or an activation opens the same dialog. TalkBack to be tried on a device |
+| Keyboard, screen reader | Enter, Space or an activation opens the same dialog. Tried with TalkBack on an emulator |
 | Variants | primary · destructive |
 | Used in | Pay supplier, approving an expense. |
 

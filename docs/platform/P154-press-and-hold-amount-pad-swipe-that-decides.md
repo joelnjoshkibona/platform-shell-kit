@@ -23,7 +23,11 @@ For a step that moves money or cannot be put back: pay, approve an expense, mark
 touch and cannot hold for 0.9 s had no way to confirm; Enter, Space and a screen reader confirmed at once. Now only a
 full hold confirms by itself and everything else asks. The second way is not a button on a toast: a toast goes away.
 
-**To be tried with TalkBack on a device** before a product relies on it: the hold, a tap, and a double-tap.
+**Tried with TalkBack on an Android emulator (2026-12-15)**, in an app built with it: a double-tap opens the dialog and the
+cursor moves into it, Cancel and the action work, and a single touch or a long press confirms nothing. A double-tap that is
+held reaches the button as a press, so held for 0.9 s it confirms, as a hold does. A double-tap arrives as a press of a
+few milliseconds and not as a click alone, so 2.9.0's "a click with no press before it" would have ignored it. A
+product tries it on a real phone before its first real payment.
 
 ## The amount pad (`AmountPad`, `AmountField`)
 
