@@ -2891,13 +2891,13 @@
   "props": [
    [
     "left",
-    "{ label, icon }",
+    "{ label, icon, tone?, decides? }",
     "–",
-    "Swiping right"
+    "Swiping right. tone: primary, success or destructive. decides (P154): letting go opens the decision, never writes"
    ],
    [
     "right",
-    "{ label, icon }",
+    "{ label, icon, tone?, decides? }",
     "–",
     "Swiping left"
    ]
@@ -2906,7 +2906,12 @@
    [
     "swipe",
     "'left' | 'right'",
-    "Armed and let go"
+    "An action side armed and let go"
+   ],
+   [
+    "decide",
+    "'left' | 'right'",
+    "A decision side armed and let go: open its sheet (P154)"
    ],
    [
     "open",
@@ -2926,10 +2931,101 @@
    ]
   ],
   "do": [
-   "Put the same action in the long-press menu"
+   "Put the same action in the long-press menu",
+   "Make approve, decline, pay and anything that moves money a decision (decides)"
   ],
   "dont": [
-   "Make a swipe the only way to an action"
+   "Make a swipe the only way to an action",
+   "Write anything when a decision side is let go"
+  ]
+ },
+ "Hold button (P154)": {
+  "file": "phone/ui/src/components/HoldBtn.vue",
+  "props": [
+   [
+    "label",
+    "string",
+    "–",
+    "What it does, with the amount (\"Hold to pay TZS 30,000\")"
+   ],
+   [
+    "icon",
+    "string",
+    "Fingerprint",
+    "Lucide name"
+   ],
+   [
+    "v",
+    "'primary' | 'destructive'",
+    "primary",
+    ""
+   ],
+   [
+    "disabled",
+    "boolean",
+    "false",
+    ""
+   ]
+  ],
+  "emits": [
+   [
+    "done",
+    "",
+    "Held 0.9 s, or Enter, Space or a screen reader's activation"
+   ]
+  ],
+  "slots": [],
+  "do": [
+   "Use it for a step that moves money or cannot be put back",
+   "Say the amount in the label"
+  ],
+  "dont": [
+   "Add a yes-or-no dialog after it",
+   "Use it for a step that can be put back: that takes Undo (P120)"
+  ]
+ },
+ "Amount field · Amount pad (P154)": {
+  "file": "phone/ui/src/components/AmountField.vue, AmountPad.vue",
+  "props": [
+   [
+    "modelValue",
+    "number",
+    "0",
+    "v-model: whole amounts in the product's currency"
+   ],
+   [
+    "label",
+    "string",
+    "–",
+    "AmountField: the field's label and the sheet's title"
+   ],
+   [
+    "max",
+    "number",
+    "–",
+    "Above it: \"At most …\", and the main button stays off"
+   ],
+   [
+    "disabled",
+    "boolean",
+    "false",
+    "AmountField: shown with a lock"
+   ]
+  ],
+  "emits": [
+   [
+    "update:modelValue",
+    "number",
+    ""
+   ]
+  ],
+  "slots": [],
+  "do": [
+   "Type every amount on the pad",
+   "Open the pad over the whole phone, also from a sheet"
+  ],
+  "dont": [
+   "Open the system keyboard for money"
   ]
  },
  "Toast with Undo (P120)": {

@@ -17,7 +17,7 @@ The phone app is two things drawn together. A product takes the first and replac
 
 - **The platform**: the shell (bottom bar, drawer, sheets, the header, search, the record page and its actions, lists and
   their filters), the states (offline, update, lock, the splash, permissions asked at the moment of need, Background
-  health), the motion, the data modes, and the phone decisions (P51 to P79, P93, P102, P118 to P121, P153).
+  health), the motion, the data modes, and the phone decisions (P51 to P79, P93, P102, P118 to P121, P153, P154).
 - **The example**: a small shop. Its screens (Sell, Till, the receipt screen, Sales, Payments, Customers, Suppliers,
   Products, Stock, Deliveries, the end-of-day count, Expenses, Accounts, Alerts and reminders) and its components and data
   (product tile, cart line, sale status, balance, level badge, Water and Trident). A product's own modules take their
