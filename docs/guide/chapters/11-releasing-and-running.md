@@ -18,7 +18,7 @@ with a quick restart.
 ## Running it
 
 - **Secrets** never go in the repository: `.env` files stay on the servers; only `.env.example` is committed.
-- **Logs**: the API's logs and the phone app's log (exported by the person when something goes wrong).
+- **Logs**: the API's logs and the phone app's log (exported by the person when something goes wrong). Requests, sign-ins and errors move to monthly files after 90 days (P156): back those files up with the rest of the private storage.
 - **Backups** of the database are the server's job, tested by restoring one.
 
 > **Note**: Each product's guide writes down its own servers, addresses and steps in this chapter. The kit cannot know them.

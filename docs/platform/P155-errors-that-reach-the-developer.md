@@ -26,7 +26,7 @@ The developer sets one of three modes when the app is built. No screen and no se
 | Only on the phone | The report address, when the product sets one; with none, the app behaves as `manual` whatever its mode |
 
 A report waits on the phone while there is no connection and never holds up the app. It also works before sign-in. The server
-shows it in **Logs, Errors** (P97), grouped with the others, marked as the phone app, kept 90 days.
+shows it in **Logs, Errors** (P97), grouped with the others, marked as the phone app, kept 90 days and then archived (P156).
 
 ## What a report holds
 
