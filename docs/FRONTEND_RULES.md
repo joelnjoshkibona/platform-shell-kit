@@ -427,6 +427,7 @@ Guide: `docs/architecture/MODULES.md`.
 
 - Logs, Queue, Scheduled tasks, Trash, Notifications and Permissions are core screens built as in the prototype (`parts_system.js`): list pages with details sheets, tabs in `?tab=`.
 - Nothing personal is written to a log (no passwords, tokens or form answers); activity entries link to their records.
+- Logs has an Archives tab (P156): one row per log and month, with Download. No screen deletes a log entry or an archive, and a record's History never says it is cut off.
 - Destructive actions (delete a job, delete for good, empty trash) use the delete check and the YES gate.
 - Announcements live in Notifications (no separate Broadcasts module).
 

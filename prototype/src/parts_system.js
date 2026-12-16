@@ -24,6 +24,14 @@
       { id: 'r3', method: 'GET', path: '/api/forms/list', status: 200, ms: 2310, who: 'Baraka Mushi', when: 'Yesterday 15:40' },
       { id: 'r4', method: 'POST', path: '/api/users/create', status: 422, ms: 88, who: 'Amina Juma', when: 'Today 10:02' },
     ],
+    /* P156: one file per log and month, once the whole month is over 90 days old */
+    archives: [
+      { id: 'v1', month: 'August 2026', at: '2026-08', log: 'Requests', rows: 48210, size: '6.1 MB' },
+      { id: 'v2', month: 'August 2026', at: '2026-08', log: 'Sign-ins', rows: 1904, size: '88 KB' },
+      { id: 'v3', month: 'August 2026', at: '2026-08', log: 'Errors', rows: 37, size: '21 KB' },
+      { id: 'v4', month: 'July 2026', at: '2026-07', log: 'Requests', rows: 45022, size: '5.7 MB' },
+      { id: 'v5', month: 'July 2026', at: '2026-07', log: 'Sign-ins', rows: 1811, size: '84 KB' },
+    ],
     jobs: [
       { id: 'j1', name: 'Export responses', detail: 'Customer Feedback: Mwanza, 2,340 rows to Excel', queue: 'exports', status: 'running', progress: 64, tries: 1, by: 'Amina Juma', when: 'Started 2 min ago' },
       { id: 'j2', name: 'Send notification', detail: 'Approval needed: RQ-2026-0013 to 3 people', queue: 'notifications', status: 'waiting', progress: 0, tries: 0, by: 'System', when: 'Queued just now' },
@@ -92,7 +100,7 @@
   const LogsPage = {
     setup() {
       const tab = useSysTab('activity');
-      const q = reactive({ activity: '', signins: '', errors: '', requests: '' });
+      const q = reactive({ activity: '', signins: '', errors: '', requests: '', archives: '' });
       const act = computed(() => ACTIVITY[G.org.id] || []);
       const L = {
         activity: useList({ noun: 'entries', rows: () => act.value, query: () => q.activity, search: (e, s) => (e.text + ' ' + e.what + ' ' + e.who).toLowerCase().includes(s), sorts: [{ value: 'when', label: 'Newest first', get: e => -act.value.indexOf(e) }],
@@ -103,28 +111,33 @@
           fields: () => [{ key: 'level', label: 'Level', type: 'select', options: ['error', 'warning', 'info'].map(v => ({ value: v, label: v })), get: e => e.level }] }),
         requests: useList({ noun: 'requests', rows: () => SYS.requests, query: () => q.requests, search: (e, s) => (e.method + ' ' + e.path + ' ' + e.who).toLowerCase().includes(s), sorts: [{ value: 'ms', label: 'Slowest first', get: e => -e.ms }],
           fields: () => [{ key: 'status', label: 'Status', type: 'number', get: e => e.status }] }),
+        archives: useList({ noun: 'archives', rows: () => SYS.archives, query: () => q.archives, search: (e, s) => (e.month + ' ' + e.log).toLowerCase().includes(s), sorts: [{ value: 'month', label: 'Newest month first', get: e => SYS.archives.indexOf(e) }],
+          fields: () => [{ key: 'log', label: 'Log', type: 'select', options: [...new Set(SYS.archives.map(e => e.log))].map(v => ({ value: v, label: v })), get: e => e.log }] }),
       };
       Object.entries(L).forEach(([k, LS]) => registerUrlList(LS, { get: () => q[k], set: v => { q[k] = v; } }, () => tab.value === k));
-      const tabs = computed(() => [{ value: 'activity', label: 'Activity', count: act.value.length }, { value: 'signins', label: 'Sign-ins', count: SYS.signins.filter(s => s.result === 'failed').length || undefined }, { value: 'errors', label: 'Errors', count: SYS.errors.length }, { value: 'requests', label: 'Requests' }]);
+      const tabs = computed(() => [{ value: 'activity', label: 'Activity', count: act.value.length }, { value: 'signins', label: 'Sign-ins', count: SYS.signins.filter(s => s.result === 'failed').length || undefined }, { value: 'errors', label: 'Errors', count: SYS.errors.length }, { value: 'requests', label: 'Requests' }, { value: 'archives', label: 'Archives' }]);
       const err = ref(null);
       const cols = {
         activity: [{ key: 'text', label: 'What happened', identity: true, priority: 1, min: 260, text: e => e.text }, { key: 'who', label: 'Who', priority: 2, min: 150, fold: 'meta', text: e => e.who }, { key: 'loc', label: 'Location', priority: 4, min: 160, fold: 'meta', text: e => e.loc ? ((locById(e.loc) || {}).name || '') : '' }, { key: 'when', label: 'When', priority: 3, min: 110, fold: 'meta', text: e => e.when }],
         signins: [{ key: 'who', label: 'Person', identity: true, priority: 1, min: 220, text: e => e.who }, { key: 'result', label: 'Result', status: true, priority: 2, min: 130, text: e => SYS_SIGNIN[e.result][0], variant: e => SYS_SIGNIN[e.result][1] }, { key: 'device', label: 'Device', priority: 4, min: 170, fold: 'meta', text: e => e.device }, { key: 'where', label: 'From', priority: 3, min: 170, fold: 'meta', text: e => e.where + ' · ' + e.ip }, { key: 'when', label: 'When', priority: 2, min: 120, fold: 'meta', text: e => e.when }],
         errors: [{ key: 'message', label: 'Error', identity: true, priority: 1, min: 280, text: e => e.message }, { key: 'kind', label: 'Kind', priority: 5, min: 120, fold: 'badge', mono: true, text: e => e.kind }, { key: 'level', label: 'Level', status: true, priority: 2, min: 90, text: e => e.level, variant: e => e.level === 'error' ? 'destructive' : e.level === 'warning' ? 'warning' : 'secondary' }, { key: 'count', label: 'Times', hero: true, priority: 1, min: 70, text: e => e.count + '×' }, { key: 'last', label: 'Last seen', priority: 3, min: 120, fold: 'meta', text: e => 'Last ' + e.last }],
         requests: [{ key: 'path', label: 'Request', identity: true, mono: true, priority: 1, min: 300, text: e => e.method + ' ' + e.path }, { key: 'status', label: 'Status', status: true, priority: 2, min: 80, text: e => String(e.status), variant: e => e.status >= 500 ? 'destructive' : e.status >= 400 ? 'warning' : 'success' }, { key: 'ms', label: 'Time', hero: true, priority: 1, min: 80, text: e => (e.ms / 1000).toFixed(1) + ' s' }, { key: 'who', label: 'Who', priority: 3, min: 140, fold: 'meta', text: e => e.who + ' · ' + e.when }],
+        archives: [{ key: 'month', label: 'Month', identity: true, priority: 1, min: 180, text: e => e.month }, { key: 'log', label: 'Log', priority: 2, min: 130, fold: 'badge', text: e => e.log }, { key: 'rows', label: 'Entries', priority: 3, min: 110, fold: 'meta', text: e => e.rows.toLocaleString('en-US') + ' entries' }, { key: 'size', label: 'Size', priority: 4, min: 90, fold: 'meta', text: e => e.size }],
       };
+      const download = (e) => toast('Downloading', e.log + ', ' + e.month, 'Download');
       const exportTab = () => startJobRun({ kind: 'export', title: 'Logs: ' + { activity: 'activity', signins: 'sign-ins', errors: 'errors', requests: 'requests' }[tab.value], format: 'Excel', rows: L[tab.value].rows.value.length, params: [['Module', 'Logs'], ['Tab', tab.value], ['Search', q[tab.value] || 'None'], ['Format', 'Excel (.xlsx)']] });
-      return { G, tab, tabs, L, q, cols, err, exportTab, locById, nouns: { activity: 'activity', signins: 'sign-ins', errors: 'errors', requests: 'requests' } };
+      return { G, tab, tabs, L, q, cols, err, exportTab, download, locById, nouns: { activity: 'activity', signins: 'sign-ins', errors: 'errors', requests: 'requests', archives: 'archives' } };
     },
     template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
-      <SysHead title="Logs" sub="Who did what and when, who signed in, what went wrong. Kept for 90 days."/>
+      <SysHead title="Logs" sub="Who did what and when, who signed in, what went wrong. Requests, sign-ins and errors move to Archives after 90 days."/>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="tab" :items="tabs"/></div>
-      <template v-for="k in ['activity','signins','errors','requests']" :key="k">
+      <template v-for="k in ['activity','signins','errors','requests','archives']" :key="k">
         <ListCard v-if="tab===k" :list="L[k]" :search="q[k]" @update:search="v => q[k] = v" :placeholder="'Search ' + nouns[k]">
-          <template #actions><Button size="sm" variant="outline" @click="exportTab"><Icon name="FileDown" :size="15"/><span class="hidden sm:inline">Export</span></Button></template>
+          <template v-if="k!=='archives'" #actions><Button size="sm" variant="outline" @click="exportTab"><Icon name="FileDown" :size="15"/><span class="hidden sm:inline">Export</span></Button></template>
           <ListRows :list="L[k]" :rows="L[k].rows.value" :columns="cols[k]" :row-key="r => r.id || (r.text + r.when)" :clickable="k==='errors'" :base-meta="r => k==='activity' ? r.what : k==='errors' ? r.where : ''" empty="Nothing matches. Clear the search or a filter." @open="r => err = r">
-            <template #icon="{ row: r }"><span :class="['grid h-9 w-9 place-items-center rounded-lg', k==='errors' || (k==='signins' && r.result==='failed') ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground']"><Icon :name="k==='activity' ? (r.icon || 'Activity') : k==='signins' ? (r.result==='failed' ? 'ShieldAlert' : 'LogIn') : k==='errors' ? 'Bug' : 'Gauge'" :size="16"/></span></template>
+            <template #icon="{ row: r }"><span :class="['grid h-9 w-9 place-items-center rounded-lg', k==='errors' || (k==='signins' && r.result==='failed') ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground']"><Icon :name="k==='archives' ? 'Archive' : k==='activity' ? (r.icon || 'Activity') : k==='signins' ? (r.result==='failed' ? 'ShieldAlert' : 'LogIn') : k==='errors' ? 'Bug' : 'Gauge'" :size="16"/></span></template>
             <template #cell-loc="{ row: r }"><RecordLink v-if="r.loc" module="Locations" :id="r.loc"/><span v-else class="text-muted-foreground">–</span></template>
+            <template v-if="k==='archives'" #actions="{ row: r }"><Tooltip content="Download"><Button variant="ghost" size="icon-sm" :aria-label="'Download ' + r.log + ', ' + r.month" @click="download(r)"><Icon name="Download" :size="15"/></Button></Tooltip></template>
           </ListRows>
         </ListCard>
       </template>
