@@ -74,6 +74,7 @@ const S = reactive({
   custQ: '', custTab: 'all', cid: 'c1', custPane: 'overview', saleId: 'S-1304',
   notifTab: 'unread', expanded: null, lock: true, lockAfter: '5 min', checking: false, upToDate: false, search: false, searchQ: '', recent: ['Water', 'Neema', 'S-1290'],
   waitingDone: [],
+  reports: 'manual', reportsOn: false,   /* P155: how an error leaves the phone (the product's choice), and the user's answer in `ask` */
   nav: 'tab', reduce: false, slowmo: false, splash: null, done: null   /* P118: the last navigation (push / pop / tab), reduced motion, slow motion (prototype only), the splash, the done moment */
 });
 const ME = computed(() => S.role === 'owner' ? { name: 'Amina', full: 'Amina Mushi', ini: 'AM', role: 'Owner', email: 'amina@bootbox.app' } : { name: 'Rehema', full: 'Rehema Kileo', ini: 'RK', role: 'Cashier', email: 'rehema@bootbox.app' });

@@ -20,6 +20,9 @@ const Alerts = { components: { Header, Icon, Seg, Empty, Pill, Btn },
 const SetRow = { props: { icon: String, title: String, sub: String, value: String, danger: Boolean, noChev: Boolean }, components: { Icon },
   template: `<button type="button" :class="['press flex min-h-[48px] w-full items-center gap-3.5 px-4 py-2.5 text-left', danger ? 'text-destructive' : '']"><span :class="['grid h-9 w-9 shrink-0 place-items-center rounded-lg', danger ? 'bg-destructive/10' : 'bg-muted']"><Icon :name="icon" :size="18" :class="danger ? '' : 'text-muted-foreground'"/></span>
     <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ title }}</span><span v-if="sub" class="block truncate text-xs text-muted-foreground">{{ sub }}</span></span><slot><span v-if="value" class="text-sm text-muted-foreground">{{ value }}</span><Icon v-if="!noChev && !danger" name="ChevronRight" :size="18" class="text-muted-foreground/60"/></slot></button>` };
+/* P155: the product decides how an error leaves the phone. `ask` asks once, at the first error; nothing is sent before a yes. */
+const REPORT_SUB = { manual: 'Kept on this phone. Nothing is sent unless you share it.', ask: 'Kept on this phone. You can share it.', automatic: 'Error reports are sent to Kilima Retail.' };
+const askReports = () => { S.dialog = { title: 'Send error reports?', text: 'Bootbox had a problem. A report tells Kilima Retail what went wrong: the error, the app’s version, this phone’s model and the latest log lines. It never holds names, amounts or notes. You can change this in Profile.', action: 'Send', cancel: 'Don’t send', ok: () => { S.reportsOn = true; toast('Report sent'); } }; };
 const Profile = { components: { Header, Icon, Av, Pill, Seg, SetRow, Toggle, Btn },
   setup() {
     const themes = [{ id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }, { id: 'system', label: 'System' }];
@@ -28,7 +31,7 @@ const Profile = { components: { Header, Icon, Av, Pill, Seg, SetRow, Toggle, Btn
     const viewAs = () => { S.dialog = { title: S.role === 'owner' ? 'View as Rehema?' : 'Back to Amina?', text: S.role === 'owner' ? 'You see the shop as she does. Nothing you do is saved as hers.' : 'Leave Rehema’s view.', action: S.role === 'owner' ? 'View as Rehema' : 'Go back', cancel: 'Cancel', ok: () => { S.role = S.role === 'owner' ? 'cashier' : 'owner'; toast(S.role === 'cashier' ? 'Viewing as Rehema' : 'Back to Amina'); } }; };
     const signOut = () => signOutAsk();
     const healthSub = computed(() => { const n = (HEALTH.exact ? 0 : 1) + (HEALTH.autostart === 'confirmed' || HEALTH.autostart === 'proven' ? 0 : 1); return n ? n + (n === 1 ? ' thing needs' : ' things need') + ' attention' : 'Bootbox works with the app closed'; });
-    return { S, ME, themes, setTheme, check, viewAs, signOut, unread, go, toast, UPD, REL, healthSub };
+    return { S, ME, REPORT_SUB, themes, setTheme, check, viewAs, signOut, unread, go, toast, UPD, REL, healthSub };
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header title="Profile" pushed hide-search/>
     <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="space-y-4 p-3 pb-8">
@@ -47,6 +50,8 @@ const Profile = { components: { Header, Icon, Av, Pill, Seg, SetRow, Toggle, Btn
 
       <div><p class="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">This phone</p><div class="divide-y overflow-hidden rounded-xl border bg-card">
         <SetRow icon="Printer" title="Receipt printer" :sub="S.printFail === 'none' ? 'No printer chosen' : S.printer + ' · paired'" @click="S.sheet = 'printer'"/>
+        <SetRow icon="ScrollText" title="App log" :sub="REPORT_SUB[S.reports]" @click="toast('Opening the app log')"/>
+        <SetRow v-if="S.reports === 'ask'" icon="Send" title="Send error reports" :sub="S.reportsOn ? 'Sent to Kilima Retail' : 'Off'" no-chev @click="S.reportsOn = !S.reportsOn"><Toggle :model-value="S.reportsOn" label="Send error reports"/></SetRow>
         <SetRow icon="Info" title="App version" value="1.0.2 (3)" no-chev/>
         <SetRow icon="Download" title="Updates" :sub="UPD.step === 'downloading' ? 'Downloading the update… ' + UPD.pct + '%' : S.update === 'required' ? 'Update needed' : UPD.step === 'current' ? 'Bootbox is up to date' : 'Bootbox ' + REL.name + ' is ready'" :value="UPD.step === 'current' ? '' : 'New'" @click="go('update')"/>
         <SetRow icon="ShieldCheck" title="Background health" :sub="healthSub" @click="go('health')"/></div></div>
