@@ -258,6 +258,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 - A chosen value that is archived shows grayed with "(archived)"; one the user cannot see shows a lock and "Restricted record"; a deleted one shows "Deleted record". A warning sits under the field. Values are never cleared silently.
 - Results for the same module, filters and search are cached for 60 seconds: reopening shows them at once and refreshes in the background.
 - Desktop opens a popover with the search focused; phones open a bottom sheet. Footer "Create new …" when the user has `Module.create`.
+- A product may open its pickers as a dialog instead (P157; off by default): `apiSelectDefaults.presentation = 'dialog'`, set once before the app mounts. Middle of the screen, bottom on phones, with Clear and Save. Several choices are one change, made by Save, and closing it any other way changes nothing; the footer counts them ("20 selected", with Show selected to list them alone) and never grows; one choice is saved on the click. A picker differs with its own `presentation` only for a reason.
 
 **Rich text (WYSIWYG)**
 
