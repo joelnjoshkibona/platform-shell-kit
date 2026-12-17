@@ -152,10 +152,11 @@ const DropdownMenu = {
     </div></Teleport></div>`
 };
 const Tooltip = {
-  props: { content: String, side: { default: 'top' } },
+  props: { content: String, side: { default: 'top' }, wrap: Boolean }, /* wrap: a long list of names, over several lines */
   template: `<span class="group relative inline-flex"><slot/>
-    <span role="tooltip" :class="['pointer-events-none absolute z-50 whitespace-nowrap rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground opacity-0 shadow transition-opacity delay-300 duration-150 group-hover:opacity-100 group-focus-within:opacity-100',
-      side==='left' ? 'right-full top-1/2 mr-2 -translate-y-1/2' : side==='bottom' ? 'top-full left-1/2 mt-2 -translate-x-1/2' : 'bottom-full left-1/2 mb-2 -translate-x-1/2']">{{ content }}</span></span>`
+    <span role="tooltip" :class="['pointer-events-none absolute z-50 rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground opacity-0 shadow transition-opacity delay-300 duration-150 group-hover:opacity-100 group-focus-within:opacity-100',
+      wrap ? 'w-60 whitespace-normal' : 'whitespace-nowrap',
+      wrap ? 'right-0 top-full mt-2' : side==='left' ? 'right-full top-1/2 mr-2 -translate-y-1/2' : side==='bottom' ? 'top-full left-1/2 mt-2 -translate-x-1/2' : 'bottom-full left-1/2 mb-2 -translate-x-1/2']">{{ content }}</span></span>`
 };
 /* Escape closes the top-most dialog or sheet only, and only when no popover inside it took the key first */
 const OVERLAYS = [];

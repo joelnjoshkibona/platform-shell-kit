@@ -238,7 +238,9 @@
       /* P157: as a dialog, several choices change only this copy until Save */
       const asDialog = computed(() => p.presentation === 'dialog'); const draft = ref([]);
       const current = computed(() => asDialog.value && p.multiple ? draft.value : vals.value);
-      const chosen = computed(() => draft.value.map(v => ({ value: v, ...(LABELS[lkey(p.module, v)] || { label: String(v) }) })));
+      /* Show selected: the options become the choices as they were when it was pressed, so an unticked one can be ticked again */
+      const only = ref(null);
+      function showOnly() { only.value = only.value ? null : [...draft.value]; A.hi = 0; if (only.value) { A.q = ''; nextTick(() => { if (listEl.value) listEl.value.scrollTop = 0; }); } }
       const toggled = (list, v) => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
       const sheet = ref(false); const search = ref(null); const listEl = ref(null); const sentinel = ref(null);
       useOverlayEsc({ get open() { return sheet.value; } }, () => close());
@@ -259,24 +261,23 @@
         }).catch(() => { if (seq !== A.seq) return; A.loading = false; A.more = false; A.failed = true; });
       }
       function fromCache() { const c = SELECT_CACHE.get(cacheKey()); if (c && Date.now() - c.at < 60000) { Object.assign(A, { rows: [...c.rows], pinned: [...c.pinned], hasMore: c.hasMore, cursor: c.cursor, page: 1 }); return true; } return false; }
-      function observe() { if (io) io.disconnect(); if (!sentinel.value || !listEl.value) return; io = new IntersectionObserver(es => { if (es[0].isIntersecting && A.hasMore && !A.loading && !A.more) load(true); }, { root: listEl.value, rootMargin: '0px 0px 120px 0px' }); io.observe(sentinel.value); }
-      function openIt() { if (p.disabled) return; A.q = ''; const hit = fromCache(); load(false); if (!hit) A.rows = []; draft.value = [...vals.value]; if (asDialog.value || isPhoneNow()) sheet.value = true; else pop.open.value = true; nextTick(() => { search.value && search.value.focus(); observe(); }); }
+      function observe() { if (io) io.disconnect(); if (!sentinel.value || !listEl.value) return; io = new IntersectionObserver(es => { if (es[0].isIntersecting && !only.value && A.hasMore && !A.loading && !A.more) load(true); }, { root: listEl.value, rootMargin: '0px 0px 120px 0px' }); io.observe(sentinel.value); }
+      function openIt() { if (p.disabled) return; A.q = ''; const hit = fromCache(); load(false); if (!hit) A.rows = []; draft.value = [...vals.value]; only.value = null; if (asDialog.value || isPhoneNow()) sheet.value = true; else pop.open.value = true; nextTick(() => { search.value && search.value.focus(); observe(); }); }
       watch(sheet, v => { if (v) nextTick(() => { search.value && search.value.focus(); observe(); }); });
-      watch(() => A.q, () => { clearTimeout(timer); const len = A.q.trim().length; if (len === 1) return; A.loading = true; timer = setTimeout(() => { if (!fromCache()) A.rows = []; load(false); }, 300); });
+      watch(() => A.q, () => { clearTimeout(timer); const len = A.q.trim().length; if (len) only.value = null; if (len === 1) return; A.loading = true; timer = setTimeout(() => { if (!fromCache()) A.rows = []; load(false); }, 300); });
       onBeforeUnmount(() => { if (io) io.disconnect(); clearTimeout(timer); });
       function close() { pop.open.value = false; sheet.value = false; if (io) io.disconnect(); }
       function choose(r) { rememberLabels(p.module, [r]); if (p.multiple && sheet.value && asDialog.value) draft.value = toggled(draft.value, r.value); else if (p.multiple) emit('update:modelValue', toggled(vals.value, r.value)); else { emit('update:modelValue', r.value); close(); } }
       function clear() { emit('update:modelValue', p.multiple ? [] : ''); }
-      function unpick(v) { draft.value = toggled(draft.value, v); }
       function saveDraft() { if (draft.value.length !== vals.value.length || draft.value.some(v => !vals.value.includes(v))) emit('update:modelValue', [...draft.value]); close(); }
-      function clearDraft() { if (p.multiple) { draft.value = []; return; } clear(); close(); }
-      const options = computed(() => [...A.pinned, ...A.rows]);
+      function clearDraft() { if (p.multiple) { draft.value = []; only.value = null; return; } clear(); close(); }
+      const options = computed(() => only.value ? only.value.map(v => ({ value: v, ...(LABELS[lkey(p.module, v)] || { label: String(v) }) })) : [...A.pinned, ...A.rows]);
       function onKey(e) { const n = options.value.length; if (e.key === 'ArrowDown') { e.preventDefault(); A.hi = Math.min(n - 1, A.hi + 1); nextTick(() => { const el = listEl.value && listEl.value.querySelectorAll('[role=option]')[A.hi]; el && el.scrollIntoView({ block: 'nearest' }); }); } if (e.key === 'ArrowUp') { e.preventDefault(); A.hi = Math.max(0, A.hi - 1); } if (e.key === 'Enter' && options.value[A.hi]) { e.preventDefault(); choose(options.value[A.hi]); } if (e.key === 'Escape') close(); }
       const canCreate = computed(() => src.value.create && !G.viewAs && myPerms.value.includes(src.value.perm));
       function create() { close(); emit('create', A.q.trim()); }
       const mark = (s) => { const q = A.q.trim(); if (q.length < 2 || !s) return [s]; const i = s.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? [s] : [s.slice(0, i), s.slice(i, i + q.length), s.slice(i + q.length)]; };
       const STALE = { archived: '(archived)', restricted: '', missing: '' };
-      return { ...pop, asDialog, draft, current, chosen, unpick, saveDraft, clearDraft, A, src, vals, selected, stale, STALE, sheet, search, listEl, sentinel, openIt, choose, clear, onKey, canCreate, create, mark, load, close, options, uid: ulid('as') };
+      return { ...pop, asDialog, draft, current, only, showOnly, saveDraft, clearDraft, A, src, vals, selected, stale, STALE, sheet, search, listEl, sentinel, openIt, choose, clear, onKey, canCreate, create, mark, load, close, options, uid: ulid('as') };
     },
     template: `<div class="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       <span v-if="label" :id="uid" :class="['text-sm font-medium', required && 'after:ml-0.5 after:text-destructive after:content-[\\'*\\']']">{{ label }}</span>
@@ -290,7 +291,7 @@
             <span v-for="s in selected.slice(0, 3)" :key="s.value" :class="['inline-flex max-w-[10rem] items-center gap-1 rounded-md py-0.5 pl-1.5 pr-0.5 text-xs', ['archived','restricted','missing'].includes(s.status) ? 'border border-warning/50 bg-warning/10 text-muted-foreground' : 'bg-secondary']">
               <span v-if="s.status==='loading'" class="h-3 w-14 animate-pulse rounded bg-muted-foreground/20"></span><template v-else><Icon v-if="s.status==='restricted'" name="Lock" :size="10" class="shrink-0"/><Icon v-else-if="s.status==='archived'" name="Archive" :size="10" class="shrink-0 text-warning"/><span class="truncate" :title="s.status==='archived' ? s.label + ' (archived)' : s.label">{{ s.label }}</span></template>
               <span role="button" tabindex="0" :aria-label="'Remove ' + (s.label || s.value)" @click.stop="choose(s)" class="grid h-4 w-4 place-items-center rounded text-muted-foreground hover:bg-background hover:text-foreground"><Icon name="X" :size="11"/></span></span>
-            <Tooltip v-if="selected.length > 3" :content="selected.slice(3).map(s => s.label).join(', ')" side="bottom"><span class="rounded-md bg-secondary px-1.5 py-0.5 text-xs tnum">+{{ selected.length - 3 }}</span></Tooltip></span>
+            <Tooltip v-if="selected.length > 3" wrap :content="selected.slice(3).map(s => s.label).join(', ')" side="bottom"><span class="rounded-md bg-secondary px-1.5 py-0.5 text-xs tnum">+{{ selected.length - 3 }}</span></Tooltip></span>
           <span v-if="selected.length" role="button" tabindex="0" aria-label="Clear" @click.stop="clear" class="grid h-6 w-6 shrink-0 place-items-center rounded text-muted-foreground hover:text-foreground"><Icon name="X" :size="14"/></span>
           <Icon name="ChevronsUpDown" :size="15" class="shrink-0 opacity-50"/></button>
         <Teleport to="body">
@@ -302,8 +303,8 @@
               <p v-if="A.q.trim().length === 1" class="px-2 py-1.5 text-xs text-muted-foreground">Type one more letter to search.</p>
               <div v-if="A.failed && !options.length" class="flex flex-col items-center gap-2 px-3 py-6 text-center"><Icon name="WifiOff" :size="22" class="text-muted-foreground/60"/><p class="text-sm text-muted-foreground">Couldn't load {{ src.noun }}.</p><Button size="sm" variant="outline" @click="load(false)"><Icon name="RotateCw" :size="13"/>Retry</Button></div>
               <template v-else>
-                <p v-if="A.pinned.length" class="px-2 pb-0.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Selected</p>
-                <button v-for="(r, i) in options" :key="r.value" type="button" role="option" :aria-selected="current.includes(r.value)" :disabled="['restricted','missing'].includes(r.status)" @mouseenter="A.hi=i" @click="choose(r)" :class="['opt-in flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left disabled:cursor-default', A.hi===i ? 'bg-accent' : '', i===A.pinned.length && A.pinned.length ? 'mt-1 border-t pt-2' : '']">
+                <p v-if="A.pinned.length && !only" class="px-2 pb-0.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Selected</p>
+                <button v-for="(r, i) in options" :key="r.value" type="button" role="option" :aria-selected="current.includes(r.value)" :disabled="['restricted','missing'].includes(r.status)" @mouseenter="A.hi=i" @click="choose(r)" :class="['opt-in flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left disabled:cursor-default', A.hi===i ? 'bg-accent' : '', !only && i===A.pinned.length && A.pinned.length ? 'mt-1 border-t pt-2' : '']">
                   <span v-if="multiple" :class="['grid h-4 w-4 shrink-0 place-items-center rounded-sm border border-primary', current.includes(r.value) && 'bg-primary text-primary-foreground']"><Icon v-if="current.includes(r.value)" name="Check" :size="11" stroke-width="3"/></span>
                   <span class="min-w-0 flex-1"><span :class="['flex items-center gap-1.5 break-words text-sm', ['archived','restricted','missing'].includes(r.status) && 'text-muted-foreground']"><Icon v-if="r.status==='restricted'" name="Lock" :size="12"/><span class="truncate"><template v-for="(part, pi) in mark(r.label)" :key="pi"><mark v-if="pi===1" class="rounded-sm bg-primary/15 text-foreground">{{ part }}</mark><template v-else>{{ part }}</template></template></span><span v-if="r.status==='archived'" class="shrink-0 text-xs text-warning">(archived)</span></span><span v-if="r.sub" class="block break-words text-xs text-muted-foreground">{{ r.sub }}</span></span>
                   <Icon v-if="!multiple && vals.includes(r.value)" name="Check" :size="14"/></button>
@@ -312,13 +313,13 @@
                 <div ref="sentinel" class="h-px" aria-hidden="true"></div>
                 <p v-if="A.more" class="flex items-center justify-center gap-2 px-2 py-2 text-xs text-muted-foreground"><Icon name="LoaderCircle" :size="13" class="animate-spin"/>Loading more…</p>
                 <p v-else-if="A.failed && options.length" class="flex items-center justify-center gap-2 px-2 py-2 text-xs text-muted-foreground">Couldn't load more.<button type="button" class="font-medium text-primary" @click="load(true)">Retry</button></p>
-                <p v-else-if="options.length && !A.hasMore && !A.loading" class="px-2 py-1.5 text-center text-[11px] text-muted-foreground">That's all {{ options.length }}</p>
+                <p v-else-if="!only && options.length && !A.hasMore && !A.loading" class="px-2 py-1.5 text-center text-[11px] text-muted-foreground">That's all {{ options.length }}</p>
               </template>
             </div>
             <button v-if="canCreate" type="button" @click="create" class="flex items-center gap-2 border-t px-3 py-2.5 text-left text-sm font-medium text-primary hover:bg-accent"><Icon name="Plus" :size="15"/>{{ src.create }}<template v-if="A.q.trim()"> "{{ A.q.trim() }}"</template></button>
             <div v-if="sheet && asDialog" class="border-t">
-              <div v-if="multiple && draft.length" role="group" aria-label="Selected" class="flex max-h-24 flex-wrap gap-1 overflow-y-auto px-4 pt-3"><span v-for="s in chosen" :key="s.value" class="inline-flex max-w-full items-center gap-1 rounded-md bg-secondary py-0.5 pl-2 pr-0.5 text-xs"><span class="truncate">{{ s.label }}</span><button type="button" :aria-label="'Remove ' + s.label" @click="unpick(s.value)" class="grid h-5 w-5 shrink-0 place-items-center rounded text-muted-foreground hover:bg-background hover:text-foreground"><Icon name="X" :size="11"/></button></span></div>
-              <div class="flex items-center justify-between gap-2 px-4 py-3"><Button variant="outline" :disabled="!current.length" @click="clearDraft">Clear</Button><Button v-if="multiple" @click="saveDraft">Save</Button></div>
+              <div class="flex items-center gap-2 px-4 py-3"><Button variant="outline" :disabled="!current.length" @click="clearDraft">Clear</Button>
+                <template v-if="multiple"><div class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-2 text-sm"><span class="text-muted-foreground tnum" aria-live="polite">{{ draft.length }} selected</span><button v-if="only || draft.length" type="button" :aria-pressed="!!only" @click="showOnly" class="font-medium text-primary hover:underline">{{ only ? 'Show all' : 'Show selected' }}</button></div><Button @click="saveDraft">Save</Button></template></div>
             </div>
           </div>
         </Teleport>

@@ -20,7 +20,9 @@ offered the dialog, and the kit described only the list.
 ## The dialog
 
 - Top to bottom: the field's label and a close button, the search, the options, then Clear and Save.
-- Choosing several, the current choices show above Clear and Save, each with a remove button.
+- Choosing several, the footer says how many are chosen ("20 selected"), never their names, so it stays one line and the options
+  keep their room however many there are. **Show selected** turns the options into the choices alone, each with its tick;
+  one that is unticked there stays in view, so it can be ticked again. **Show all**, or a search, brings every option back.
 - **Clear** empties several choices and waits for Save; with one choice it empties the field and closes.
 - Save with nothing changed only closes the dialog.
 - Everything else is the API select's: search, paging, "Selected" first, archived and restricted values, "Create new …".
