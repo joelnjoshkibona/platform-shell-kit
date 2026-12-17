@@ -911,6 +911,12 @@
     "boolean",
     "false",
     ""
+   ],
+   [
+    "presentation",
+    "'popover' | 'dialog'",
+    "apiSelectDefaults.presentation",
+    "P157: a product sets apiSelectDefaults.presentation = 'dialog' once, before the app mounts; one picker can differ with its own"
    ]
   ],
   "emits": [
@@ -938,12 +944,14 @@
    "Labels: record sends { id, label, sub } → batched ids[] lookup per module per tick → shared label store",
    "Pin current choices under 'Selected' on page 1 and exclude them from later pages",
    "Keep archived, restricted or deleted values, flagged, with a warning under the field",
-   "Let a single pick wrap its chosen value and its options' labels and sub lines, never cut them short (P149)"
+   "Let a single pick wrap its chosen value and its options' labels and sub lines, never cut them short (P149)",
+   "As a dialog (P157): several choices are one change, made by Save; Clear waits for Save too; closing it any other way changes nothing"
   ],
   "dont": [
    "Load a whole table into a static Select",
    "Clear a value silently because it is no longer listed",
-   "One lookup request per picker"
+   "One lookup request per picker",
+   "Mix the list and the dialog from screen to screen: the product chooses one, and an exception has a reason (P157)"
   ]
  },
  "Rich text": {

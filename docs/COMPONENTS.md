@@ -309,8 +309,9 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Stale | archived = grayed + (archived); restricted = lock + "Restricted record"; deleted = "Deleted record"; warning under the field; never cleared silently |
 | Cache | same module + filters + search reopens instantly, refreshes in the background (60s) |
 | Phone | bottom sheet with Done |
+| As a dialog (P157) | a product's choice, off by default: the middle of the screen (the bottom on phones) with Clear and Save; several choices are one change, made by Save; closing it any other way changes nothing |
 | Long names (P149) | a single pick wraps its chosen value and its options' labels and sub lines; the button grows; a multiple pick's chips are unchanged |
-| Variants | single · multiple · cursor · with labels from the record · stale values |
+| Variants | single · multiple · cursor · as a dialog · with labels from the record · stale values |
 | Used in | Location parent and ward, invite locations, delegations, new request |
 
 | Prop | Type | Default | Notes |
@@ -328,6 +329,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `help` | `string` | – |  |
 | `error` | `string` | – | Marks the control aria-invalid (P151) and shows the message under it |
 | `disabled` | `boolean` | `false` |  |
+| `presentation` | `'popover' \| 'dialog'` | `apiSelectDefaults.presentation` | P157: a product sets apiSelectDefaults.presentation = 'dialog' once, before the app mounts; one picker can differ with its own |
 
 **Emits:** `update:modelValue` (id | id[]), `create` (query string)
 
@@ -340,9 +342,11 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Pin current choices under 'Selected' on page 1 and exclude them from later pages
 - Do: Keep archived, restricted or deleted values, flagged, with a warning under the field
 - Do: Let a single pick wrap its chosen value and its options' labels and sub lines, never cut them short (P149)
+- Do: As a dialog (P157): several choices are one change, made by Save; Clear waits for Save too; closing it any other way changes nothing
 - Don't: Load a whole table into a static Select
 - Don't: Clear a value silently because it is no longer listed
 - Don't: One lookup request per picker
+- Don't: Mix the list and the dialog from screen to screen: the product chooses one, and an exception has a reason (P157)
 
 ### Rich text
 
