@@ -29,6 +29,8 @@
       { id: 'v1', month: 'August 2026', at: '2026-08', log: 'Requests', rows: 48210, size: '6.1 MB' },
       { id: 'v2', month: 'August 2026', at: '2026-08', log: 'Sign-ins', rows: 1904, size: '88 KB' },
       { id: 'v3', month: 'August 2026', at: '2026-08', log: 'Errors', rows: 37, size: '21 KB' },
+      { id: 'v6', month: 'August 2026', at: '2026-08', log: 'Background jobs', rows: 3120, size: '410 KB' },
+      { id: 'v7', month: 'August 2026', at: '2026-08', log: 'Scheduled tasks', rows: 44640, size: '1.2 MB' },
       { id: 'v4', month: 'July 2026', at: '2026-07', log: 'Requests', rows: 45022, size: '5.7 MB' },
       { id: 'v5', month: 'July 2026', at: '2026-07', log: 'Sign-ins', rows: 1811, size: '84 KB' },
     ],
@@ -129,7 +131,7 @@
       return { G, tab, tabs, L, q, cols, err, exportTab, download, locById, nouns: { activity: 'activity', signins: 'sign-ins', errors: 'errors', requests: 'requests', archives: 'archives' } };
     },
     template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
-      <SysHead title="Logs" sub="Who did what and when, who signed in, what went wrong. Requests, sign-ins and errors move to Archives after 90 days."/>
+      <SysHead title="Logs" sub="Who did what and when, who signed in, what went wrong. Requests, sign-ins and errors move to Archives after 90 days, as do the Queue's and Scheduled tasks' histories."/>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="tab" :items="tabs"/></div>
       <template v-for="k in ['activity','signins','errors','requests','archives']" :key="k">
         <ListCard v-if="tab===k" :list="L[k]" :search="q[k]" @update:search="v => q[k] = v" :placeholder="'Search ' + nouns[k]">
@@ -169,7 +171,7 @@
       return { G, LS, quick, tabs, kpi, open, can, retry, cancel, menu, onMenu, retryAll, cols, SYS_JOB, openJob };
     },
     template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
-      <SysHead title="Queue" sub="Work that runs in the background: exports, reports, imports, notifications, webhooks."/>
+      <SysHead title="Queue" sub="Work that runs in the background: exports, reports, imports, notifications, webhooks. Finished jobs move to Logs, Archives after 90 days."/>
       <div class="grid grid-cols-2 gap-2 lg:grid-cols-4 [&>*]:min-w-0"><SysKpi label="Failed" :value="kpi.failed" icon="CircleAlert" tone="bad" sub="Need a retry or a fix"/><SysKpi label="Running" :value="kpi.running" icon="Loader" sub="Right now"/><SysKpi label="Waiting" :value="kpi.waiting" icon="Hourglass" tone="warn" sub="In line"/><SysKpi label="Done today" :value="kpi.done" icon="CircleCheck" sub="Kept for 7 days"/></div>
       <ListCard :list="LS" :tabs="tabs" v-model:quick="quick">
         <template #actions><Button v-if="can() && kpi.failed" size="sm" variant="outline" @click="retryAll"><Icon name="RotateCw" :size="15"/>Retry failed</Button></template>
@@ -203,7 +205,7 @@
       return { G, LS, open, can, runNow, toggle, failing, cols };
     },
     template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
-      <SysHead title="Scheduled tasks" sub="Work the system does on its own on a timetable (cron). Each run is kept for 30 days."/>
+      <SysHead title="Scheduled tasks" sub="Work the system does on its own on a timetable (cron). Runs move to Logs, Archives after 90 days."/>
       <div v-if="failing" class="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"><Icon name="CircleAlert" :size="15"/>{{ failing }} task failed on its last run. Open it to see why.</div>
       <ListCard :list="LS">
         <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="t => t.id" :base-meta="t => t.cmd" :actions-width="44" empty="No tasks match." @open="t => open = t">
