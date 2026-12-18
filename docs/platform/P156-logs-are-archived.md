@@ -1,6 +1,6 @@
 # P156 · Logs are archived, never deleted
 
-Status: **decided** (kit 2.12.0). Amends P97 and P155, which said logs are kept 90 days. The owner, 2026-12-16, on deleting
+Status: **decided** (kit 2.12.0); extended by P158 (kit 2.14.0) to finished background jobs and scheduled task runs. Amends P97 and P155, which said logs are kept 90 days. The owner, 2026-12-16, on deleting
 them: "Do not delete the logs then." A record's History reads the same entries as Logs, and what is deleted cannot come back.
 
 ## What stays and what moves

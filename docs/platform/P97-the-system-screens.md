@@ -7,7 +7,7 @@ Status: **decided** (kit 1.14.0). From the owner's review of the system modules,
 - Six core screens, drawn in the prototype (`parts_system.js`) as kit list pages with details sheets (P24, P26, P39, P40), in every product:
   - **Logs**, with tabs Activity, Sign-ins, Errors and Requests in `?tab=`. Activity entries link to their records (P85). Errors are grouped with a count, first and last seen, and the call stack. Export runs as a background job (P95). Logs are kept 90 days and then archived (P156), and passwords, tokens and form answers are never written to them.
   - **Queue**: KPIs (failed, running, waiting, done today), jobs by status with failed first, progress, tries and who started them; Retry failed, Retry, Cancel, Delete (`Queue.retry`).
-  - **Scheduled tasks**: each cron task described in words with its command, how often, the last run (worked or failed, when, how long), the next run; Run now and pause or resume (`ScheduledTasks.manage`); recent runs in a sheet.
+  - **Scheduled tasks**: each cron task described in words with its command, how often, the last run (worked or failed, when, how long), the next run; Run now and pause or resume (`ScheduledTasks.manage`); recent runs in a sheet. Runs over 90 days old are in Logs, Archives (P158).
   - **Trash**: deleted records by module, who and when, what was deleted with them, the days left (a warning under a week); Restore (`Trash.restore`); Delete for good and Empty trash behind the YES gate (`Trash.purge`). Records go for good after 30 days (a scheduled task).
   - **Notifications**, with tabs in `?tab=`:
     - Inbox;
