@@ -9,6 +9,7 @@
    Tokens are the example's own (blue accent), kept in HSL channels; the sizes are the phone kit's (see the Design system screen). */
 tailwind.config = {
   theme: { extend: {
+    borderColor: { DEFAULT: 'hsl(var(--border))' }, // the default under every `border`: Tailwind's own (a light gray) would win over the theme's in dark
     fontFamily: { sans: ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'], mono: ['"Geist Mono"', 'ui-monospace', 'monospace'] },
     colors: ['background','foreground','card','muted','muted-foreground','border','input','primary','primary-foreground','destructive','warning','success','canvas','ring']
       .reduce((o, k) => (o[k] = 'hsl(var(--' + k + ') / <alpha-value>)', o), {}),
