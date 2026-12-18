@@ -1,5 +1,6 @@
 module.exports = Object.assign({
   theme: { extend: {
+    borderColor: { DEFAULT: 'hsl(var(--border))' }, // the default under every `border`: Tailwind's own (a light gray) would win over the theme's in dark
     colors: {
       border: 'hsl(var(--border) / <alpha-value>)', input: 'hsl(var(--input) / <alpha-value>)', ring: 'hsl(var(--ring) / <alpha-value>)',
       background: 'hsl(var(--background) / <alpha-value>)', foreground: 'hsl(var(--foreground) / <alpha-value>)',
