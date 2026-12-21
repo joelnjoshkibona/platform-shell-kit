@@ -46,6 +46,7 @@ docs/    product, design (prototype, screenshots, screens), frontend rules, comp
 tools/prototype-shots/   screenshots of the prototype + side-by-side compare with the app
 tools/guide/             build.py (chapters → index.html), check.sh (P92, P98), build.args
 tools/help/              build.js (articles → marked pictures, help.json, index.html; --check in CI), test/
+.claude/agents/          guide-writer, help-writer, tester, reviewer: the background agents (P159)
 ```
 
 ## Working rules
@@ -73,11 +74,19 @@ tools/help/              build.js (articles → marked pictures, help.json, inde
   - lists follow the list contract; responses follow P88 (`version`, 409, `errors`);
   - strict TypeScript; the convention tests must pass.
   - the phone app is its own app (P93): never import web screens or components into `phone/` (or back); each app owns its own code, with no shared package (P140).
+- **How a step is built (P159):** you plan, code, fix and merge; four agents in `.claude/agents/` (Sonnet) write the rest in
+  the background once the step's code is committed:
+  - write the step first: its goal, its **Design** (the chapter's "The design" and "Its data"), **Users can** and **Rule**;
+  - commit the code, then start the `guide-writer`, `help-writer`, `tester` and `reviewer` in the background, each given the
+    step's number and the commit, never your summary of it;
+  - reproduce each failure and finding before fixing it; read the chapter and the articles before merging;
+  - the agents write only their own folders (the guide, the help, the tests; the reviewer nothing), so keep yours out of
+    them while they run.
 - **Plan, tracker and guide (P91, P92):** every pull request that changes `api/`, `web/`, `phone/` or `packages/` also, in the same PR:
   - names its step in `docs/IMPLEMENTATION_PLAN.md` and corrects the step if the work differed;
   - updates its row in `docs/PROGRESS.md` (status, PR, date, how it was verified);
-  - adds or updates the chapter in `docs/guide/chapters/` that explains it for a beginner (why, files, commands, checks), and rebuilds `docs/guide/index.html` with `python3 tools/guide/build.py`;
-  - for a screen it adds or changes, updates its help articles in `docs/help/articles/` and runs `node tools/help/build.js` (P98), or says `Help: no change` and why in the commit;
+  - carries the chapter in `docs/guide/chapters/` that explains it, as it is now (the guide writer's, P159), and `docs/guide/index.html` rebuilt with `python3 tools/guide/build.py`;
+  - for a screen it adds or changes, carries its help articles (the help writer's) with `node tools/help/build.js` run (P98), or says `Help: no change` and why in the commit;
   - runs `tools/guide/check.sh` (CI runs it too).
 - **Backend:**
   - its list/select/drafts/media/approvals contracts, and the endpoint shapes in `FRONTEND_RULES.md` → "Backend contract";

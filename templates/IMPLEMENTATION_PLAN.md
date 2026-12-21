@@ -7,11 +7,19 @@ The build plan's phases (`docs/BUILD_PLAN.md`) broken into **numbered steps**. A
 How to write a step:
 
 - **Goal**: one sentence, what works when it is done.
+- **Design**: written before the code: how it works and why, and its data (tables, fields, statuses). It becomes the chapter's
+  "The design" and "Its data" (P159).
 - **Files**: what it creates or changes (paths).
 - **Commands**: what to run, in order.
-- **Check**: how to prove it (tests, the screen against its screenshot, a manual check with the expected result).
-- **Guide**: the chapter in `docs/guide/chapters/` that explains it.
-- **Help**: for a step that adds or changes a screen, the articles in `docs/help/articles/` for the tasks done on it (P98).
+- **Rule**: the workflow or business rule that proves it ("a task moved to another location keeps its history"); the tester
+  writes its tests from this, not from the code (P159).
+- **Check**: how else to prove it (the screen against its screenshot, a manual check with the expected result).
+- **Guide**: the chapter in `docs/guide/chapters/` that explains it; the guide writer writes it as built.
+- **Users can**: for a step that adds or changes a screen, the tasks done on it; the help writer writes an article for each
+  (P98).
+
+Once a step's code is committed, the four agents in `.claude/agents/` run in the background: the guide writer, the help
+writer, the tester and the reviewer (P159). What they report is reproduced before it is fixed.
 
 ---
 

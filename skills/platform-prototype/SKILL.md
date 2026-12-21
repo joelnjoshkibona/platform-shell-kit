@@ -89,7 +89,8 @@ When the user wants to hand the product to Claude Code (or asks for the repo pac
 ```
 CLAUDE.md                         from templates/CLAUDE.md
 docs/BUILD_PLAN.md                from templates/BUILD_PLAN.md (phases 0–2 and the last two are platform; product phases in between)
-docs/IMPLEMENTATION_PLAN.md       from templates/IMPLEMENTATION_PLAN.md: every phase as numbered steps (goal, files, commands, check, guide chapter)
+docs/IMPLEMENTATION_PLAN.md       from templates/IMPLEMENTATION_PLAN.md: every phase as numbered steps (goal, design, files, commands, rule, check, guide chapter, users can)
+.claude/agents/                   from templates/agents/: the guide writer, help writer, tester and reviewer, on Sonnet (P159)
 docs/PROGRESS.md                  from templates/PROGRESS.md: one row per step
 docs/guide/chapters/*.md          from templates/guide/: the build guide, for a beginner; index.html built by tools/guide/build.py
 docs/HANDOFF_PROMPT.md            from templates/HANDOFF_PROMPT.md
@@ -114,6 +115,7 @@ Fill every `{{PRODUCT_NAME}}` / `{{product_slug}}`. Never commit secrets. Push o
 ## Always
 
 - The kit prototype decides the look; `FRONTEND_RULES.md` and the P-log decide behavior; `MODULES.md` decides the code layout; the product's D-log decides product behavior. If two disagree, ask.
+- The builder plans, codes and fixes; the guide writer, help writer, tester and reviewer run in the background on each step (P159).
 - Every change to the code also updates its plan step, its tracker row and its guide chapter, and rebuilds the guide (`tools/guide/check.sh` must pass). A pull request that changes a screen changes its help articles (P98).
 - Nothing is done until it writes to the log users can read (P113).
 - Say which kit version you loaded at the start of the work.

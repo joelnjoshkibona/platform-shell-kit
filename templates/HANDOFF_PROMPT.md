@@ -45,6 +45,9 @@ Rules you must follow:
   - no horizontal scroll at 360px;
   - checking every screen in light and dark.
   - the implementation plan steps, the progress rows and the build guide chapters updated for everything you built, `docs/guide/index.html` rebuilt and `tools/guide/check.sh` passing (P91, P92): write the guide so a beginner can redo this phase by following it.
+- **Build each step as P159 says:** write its Design, Users can and Rule in the plan first; once its code is committed, start
+  the `guide-writer`, `help-writer`, `tester` and `reviewer` agents (`.claude/agents/`) in the background; reproduce what they
+  report before fixing it.
 - **Do not build** the prototype-only pieces: the Screens pill, the Prototype states panel, and the phone-frame toggle.
 - **Never commit secrets** or `.env` files.
 
