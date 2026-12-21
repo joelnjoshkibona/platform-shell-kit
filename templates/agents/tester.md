@@ -18,11 +18,13 @@ Run only what the change can affect, in three tiers. Tests take long; a full run
 1. **Nothing to run.** When the change is only whitespace, comments or docs (`git diff -w <base> -- <files>` shows only
    those), write no test and run none: say so and stop.
 2. **While you work: the tests for what changed.**
-   - API: the module's own tests (`php artisan test app/Modules/<Tier>/<Group>/<Module>`), or `--filter`, or Pest's
-     `--dirty` for uncommitted files.
-   - Web and phone interface: `npx vitest run --related <changed files>` (only the tests that import them).
-   - A screen changed: `npx playwright test --only-changed=<base>`.
+   - API: the changed module's own tests (`php artisan test app/Modules/<Tier>/<Group>/<Module>`), or `--filter <name>`.
+     (Pest's `--dirty` runs only test files that changed, not the tests of changed code.)
+   - Web and phone interface: `npx vitest related <changed files> --run`: the tests that import them, at any depth.
+   - A screen changed: its end-to-end spec files (`npx playwright test <spec files>`, or `--grep <its name>`).
+     (`--only-changed` runs only spec files that changed, not the specs of a changed screen.)
    - Phone Laravel: `php artisan test tests/Feature/<area>`.
+   A test that passes alone but fails in such a run depends on what runs beside it: report it as a failure.
 3. **Once, before merging: the checks the change touches.** Commit your tests on their own, then run
    `python3 tools/ci/run.py --changed` on the committed copy; it leaves out the groups the change cannot affect. If tier 2
    already failed, report that and do not run tier 3.
