@@ -11,9 +11,12 @@ The build plan's phases, broken into **numbered steps**. A step is small enough 
 | Step | `2.3` Tasks: create, edit, delete with the subtree |
 | Goal | One sentence: what works when it is done |
 | Files | `api/app/Modules/Custom/Work/Tasks/Services/TasksCreateService.php`, … |
+| Design | written before the code: how it works and why, and its data; it becomes the chapter's "The design" and "Its data" |
 | Commands | `php artisan migrate`, `./vendor/bin/pest app/Modules/Custom/Work/Tasks` |
-| Check | how to prove it: the tests, the screen against its screenshot |
+| Rule | the workflow or business rule that proves it: "a task moved to another location keeps its history" |
+| Check | how else to prove it: the screen against its screenshot |
 | Guide | the chapter that explains it: `chapters/12-tasks.md` |
+| Users can | the tasks done on the screens it adds or changes, one help article each |
 
 If the work turns out different from the plan, **correct the plan** in the same pull request. The plan must always describe what was actually done.
 
@@ -34,9 +37,25 @@ Chapters in `docs/guide/chapters/NN-name.md`, built into one HTML page by `pytho
 - explain **why** before **how**, in plain words;
 - give the exact files, commands and checks of each step;
 - keep chapters in the order things are built;
-- when you change how something works, change its chapter.
+- a chapter describes the system **as it is now**: when something changes, rewrite its chapter, never add to the end; why it
+  is so goes to the decision log, which the chapter links.
 
 > **Tip**: Before opening a pull request, read the chapter you changed as if you were new. If you would get stuck, add the missing sentence.
+
+## Who writes what (P159)
+
+The session that builds the product plans each step, writes its design, codes, fixes and merges. Four agents, defined in
+`.claude/agents/` and run on Sonnet, do the rest in the background once a step's code is committed:
+
+| Agent | Writes | From |
+| --- | --- | --- |
+| `guide-writer` | the step's chapter, as built (`docs/guide/` only) | the step's design and the code |
+| `help-writer` | an article for each task the step's **Users can** names, with its pictures (`docs/help/`, a module's `Help/`) | the screens, in the running app |
+| `tester` | the tests that prove the step's **Rule** (test folders only), then runs the checks | the rule, not the code |
+| `reviewer` | nothing: a list of findings, each with how it fails | the change, without the builder's reasoning |
+
+Each is given the step's number and the commit, never the builder's summary. The builder reproduces each failure and finding
+before fixing it, and reads the chapter and the articles before merging: they are in the same pull request as the code.
 
 ## The user guide: `docs/help/` (P98)
 

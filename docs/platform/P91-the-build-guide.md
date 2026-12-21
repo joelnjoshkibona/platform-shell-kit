@@ -1,6 +1,6 @@
 # P91 · The build guide is a deliverable
 
-Status: **decided** (kit 1.12.0). The owner, 2026-11-07: "Take it like we are making a beginner understand how to code that system, how the system was designed and everything else important."
+Status: **decided** (kit 1.12.0); amended by P159 (kit 2.15.0): who writes it, and a chapter describes the system as it is now. The owner, 2026-11-07: "Take it like we are making a beginner understand how to code that system, how the system was designed and everything else important."
 
 ## Decision
 

@@ -1,6 +1,6 @@
 # P92 · Plan, tracker and guide move with the code
 
-Status: **decided** (kit 1.12.0). The owner, 2026-11-07.
+Status: **decided** (kit 1.12.0); amended by P159 (kit 2.15.0): who writes it, and a chapter describes the system as it is now. The owner, 2026-11-07.
 
 ## Decision
 

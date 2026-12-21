@@ -1,6 +1,6 @@
 # P98 · The user guide (Help and guides)
 
-Status: **decided** (kit 1.17.0). The owner, 2026-11-07: "We could also have a user guide too since the system needs to document its features and steps and actions on how to complete something with screenshots markers 1, 2, 3 etc. that are explained in text." Then: in the app **and** as HTML. Proposal `docs/proposals/P94-P98.md`.
+Status: **decided** (kit 1.17.0); amended by P159 (kit 2.15.0): who writes it, and a chapter describes the system as it is now. The owner, 2026-11-07: "We could also have a user guide too since the system needs to document its features and steps and actions on how to complete something with screenshots markers 1, 2, 3 etc. that are explained in text." Then: in the app **and** as HTML. Proposal `docs/proposals/P94-P98.md`.
 
 The build guide (P91) is for the people who **build** the product. This guide is for the people who **use** it.
 
