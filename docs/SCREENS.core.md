@@ -181,14 +181,9 @@ Designed from SYSTEM_SHELL's backend (`app/Project/Logs`, `Queue`, `ScheduledTas
 | Reports | `/reports` | The reports the person can open, with their module, saved views and rows | `reports__*` |
 | Report | `/reports/{id}` | A list page: saved views and Save view; the chart builder; the list card with Refresh, Filters (simple and advanced), Sort, Group (dialog), Columns (dialog with pins and totals), Export (Excel, CSV, PDF as a job); quick tabs by payment; search; chips; the aggregate strip, Totals row and All rows switches; the chart builder (Highcharts) with Download (PNG, SVG, PDF, data); the table with a fixed header, pinned columns and totals row, paged | `report__*` |
 
-## In the menu but not designed
+## Not in the menu
 
-These menu items exist (with permissions) but the prototype shows a placeholder.
-
-| Menu | Permission |
-| --- | --- |
-| Countries | `Countries.list` |
-| Mobile Releases | `MobileReleases.list` |
+The menu links only designed pages (P160). Countries is reference data that pickers read; phone releases are published with a command and read by the app's update check. Neither has a page.
 
 ## Prototype-only (do not build)
 
