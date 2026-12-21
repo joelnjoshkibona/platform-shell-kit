@@ -80,6 +80,7 @@ tools/help/              build.js (articles → marked pictures, help.json, inde
   - commit the code, then start the `guide-writer`, `help-writer`, `tester` and `reviewer` in the background, each given the
     step's number and the commit, never your summary of it;
   - reproduce each failure and finding before fixing it; read the chapter and the articles before merging;
+  - tests run in tiers: none for whitespace, comments or docs; the tests of what changed while working; `python3 tools/ci/run.py --changed` once before merging;
   - the agents write only their own folders (the guide, the help, the tests; the reviewer nothing), so keep yours out of
     them while they run.
 - **Plan, tracker and guide (P91, P92):** every pull request that changes `api/`, `web/`, `phone/` or `packages/` also, in the same PR:

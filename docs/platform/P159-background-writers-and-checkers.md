@@ -18,6 +18,10 @@ written by agents working in the background on a smaller model (Sonnet), for eve
   from Bootbox has them from its first commit.
 - An agent never edits a file outside its folders, so it never rewrites what the builder is changing. A finding or a failure
   is reported, and the builder fixes it.
+- The tester runs only what the change can affect: nothing for a change of whitespace, comments or docs; while it works,
+  the tests of what changed (a module's own, the tests that import a changed file, the end-to-end tests of a changed
+  screen); once, before merging, the check groups the change touches (`tools/ci/run.py --changed`). The runner leaves out a
+  file whose change is only whitespace or comments.
 - What an agent reports is checked before it is acted on: the builder reproduces a failure or a finding, and reads every
   chapter and article before it is merged.
 
