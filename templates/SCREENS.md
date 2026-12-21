@@ -202,8 +202,6 @@ These menu items exist (with permissions) but the prototype shows a placeholder.
 | Menu | Permission |
 | --- | --- |
 | Permissions | `Permissions.list` |
-| Countries | `Countries.list` |
-| Mobile Releases | `MobileReleases.list` |
 | Reports | `Reports.list` |
 | Logs | `Logs.list` |
 | Scheduled Tasks | `ScheduledTasks.list` |
