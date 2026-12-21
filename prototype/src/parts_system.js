@@ -263,7 +263,7 @@
   const NotificationsPage = {
     setup() {
       const tab = useSysTab('inbox');
-      const tabs = computed(() => [{ value: 'inbox', label: 'Inbox', count: SYS.inbox.filter(n => n.unread).length || undefined }, { value: 'settings', label: 'My settings' }, ...(sysCan('NotificationActions.edit') ? [{ value: 'rules', label: 'Rules' }] : []), ...(sysCan('Announcements.send') ? [{ value: 'announcements', label: 'Announcements' }] : [])]);
+      const tabs = computed(() => [{ value: 'inbox', label: 'Inbox', count: SYS.inbox.filter(n => n.unread).length || undefined }, { value: 'settings', label: 'My settings' }, ...(sysCan('Notifications.manage') ? [{ value: 'rules', label: 'Rules' }] : []), ...(sysCan('Announcements.send') ? [{ value: 'announcements', label: 'Announcements' }] : [])]);
       const readAll = () => { SYS.inbox.forEach(n => n.unread = false); toast('All marked as read', '', 'CheckCheck'); };
       const A = reactive({ open: false, title: '', body: '', to: 'everyone', roles: [], when: 'now', at: '', email: true, sms: false, push: false });
       const audience = computed(() => A.to === 'everyone' ? MEMBERS.length : MEMBERS.filter(m => A.roles.includes(m.role)).length);
