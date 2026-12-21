@@ -1,21 +1,24 @@
 # P157 · Pickers can open as a dialog
 
-Status: **decided** (kit 2.13.0). Amends the API select (D36, P29). The owner, 2026-12-17: Bootbox already
-offered the dialog, and the kit described only the list.
+Status: **decided** (kit 2.13.0); amended in kit 2.16.0: the dialog is the default. Amends the API select (D36, P29). The
+owner, 2026-12-17: Bootbox already offered the dialog, and the kit described only the list; 2026-12-21: "it should be on by
+default".
 
 ## Two ways to open, one per product
 
-| | List under the field (default) | Dialog |
+| | Dialog (default) | List under the field |
 | --- | --- | --- |
-| Computer | Opens just below the field | Opens in the middle of the screen |
-| Phone width | From the bottom, with Done | From the bottom, with Clear, and Save when choosing several |
+| Computer | Opens in the middle of the screen | Opens just below the field |
+| Phone width | From the bottom, with Clear, and Save when choosing several | From the bottom, with Done |
 | Choosing one | Saved on the click, and it closes | The same |
-| Choosing several | Each choice is saved as it is made | One change, made by **Save** |
-| Closed any other way | The choices are already saved | Nothing changes |
+| Choosing several | One change, made by **Save** | Each choice is saved as it is made |
+| Closed any other way | Nothing changes | The choices are already saved |
 
-- It is the product's choice, not a better and a worse one. The list is quickest for one choice, which most forms need. The
-  dialog suits products where users often choose several, or where each change is slow.
-- The product sets it once, before the app mounts, so every picker opens the same way. One picker may differ for a reason.
+- Every product opens its pickers as the dialog unless it chooses the list. The dialog gives every picker the same place and
+  the same way out: several choices are made by Save, and closing it any other way changes nothing. The list is quicker
+  for one choice, for a product whose forms mostly need that.
+- A product that chooses the list sets it once, before the app mounts (`apiSelectDefaults.presentation = 'popover'`), so
+  every picker opens the same way. One picker may differ for a reason.
 
 ## The dialog
 

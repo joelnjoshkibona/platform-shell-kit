@@ -309,7 +309,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Stale | archived = grayed + (archived); restricted = lock + "Restricted record"; deleted = "Deleted record"; warning under the field; never cleared silently |
 | Cache | same module + filters + search reopens instantly, refreshes in the background (60s) |
 | Phone | bottom sheet with Done |
-| As a dialog (P157) | a product's choice, off by default: the middle of the screen (the bottom on phones) with Clear and Save; several choices are one change, made by Save; the footer counts them and Show selected lists them alone, so it never grows; closing it any other way changes nothing |
+| As a dialog (P157) | the default (a product may choose the list instead): the middle of the screen (the bottom on phones) with Clear and Save; several choices are one change, made by Save; the footer counts them and Show selected lists them alone, so it never grows; closing it any other way changes nothing |
 | Long names (P149) | a single pick wraps its chosen value and its options' labels and sub lines; the button grows; a multiple pick's chips are unchanged, and the names behind +N wrap in its tooltip |
 | Variants | single · multiple · cursor · as a dialog · with labels from the record · stale values |
 | Used in | Location parent and ward, invite locations, delegations, new request |
@@ -329,7 +329,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `help` | `string` | – |  |
 | `error` | `string` | – | Marks the control aria-invalid (P151) and shows the message under it |
 | `disabled` | `boolean` | `false` |  |
-| `presentation` | `'popover' \| 'dialog'` | `apiSelectDefaults.presentation` | P157: a product sets apiSelectDefaults.presentation = 'dialog' once, before the app mounts; one picker can differ with its own |
+| `presentation` | `'popover' \| 'dialog'` | `apiSelectDefaults.presentation` | P157: the dialog by default; a product that wants the list sets apiSelectDefaults.presentation = 'popover' once, before the app mounts; one picker can differ with its own |
 
 **Emits:** `update:modelValue` (id | id[]), `create` (query string)
 

@@ -916,7 +916,7 @@
     "presentation",
     "'popover' | 'dialog'",
     "apiSelectDefaults.presentation",
-    "P157: a product sets apiSelectDefaults.presentation = 'dialog' once, before the app mounts; one picker can differ with its own"
+    "P157: the dialog by default; a product that wants the list sets apiSelectDefaults.presentation = 'popover' once, before the app mounts; one picker can differ with its own"
    ]
   ],
   "emits": [

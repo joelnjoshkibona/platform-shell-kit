@@ -223,7 +223,7 @@
   const SELECT_CACHE = new Map();
 
   const ApiSelect = {
-    props: { modelValue: [String, Array], module: String, multiple: Boolean, placeholder: { default: 'Select' }, exclude: { type: Array, default: () => [] }, filters: { type: Object, default: () => ({}) }, selectedOptions: { type: Array, default: () => [] }, label: String, required: Boolean, help: String, error: String, disabled: Boolean, perPage: { default: 20 }, presentation: { default: 'popover' } },
+    props: { modelValue: [String, Array], module: String, multiple: Boolean, placeholder: { default: 'Select' }, exclude: { type: Array, default: () => [] }, filters: { type: Object, default: () => ({}) }, selectedOptions: { type: Array, default: () => [] }, label: String, required: Boolean, help: String, error: String, disabled: Boolean, perPage: { default: 20 }, presentation: { default: 'dialog' } },
     emits: ['update:modelValue', 'create'],
     setup(p, { emit }) {
       const pop = usePopover(() => 'start', true);
