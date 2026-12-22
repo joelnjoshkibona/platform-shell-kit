@@ -4302,10 +4302,10 @@ const ShellMod = (() => {
       demo: `<div class="grid max-w-xs gap-2"><DatePicker v-model="s.date" label="Due date"/><p class="text-xs text-muted-foreground">Selected: {{ s.date || 'none' }}</p></div>` },
     { name: 'Drafts', ui: 'DraftBanner, DraftStatus, My drafts (useFormDraft)', tag: 'Feedback', specs: [['Autosave', '4s after the last change, to the server'], ['Footer', 'Saving… / Draft saved 12:41 / Unsaved changes + Save draft'], ['Create', '"You have 2 drafts" → picker: Resume, Delete'], ['Edit', 'warning banner: unsaved changes from 2 hours ago · Discard · Restore'], ['Never', 'secrets, one-shot dialogs, wizards']], variants: 'create · edit', used: 'New location, location details; every create/edit form',
       demo: `<div class="grid max-w-lg gap-3"><div class="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2 text-sm"><Icon name="History" :size="15" class="text-muted-foreground"/><span class="flex-1">You have 2 drafts for this form.</span><Button size="sm" variant="outline" class="h-7">View drafts</Button></div><div class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm"><Icon name="History" :size="15" class="text-warning"/><span class="flex-1">You have unsaved changes from 2 hours ago.</span><Button size="sm" variant="outline" class="h-7 bg-background">Discard</Button><Button size="sm" class="h-7">Restore</Button></div><div class="flex flex-wrap items-center gap-4 text-xs text-muted-foreground"><span class="flex items-center gap-1.5"><Icon name="LoaderCircle" :size="13" class="animate-spin"/>Saving draft…</span><span class="flex items-center gap-1.5"><Icon name="Check" :size="13" class="text-c1"/>Draft saved 12:41</span><Button variant="outline" size="sm" @click="G.myDrafts=true"><Icon name="FilePen" :size="14"/>Open My drafts</Button></div></div>` },
-    { name: 'Batch mode', ui: 'useBatch, BatchBar, ListRows (P99)', tag: 'Data', specs: [['Off', 'no tick boxes; Batch in the toolbar (or a long press on a phone) turns it on'], ['Bar', 'Done · count · Tick this page · All N that match · Clear · actions (2 + More; phone: bottom bar)'], ['Run', '≤100 at once with done/skipped and why; all that match or more = a job (P95); deletes need YES'], ['Clears', 'filters or search change clears the ticks (toast); Esc or Done ends']], variants: 'off · ticked rows · all that match · result', used: 'Users, Trash',
+    { name: 'Batch mode', ui: 'useBatch, BatchBar, ListRows (P99)', tag: 'Data', specs: [['Off', 'no tick boxes; Batch in the toolbar (or a long press on a phone) turns it on'], ['Bar', 'Done · count · Tick this page · All N that match · Clear · actions (2 + More; phone: bottom bar)'], ['Run', '≤100 at once with done/skipped and why; all that match or more = a job (P95); deletes need YES'], ['Waits (P164)', 'asks: the action\'s key; while its approval is on the button says Request to …, and the batch is one request, decided as a whole'], ['Clears', 'filters or search change clears the ticks (toast); Esc or Done ends']], variants: 'off · ticked rows · all that match · result', used: 'Users, Trash',
       demo: `<div class="grid gap-2 text-sm"><p class="text-muted-foreground">Open Users and press Batch.</p><Button size="sm" variant="outline" class="justify-self-start" @click="nav(\'members\')"><Icon name="ListChecks" :size="14"/>Open Users</Button></div>` },
-    { name: 'Import wizard', ui: 'ImportWizard, openImport(spec), ListShare importSpec (P152)', tag: 'Data', specs: [['Opens', 'Import beside Export in the list toolbar, only with the module\'s import block and its import permission (Users.import); an AppDialog (lg) with Cancel · Back · Next'], ['Upload', 'CSV (UTF-8, comma or semicolon) or Excel\'s first sheet; 10,000 rows and 10 MB (import_rows_limit), refused with the count; Template: the fields as headers, required marked, an example row, a sheet of choices'], ['Map', 'a select per column (Don\'t import included); matched by label in either language or key, case and spaces ignored; a required field unmapped blocks Next; the last mapping is kept per person and module'], ['Values', 'each reference or choice value that names no one record, once, with its row count; pick what it means or leave it; a name that matches two is listed, never guessed'], ['Check', 'a dry run: new · already exist · wrong, the wrong rows one by one; If it exists: Skip it / Update it (only with a match field); If a row is wrong: Import nothing / Skip it'], ['Scoped', 'from a scoped list the scope\'s fields are fixed (shown locked) and their columns not offered'], ['Then', 'Import starts a job (P95): its page counts imported, updated, skipped, wrong and gives the rows back with a Why column']], variants: 'upload · map · values · check · refused file · scoped', used: 'Users, Location › Users',
-      demo: `<div class="grid gap-2 text-sm"><p class="text-muted-foreground">The wizard on the platform's Users list, with the prototype's example file. The two job pages show Skip it and Import nothing.</p><div class="flex flex-wrap gap-2"><Button size="sm" variant="outline" data-testid="demo-import" @click="G.openImport()"><Icon name="Upload" :size="14"/>Import users</Button><Button size="sm" variant="outline" @click="G.jobId=\'jr40\'; nav(\'job\')"><Icon name="FileUp" :size="14"/>JOB-0040</Button><Button size="sm" variant="outline" @click="G.jobId=\'jr39\'; nav(\'job\')"><Icon name="FileUp" :size="14"/>JOB-0039</Button></div></div>` },
+    { name: 'Import wizard', ui: 'ImportWizard, openImport(spec), ListShare importSpec (P152)', tag: 'Data', specs: [['Opens', 'Import beside Export in the list toolbar, only with the module\'s import block and its import permission (Users.import); an AppDialog (lg) with Cancel · Back · Next'], ['Upload', 'CSV (UTF-8, comma or semicolon) or Excel\'s first sheet; 10,000 rows and 10 MB (import_rows_limit), refused with the count; Template: the fields as headers, required marked, an example row, a sheet of choices'], ['Map', 'a select per column (Don\'t import included); matched by label in either language or key, case and spaces ignored; a required field unmapped blocks Next; the last mapping is kept per person and module'], ['Values', 'each reference or choice value that names no one record, once, with its row count; pick what it means or leave it; a name that matches two is listed, never guessed'], ['Check', 'a dry run: new · already exist · wrong, the wrong rows one by one; If it exists: Skip it / Update it (only with a match field); If a row is wrong: Import nothing / Skip it'], ['Scoped', 'from a scoped list the scope\'s fields are fixed (shown locked) and their columns not offered'], ['Then', 'Import starts a job (P95): its page counts imported, updated, skipped, wrong and gives the rows back with a Why column'], ['Waits (P164)', 'while creating (or changing) its records waits for approval, the last button says Request to import, and the file is one request; the job starts once it is approved']], variants: 'upload · map · values · check · refused file · scoped', used: 'Users, Location › Users',
+      demo: `<div class="grid gap-2 text-sm"><p class="text-muted-foreground">The wizard on the platform's Users list, with the prototype's example file. The two job pages show Skip it and Import nothing.</p><div class="flex flex-wrap gap-2"><Button size="sm" variant="outline" data-testid="demo-import" @click="G.openImport()"><Icon name="Upload" :size="14"/>Import users</Button><Button size="sm" variant="outline" data-testid="demo-import-asks" @click="G.openImportThatWaits()"><Icon name="Stamp" :size="14"/>Import locations, with approval</Button><Button size="sm" variant="outline" @click="G.jobId=\'jr40\'; nav(\'job\')"><Icon name="FileUp" :size="14"/>JOB-0040</Button><Button size="sm" variant="outline" @click="G.jobId=\'jr39\'; nav(\'job\')"><Icon name="FileUp" :size="14"/>JOB-0039</Button></div></div>` },
     { name: 'AppDialog · Record dialog', ui: 'openDialog, DialogStack, RecordTabView (P100, P101)', tag: 'Overlays', specs: [['Sizes', 'sm 420 · md 560 · lg 760 · xl 1100 · full; from what it holds, never from depth'], ['Header', 'module · title · ⤢ Full screen (remembered) · the record\'s tabs; a trail of the dialogs below'], ['Footer', 'Close · Open full page (left) · status · actions (right, main furthest right, More)'], ['Closing', 'only the footer, Esc or Back, top dialog first; no ×; outside clicks do nothing'], ['Forms (P100)', 'openForm(module, { prefill, lock, hide, disable, title, after }); useDialogFooter; a changed form keeps its draft when it closes'], ['Link', '?open=locations/ARU-01/users keeps the stack; ?form=locations.create&lock[parent]=… keeps a form']], variants: 'record · confirm · form · info', used: 'Requests (Its people), Locations (parent)',
       demo: `<div class="grid gap-2 text-sm"><p class="text-muted-foreground">Open a location's Users tab without leaving this page:</p><p><RecordLink module="Locations" id="aru" tab="users" label="Arusha Branch · Users"/></p><p class="text-muted-foreground">A form opened with a context (P100): parent locked, type hidden, code prefilled and disabled with a reason.</p><Button size="sm" variant="outline" class="justify-self-start" data-testid="demo-form-context" @click="G.openForm(\'Locations\', { title: \'New branch in Arusha\', lock: { parent: \'aru\' }, hide: { type: \'branch\' }, prefill: { code: \'ARU-02\' }, disable: { code: \'Codes are given by head office\' }, after: \'open\' })"><Icon name="FilePlus2" :size="14"/>New branch in Arusha</Button></div>` },
     { name: 'Help · How do I…', ui: 'HelpPage, HelpArticlePage, HowDoI (P98)', tag: 'Help', specs: [['Articles', 'Markdown in docs/help/articles/<lang>/, one per task, grouped by module'], ['Pictures', 'tools/help/build.js draws ①②③ on the named elements; desktop light + phone dark; legend under each'], ['In the app', 'Help and guides (sidebar foot) · How do I… (top bar, every screen) · #/help/<id>'], ['Checks', 'a missing marker fails the build; a screen change carries its articles (check.sh)']], variants: 'list · search · article · sheet', used: 'Help',
@@ -4907,10 +4907,10 @@ const ShellMod = (() => {
       ];
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
       /* P99: batch mode. Each action says which rows it can't apply to, and why; those are skipped and listed. */
-      useBatch(LS, { noun: 'users', key: m => m.email + m.phone, label: m => m.name, usable: () => canManage() && !G.viewAs, actions: [
+      useBatch(LS, { noun: 'users', key: m => m.email + m.phone, label: m => m.name, sub: m => ROLE[m.role] + (m.email ? ' · ' + m.email : ''), exists: m => MEMBERS.includes(m), usable: () => canManage() && !G.viewAs, actions: [
         { key: 'remind', label: 'Remind to turn on two-step', icon: 'ShieldCheck', can: m => m.invited ? 'has not joined yet' : m.twofa ? 'two-step is already on' : true, apply: () => {} },
         { key: 'resend', label: 'Resend the invitation', icon: 'Send', can: m => m.invited ? true : 'already joined', apply: () => {} },
-        { key: 'remove', label: 'Remove from the organization', icon: 'UserMinus', danger: true, typeYes: true, can: m => m.role === 'owner' ? "the owner can't be removed" : m.email === ME.email ? "that's you" : true, apply: m => { const i = MEMBERS.indexOf(m); if (i > -1) MEMBERS.splice(i, 1); } },
+        { key: 'remove', label: 'Remove from the organization', icon: 'UserMinus', asks: 'Users.removeFromOrganization', danger: true, typeYes: true, can: m => m.role === 'owner' ? "the owner can't be removed" : m.email === ME.email ? "that's you" : true, apply: m => { const i = MEMBERS.indexOf(m); if (i > -1) MEMBERS.splice(i, 1); } },
       ] });
       /* P152: Export and Import share the columns, so an export can be fixed and imported again */
       const exportUsers = () => exportList(LS, [['Name', m => m.name], ['Email', m => m.email], ['Phone', m => m.phone], ['Main role', m => ROLE[m.role]], ['Location', m => (primaryOf(m.email) || {}).name]], 'users');
@@ -6164,12 +6164,13 @@ const ShellMod = (() => {
      press on a phone). Then: tick rows, Tick this page, or All N that match (sent as the filter, mode: filter); a bar with the
      count, Clear and the bulk actions; Done or Esc ends it. Changing the filters or the search clears the ticks (with a toast);
      All that match follows the filters. Actions: { key, label, icon, danger?, typeYes?, can?(row) -> true | reason, apply(row), allowed?() }.
+     asks: the action's permission key: while its approval is on, the batch becomes one request (P164), decided as a whole.
      Up to 100 ticked rows are done at once with a result (done, skipped with why); All that match, or more than 100, runs as
      a background job (P95). Destructive actions ask first, with the count; deletes need YES. Ticks are never in the link. */
   function useBatch(LS, o) {
     const key = o.key || (r => r.id);
     const B = reactive({ on: false, ids: [], all: false, noun: o.noun || 'rows' });
-    B.actions = computed(() => (o.actions || []).filter(a => !a.allowed || a.allowed()));
+    B.actions = computed(() => (o.actions || []).filter(a => !a.allowed || a.allowed()).map(a => a.asks && G.approvalNeeded(a.asks, 'ho') ? { ...a, waits: true, name: a.label, label: 'Request to ' + a.label[0].toLowerCase() + a.label.slice(1) } : a));
     B.usable = () => (o.usable ? o.usable() : true) && B.actions.length > 0;
     B.total = computed(() => LS.rows.value.length);
     B.count = computed(() => B.all ? B.total : B.ids.length);
@@ -6200,6 +6201,17 @@ const ShellMod = (() => {
         if (skipped.length) openDialog({ kind: 'info', title: a.label + ': ' + done.length + ' done, ' + skipped.length + ' skipped', component: BatchResult, props: { done: done.length, skipped } });
         else toast(a.label + ': ' + done.length + ' done', '', a.icon || 'CircleCheck');
       };
+      /* P164: the batch waits: one request for the rows the action applies to; the others are told now, and are not in it */
+      if (a.waits) {
+        const can = r => a.can ? a.can(r) : true, go = rows.filter(r => can(r) === true), not = rows.filter(r => can(r) !== true).map(r => ({ label: o.label ? o.label(r) : key(r), reason: can(r) }));
+        if (!go.length) { openDialog({ kind: 'info', title: a.name + ': nothing to ask for', component: BatchResult, props: { done: 0, skipped: not } }); return; }
+        const noun = go.length === 1 ? B.noun.replace(/s$/, '') : B.noun, title = go.length + ' ' + noun;
+        G.approvalGate(a.asks, { kind: 'batch', id: ulid('b'), label: title, meta: not.length ? not.length + ' ticked ' + (not.length === 1 ? 'row is' : 'rows are') + ' left out: ' + not.map(x => x.label + ' (' + x.reason + ')').join(', ') : '', loc: 'ho', noun,
+          rows: go.map(r => ({ label: o.label ? o.label(r) : key(r), sub: o.sub ? o.sub(r) : '' })), onSent: () => B.stop(),
+          start: markRaw((req) => { const skipped = []; go.forEach(r => { const ok = LS.rows.value.includes(r) || !o.exists || o.exists(r) ? can(r) : 'it is gone'; if (ok !== true) skipped.push([o.label ? o.label(r) : key(r), ok]); else a.apply(r); });
+            const run = startJobRun({ kind: 'bulk', title: a.name + ': ' + title, format: '—', params: [['Action', a.name], ['Rows', String(go.length)], ['Approved', req.no]], rows: go.length - skipped.length, skipped }); req.job = run.id; }) }, () => {});
+        return;
+      }
       if (a.danger || a.confirm) openDialog({ kind: 'confirm', title: a.label + ': ' + what + '?', text: a.confirm || 'This applies to ' + what + '.' + (a.typeYes ? ' It cannot be undone.' : ''), confirmText: a.typeYes ? 'YES' : '', actions: [{ label: a.label, primary: true, danger: !!a.danger, run: () => exec() }] });
       else exec();
     };
@@ -7237,6 +7249,7 @@ const ShellMod = (() => {
     'Locations.create': { label: 'Create a location', icon: 'Plus', effect: 'The location is created as it was filled in.' },
     'Locations.edit': { label: 'Change a location', icon: 'Pencil', effect: 'The changes are saved.' },
     'Locations.delete': { label: 'Delete a location', icon: 'Trash2', effect: 'The location is deleted and kept in Trash for 30 days.' },
+    'Users.removeFromOrganization': { label: 'Remove a user from the organization', icon: 'UserMinus', effect: 'The user loses their access. Their account stays.' },
     'Roles.delete': { label: 'Delete a role', icon: 'Trash2', effect: 'The role is deleted. Nobody can be given it any more.' } };
   /* P161: every action that changes a record can wait for an approval; the organization's Owner switches it on here, no code.
      An action may say approval: false with why (sign-in, a user's own settings, approvals themselves): it is not listed.
@@ -7428,7 +7441,8 @@ const ShellMod = (() => {
   }
   function applyEffect(req) {   /* P107: the action's own effect; the engine knows no product record */
     const t = rtById(req.type); const a = t && ACTIONS[t.action];
-    const why = a && a.apply ? a.apply(req) : null;
+    const many = req.subject.rows;   /* P164: many records run as a job, each checked again; the record's own effect does not */
+    const why = many ? req.subject.start(req) : a && a.apply ? a.apply(req) : null;
     req.notRun = typeof why === 'string' ? why : null;   /* P161: approved, but the record moved on meanwhile */
   }
   function openReq(id, tab) { G.reqId = id; nav('request', tab); }
@@ -7445,7 +7459,15 @@ const ShellMod = (() => {
     if (open) { toast('Already waiting for approval', open.no + ' · ' + RQ_STATUS[open.status].label + '. Open Approvals to follow it.', 'Stamp'); return; }
     newRequest({ type: t.id, subject, loc: subject.loc || 'ho', note: subject.note || '' });
   }
-  Object.assign(G, { approvalGate, openRequestFor, openReq: (id) => openReq(id), approvalActions: ACTIONS, approvalNeeded: (action, loc) => !!typeNeeded(action, loc) });
+  /* P164: one approval led to the next (a file that creates and changes, both waiting): asked for as the same user, with the same note */
+  function askAgain(from, action, subject) {
+    const t = typeNeeded(action, subject.loc); if (!t) { subject.start(from); return; }
+    const r = reactive({ id: ulid('rq'), no: 'RQ-2026-' + String(Math.max(0, ...reqsOf().map(r => +r.no.slice(-4))) + 1).padStart(4, '0'), type: t.id, status: 'submitted', step: 0, requester: from.requester, loc: from.loc, subject, note: from.note, at: Date.now(), approvals: [], log: reactive([]) });
+    reqsOf().unshift(r); notifyStep(r);
+  }
+  const firstWorkflow = (key) => ({ id: ulid('rt'), name: ACTIONS[key].label, action: key, active: true, scope: 'all', desc: '', steps: [{ id: ulid('s'), name: 'The owner', approvers: [{ kind: 'main', id: 'owner' }], combinator: 'or', required: 1, notify: null }], notify: defaultNotify() });
+  function switchApprovalOn(key) { const t = rtypesOf().find(x => x.action === key); if (t) t.active = true; else rtypesOf().push(firstWorkflow(key)); }
+  Object.assign(G, { askAgain, switchApprovalOn, requests: () => reqsOf(), members: () => MEMBERS, locations: () => locsOf(), approvalGate, openRequestFor, openReq: (id) => openReq(id), approvalActions: ACTIONS, approvalNeeded: (action, loc) => !!typeNeeded(action, loc) });
   const typeNeeded = (action, loc) => rtypesOf().find(t => t.active && t.action === action && (t.scope === 'all' || !!loc));   /* scope 'location': records owned by a location */
 
   /* ---------- step timeline (used by the list rows in compact mode and the request page) */
@@ -7490,6 +7512,13 @@ const ShellMod = (() => {
   const RequestChanges = { props: { changes: Array, card: Boolean },
     template: `<section :class="card ? 'kpi rounded-xl border bg-card p-4 shadow-sm' : 'rounded-lg border p-3'" data-testid="request-changes"><h3 class="text-sm font-semibold">{{ changes.some(c => c[1] !== null) ? 'What changes' : 'What is created' }}</h3>
       <dl class="mt-2 grid gap-2 text-sm"><div v-for="c in changes" :key="c[0]" class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3"><dt class="text-muted-foreground">{{ c[0] }}</dt><dd class="min-w-0 break-words"><template v-if="c[1] !== null"><span class="text-muted-foreground line-through">{{ c[1] || 'empty' }}</span><span class="sr-only"> becomes </span><span aria-hidden="true"> → </span></template><span class="font-medium">{{ c[2] || 'empty' }}</span></dd></div></dl></section>` };
+  /* P164: the records of a request about many: how many, the first ones, and all of them on a tap. rows = [{ label, sub?, note? }] */
+  const RequestRows = { props: { rows: Array, noun: String, card: Boolean }, components: { Icon, Button },
+    setup(p) { const all = ref(false); return { all, shown: computed(() => all.value ? p.rows : p.rows.slice(0, 5)) }; },
+    template: `<section :class="card ? 'kpi rounded-xl border bg-card p-4 shadow-sm' : 'rounded-lg border p-3'" data-testid="request-rows"><h3 class="text-sm font-semibold">{{ rows.length }} {{ noun }}</h3>
+      <p class="text-xs text-muted-foreground">Approved or rejected together. Each is checked again when it runs; one that no longer applies is skipped, and the job says why.</p>
+      <ul class="mt-2 max-h-80 divide-y overflow-y-auto text-sm" :tabindex="all ? 0 : null"><li v-for="(r, i) in shown" :key="i" class="flex flex-wrap items-baseline justify-between gap-x-3 py-1.5"><span class="min-w-0 break-words font-medium">{{ r.label }}</span><span v-if="r.sub" class="min-w-0 break-words text-xs text-muted-foreground">{{ r.sub }}</span></li></ul>
+      <Button v-if="rows.length > 5" variant="ghost" size="sm" class="-ml-2 mt-1" @click="all = !all">{{ all ? 'Show fewer' : 'Show all ' + rows.length }}</Button></section>` };
   /* ---------- New request dialog */
   const NewRequestDialog = {
     setup() {
@@ -7523,6 +7552,7 @@ const ShellMod = (() => {
           <ol class="mt-2 grid gap-1.5"><li v-for="(p, i) in preview" :key="i" class="flex gap-2"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-background text-[11px] font-semibold tnum ring-1 ring-border">{{ i + 1 }}</span><span class="min-w-0"><span class="font-medium">{{ p.st.name }}</span> → {{ p.people.map(x => x.name).join(', ') }}<span v-if="p.escalated" class="text-warning"> (escalated)</span><span v-if="p.short" class="text-warning"> (short: Owner joins)</span></span></li></ol>
           <p class="mt-2 text-xs text-muted-foreground">When approved: {{ ACTIONS[t.action].effect }}</p></div>
         <RequestChanges v-if="NR.subject && NR.subject.changes" :changes="NR.subject.changes"/>
+        <RequestRows v-if="NR.subject && NR.subject.rows" :rows="NR.subject.rows" :noun="NR.subject.noun"/>
       </div>
       <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="NR.open=false">Cancel</Button><Button @click="submit"><Icon name="Send" :size="14"/>Send for approval</Button></div>
     </Dialog>`
@@ -7612,7 +7642,7 @@ const ShellMod = (() => {
       const moreItems = computed(() => [{ id: 'copy', label: 'Copy link', icon: 'Link' }, ...(req.value && OPEN_RQ.includes(req.value.status) && (isMine.value || canManage()) ? [{ id: 'nudge', label: 'Send a reminder now', icon: 'AlarmClock' }] : []), ...(isMine.value ? [{ separator: true }, { id: 'cancel', label: 'Cancel request', icon: 'Ban', destructive: true }] : [])]);
       function onMore(it) { if (it.id === 'nudge') return nudge(); if (it.id === 'copy') toast('Link copied', PRODUCT.domain + '/' + G.org.slug + '/approvals/' + req.value.no, 'Link'); if (it.id === 'cancel') { req.value.status = 'cancelled'; toast('Request cancelled', req.value.no, 'Ban'); } }
       const banner = computed(() => { const r = req.value; if (!r) return null; const last = r.approvals[r.approvals.length - 1];
-        if (r.status === 'approved') return { tone: 'ok', icon: 'CircleCheck', text: 'Approved' + (last ? ' by ' + nameOf(last.by) + ' ' + agoLong(last.at) : '') + '. ' + (r.notRun ? 'It was not run: ' + r.notRun : ACTIONS[t.value.action].effect) + ' It is read-only now.' };
+        if (r.status === 'approved') return { tone: 'ok', icon: 'CircleCheck', text: 'Approved' + (last ? ' by ' + nameOf(last.by) + ' ' + agoLong(last.at) : '') + '. ' + (r.notRun ? 'It was not run: ' + r.notRun : r.subject.rows ? 'It runs as a job.' : ACTIONS[t.value.action].effect) + ' It is read-only now.', job: r.job };
         if (r.status === 'rejected') return { tone: 'bad', icon: 'CircleX', text: 'Rejected by ' + nameOf(last.by) + ': “' + last.comment + '” It is read-only; send a new request after changes.' };
         if (r.status === 'cancelled') return { tone: 'muted', icon: 'Ban', text: 'Cancelled by ' + nameOf(r.requester) + '. It is read-only.' }; return null; });
       const hist = computed(() => { const r = req.value; if (!r) return []; return [...r.approvals.map(a => ({ icon: a.decision === 'approved' ? 'Check' : 'X', text: nameOf(a.by) + ' ' + a.decision + ' step ' + (a.step + 1) + (a.actedBy ? ' (by ' + nameOf(a.actedBy) + ', delegated)' : ''), at: a.at })).reverse(), { icon: 'Send', text: nameOf(r.requester) + ' submitted the request', at: r.at }]; });
@@ -7628,13 +7658,14 @@ const ShellMod = (() => {
           <div class="min-w-0"><h2 class="text-xl font-semibold tracking-tight sm:text-2xl" style="text-wrap:balance">{{ t.name }}: {{ req.subject.label }}</h2><p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"><span class="font-mono text-xs">{{ req.no }}</span><span>·</span><span>{{ agoLong(req.at) }}</span><span :class="['inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium', RQ_STATUS[req.status].cls]"><span :class="['h-1.5 w-1.5 rounded-full', RQ_STATUS[req.status].dot]"></span>{{ RQ_STATUS[req.status].label }}</span></p></div></div>
         <div class="flex flex-wrap gap-1.5"><RefreshButton :loading="T.loading" :updated-at="T.updatedAt" @refresh="refresh"/><Button v-if="completable && !act" @click="completeStep(req)"><Icon name="CheckCheck" :size="14"/>Complete step as Owner</Button><template v-if="act && !G.viewAs"><Button variant="outline" @click="open('reject')"><Icon name="X" :size="14"/>Reject</Button><Button @click="open('approve')"><Icon name="Check" :size="14"/>Approve</Button></template><DropdownMenu :items="moreItems" @select="onMore"><template #trigger><Button variant="outline" size="icon" aria-label="More actions"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu></div>
       </div>
-      <div v-if="banner" :class="['flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm', banner.tone==='ok' ? 'border-c1/30 bg-c1/10' : banner.tone==='bad' ? 'border-destructive/30 bg-destructive/5' : 'bg-muted/50']"><Icon :name="banner.icon" :size="16" :class="['mt-0.5 shrink-0', banner.tone==='ok' ? 'text-c1' : banner.tone==='bad' ? 'text-destructive' : 'text-muted-foreground']"/><p>{{ banner.text }}</p></div>
+      <div v-if="banner" :class="['flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm', banner.tone==='ok' ? 'border-c1/30 bg-c1/10' : banner.tone==='bad' ? 'border-destructive/30 bg-destructive/5' : 'bg-muted/50']"><Icon :name="banner.icon" :size="16" :class="['mt-0.5 shrink-0', banner.tone==='ok' ? 'text-c1' : banner.tone==='bad' ? 'text-destructive' : 'text-muted-foreground']"/><p>{{ banner.text }} <button v-if="banner.job" type="button" class="font-medium text-primary underline-offset-4 hover:underline" @click="G.jobId = banner.job; nav('job')">See what was done</button></p></div>
       <p v-else-if="act && !act.self" class="flex items-center gap-2 rounded-lg border border-c3/30 bg-c3/10 px-3 py-2 text-sm"><Icon name="Forward" :size="15"/>{{ nameOf(act.for) }} delegated this to you until {{ act.until }}.</p>
       <p v-if="completable" class="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm"><Icon name="TriangleAlert" :size="15" class="mt-0.5 shrink-0 text-warning"/><span>This step asks for more approvals than people who can give them (the requester can't approve their own request). It has every approval it can get, so as Owner you complete it. The workflow is flagged in Approval workflows until it is fixed.</span></p>
       <div class="max-w-full overflow-x-auto"><Tabs v-model="T.tab" :items="[{value:'overview',label:'Overview'},{value:'notifications',label:'Notifications',count:logGroups.length},{value:'history',label:'History'}]"/></div>
       <TabPanel :name="T.tab" :cls="'grid grid-cols-1 gap-3 transition-opacity lg:grid-cols-[minmax(0,1fr)_20rem] [&>*]:min-w-0' + (T.loading ? ' pointer-events-none opacity-60' : '')">
         <template v-if="T.tab==='overview'">
-          <Card class="kpi"><div class="p-4"><h3 class="text-sm font-semibold">Approval steps</h3><div class="mt-3"><ApprovalSteps :req="req"/></div></div></Card>
+          <div v-if="req.subject.rows" class="grid content-start gap-3 [&>*]:min-w-0"><Card class="kpi"><div class="p-4"><h3 class="text-sm font-semibold">Approval steps</h3><div class="mt-3"><ApprovalSteps :req="req"/></div></div></Card><RequestRows :rows="req.subject.rows" :noun="req.subject.noun" card/></div>
+          <Card v-else class="kpi"><div class="p-4"><h3 class="text-sm font-semibold">Approval steps</h3><div class="mt-3"><ApprovalSteps :req="req"/></div></div></Card>
           <div class="grid content-start gap-3">
             <Card class="kpi" style="animation-delay:60ms"><div class="p-4"><h3 class="text-sm font-semibold">Request</h3>
               <dl class="mt-2 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
@@ -7703,7 +7734,7 @@ const ShellMod = (() => {
       function setOn(a, v) {
         if (!canManage()) return;
         let t = wfOf(a.key);
-        if (!t) { rtypesOf().push({ id: ulid('rt'), name: a.label, action: a.key, active: false, scope: 'all', desc: '', steps: [{ id: ulid('s'), name: 'The owner', approvers: [{ kind: 'main', id: 'owner' }], combinator: 'or', required: 1, notify: null }], notify: defaultNotify() }); t = wfOf(a.key); }
+        if (!t) { rtypesOf().push({ ...firstWorkflow(a.key), active: false }); t = wfOf(a.key); }
         if (v && !workflowOk(t)) { toast('Fix the workflow first', 'A step needs more approvers than can give them. Open it to see which.', 'TriangleAlert'); return; }
         t.active = v;
         toast(v ? 'Needs approval now' : 'Runs at once now', v ? a.label + ': ' + t.steps.map(s => s.name).join(', then ') + '.' : a.label + (openCount(t) ? '. ' + openCount(t) + ' open requests are still decided.' : '. Its steps are kept.'), 'Workflow');
@@ -7852,7 +7883,7 @@ const ShellMod = (() => {
   /* the one entry point: create a run, put it in the queue, let the person work, tell them when it is done */
   function startJobRun(o) {
     const run = reactive({ id: ulid('jr'), no: 'JOB-' + String(jobNo++).padStart(4, '0'), kind: o.kind || 'export', title: o.title, format: o.format || 'CSV', status: 'waiting', progress: 0, by: ME.name, started: 'Just now',
-      params: o.params || [], rows: o.rows, columns: o.columns, preview: o.preview, file: o.file, download: o.download ? markRaw(o.download) : null, fail: o.fail, imp: o.imp, apply: o.apply ? markRaw(o.apply) : null });
+      params: o.params || [], rows: o.rows, columns: o.columns, preview: o.preview, file: o.file, download: o.download ? markRaw(o.download) : null, fail: o.fail, imp: o.imp, apply: o.apply ? markRaw(o.apply) : null, skipped: o.skipped });
     JOBRUNS.unshift(run);
     const q = reactive({ id: ulid('j'), name: JOB_KIND[run.kind][0], detail: run.title, queue: run.kind + 's', status: 'waiting', progress: 0, tries: 0, by: ME.name, when: 'Queued just now', run: run.id });
     if (typeof SYS !== 'undefined') SYS.jobs.unshift(q);
@@ -7937,7 +7968,9 @@ const ShellMod = (() => {
           <div v-if="j.imp.rows.length" class="grid gap-2"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-semibold">Rows that did not go in</h3><Button size="sm" variant="outline" data-testid="import-download-rows" @click="downloadImportRows(j)"><Icon name="Download" :size="14"/>Download these rows</Button></div>
             <ul class="divide-y rounded-lg border"><li v-for="r in j.imp.rows" :key="r.no" class="flex flex-wrap items-start gap-x-3 gap-y-1 px-3 py-2 text-sm"><span class="w-14 shrink-0 font-mono text-xs text-muted-foreground">Row {{ r.no }}</span><Badge :variant="r.status==='wrong' ? 'destructive' : 'secondary'">{{ r.status==='wrong' ? 'Wrong' : 'Skipped' }}</Badge><span class="min-w-0 flex-1 basis-60">{{ r.why }}<span class="block truncate text-xs text-muted-foreground">{{ r.cells.filter(Boolean).join(' · ') }}</span></span></li></ul>
             <p class="text-xs text-muted-foreground">The download keeps your file's own columns, plus a Why column.</p></div></div></Card>
-        <Card v-if="j.status==='done' && !j.imp"><div class="grid gap-3 p-4">
+        <Card v-if="j.status==='done' && j.kind==='bulk'"><div class="grid gap-3 p-4" data-testid="bulk-result"><p class="flex items-start gap-2 text-sm font-medium"><Icon name="CircleCheck" :size="16" class="mt-0.5 shrink-0 text-success"/>{{ j.rows }} done{{ (j.skipped || []).length ? ', ' + j.skipped.length + ' skipped' : '' }}.</p>
+          <ul v-if="(j.skipped || []).length" class="divide-y rounded-lg border"><li v-for="(x, i) in j.skipped" :key="i" class="flex flex-wrap items-baseline justify-between gap-x-3 px-3 py-2 text-sm"><span class="font-medium">{{ x[0] }}</span><span class="text-muted-foreground">{{ x[1] }}</span></li></ul></div></Card>
+        <Card v-if="j.status==='done' && !j.imp && j.kind!=='bulk'"><div class="grid gap-3 p-4">
           <div class="flex flex-wrap items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-lg bg-success/15 text-success"><Icon name="FileCheck2" :size="18"/></span><div class="min-w-0 flex-1"><p class="truncate font-medium">{{ j.file || (j.title + '.' + j.format.toLowerCase()) }}</p><p class="text-xs text-muted-foreground"><span v-if="j.rows">{{ j.rows.toLocaleString() }} rows · </span>{{ j.size }} · kept {{ j.expires }} more days</p></div><Button size="sm" @click="downloadJob(j)"><Icon name="Download" :size="14"/>Download</Button></div>
           <div v-if="j.preview" class="overflow-x-auto rounded-lg border"><p class="border-b bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">The first rows</p><table class="w-full min-w-[420px] text-sm"><thead><tr class="border-b text-left text-xs text-muted-foreground"><th v-for="c in j.columns" :key="c" class="px-3 py-2 font-medium">{{ c }}</th></tr></thead><tbody class="divide-y"><tr v-for="(r, i) in j.preview" :key="i"><td v-for="(v, k) in r" :key="k" class="px-3 py-2">{{ v }}</td></tr></tbody></table></div></div></Card>
         <Card v-if="j.status==='failed' && !j.imp"><div class="grid gap-3 p-4"><p class="flex items-start gap-2 text-sm font-medium text-destructive"><Icon name="TriangleAlert" :size="16" class="mt-0.5"/>{{ j.summary }}</p>
@@ -8070,6 +8103,16 @@ const ShellMod = (() => {
     return openDialog({ kind: 'form', size: 'lg', title: 'Import ' + spec.noun, sub: spec.module, closeLabel: 'Cancel', prefKey: 'import:' + spec.module, component: ImportWizard, props: { spec } });
   }
   G.openImport = openImport;
+  /* Design system only: a module whose create waits for approval (P164), with its own small file */
+  G.openImportThatWaits = () => {
+    const types = () => Object.entries(LTYPES).filter(([k]) => k !== 'org').map(([value, t]) => ({ value, label: t.label || t.name || value, keys: [t.label || t.name || value, value] }));
+    G.switchApprovalOn('Locations.create');
+    return openImport({ module: 'Locations', noun: 'locations', perm: null, asks: { create: 'Locations.create', edit: 'Locations.edit' }, match: ['code'], fixed: null,
+      fields: [{ key: 'name', label: 'Name', required: true, example: 'Babati Branch' }, { key: 'code', label: 'Code', required: true, example: 'BBT-01' }, { key: 'type', label: 'Type', plural: 'Types', required: true, choices: true, options: types, example: 'Branch' }],
+      find: (k, v) => locsOf().find(l => l.code === v),
+      apply(rows) { rows.forEach(r => { if (!this.find('code', r.rec.code)) locsOf().push(L(ulid('loc'), r.rec.name, r.rec.code, r.rec.type, 'ho', { ward: '', address: '', phone: '', email: '' })); }); },
+      example: { name: 'new-stores.csv', csv: ['Name,Code,Type', ...['Babati', 'Singida', 'Kondoa', 'Mbulu', 'Karatu', 'Same', 'Mwanga'].map((n, i) => n + ' Store,NEW-0' + (i + 1) + ',branch')].join('\n') } });
+  };
 
   /* the template: the fields' labels as headers (required ones marked), one example row. In the app it is Excel with a
      second sheet listing each reference's and choice's values; the prototype gives the first sheet as CSV. */
@@ -8165,19 +8208,30 @@ const ShellMod = (() => {
           why: r.status === 'wrong' ? r.why : r.status === 'exists' && ifExists === 'skip' ? 'Already exists (same ' + (spec.fields.find(f => f.key === r.by) || {}).label.toLowerCase() + '): skipped, as asked.' : '' }));
         const c = (s) => out.filter(r => r.status === s).length;
         const imp = { headers: W.headers, nothing, held: c('held'), counts: { imported: c('imported'), updated: c('updated'), skipped: c('skipped'), wrong: c('wrong') }, rows: out.filter(r => r.status === 'skipped' || r.status === 'wrong') };
-        startJobRun({ kind: 'import', title: 'Import ' + spec.noun + ': ' + W.name, format: /\.xlsx?$/i.test(W.name) ? 'Excel' : 'CSV', rows: rows.length, imp,
+        /* P164: while creating or changing these waits, the file is one request; it imports once approved. Both wait: one after the other */
+        const run = () => startJobRun({ kind: 'import', title: 'Import ' + spec.noun + ': ' + W.name, format: /\.xlsx?$/i.test(W.name) ? 'Excel' : 'CSV', rows: rows.length, imp,
           apply: stop ? null : () => spec.apply(rows.filter(r => r.status !== 'wrong'), ifExists),
           params: [['Module', spec.module], ['File', W.name + ' (' + rows.length + ' rows)'],
             ['Columns', W.headers.map((h, i) => W.map[i] ? h + ' → ' + spec.fields.find(f => f.key === W.map[i]).label : null).filter(Boolean).join(' · ')],
             ...fixed.value.map(x => [x.label, x.value + ' (every row)']),
             ...(Object.keys(W.values).filter(k => W.values[k]).length ? [['Values', pending.value.filter(v => W.values[v.id]).map(v => '"' + v.raw + '" → ' + ((v.field.options().find(o => o.value === W.values[v.id]) || {}).label)).join(' · ')]] : []),
             ['If it exists', ifExists === 'update' ? 'Update it' : 'Skip it'], ['If a row is wrong', nothing ? 'Import nothing' : 'Skip it']] });
+        if (!asks.value.length) { run(); return; }
+        if (stop) { toast('Nothing to ask for', 'A row is wrong and you chose Import nothing: fix it, or choose Skip it.', 'TriangleAlert'); return; }
+        const rowsIn = rows.filter(r => r.status === 'new' || (r.status === 'exists' && ifExists === 'update'));
+        const f1 = spec.fields[0].key;
+        const ask = (left) => ({ kind: 'import', id: ulid('imp'), label: W.name + ', ' + rowsIn.length + ' ' + spec.noun, loc: 'ho', noun: spec.noun, meta: left.length > 1 ? 'Changing the ones that exist is asked for next, once this is approved.' : '',
+          rows: rowsIn.map(r => ({ label: r.rec[f1], sub: (r.status === 'new' ? 'New' : 'Changed') + ' · row ' + r.no })),
+          start: markRaw((req) => { if (left.length > 1) { G.askAgain(req, left[1], ask(left.slice(1))); return; } req.job = run().id; }) });
+        G.approvalGate(asks.value[0], ask(asks.value), () => {});
       }
 
+      /* which of the module's create and edit wait, for what this file does */
+      const asks = computed(() => { const a = spec.asks || {}, on = (k) => k && G.approvalNeeded(k, 'ho'); return W.step < 3 ? [] : [...(count('new') && on(a.create) ? [a.create] : []), ...(count('exists') && W.ifExists === 'update' && matchMapped.value.length && on(a.edit) ? [a.edit] : [])]; });
       useDialogFooter(p.dialog, {
-        status: () => W.step === 3 ? 'Nothing is written until you press Import.' : 'Step ' + (W.step + 1) + ' of 4',
+        status: () => W.step === 3 ? asks.value.length ? 'Nothing is written until it is approved.' : 'Nothing is written until you press Import.' : 'Step ' + (W.step + 1) + ' of 4',
         actions: () => [...(W.step ? [{ label: 'Back', keepOpen: true, run: back }] : []),
-          W.step < 3 ? { label: 'Next', primary: true, keepOpen: true, run: next } : { label: writes.value ? 'Import ' + writes.value + ' ' + (writes.value === 1 ? spec.noun.replace(/s$/, '') : spec.noun) : 'Import', primary: true, run: start }],
+          W.step < 3 ? { label: 'Next', primary: true, keepOpen: true, run: next } : { label: writes.value ? (asks.value.length ? 'Request to import ' : 'Import ') + writes.value + ' ' + (writes.value === 1 ? spec.noun.replace(/s$/, '') : spec.noun) : 'Import', primary: true, run: start }],
       });
       return { W, spec, fields, fixed, mapOpts, setMap, missing, samples, pendingBy, pending, valueOpts, checked, count, matchMapped, writes, useExample, downloadTemplate, fmtSize, IMPORT_STEPS, IMPORT_ROWS_LIMIT, IMPORT_MB };
     },
@@ -9679,7 +9733,7 @@ const ShellMod = (() => {
   }
   G.appState = appState;
 
-  return { AuthView, ShellView, comps: { MotionLab, DemoDonut, DocLines, DocFlow, DocTrail, FormPage, LocationForm, BatchBar, BatchResult, DialogStack, DialogLayer, RecordTabView, HelpPage, HelpArticlePage, HowDoI, ReportsPage, ReportPage, MyJobsPage, JobPage, JobProgress, JobPreview, LogsPage, QueuePage, ScheduledTasksPage, TrashPage, NotificationsPage, PermissionsPage, SysHead, SysKpi, RecordLink, LocationPreview, RolePreview, RequestPreview, ListCard, ListRows, ListShare, ImportWizard, LockedField, BackButton, ConnectionNotice, AppUpdateBanner, AppUpdateRequired, AppNotifsAsk, AppNotifsRow, AppBackHint, AppSplash, AppIcon, PhoneMock, LockScreen, SessionExpired, PermissionCard, ActionSheet, ScanView, PrinterCard, StaleStamp, BottomBar, KeyboardSim, PhoneOverlays, LocationsPage, LocationPage, AssignSheet, ViewAsDialog, ViewAsBanner, NewLocationDialog, BrandMark, ProductLoader, ExampleSignInArt, StatusPill, StatusesCard, NotifPrefsSheet, ApprovalSteps, NewRequestDialog, RequestChanges, ApprovalsPage, ApproveDialog, RequestPage, RequestTypesPage, DelegationsPage, MediaThumb, FilePicker, MediaLibraryDialog, MediaPage, ApiSelect, RichText, DraftBanner, DraftStatus, MyDraftsSheet, DeleteDialog, RelatedLink, DatePicker, RefreshButton, ListToolbar, FiltersDialog, HeaderSearch, DashboardPage, DesignPage, SideNav, MenusPage, RolesPage, RolePage, NewRoleDialog, GrantDialog, PlaceholderPage, NoAccessPage, FormsList, TemplatesPage, MembersPage, WorkspacePage, ResultChartSettings, Spark, OrgAvatar, AccentPicker, OrgSwitcher, NewOrgDialog } };
+  return { AuthView, ShellView, comps: { MotionLab, DemoDonut, DocLines, DocFlow, DocTrail, FormPage, LocationForm, BatchBar, BatchResult, DialogStack, DialogLayer, RecordTabView, HelpPage, HelpArticlePage, HowDoI, ReportsPage, ReportPage, MyJobsPage, JobPage, JobProgress, JobPreview, LogsPage, QueuePage, ScheduledTasksPage, TrashPage, NotificationsPage, PermissionsPage, SysHead, SysKpi, RecordLink, LocationPreview, RolePreview, RequestPreview, ListCard, ListRows, ListShare, ImportWizard, LockedField, BackButton, ConnectionNotice, AppUpdateBanner, AppUpdateRequired, AppNotifsAsk, AppNotifsRow, AppBackHint, AppSplash, AppIcon, PhoneMock, LockScreen, SessionExpired, PermissionCard, ActionSheet, ScanView, PrinterCard, StaleStamp, BottomBar, KeyboardSim, PhoneOverlays, LocationsPage, LocationPage, AssignSheet, ViewAsDialog, ViewAsBanner, NewLocationDialog, BrandMark, ProductLoader, ExampleSignInArt, StatusPill, StatusesCard, NotifPrefsSheet, ApprovalSteps, RequestRows, NewRequestDialog, RequestChanges, ApprovalsPage, ApproveDialog, RequestPage, RequestTypesPage, DelegationsPage, MediaThumb, FilePicker, MediaLibraryDialog, MediaPage, ApiSelect, RichText, DraftBanner, DraftStatus, MyDraftsSheet, DeleteDialog, RelatedLink, DatePicker, RefreshButton, ListToolbar, FiltersDialog, HeaderSearch, DashboardPage, DesignPage, SideNav, MenusPage, RolesPage, RolePage, NewRoleDialog, GrantDialog, PlaceholderPage, NoAccessPage, FormsList, TemplatesPage, MembersPage, WorkspacePage, ResultChartSettings, Spark, OrgAvatar, AccentPicker, OrgSwitcher, NewOrgDialog } };
 })();
 
 /* ================================================================ ROOT */

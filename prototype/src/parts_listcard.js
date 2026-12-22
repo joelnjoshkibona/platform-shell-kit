@@ -56,12 +56,13 @@
      press on a phone). Then: tick rows, Tick this page, or All N that match (sent as the filter, mode: filter); a bar with the
      count, Clear and the bulk actions; Done or Esc ends it. Changing the filters or the search clears the ticks (with a toast);
      All that match follows the filters. Actions: { key, label, icon, danger?, typeYes?, can?(row) -> true | reason, apply(row), allowed?() }.
+     asks: the action's permission key: while its approval is on, the batch becomes one request (P164), decided as a whole.
      Up to 100 ticked rows are done at once with a result (done, skipped with why); All that match, or more than 100, runs as
      a background job (P95). Destructive actions ask first, with the count; deletes need YES. Ticks are never in the link. */
   function useBatch(LS, o) {
     const key = o.key || (r => r.id);
     const B = reactive({ on: false, ids: [], all: false, noun: o.noun || 'rows' });
-    B.actions = computed(() => (o.actions || []).filter(a => !a.allowed || a.allowed()));
+    B.actions = computed(() => (o.actions || []).filter(a => !a.allowed || a.allowed()).map(a => a.asks && G.approvalNeeded(a.asks, 'ho') ? { ...a, waits: true, name: a.label, label: 'Request to ' + a.label[0].toLowerCase() + a.label.slice(1) } : a));
     B.usable = () => (o.usable ? o.usable() : true) && B.actions.length > 0;
     B.total = computed(() => LS.rows.value.length);
     B.count = computed(() => B.all ? B.total : B.ids.length);
@@ -92,6 +93,17 @@
         if (skipped.length) openDialog({ kind: 'info', title: a.label + ': ' + done.length + ' done, ' + skipped.length + ' skipped', component: BatchResult, props: { done: done.length, skipped } });
         else toast(a.label + ': ' + done.length + ' done', '', a.icon || 'CircleCheck');
       };
+      /* P164: the batch waits: one request for the rows the action applies to; the others are told now, and are not in it */
+      if (a.waits) {
+        const can = r => a.can ? a.can(r) : true, go = rows.filter(r => can(r) === true), not = rows.filter(r => can(r) !== true).map(r => ({ label: o.label ? o.label(r) : key(r), reason: can(r) }));
+        if (!go.length) { openDialog({ kind: 'info', title: a.name + ': nothing to ask for', component: BatchResult, props: { done: 0, skipped: not } }); return; }
+        const noun = go.length === 1 ? B.noun.replace(/s$/, '') : B.noun, title = go.length + ' ' + noun;
+        G.approvalGate(a.asks, { kind: 'batch', id: ulid('b'), label: title, meta: not.length ? not.length + ' ticked ' + (not.length === 1 ? 'row is' : 'rows are') + ' left out: ' + not.map(x => x.label + ' (' + x.reason + ')').join(', ') : '', loc: 'ho', noun,
+          rows: go.map(r => ({ label: o.label ? o.label(r) : key(r), sub: o.sub ? o.sub(r) : '' })), onSent: () => B.stop(),
+          start: markRaw((req) => { const skipped = []; go.forEach(r => { const ok = LS.rows.value.includes(r) || !o.exists || o.exists(r) ? can(r) : 'it is gone'; if (ok !== true) skipped.push([o.label ? o.label(r) : key(r), ok]); else a.apply(r); });
+            const run = startJobRun({ kind: 'bulk', title: a.name + ': ' + title, format: '—', params: [['Action', a.name], ['Rows', String(go.length)], ['Approved', req.no]], rows: go.length - skipped.length, skipped }); req.job = run.id; }) }, () => {});
+        return;
+      }
       if (a.danger || a.confirm) openDialog({ kind: 'confirm', title: a.label + ': ' + what + '?', text: a.confirm || 'This applies to ' + what + '.' + (a.typeYes ? ' It cannot be undone.' : ''), confirmText: a.typeYes ? 'YES' : '', actions: [{ label: a.label, primary: true, danger: !!a.danger, run: () => exec() }] });
       else exec();
     };

@@ -243,6 +243,44 @@ const TESTS = {
     ok((await p.locator('main [data-testid=request-changes]').innerText()).includes('BBT-01'), 'P161: the request page does not show the new record');
     await done('P161');
   },
+  /* P164: many records, one request, decided as a whole; run as a job, each record checked again */
+  async P164(b) {
+    const { p, done } = await open(b, 'members');
+    await p.evaluate(() => G.switchApprovalOn('Users.removeFromOrganization'));
+    const names = () => p.evaluate(() => G.members().map(m => m.name));
+    const ask = async () => {
+      await go(p, () => nav('members')); await p.locator('main button[aria-label^="Batch"]').first().click(); await p.waitForTimeout(300);
+      await p.locator('[data-testid=batch-all]').first().click(); await p.waitForTimeout(200);
+      const more = p.locator('main [data-testid=batch-bar] button:has-text("More")'); if (await more.count()) await more.first().click(); await p.waitForTimeout(300);
+      await p.locator('[role=menuitem]:has-text("Request to remove")').first().click(); await p.waitForTimeout(400);
+      const dlg = p.locator('[role=dialog]').last(), text = await dlg.innerText();
+      await dlg.locator('button:has-text("Send for approval")').click(); await p.waitForTimeout(400);
+      return { text, id: await p.evaluate(() => { const r = G.requests()[0]; r.requester = 'baraka.mushi@kilimaretail.co.tz'; return r.id; }) };
+    };
+    const before = await names(), one = await ask();
+    ok(/\d+ users/.test(one.text) && one.text.includes("the owner can't be removed"), 'P164: the request does not say how many, or what was left out');
+    ok((await names()).length === before.length, 'P164: rows were done before the request was approved');
+    await decide(p, one.id, 'reject'); await p.waitForTimeout(400);
+    ok((await names()).length === before.length, 'P164: a rejected batch did something');
+    const two = await ask(), gone = await p.evaluate(() => { const i = G.members().findIndex(m => m.role !== 'owner' && !m.invited); return G.members().splice(i, 1)[0].name; });   // one left meanwhile
+    await decide(p, two.id, 'approve'); await p.waitForTimeout(3600);
+    ok((await names()).length < before.length - 2, 'P164: the approved batch did not run');
+    await p.locator('main button:has-text("See what was done")').click(); await p.waitForTimeout(500);
+    const job = await p.locator('main [data-testid=bulk-result]').innerText();
+    ok(job.includes('1 skipped') && job.includes(gone), 'P164: a record that no longer applies is not listed with why');
+    // a file: nothing goes in until it is approved
+    await go(p, () => G.openImportThatWaits()); const dlg = p.locator('[role=dialog]').last();
+    await dlg.locator('[data-testid=import-example]').click(); await p.waitForTimeout(400);
+    for (let i = 0; i < 3; i++) { await dlg.locator('button:has-text("Next")').click(); await p.waitForTimeout(400); }
+    const n = await p.evaluate(() => G.locations().length);
+    await dlg.locator('button:has-text("Request to import 7")').click(); await p.waitForTimeout(400);
+    await p.locator('[role=dialog] button:has-text("Send for approval")').click(); await p.waitForTimeout(400);
+    const file = await p.evaluate(() => { const r = G.requests()[0]; r.requester = 'baraka.mushi@kilimaretail.co.tz'; return r.id; });
+    ok(await p.evaluate(() => G.locations().length) === n, 'P164: the file was imported before it was approved');
+    await decide(p, file, 'approve'); await p.waitForTimeout(3600);
+    ok(await p.evaluate(() => G.locations().length) === n + 7, 'P164: the approved file was not imported');
+    await done('P164');
+  },
 };
 
 (async () => {

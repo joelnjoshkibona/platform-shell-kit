@@ -8,6 +8,7 @@
     'Locations.create': { label: 'Create a location', icon: 'Plus', effect: 'The location is created as it was filled in.' },
     'Locations.edit': { label: 'Change a location', icon: 'Pencil', effect: 'The changes are saved.' },
     'Locations.delete': { label: 'Delete a location', icon: 'Trash2', effect: 'The location is deleted and kept in Trash for 30 days.' },
+    'Users.removeFromOrganization': { label: 'Remove a user from the organization', icon: 'UserMinus', effect: 'The user loses their access. Their account stays.' },
     'Roles.delete': { label: 'Delete a role', icon: 'Trash2', effect: 'The role is deleted. Nobody can be given it any more.' } };
   /* P161: every action that changes a record can wait for an approval; the organization's Owner switches it on here, no code.
      An action may say approval: false with why (sign-in, a user's own settings, approvals themselves): it is not listed.
@@ -199,7 +200,8 @@
   }
   function applyEffect(req) {   /* P107: the action's own effect; the engine knows no product record */
     const t = rtById(req.type); const a = t && ACTIONS[t.action];
-    const why = a && a.apply ? a.apply(req) : null;
+    const many = req.subject.rows;   /* P164: many records run as a job, each checked again; the record's own effect does not */
+    const why = many ? req.subject.start(req) : a && a.apply ? a.apply(req) : null;
     req.notRun = typeof why === 'string' ? why : null;   /* P161: approved, but the record moved on meanwhile */
   }
   function openReq(id, tab) { G.reqId = id; nav('request', tab); }
@@ -216,7 +218,15 @@
     if (open) { toast('Already waiting for approval', open.no + ' · ' + RQ_STATUS[open.status].label + '. Open Approvals to follow it.', 'Stamp'); return; }
     newRequest({ type: t.id, subject, loc: subject.loc || 'ho', note: subject.note || '' });
   }
-  Object.assign(G, { approvalGate, openRequestFor, openReq: (id) => openReq(id), approvalActions: ACTIONS, approvalNeeded: (action, loc) => !!typeNeeded(action, loc) });
+  /* P164: one approval led to the next (a file that creates and changes, both waiting): asked for as the same user, with the same note */
+  function askAgain(from, action, subject) {
+    const t = typeNeeded(action, subject.loc); if (!t) { subject.start(from); return; }
+    const r = reactive({ id: ulid('rq'), no: 'RQ-2026-' + String(Math.max(0, ...reqsOf().map(r => +r.no.slice(-4))) + 1).padStart(4, '0'), type: t.id, status: 'submitted', step: 0, requester: from.requester, loc: from.loc, subject, note: from.note, at: Date.now(), approvals: [], log: reactive([]) });
+    reqsOf().unshift(r); notifyStep(r);
+  }
+  const firstWorkflow = (key) => ({ id: ulid('rt'), name: ACTIONS[key].label, action: key, active: true, scope: 'all', desc: '', steps: [{ id: ulid('s'), name: 'The owner', approvers: [{ kind: 'main', id: 'owner' }], combinator: 'or', required: 1, notify: null }], notify: defaultNotify() });
+  function switchApprovalOn(key) { const t = rtypesOf().find(x => x.action === key); if (t) t.active = true; else rtypesOf().push(firstWorkflow(key)); }
+  Object.assign(G, { askAgain, switchApprovalOn, requests: () => reqsOf(), members: () => MEMBERS, locations: () => locsOf(), approvalGate, openRequestFor, openReq: (id) => openReq(id), approvalActions: ACTIONS, approvalNeeded: (action, loc) => !!typeNeeded(action, loc) });
   const typeNeeded = (action, loc) => rtypesOf().find(t => t.active && t.action === action && (t.scope === 'all' || !!loc));   /* scope 'location': records owned by a location */
 
   /* ---------- step timeline (used by the list rows in compact mode and the request page) */
@@ -261,6 +271,13 @@
   const RequestChanges = { props: { changes: Array, card: Boolean },
     template: `<section :class="card ? 'kpi rounded-xl border bg-card p-4 shadow-sm' : 'rounded-lg border p-3'" data-testid="request-changes"><h3 class="text-sm font-semibold">{{ changes.some(c => c[1] !== null) ? 'What changes' : 'What is created' }}</h3>
       <dl class="mt-2 grid gap-2 text-sm"><div v-for="c in changes" :key="c[0]" class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3"><dt class="text-muted-foreground">{{ c[0] }}</dt><dd class="min-w-0 break-words"><template v-if="c[1] !== null"><span class="text-muted-foreground line-through">{{ c[1] || 'empty' }}</span><span class="sr-only"> becomes </span><span aria-hidden="true"> → </span></template><span class="font-medium">{{ c[2] || 'empty' }}</span></dd></div></dl></section>` };
+  /* P164: the records of a request about many: how many, the first ones, and all of them on a tap. rows = [{ label, sub?, note? }] */
+  const RequestRows = { props: { rows: Array, noun: String, card: Boolean }, components: { Icon, Button },
+    setup(p) { const all = ref(false); return { all, shown: computed(() => all.value ? p.rows : p.rows.slice(0, 5)) }; },
+    template: `<section :class="card ? 'kpi rounded-xl border bg-card p-4 shadow-sm' : 'rounded-lg border p-3'" data-testid="request-rows"><h3 class="text-sm font-semibold">{{ rows.length }} {{ noun }}</h3>
+      <p class="text-xs text-muted-foreground">Approved or rejected together. Each is checked again when it runs; one that no longer applies is skipped, and the job says why.</p>
+      <ul class="mt-2 max-h-80 divide-y overflow-y-auto text-sm" :tabindex="all ? 0 : null"><li v-for="(r, i) in shown" :key="i" class="flex flex-wrap items-baseline justify-between gap-x-3 py-1.5"><span class="min-w-0 break-words font-medium">{{ r.label }}</span><span v-if="r.sub" class="min-w-0 break-words text-xs text-muted-foreground">{{ r.sub }}</span></li></ul>
+      <Button v-if="rows.length > 5" variant="ghost" size="sm" class="-ml-2 mt-1" @click="all = !all">{{ all ? 'Show fewer' : 'Show all ' + rows.length }}</Button></section>` };
   /* ---------- New request dialog */
   const NewRequestDialog = {
     setup() {
@@ -294,6 +311,7 @@
           <ol class="mt-2 grid gap-1.5"><li v-for="(p, i) in preview" :key="i" class="flex gap-2"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-background text-[11px] font-semibold tnum ring-1 ring-border">{{ i + 1 }}</span><span class="min-w-0"><span class="font-medium">{{ p.st.name }}</span> → {{ p.people.map(x => x.name).join(', ') }}<span v-if="p.escalated" class="text-warning"> (escalated)</span><span v-if="p.short" class="text-warning"> (short: Owner joins)</span></span></li></ol>
           <p class="mt-2 text-xs text-muted-foreground">When approved: {{ ACTIONS[t.action].effect }}</p></div>
         <RequestChanges v-if="NR.subject && NR.subject.changes" :changes="NR.subject.changes"/>
+        <RequestRows v-if="NR.subject && NR.subject.rows" :rows="NR.subject.rows" :noun="NR.subject.noun"/>
       </div>
       <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="NR.open=false">Cancel</Button><Button @click="submit"><Icon name="Send" :size="14"/>Send for approval</Button></div>
     </Dialog>`
@@ -383,7 +401,7 @@
       const moreItems = computed(() => [{ id: 'copy', label: 'Copy link', icon: 'Link' }, ...(req.value && OPEN_RQ.includes(req.value.status) && (isMine.value || canManage()) ? [{ id: 'nudge', label: 'Send a reminder now', icon: 'AlarmClock' }] : []), ...(isMine.value ? [{ separator: true }, { id: 'cancel', label: 'Cancel request', icon: 'Ban', destructive: true }] : [])]);
       function onMore(it) { if (it.id === 'nudge') return nudge(); if (it.id === 'copy') toast('Link copied', PRODUCT.domain + '/' + G.org.slug + '/approvals/' + req.value.no, 'Link'); if (it.id === 'cancel') { req.value.status = 'cancelled'; toast('Request cancelled', req.value.no, 'Ban'); } }
       const banner = computed(() => { const r = req.value; if (!r) return null; const last = r.approvals[r.approvals.length - 1];
-        if (r.status === 'approved') return { tone: 'ok', icon: 'CircleCheck', text: 'Approved' + (last ? ' by ' + nameOf(last.by) + ' ' + agoLong(last.at) : '') + '. ' + (r.notRun ? 'It was not run: ' + r.notRun : ACTIONS[t.value.action].effect) + ' It is read-only now.' };
+        if (r.status === 'approved') return { tone: 'ok', icon: 'CircleCheck', text: 'Approved' + (last ? ' by ' + nameOf(last.by) + ' ' + agoLong(last.at) : '') + '. ' + (r.notRun ? 'It was not run: ' + r.notRun : r.subject.rows ? 'It runs as a job.' : ACTIONS[t.value.action].effect) + ' It is read-only now.', job: r.job };
         if (r.status === 'rejected') return { tone: 'bad', icon: 'CircleX', text: 'Rejected by ' + nameOf(last.by) + ': “' + last.comment + '” It is read-only; send a new request after changes.' };
         if (r.status === 'cancelled') return { tone: 'muted', icon: 'Ban', text: 'Cancelled by ' + nameOf(r.requester) + '. It is read-only.' }; return null; });
       const hist = computed(() => { const r = req.value; if (!r) return []; return [...r.approvals.map(a => ({ icon: a.decision === 'approved' ? 'Check' : 'X', text: nameOf(a.by) + ' ' + a.decision + ' step ' + (a.step + 1) + (a.actedBy ? ' (by ' + nameOf(a.actedBy) + ', delegated)' : ''), at: a.at })).reverse(), { icon: 'Send', text: nameOf(r.requester) + ' submitted the request', at: r.at }]; });
@@ -399,13 +417,14 @@
           <div class="min-w-0"><h2 class="text-xl font-semibold tracking-tight sm:text-2xl" style="text-wrap:balance">{{ t.name }}: {{ req.subject.label }}</h2><p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"><span class="font-mono text-xs">{{ req.no }}</span><span>·</span><span>{{ agoLong(req.at) }}</span><span :class="['inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium', RQ_STATUS[req.status].cls]"><span :class="['h-1.5 w-1.5 rounded-full', RQ_STATUS[req.status].dot]"></span>{{ RQ_STATUS[req.status].label }}</span></p></div></div>
         <div class="flex flex-wrap gap-1.5"><RefreshButton :loading="T.loading" :updated-at="T.updatedAt" @refresh="refresh"/><Button v-if="completable && !act" @click="completeStep(req)"><Icon name="CheckCheck" :size="14"/>Complete step as Owner</Button><template v-if="act && !G.viewAs"><Button variant="outline" @click="open('reject')"><Icon name="X" :size="14"/>Reject</Button><Button @click="open('approve')"><Icon name="Check" :size="14"/>Approve</Button></template><DropdownMenu :items="moreItems" @select="onMore"><template #trigger><Button variant="outline" size="icon" aria-label="More actions"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu></div>
       </div>
-      <div v-if="banner" :class="['flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm', banner.tone==='ok' ? 'border-c1/30 bg-c1/10' : banner.tone==='bad' ? 'border-destructive/30 bg-destructive/5' : 'bg-muted/50']"><Icon :name="banner.icon" :size="16" :class="['mt-0.5 shrink-0', banner.tone==='ok' ? 'text-c1' : banner.tone==='bad' ? 'text-destructive' : 'text-muted-foreground']"/><p>{{ banner.text }}</p></div>
+      <div v-if="banner" :class="['flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm', banner.tone==='ok' ? 'border-c1/30 bg-c1/10' : banner.tone==='bad' ? 'border-destructive/30 bg-destructive/5' : 'bg-muted/50']"><Icon :name="banner.icon" :size="16" :class="['mt-0.5 shrink-0', banner.tone==='ok' ? 'text-c1' : banner.tone==='bad' ? 'text-destructive' : 'text-muted-foreground']"/><p>{{ banner.text }} <button v-if="banner.job" type="button" class="font-medium text-primary underline-offset-4 hover:underline" @click="G.jobId = banner.job; nav('job')">See what was done</button></p></div>
       <p v-else-if="act && !act.self" class="flex items-center gap-2 rounded-lg border border-c3/30 bg-c3/10 px-3 py-2 text-sm"><Icon name="Forward" :size="15"/>{{ nameOf(act.for) }} delegated this to you until {{ act.until }}.</p>
       <p v-if="completable" class="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm"><Icon name="TriangleAlert" :size="15" class="mt-0.5 shrink-0 text-warning"/><span>This step asks for more approvals than people who can give them (the requester can't approve their own request). It has every approval it can get, so as Owner you complete it. The workflow is flagged in Approval workflows until it is fixed.</span></p>
       <div class="max-w-full overflow-x-auto"><Tabs v-model="T.tab" :items="[{value:'overview',label:'Overview'},{value:'notifications',label:'Notifications',count:logGroups.length},{value:'history',label:'History'}]"/></div>
       <TabPanel :name="T.tab" :cls="'grid grid-cols-1 gap-3 transition-opacity lg:grid-cols-[minmax(0,1fr)_20rem] [&>*]:min-w-0' + (T.loading ? ' pointer-events-none opacity-60' : '')">
         <template v-if="T.tab==='overview'">
-          <Card class="kpi"><div class="p-4"><h3 class="text-sm font-semibold">Approval steps</h3><div class="mt-3"><ApprovalSteps :req="req"/></div></div></Card>
+          <div v-if="req.subject.rows" class="grid content-start gap-3 [&>*]:min-w-0"><Card class="kpi"><div class="p-4"><h3 class="text-sm font-semibold">Approval steps</h3><div class="mt-3"><ApprovalSteps :req="req"/></div></div></Card><RequestRows :rows="req.subject.rows" :noun="req.subject.noun" card/></div>
+          <Card v-else class="kpi"><div class="p-4"><h3 class="text-sm font-semibold">Approval steps</h3><div class="mt-3"><ApprovalSteps :req="req"/></div></div></Card>
           <div class="grid content-start gap-3">
             <Card class="kpi" style="animation-delay:60ms"><div class="p-4"><h3 class="text-sm font-semibold">Request</h3>
               <dl class="mt-2 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
@@ -474,7 +493,7 @@
       function setOn(a, v) {
         if (!canManage()) return;
         let t = wfOf(a.key);
-        if (!t) { rtypesOf().push({ id: ulid('rt'), name: a.label, action: a.key, active: false, scope: 'all', desc: '', steps: [{ id: ulid('s'), name: 'The owner', approvers: [{ kind: 'main', id: 'owner' }], combinator: 'or', required: 1, notify: null }], notify: defaultNotify() }); t = wfOf(a.key); }
+        if (!t) { rtypesOf().push({ ...firstWorkflow(a.key), active: false }); t = wfOf(a.key); }
         if (v && !workflowOk(t)) { toast('Fix the workflow first', 'A step needs more approvers than can give them. Open it to see which.', 'TriangleAlert'); return; }
         t.active = v;
         toast(v ? 'Needs approval now' : 'Runs at once now', v ? a.label + ': ' + t.steps.map(s => s.name).join(', then ') + '.' : a.label + (openCount(t) ? '. ' + openCount(t) + ' open requests are still decided.' : '. Its steps are kept.'), 'Workflow');

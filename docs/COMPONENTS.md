@@ -1159,6 +1159,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Off | no tick boxes; Batch in the toolbar (or a long press on a phone) turns it on |
 | Bar | Done · count · Tick this page · All N that match · Clear · actions (2 + More; phone: bottom bar) |
 | Run | ≤100 at once with done/skipped and why; all that match or more = a job (P95); deletes need YES |
+| Waits (P164) | asks: the action's key; while its approval is on the button says Request to …, and the batch is one request, decided as a whole |
 | Clears | filters or search change clears the ticks (toast); Esc or Done ends |
 | Variants | off · ticked rows · all that match · result |
 | Used in | Users, Trash |
@@ -1189,6 +1190,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Check | a dry run: new · already exist · wrong, the wrong rows one by one; If it exists: Skip it / Update it (only with a match field); If a row is wrong: Import nothing / Skip it |
 | Scoped | from a scoped list the scope's fields are fixed (shown locked) and their columns not offered |
 | Then | Import starts a job (P95): its page counts imported, updated, skipped, wrong and gives the rows back with a Why column |
+| Waits (P164) | while creating (or changing) its records waits for approval, the last button says Request to import, and the file is one request; the job starts once it is approved |
 | Variants | upload · map · values · check · refused file · scoped |
 | Used in | Users, Location › Users |
 
