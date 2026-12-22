@@ -3,7 +3,7 @@ const SCREENS = {
   home: Home, sales: SalesList, customers: CustomersList, alerts: Alerts, till: Till, receipt: Receipt, sale: SalePage, customer: Customer, profile: Profile, waiting: Waiting, design: DesignPage,
   payments: PaymentsList, payment: PaymentPage, products: ProductsList, product: ProductPage, movements: Movements, deliveries: Deliveries, delivery: DeliveryPage, receive: Receive,
   suppliers: Suppliers, supplier: SupplierPage, count: Count, expenses: Expenses, accounts: Accounts, account: AccountPage, alertsettings: AlertSettings, users: Users, settings: SettingsPage, receiptsettings: ReceiptSettings,
-  phonestatus: PhoneStatus, trailmap: TrailMap, update: UpdatePage, health: BackgroundHealth, licenses: LicensesPage, sync: SyncPage, conflict: ConflictPage, login: SignIn, twofa: TwoStep, lock: LockView, ended: SessionEnded,
+  phonestatus: PhoneStatus, trailmap: TrailMap, update: UpdatePage, health: BackgroundHealth, licenses: LicensesPage, help: HelpPage, helparticle: HelpArticle, sync: SyncPage, conflict: ConflictPage, login: SignIn, twofa: TwoStep, lock: LockView, ended: SessionEnded,
   messages: MessagesList, thread: MessageThread, firstrun: FirstRunDemo,
   spacesearch: SpaceSearch, space: SpaceView, spacesetup: SpaceSetup, choice: ChoiceDemo,
   neworder: NewOrder, othersignin: OtherSignIn, othercode: OtherCode, otherforgot: OtherForgot, otherreset: OtherReset

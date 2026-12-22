@@ -53,6 +53,7 @@ const Profile = { components: { Header, Icon, Av, Pill, Seg, SetRow, Toggle, Btn
         <SetRow v-if="S.reports === 'ask'" icon="Send" title="Send error reports" :sub="S.reportsOn ? 'Sent to Kilima Retail' : 'Off'" no-chev @click="S.reportsOn = !S.reportsOn"><Toggle :model-value="S.reportsOn" label="Send error reports"/></SetRow>
         <SetRow icon="Info" title="App version" value="1.0.2 (3)" no-chev/>
         <SetRow icon="Download" title="Updates" :sub="UPD.step === 'downloading' ? 'Downloading the update… ' + UPD.pct + '%' : S.update === 'required' ? 'Update needed' : UPD.step === 'current' ? 'Bootbox is up to date' : 'Bootbox ' + REL.name + ' is ready'" :value="UPD.step === 'current' ? '' : 'New'" @click="go('update')"/>
+        <SetRow icon="LifeBuoy" title="Help and guides" sub="How to do each thing, on this phone" data-row="help" @click="go('help')"/>
         <SetRow icon="ShieldCheck" title="Background health" :sub="healthSub" @click="go('health')"/>
         <SetRow icon="Scale" title="Open-source licenses" sub="The software Bootbox is built with" @click="go('licenses')"/></div></div>
 

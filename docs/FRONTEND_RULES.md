@@ -406,6 +406,8 @@ Guide: `docs/architecture/MODULES.md`.
 
 ## Locked: the user guide (P98)
 
+- **On the phone (P165)**: only articles with a `## On the phone` section, with the phone's steps and pictures, built into the app; Profile › Help and guides and the menu's foot; no "How do I…" on the phone.
+
 - Every task a person does on a screen has an article in `docs/help/articles/`, and the screen is in its `screens:` so How do I… offers it.
 - Pictures are never drawn by hand: write the shot spec and run `tools/help/build.js`. A marker points at a selector a person would recognize (a label, an aria-label), not at a position.
 - Changing a screen changes its articles in the same pull request (or the commit says `Help: no change` and why).
