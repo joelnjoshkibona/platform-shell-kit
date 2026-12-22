@@ -18,8 +18,9 @@ const RecordTop = { props: { title: String, sub: String, amount: String, label: 
     <div v-if="amount" class="mt-3"><p class="text-xs text-white/75">{{ label }}</p><p class="text-[26px] font-bold leading-tight tracking-tight tnum">{{ amount }}</p></div>
     <div v-if="chips.length" class="mt-3 flex flex-wrap gap-1.5"><span v-for="c in chips" :key="c[1]" class="chip-top"><Icon :name="c[0]" :size="12"/>{{ c[1] }}</span></div>
     <div v-if="actions.length" class="mt-4 grid gap-2" :style="{ gridTemplateColumns: 'repeat(' + actions.length + ', minmax(0, 1fr))' }"><button v-for="a in actions" :key="a[1]" type="button" class="press flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-lg bg-white/15 text-xs font-semibold" @click="a[2]()"><Icon :name="a[0]" :size="18"/>{{ a[1] }}</button></div></section>` };
-const SaleStatus = { props: { s: String }, components: { Pill },
-  template: `<Pill :tone="s === 'paid' ? 'success' : s === 'part' ? 'warning' : s === 'undone' ? 'muted' : 'destructive'">{{ { paid: 'Paid', part: 'Part paid', unpaid: 'Unpaid', undone: 'Undone' }[s] }}</Pill>` };
+/* its name and color are the organization's (Settings › Statuses, P47, P166); the code is fixed */
+const SaleStatus = { props: { s: String }, components: { Pill }, setup(p) { return { st: computed(() => statusOf('sale', p.s)) }; },
+  template: `<Pill :tone="st.tone">{{ st.label }}</Pill>` };
 const LevelBadge = { props: { p: Object }, components: { Pill },
   setup(pr) { return { lv: computed(() => level(pr.p)) }; },
   template: `<Pill :tone="lv === 'out' ? 'destructive' : lv === 'low' ? 'warning' : 'success'" dot>{{ lv === 'out' ? 'Out' : lv === 'low' ? 'Low' : 'In stock' }}</Pill>` };
@@ -69,20 +70,20 @@ const TabBar = { components: { Icon },
           <span v-if="it[0] === 'alerts' && unread" class="absolute right-3 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white">{{ unread }}</span></span>
         <span :class="['text-[11px]', S.route === it[0] ? 'font-semibold text-primary' : 'font-medium text-muted-foreground']">{{ it[1] }}</span></button></template></nav>` };
 
-const ROOTS = ['payments', 'products', 'movements', 'deliveries', 'count', 'accounts', 'expenses', 'suppliers', 'users', 'settings', 'alertsettings', 'receiptsettings'];
+const ROOTS = ['payments', 'products', 'movements', 'deliveries', 'count', 'accounts', 'expenses', 'suppliers', 'users', 'settings', 'alertsettings', 'receiptsettings', 'locations'];
 const MENU = [
   { label: 'Sell', items: [['Till', 'ShoppingCart', 'till'], ['New order', 'ClipboardList', 'neworder'], ['Sales', 'Receipt', 'sales'], ['Payments', 'Wallet', 'payments']] },
   { label: 'People', items: [['Customers', 'Users', 'customers'], ['Suppliers', 'Truck', 'suppliers', 'owner']] },
   { label: 'Stock', items: [['Products', 'Package', 'products'], ['Stock movements', 'ArrowLeftRight', 'movements'], ['Deliveries', 'PackagePlus', 'deliveries', 'owner'], ['End-of-day count', 'ClipboardCheck', 'count']] },
   { label: 'Money', owner: true, items: [['Accounts', 'Landmark', 'accounts'], ['Expenses', 'Coins', 'expenses']] },
-  { label: 'Shop', owner: true, items: [['Waiting for you', 'Hourglass', 'waiting', 'badge'], ['Users', 'UserCog', 'users'], ['Settings', 'Settings', 'settings'], ['Receipt', 'ReceiptText', 'receiptsettings']] },
+  { label: 'Shop', owner: true, items: [['Waiting for you', 'Hourglass', 'waiting', 'badge'], ['Users', 'UserCog', 'users'], ['Locations', 'MapPin', 'locations'], ['Settings', 'Settings', 'settings'], ['Receipt', 'ReceiptText', 'receiptsettings']] },
   { label: 'You', items: [['Notifications', 'Bell', 'alerts', 'unread'], ['Alerts and reminders', 'BellRing', 'alertsettings'], ['Profile', 'CircleUser', 'profile'], ['Help and guides', 'LifeBuoy', 'help']] }
 ];
 const Drawer = { components: { Icon },
   setup() {
     /* P117: on a backend without notifications the menu leaves them out (what a backend cannot serve is hidden) */
     const noNotes = (i) => BACKEND.caps().notifications || !['alerts', 'alertsettings'].includes(i[2]);
-    const groups = computed(() => MENU.filter(g => !g.owner || S.role === 'owner').map(g => ({ label: g.label, items: g.items.filter(i => (i[3] !== 'owner' || S.role === 'owner') && noNotes(i)) })));
+    const groups = computed(() => MENU.filter(g => !g.owner || manager()).map(g => ({ label: g.label, items: g.items.filter(i => (i[3] !== 'owner' || manager()) && noNotes(i)) })));
     const cur = (t) => (t === S.route) || (t === 'till' && S.route === 'till');
     const open = (t) => { if (TABS.includes(t)) return tab(t); if (ROOTS.includes(t)) { S.stack = []; S.drawer = false; S.sheet = null; S.route = t; return; } go(t); };
     return { S, ME, groups, cur, open, unread, waitingN };

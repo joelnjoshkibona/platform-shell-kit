@@ -63,12 +63,18 @@ const COUNTS = [
   { id: 'CNT-0008', day: '8 Oct 2026', by: 'Rehema', gaps: 'No gaps', st: 'ok' },
   { id: 'CNT-0007', day: '7 Oct 2026', by: 'Amina', gaps: 'Water 1 short (approved)', st: 'ok' }
 ];
-const USERS = [
-  { id: 'u1', name: 'Amina Mushi', email: 'amina@bootbox.app', role: 'Owner', ini: 'AM', c: 'var(--c3)', seen: 'Active now', st: 'ok' },
-  { id: 'u2', name: 'Rehema Kileo', email: 'rehema@bootbox.app', role: 'Cashier', ini: 'RK', c: 'var(--c1)', seen: 'Active 10 min ago', st: 'ok' },
-  { id: 'u3', name: 'Joyce Mrema', email: 'joyce@example.com', role: 'Cashier', ini: 'JM', c: 'var(--c4)', seen: 'Invited 2 days ago', st: 'invited' }
-];
-Object.assign(S, { recSrc: null, print: 'idle', printFail: null, printer: 'RPP02N', net: 'online', update: null, tabP: 'overview', pid: 'p1', prodQ: '', prodTab: 'overview', moveType: 'all', delId: 'DEL-0009', delTab: 'all', supId: 's1', supTab: 'overview', payId: 'P-0090',
+/* P166: a user's page reads their sign-in, two-step, locations and recent activity */
+const USERS = reactive([
+  { id: 'u1', name: 'Amina Mushi', email: 'amina@bootbox.app', phone: '+255 754 300 112', username: 'amina', role: 'Owner', ini: 'AM', c: 'var(--c3)', seen: 'Active now', st: 'ok', twofa: 'email', locs: [['l0', 'Owner']],
+    hist: [['Settings', 'Changed the receipt words', 'Today, 09:12'], ['UserPlus', 'Invited Joyce Mrema', '2 days ago'], ['MapPin', 'Added Mlimani kiosk', '12 Dec']] },
+  { id: 'u4', name: 'Omari Mwinyi', email: 'omari@bootbox.app', phone: '+255 713 455 020', username: 'omari.m', role: 'Admin', ini: 'OM', c: 'var(--c2)', seen: 'Active 1 h ago', st: 'ok', twofa: 'app', locs: [['l0', 'Admin']],
+    hist: [['Truck', 'Received DEL-0009', '8 Oct'], ['UserCog', 'Changed Rehema Kileo’s main role', '2 Oct'], ['LogIn', 'Signed in on a new phone', '1 Oct']] },
+  { id: 'u2', name: 'Rehema Kileo', email: 'rehema@bootbox.app', phone: '+255 765 900 431', username: 'rehema.k', role: 'Cashier', ini: 'RK', c: 'var(--c1)', seen: 'Active 10 min ago', st: 'ok', twofa: 'email', locs: [['l1', 'Cashier']],
+    hist: [['Receipt', 'Sold S-1304 to Mary Tarimo', 'Today, 10:37'], ['Undo2', 'Asked to undo S-1290', 'Yesterday, 11:05'], ['ClipboardCheck', 'Counted the day, 9 Oct', '9 Oct']] },
+  { id: 'u3', name: 'Joyce Mrema', email: 'joyce@example.com', phone: '', username: '', role: 'Cashier', ini: 'JM', c: 'var(--c4)', seen: 'Invited 2 days ago', st: 'invited', twofa: '', locs: [['l3', 'Cashier']],
+    hist: [['Send', 'Invitation sent by Amina Mushi', '2 days ago']] }
+]);
+Object.assign(S, { uid: 'u2', locId: 'l1', reqId: 'RQ-0031', waitTab: '', require2fa: false, recSrc: null, print: 'idle', printFail: null, printer: 'RPP02N', net: 'online', update: null, tabP: 'overview', pid: 'p1', prodQ: '', prodTab: 'overview', moveType: 'all', delId: 'DEL-0009', delTab: 'all', supId: 's1', supTab: 'overview', payId: 'P-0090',
   countStep: 0, counted: { p1: 91, p2: 4, p3: 48, p4: 30, p5: 0, p6: 120 }, cashCounted: 41000, countNote: '', countPane: 'count', expCat: 'all', accId: 'a1', accTab: 'history', expOpen: null, expAsk: null,
   form: null, rec: { sup: 's1', lines: [{ pid: 'p1', packs: 5 }], paidNow: false, due: '26 Oct' }, newExp: { amt: 0, cat: 'Transport', acct: 'Cash drawer', note: '' }, quiet: true, ch: { low: [1, 0], undo: [1, 0], gaps: [1, 1], late: [1, 1], cust: [0, 0] }, tmpl: 'Hello {name}, you owe {amount} at Office Shop. Please pay when you can. Asante!' });
 const money0 = (n) => (n < 0 ? '−' : '') + 'TZS ' + Math.abs(Math.round(n)).toLocaleString('en-US');
