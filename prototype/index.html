@@ -4034,7 +4034,7 @@ const ShellMod = (() => {
         ...(canEditRole() && !role.value.locked ? [{ id: 'copy', label: 'Copy permissions from…', icon: 'CopyPlus' }] : []),
         ...(canEditRole() ? [{ id: 'dup', label: 'Duplicate', icon: 'Copy' }] : []),
         { id: 'hist', label: 'History', icon: 'History' },
-        ...(canEditRole() && !role.value.system ? [{ separator: true }, { id: 'del', label: 'Delete role', icon: 'Trash2', destructive: true }] : [])]);
+        ...(canEditRole() && !role.value.system ? [{ separator: true }, { id: 'del', label: G.approvalNeeded('Roles.delete') ? 'Request to delete' : 'Delete role', icon: 'Trash2', destructive: true }] : [])]);
       function onMore(it) {
         if (it.id === 'link') G.toast('Link copied', PRODUCT.domain + '/' + G.org.slug + '/roles/' + role.value.id + '?tab=' + R2.tab, 'Link');
         if (it.id === 'copy') { if (G.viewAs) return readOnly(); R2.from = (ROLES.find(r => !r.locked && r.id !== role.value.id) || {}).id || ''; R2.copy = true; }
@@ -4202,7 +4202,7 @@ const ShellMod = (() => {
         <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Leave without saving?</h2><p class="text-sm text-muted-foreground">{{ role.name }} has {{ diff.add.length }} added and {{ diff.remove.length }} removed permissions that are not saved.</p></div>
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="R2.leave=null">Stay</Button><Button variant="outline" class="text-destructive" @click="leaveAnyway">Discard and leave</Button><Button @click="saveDraft(); leaveAnyway()"><Icon name="Check" :size="14"/>Save and leave</Button></div>
       </Dialog>
-      <DeleteDialog v-model:open="R2.del" :name="role.name" :deps="deps" :blocking="holders.length > 0" @confirm="doDelete"/>
+      <DeleteDialog v-model:open="R2.del" :name="role.name" :deps="deps" :blocking="holders.length > 0" :gate="{ action: 'Roles.delete', subject: { kind: 'role', id: role.id, label: role.name } }" @confirm="doDelete"/>
     </div>`
   };
 
@@ -5501,7 +5501,7 @@ const ShellMod = (() => {
       const deps = computed(() => { if (!loc.value) return []; const out = []; const k = descendantsOf(loc.value.id).length; if (k) out.push({ icon: 'GitFork', label: k + ' location' + (k > 1 ? 's' : '') + ' under it' }); const u = usersAt(loc.value.id).length; if (u && !(descendantsOf(loc.value.id).length || formsAt(loc.value.id).length)) out.push({ icon: 'Users', label: u + ' people assigned here (assignments are removed)' }); const f = formsAt(loc.value.id).length; if (f) out.push({ icon: 'ClipboardList', label: f + ' form' + (f > 1 ? 's' : '') + ' owned here' }); return out; });
       const blocking = computed(() => !!(loc.value && (descendantsOf(loc.value.id).length || formsAt(loc.value.id).length)));
       function doDelete() { const p = loc.value.parent; const list = locsOf(); list.splice(list.indexOf(loc.value), 1); X.del = false; toast('Location deleted', 'Kept in Trash for 30 days.', 'Trash2'); nav(p ? 'location' : 'locations'); if (p) G.locId = p; }
-      const moreItems = computed(() => [{ id: 'copy', label: 'Copy link', icon: 'Link' }, { id: 'hist', label: 'History', icon: 'History' }, ...(canEditLoc() && loc.value && loc.value.parent ? [{ separator: true }, { id: 'del', label: 'Delete location', icon: 'Trash2', destructive: true }] : [])]);
+      const moreItems = computed(() => [{ id: 'copy', label: 'Copy link', icon: 'Link' }, { id: 'hist', label: 'History', icon: 'History' }, ...(canEditLoc() && loc.value && loc.value.parent ? [{ separator: true }, { id: 'del', label: G.approvalNeeded('Locations.delete', loc.value.id) ? 'Request to delete' : 'Delete location', icon: 'Trash2', destructive: true }] : [])]);
       function onMore(it) { if (it.id === 'copy') toast('Link copied', PRODUCT.domain + '/' + G.org.slug + '/locations/' + loc.value.uuid + '?tab=' + T.tab, 'Link'); if (it.id === 'hist') T.tab = 'history'; if (it.id === 'del') X.del = true; }
       const parentOpts = computed(() => { if (!loc.value) return []; const ban = new Set(subtreeIds(loc.value.id)); return locsOf().filter(l => !ban.has(l.id)).map(l => ({ value: l.id, label: ' '.repeat(depthOf(l.id) * 3) + l.name })); });
       const typeOpts = Object.entries(LTYPES).filter(([k]) => k !== 'org').map(([value, t]) => ({ value, label: t.label, icon: t.icon }));
@@ -5679,7 +5679,7 @@ const ShellMod = (() => {
             <div class="min-w-0 text-sm"><p><span class="font-medium">{{ h.who }}</span> {{ h.what }}</p><p v-if="h.detail" class="text-xs text-muted-foreground">{{ h.detail }}</p><p class="text-xs text-muted-foreground tnum">{{ h.when }}</p></div></li></ol>
         <div class="mt-4 flex justify-center"><Button v-if="H.shown < HIST.length" variant="outline" size="sm" :disabled="H.loading" @click="moreHist"><Icon :name="H.loading ? 'LoaderCircle' : 'ChevronDown'" :size="14" :class="H.loading && 'animate-spin'"/>Load older</Button><p v-else class="text-xs text-muted-foreground">That's everything.</p></div></div></Card>
       <AssignSheet/>
-      <DeleteDialog v-model:open="X.del" :name="loc.name" :deps="deps" :blocking="blocking" @confirm="doDelete"/>
+      <DeleteDialog v-model:open="X.del" :name="loc.name" :deps="deps" :blocking="blocking" :gate="{ action: 'Locations.delete', subject: { kind: 'location', id: loc.id, label: loc.name, loc: loc.id } }" @confirm="doDelete"/>
       <NewLocationDialog/>
     </div>`
   };
@@ -6867,17 +6867,18 @@ const ShellMod = (() => {
 
   /* ---------- Delete with dependency check + type YES gate */
   const DeleteDialog = {
-    props: { open: Boolean, title: String, name: String, deps: { type: Array, default: () => [] }, blocking: Boolean },
+    /* P161: gate = { action, subject }: while the action's workflow is on, the dialog asks for approval instead (no YES to type: nothing is deleted yet) */
+    props: { open: Boolean, title: String, name: String, deps: { type: Array, default: () => [] }, blocking: Boolean, gate: Object },
     emits: ['update:open', 'confirm'],
-    setup(p) { const yes = ref(''); const checking = ref(true); watch(() => p.open, v => { if (v) { yes.value = ''; checking.value = true; setTimeout(() => checking.value = false, 500); } }); return { yes, checking }; },
+    setup(p, { emit }) { const yes = ref(''); const checking = ref(true); watch(() => p.open, v => { if (v) { yes.value = ''; checking.value = true; setTimeout(() => checking.value = false, 500); } }); const asks = computed(() => !!(p.gate && G.approvalNeeded(p.gate.action, p.gate.subject.loc))); function ask() { emit('update:open', false); G.approvalGate(p.gate.action, p.gate.subject, () => emit('confirm')); } return { yes, checking, asks, ask }; },
     template: `<Dialog :open="open" @update:open="v => $emit('update:open', v)">
-      <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">{{ title || 'Delete ' + name + '?' }}</h2><p class="text-sm text-muted-foreground">This can't be undone.</p></div>
+      <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">{{ asks ? 'Request to delete ' + name + '?' : title || 'Delete ' + name + '?' }}</h2><p class="text-sm text-muted-foreground">{{ asks ? 'Deleting it needs approval. Nothing changes until it is approved.' : "This can't be undone." }}</p></div>
       <div v-if="checking" class="flex items-center gap-2 text-sm text-muted-foreground"><Icon name="LoaderCircle" :size="15" class="animate-spin"/>Checking what depends on it…</div>
       <template v-else>
         <div v-if="deps.length" :class="['rounded-lg border p-3 text-sm', blocking ? 'border-destructive/40 bg-destructive/5' : 'bg-muted/40']"><p class="font-medium">{{ blocking ? 'Move or remove these first:' : 'Also affected:' }}</p><ul class="mt-1.5 grid gap-1"><li v-for="d in deps" :key="d.label" class="flex items-center gap-2"><Icon :name="d.icon" :size="14" class="text-muted-foreground"/>{{ d.label }}</li></ul></div>
-        <div v-if="!blocking" class="grid gap-1.5"><label for="del-yes" class="text-sm">Type <span class="font-mono font-semibold">YES</span> to confirm</label><Input id="del-yes" v-model="yes" autocomplete="off"/></div>
+        <div v-if="!blocking && !asks" class="grid gap-1.5"><label for="del-yes" class="text-sm">Type <span class="font-mono font-semibold">YES</span> to confirm</label><Input id="del-yes" v-model="yes" autocomplete="off"/></div>
       </template>
-      <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="$emit('update:open', false)">Cancel</Button><Button v-if="!blocking" variant="destructive" :disabled="checking || yes !== 'YES'" @click="$emit('confirm')"><Icon name="Trash2" :size="14"/>Delete</Button></div>
+      <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="$emit('update:open', false)">Cancel</Button><Button v-if="!blocking && asks" :disabled="checking" @click="ask"><Icon name="Stamp" :size="14"/>Request to delete</Button><Button v-else-if="!blocking" variant="destructive" :disabled="checking || yes !== 'YES'" @click="$emit('confirm')"><Icon name="Trash2" :size="14"/>Delete</Button></div>
     </Dialog>`
   };
 
@@ -7214,9 +7215,26 @@ const ShellMod = (() => {
   const RQ_STATUS = defineWorkflow('request', 'Approval requests', [['draft', 'Draft', 'muted', 'Rasimu'], ['submitted', 'Submitted', 'info', 'Imetumwa'], ['in_review', 'In review', 'wait', 'Inakaguliwa'], ['approved', 'Approved', 'ok', 'Imeidhinishwa', true], ['rejected', 'Rejected', 'bad', 'Imekataliwa', true], ['cancelled', 'Cancelled', 'off', 'Imeghairiwa', true]]);
   const OPEN_RQ = ['submitted', 'in_review'];
   const ACTIONS = { 'Forms.publish': { label: 'Publish a form', icon: 'Send', effect: 'The form goes live and starts accepting responses.' }, 'Responses.export': { label: 'Export responses', icon: 'FileSpreadsheet', effect: 'The export is generated and the requester gets a download link valid for 24 hours.' }, 'Responses.void': { label: 'Reset a respondent', icon: 'RotateCcw', effect: 'The respondent can answer the form again; their old response is voided.' }, 'Locations.manage': { label: 'Deactivate a location', icon: 'MapPinOff', effect: 'The location is deactivated and its forms stop accepting responses.',
-    pick: { module: 'locations', kind: 'location', label: 'Location', find: (id) => { const l = locById(id); return l && { label: l.name, loc: l.id }; } } } };
+    pick: { module: 'locations', kind: 'location', label: 'Location', find: (id) => { const l = locById(id); return l && { label: l.name, loc: l.id }; } } },
+    'Locations.delete': { label: 'Delete a location', icon: 'Trash2', effect: 'The location is deleted and kept in Trash for 30 days.' },
+    'Roles.delete': { label: 'Delete a role', icon: 'Trash2', effect: 'The role is deleted. Nobody can be given it any more.' } };
+  /* P161: every action that changes a record can wait for an approval; the organization's Owner switches it on here, no code.
+     An action may say approval: false with why (sign-in, a user's own settings, approvals themselves): it is not listed.
+     An action's module is its key's first part (P160). A delete checks again when it is approved: what depends on the record
+     may have changed while the request waited. */
+  ACTIONS['Locations.delete'].apply = (req) => {
+    const l = locById(req.subject.id); if (!l) return 'the location is already gone.';
+    if (descendantsOf(l.id).length || formsAt(l.id).length) return l.name + ' has locations or records under it now.';
+    const list = locsOf(); list.splice(list.indexOf(l), 1);
+  };
+  ACTIONS['Roles.delete'].apply = (req) => {
+    const x = roleById(req.subject.id); if (!x) return 'the role is already gone.';
+    if (roleHolders(x.id).length) return 'users hold ' + x.name + ' now.';
+    ROLES.splice(ROLES.indexOf(x), 1);
+  };
   /* EXTENSION POINT (P107): a product's gated actions. ACTIONS[action] = { label, icon, effect, apply?(req), reject?(req) }.
-     effect is the sentence on the request page; apply runs once when the last step approves, reject once when any step rejects
+     effect is the sentence on the request page; apply runs once when the last step approves (it returns a reason when the
+     action no longer applies: the request is approved and says why it was not run, P161), reject once when any step rejects
      (neither for a cancelled request). A product sets apply / reject from its own code, next to its records (the example: parts_example.js);
      the engine names no product record. In the app the effect is the module's server-side approval handler.
      pick = { module, kind, label, find(id) → { label, loc }, open?(id) } (P108): where New request picks the record from (an
@@ -7365,7 +7383,7 @@ const ShellMod = (() => {
     const n = req.approvals.filter(a => a.step === req.step && a.decision === 'approved').length;
     if (n >= resolveStep(t.steps[req.step], req).need) {
       req.step++;
-      if (req.step >= t.steps.length) { req.status = 'approved'; applyEffect(req); dispatch(req, 'decision', [req.requester], null); toast('Approved', req.no + ': ' + ACTIONS[t.action].effect, 'CircleCheck'); }
+      if (req.step >= t.steps.length) { req.status = 'approved'; applyEffect(req); dispatch(req, 'decision', [req.requester], null); toast(req.notRun ? 'Approved, but not run' : 'Approved', req.no + ': ' + (req.notRun || ACTIONS[t.action].effect), req.notRun ? 'TriangleAlert' : 'CircleCheck'); }
       else { req.status = 'in_review'; notifyStep(req); toast('Approved, moved to ' + t.steps[req.step].name, req.no + ' · its approvers are notified.', 'CircleCheck'); }
     } else { req.status = 'in_review'; toast('Approval recorded', (resolveStep(t.steps[req.step], req).need - n) + ' more needed on this step.', 'CircleCheck'); }
   }
@@ -7374,16 +7392,17 @@ const ShellMod = (() => {
   function completeStep(req) {
     const t = rtById(req.type); req.approvals.push({ step: req.step, by: ME.email, decision: 'approved', comment: 'Completed by the Owner: not enough people can approve this step.', at: Date.now(), override: true });
     req.step++;
-    if (req.step >= t.steps.length) { req.status = 'approved'; applyEffect(req); dispatch(req, 'decision', [req.requester], null); toast('Approved', req.no + ': ' + ACTIONS[t.action].effect, 'CircleCheck'); }
+    if (req.step >= t.steps.length) { req.status = 'approved'; applyEffect(req); dispatch(req, 'decision', [req.requester], null); toast(req.notRun ? 'Approved, but not run' : 'Approved', req.no + ': ' + (req.notRun || ACTIONS[t.action].effect), req.notRun ? 'TriangleAlert' : 'CircleCheck'); }
     else { req.status = 'in_review'; notifyStep(req); toast('Step completed', req.no + ' moved to ' + t.steps[req.step].name, 'CircleCheck'); }
   }
   function applyEffect(req) {   /* P107: the action's own effect; the engine knows no product record */
     const t = rtById(req.type); const a = t && ACTIONS[t.action];
-    if (a && a.apply) a.apply(req);
+    const why = a && a.apply ? a.apply(req) : null;
+    req.notRun = typeof why === 'string' ? why : null;   /* P161: approved, but the record moved on meanwhile */
   }
   function openReq(id, tab) { G.reqId = id; nav('request', tab); }
   const NR = reactive({ open: false, type: '', pickId: '', note: '', subject: null, loc: '', onSent: null });
-  function newRequest(prefill = {}) { if (G.viewAs) return readOnly(); Object.assign(NR, { open: true, type: (rtypesOf().find(t => t.active) || {}).id || '', pickId: '', note: '', subject: null, loc: '', onSent: null }, prefill); }
+  function newRequest(prefill = {}) { if (G.viewAs) return readOnly(); Object.assign(NR, { open: true, type: (rtypesOf().find(t => t.active && ACTIONS[t.action].pick) || {}).id || '', pickId: '', note: '', subject: null, loc: '', onSent: null }, prefill); }
   /* D41: actions with an active workflow ask for approval instead of running.
      P108: subject = { kind, id, label, meta?, loc, note? }: the record brings its own owning location (the route is chosen with it,
      P18) and may prefill the note. In the app the server resolves the location from the record it is asked to change. */
@@ -7439,7 +7458,7 @@ const ShellMod = (() => {
   /* ---------- New request dialog */
   const NewRequestDialog = {
     setup() {
-      const types = computed(() => rtypesOf().filter(t => t.active).map(t => ({ value: t.id, label: t.name, icon: ACTIONS[t.action].icon })));
+      const types = computed(() => rtypesOf().filter(t => t.active && ACTIONS[t.action].pick).map(t => ({ value: t.id, label: t.name, icon: ACTIONS[t.action].icon })));
       const t = computed(() => rtById(NR.type));
       const pick = computed(() => t.value && (ACTIONS[t.value.action] || {}).pick);   /* P108: the action says where its record is picked from */
       const picked = computed(() => pick.value && NR.pickId ? pick.value.find(NR.pickId) : null);
@@ -7557,7 +7576,7 @@ const ShellMod = (() => {
       const moreItems = computed(() => [{ id: 'copy', label: 'Copy link', icon: 'Link' }, ...(req.value && OPEN_RQ.includes(req.value.status) && (isMine.value || canManage()) ? [{ id: 'nudge', label: 'Send a reminder now', icon: 'AlarmClock' }] : []), ...(isMine.value ? [{ separator: true }, { id: 'cancel', label: 'Cancel request', icon: 'Ban', destructive: true }] : [])]);
       function onMore(it) { if (it.id === 'nudge') return nudge(); if (it.id === 'copy') toast('Link copied', PRODUCT.domain + '/' + G.org.slug + '/approvals/' + req.value.no, 'Link'); if (it.id === 'cancel') { req.value.status = 'cancelled'; toast('Request cancelled', req.value.no, 'Ban'); } }
       const banner = computed(() => { const r = req.value; if (!r) return null; const last = r.approvals[r.approvals.length - 1];
-        if (r.status === 'approved') return { tone: 'ok', icon: 'CircleCheck', text: 'Approved' + (last ? ' by ' + nameOf(last.by) + ' ' + agoLong(last.at) : '') + '. ' + ACTIONS[t.value.action].effect + ' It is read-only now.' };
+        if (r.status === 'approved') return { tone: 'ok', icon: 'CircleCheck', text: 'Approved' + (last ? ' by ' + nameOf(last.by) + ' ' + agoLong(last.at) : '') + '. ' + (r.notRun ? 'It was not run: ' + r.notRun : ACTIONS[t.value.action].effect) + ' It is read-only now.' };
         if (r.status === 'rejected') return { tone: 'bad', icon: 'CircleX', text: 'Rejected by ' + nameOf(last.by) + ': “' + last.comment + '” It is read-only; send a new request after changes.' };
         if (r.status === 'cancelled') return { tone: 'muted', icon: 'Ban', text: 'Cancelled by ' + nameOf(r.requester) + '. It is read-only.' }; return null; });
       const hist = computed(() => { const r = req.value; if (!r) return []; return [...r.approvals.map(a => ({ icon: a.decision === 'approved' ? 'Check' : 'X', text: nameOf(a.by) + ' ' + a.decision + ' step ' + (a.step + 1) + (a.actedBy ? ' (by ' + nameOf(a.actedBy) + ', delegated)' : ''), at: a.at })).reverse(), { icon: 'Send', text: nameOf(r.requester) + ' submitted the request', at: r.at }]; });
@@ -7632,31 +7651,52 @@ const ShellMod = (() => {
       function move(i, d) { const s = ED.t.steps; const [x] = s.splice(i, 1); s.splice(i + d, 0, x); }
       const addOpts = computed(() => [{ group: 'Custom roles (at the location or above)', value: '__g1' }, ...ROLES.filter(r => !r.system).map(r => ({ value: 'role:' + r.id, label: r.name })), { group: 'Main roles', value: '__g2' }, ...['owner', 'admin', 'editor'].map(r => ({ value: 'main:' + r, label: ROLE[r] })), { group: 'Permission', value: '__g3' }, ...['Responses.export', 'Forms.publish', 'Locations.manage'].map(p => ({ value: 'perm:' + p, label: 'Anyone with ' + p })), { group: 'Person', value: '__g4' }, ...MEMBERS.filter(m => !m.invited).map(m => ({ value: 'user:' + m.email, label: m.name }))]);
       function addApprover(st, v) { const [kind, id] = v.split(/:(.+)/); if (!st.approvers.some(a => a.kind === kind && a.id === id)) st.approvers.push({ kind, id }); }
-      const actionOpts = Object.entries(ACTIONS).map(([value, a]) => ({ value, label: a.label + ' (' + value + ')', icon: a.icon }));
       const locOpts = computed(() => locsOf().filter(l => l.parent).map(l => ({ value: l.id, label: l.name })));
       const previewFor = (st) => resolveStep(st, { loc: ED.preview, requester: '' });
       const valid = computed(() => ED.t && ED.t.name.trim() && ED.t.steps.length && ED.t.steps.every(s => s.name.trim() && s.approvers.length && s.required >= 1 && stepCapacity(s).ok));
       function save() { const i = rtypesOf().findIndex(x => x.id === ED.t.id); if (i >= 0) rtypesOf().splice(i, 1, ED.t); else rtypesOf().push(ED.t); ED.open = false; toast('Workflow saved', 'Open requests keep the steps they started with.', 'Workflow'); }
-      function create() { edit({ id: ulid('rt'), name: '', action: 'Forms.publish', active: true, scope: 'all', desc: '', steps: [], notify: defaultNotify() }); addStep(); }
+      /* P161: one row per action, by module; its workflow is made the first time it is switched on (the Owner approves), and kept when it is switched off */
+      const wfOf = (action) => rtypesOf().find(t => t.action === action);
+      const isOn = (action) => !!(wfOf(action) || {}).active;
+      const Q = reactive({ tab: 'all' });
+      const all = computed(() => Object.entries(ACTIONS).filter(([, a]) => a.approval !== false).map(([key, a]) => ({ key, ...a, module: key.split('.')[0] })));
+      const LS = useList({ noun: 'actions', rows: () => all.value.filter(a => Q.tab === 'all' || isOn(a.key) === (Q.tab === 'on')), search: (a, q) => (a.label + ' ' + a.key + ' ' + a.module).toLowerCase().includes(q), sort: 'module', dir: 'asc', sorts: [{ value: 'module', label: 'Module', get: a => a.module + ' ' + a.label }], fields: () => [] });
+      const groups = computed(() => { const m = {}; LS.rows.value.forEach(a => (m[a.module] = m[a.module] || []).push(a)); return Object.entries(m).map(([module, rows]) => ({ module, rows, on: all.value.filter(a => a.module === module && isOn(a.key)).length, of: all.value.filter(a => a.module === module).length })); });
+      const tabs = computed(() => [{ value: 'all', label: 'All', count: all.value.length }, { value: 'on', label: 'Needs approval', count: all.value.filter(a => isOn(a.key)).length }, { value: 'off', label: 'Runs at once', count: all.value.filter(a => !isOn(a.key)).length }]);
+      function setOn(a, v) {
+        if (!canManage()) return;
+        let t = wfOf(a.key);
+        if (!t) { rtypesOf().push({ id: ulid('rt'), name: a.label, action: a.key, active: false, scope: 'all', desc: '', steps: [{ id: ulid('s'), name: 'The owner', approvers: [{ kind: 'main', id: 'owner' }], combinator: 'or', required: 1, notify: null }], notify: defaultNotify() }); t = wfOf(a.key); }
+        if (v && !workflowOk(t)) { toast('Fix the workflow first', 'A step needs more approvers than can give them. Open it to see which.', 'TriangleAlert'); return; }
+        t.active = v;
+        toast(v ? 'Needs approval now' : 'Runs at once now', v ? a.label + ': ' + t.steps.map(s => s.name).join(', then ') + '.' : a.label + (openCount(t) ? '. ' + openCount(t) + ' open requests are still decided.' : '. Its steps are kept.'), 'Workflow');
+      }
       const openCount = (t) => reqsOf().filter(r => r.type === t.id && OPEN_RQ.includes(r.status)).length;
-      function toggleActive(t, v) { if (v && !workflowOk(t)) { t.active = false; toast('Fix the workflow first', 'A step needs more approvers than can give them. Open it to see which.', 'TriangleAlert'); return; } toast(v ? 'Workflow on' : 'Workflow off', t.name, 'Workflow'); }
-      return { G, ED, edit, addStep, move, addOpts, addApprover, actionOpts, locOpts, previewFor, valid, save, create, rtypesOf, ACTIONS, approverText, openCount, canManage, toast, stepCapacity, workflowOk, toggleActive, CHANNELS, NEVENTS, toggleChan, stepChannels, quiet: quietOf, nav };
+      return { G, ED, edit, addStep, move, addOpts, addApprover, locOpts, previewFor, valid, save, rtypesOf, ACTIONS, approverText, openCount, canManage, toast, stepCapacity, workflowOk, wfOf, isOn, Q, groups, tabs, setOn, CHANNELS, NEVENTS, toggleChan, stepChannels, quiet: quietOf, nav };
     },
     template: `<div class="mx-auto grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-4">
-      <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Approval workflows</h2><p class="text-sm text-muted-foreground">Which actions need sign-off, and who signs at each step.</p></div><Button v-if="canManage()" @click="create"><Icon name="Plus" :size="15"/>New workflow</Button></div>
-      <div class="grid gap-3">
-        <article v-for="(t, i) in rtypesOf()" :key="t.id" class="kpi relative rounded-xl border bg-card p-4 shadow-sm" :style="{ animationDelay: (i*50)+'ms' }">
-          <div class="flex flex-wrap items-start gap-3"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon :name="ACTIONS[t.action].icon" :size="17"/></span>
-            <button type="button" class="min-w-0 flex-1 text-left after:absolute after:inset-0 after:content-['']" @click="edit(t)"><p class="font-semibold">{{ t.name }}</p><p class="text-sm text-muted-foreground">{{ t.desc }}</p><p class="mt-0.5 font-mono text-[11px] text-muted-foreground">{{ t.action }} · {{ t.scope==='location' ? 'location-owned only' : 'everywhere' }}</p></button>
-            <div class="relative z-10 flex items-center gap-2"><span v-if="!workflowOk(t)" class="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive"><Icon name="TriangleAlert" :size="11"/>Can't be met</span><span v-if="openCount(t)" class="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning">{{ openCount(t) }} open</span><Switch v-model="t.active" :disabled="!canManage()" :aria-label="(t.active ? 'Turn off ' : 'Turn on ') + t.name" @update:model-value="v => toggleActive(t, v)"/></div></div>
-          <p v-if="!workflowOk(t) && t.active" class="relative z-10 mt-2 flex items-start gap-2 rounded-md bg-destructive/5 px-2.5 py-1.5 text-xs text-destructive"><Icon name="TriangleAlert" :size="13" class="mt-px shrink-0"/>A step needs more approvers than can give them. Requests escalate to the Owner until you fix it; it can't be saved as it is.</p>
-          <ol class="mt-3 flex flex-wrap items-center gap-1.5 text-xs"><template v-for="(s, si) in t.steps" :key="s.id"><li class="rounded-md border bg-muted/40 px-2 py-1"><span class="font-medium">{{ si + 1 }}. {{ s.name }}</span><span class="text-muted-foreground"> · {{ s.required > 1 ? s.required + ' of ' : 'any of ' }}{{ s.approvers.map(approverText).join(', ') }}</span><span class="ml-1.5 inline-flex translate-y-0.5 items-center gap-0.5 text-muted-foreground" :aria-label="'Notifies on ' + stepChannels(t, s).map(c => CHANNELS[c].label).join(', ')"><Icon v-for="c in stepChannels(t, s)" :key="c" :name="CHANNELS[c].icon" :size="11"/><Icon v-if="s.notify && s.notify.required" name="Asterisk" :size="10" class="text-warning"/></span></li><Icon v-if="si < t.steps.length - 1" name="ChevronRight" :size="13" class="text-muted-foreground"/></template></ol>
-        </article></div>
+      <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Approval workflows</h2><p class="text-sm text-muted-foreground">Everything a user can do to a record, by module. Switch one on and it waits for sign-off before it runs.</p></div>
+      <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="Q.tab" :items="tabs"/></div>
+      <section v-for="(g, gi) in groups" :key="g.module" class="kpi overflow-hidden rounded-xl border bg-card shadow-sm" :style="{ animationDelay: (gi*50)+'ms' }" :aria-label="g.module">
+        <h3 class="flex items-center justify-between gap-3 border-b bg-muted/30 px-4 py-2.5 text-sm font-semibold">{{ g.module }}<span class="text-xs font-normal text-muted-foreground tnum">{{ g.on }} of {{ g.of }} need approval</span></h3>
+        <ul class="divide-y"><li v-for="a in g.rows" :key="a.key" class="relative flex items-start gap-3 px-4 py-3" :data-action="a.key">
+          <span :class="['grid h-9 w-9 shrink-0 place-items-center rounded-lg', isOn(a.key) ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground']"><Icon :name="a.icon" :size="17"/></span>
+          <div class="min-w-0 flex-1">
+            <button v-if="wfOf(a.key)" type="button" class="block text-left text-sm font-medium after:absolute after:inset-0 after:content-['']" :aria-label="'Edit the steps of ' + a.label" @click="edit(wfOf(a.key))">{{ a.label }}</button><p v-else class="text-sm font-medium">{{ a.label }}</p>
+            <p class="text-xs text-muted-foreground">{{ isOn(a.key) ? 'When approved: ' + a.effect : 'Runs at once for anyone with ' }}<span v-if="!isOn(a.key)" class="font-mono text-[11px]">{{ a.key }}</span></p>
+            <ol v-if="isOn(a.key)" class="mt-2 flex flex-wrap items-center gap-1.5 text-xs"><template v-for="(s, si) in wfOf(a.key).steps" :key="s.id"><li class="rounded-md border bg-muted/40 px-2 py-1"><span class="font-medium">{{ si + 1 }}. {{ s.name }}</span><span class="text-muted-foreground"> · {{ s.required > 1 ? s.required + ' of ' : 'any of ' }}{{ s.approvers.map(approverText).join(', ') }}</span></li><Icon v-if="si < wfOf(a.key).steps.length - 1" name="ChevronRight" :size="13" class="text-muted-foreground"/></template></ol>
+            <p v-if="isOn(a.key) && wfOf(a.key).scope === 'location'" class="mt-1.5 text-xs text-muted-foreground">Only for records owned by a location.</p>
+            <p v-if="isOn(a.key) && !workflowOk(wfOf(a.key))" class="mt-2 flex items-start gap-2 rounded-md bg-destructive/5 px-2.5 py-1.5 text-xs text-destructive"><Icon name="TriangleAlert" :size="13" class="mt-px shrink-0"/>A step needs more approvers than can give them. Requests escalate to the Owner until you fix it.</p>
+          </div>
+          <div class="relative z-10 flex shrink-0 items-center gap-2"><span v-if="wfOf(a.key) && openCount(wfOf(a.key))" class="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning">{{ openCount(wfOf(a.key)) }} open</span><Switch :model-value="isOn(a.key)" :disabled="!canManage()" :aria-label="'Needs approval: ' + a.label" @update:model-value="v => setOn(a, v)"/></div></li></ul>
+      </section>
+      <div v-if="!groups.length" class="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{{ Q.tab === 'on' ? 'No action needs approval.' : 'No action matches.' }}</div>
+      <p class="flex items-start gap-1.5 text-xs text-muted-foreground"><Icon name="Info" :size="13" class="mt-px shrink-0"/>Never behind an approval: signing in, a user's own settings, and approvals themselves. An Owner's own actions run at once (this prototype asks you anyway, so you can see it).</p>
       <Sheet :open="ED.open" @update:open="v => ED.open = v"><template v-if="ED.t">
-        <div class="border-b p-4 pr-12"><h2 class="font-semibold">{{ ED.t.name || 'New workflow' }}</h2><p class="text-sm text-muted-foreground">Steps run in order. Each step needs its count of approvals before the next starts.</p></div>
+        <div class="border-b p-4 pr-12"><h2 class="font-semibold">{{ ED.t.name || ACTIONS[ED.t.action].label }}</h2><p class="text-sm text-muted-foreground">Steps run in order. Each step needs its count of approvals before the next starts.</p></div>
         <div class="flex-1 overflow-y-auto overscroll-contain p-4"><div class="grid grid-cols-[minmax(0,1fr)] gap-4">
           <div class="grid gap-1.5"><label for="rt-n" class="text-sm font-medium after:ml-0.5 after:text-destructive after:content-['*']">Name</label><Input id="rt-n" v-model="ED.t.name" placeholder="Publish a form"/></div>
-          <div class="grid gap-1.5"><span class="text-sm font-medium">Action that needs approval</span><Select v-model="ED.t.action" :options="actionOpts"/></div>
+          <div class="grid gap-1.5"><span class="text-sm font-medium">Action</span><p class="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm"><Icon :name="ACTIONS[ED.t.action].icon" :size="15" class="text-muted-foreground"/>{{ ACTIONS[ED.t.action].label }}<span class="font-mono text-[11px] text-muted-foreground">{{ ED.t.action }}</span></p></div>
           <div class="grid gap-1.5"><span class="text-sm font-medium">Applies to</span><div class="inline-flex w-fit rounded-md border bg-muted/40 p-0.5" role="radiogroup" aria-label="Applies to"><button v-for="o in [['all','Everything'],['location','Location-owned only']]" :key="o[0]" type="button" role="radio" :aria-checked="ED.t.scope===o[0]" @click="ED.t.scope=o[0]" :class="['h-7 rounded px-3 text-xs font-medium', ED.t.scope===o[0] ? 'bg-background shadow' : 'text-muted-foreground']">{{ o[1] }}</button></div></div>
           <div class="grid gap-3 rounded-lg border p-3">
             <div><h3 class="text-sm font-semibold">Notifications</h3><p class="text-xs text-muted-foreground">Default channels for every step. A step can override them below. Emails link to the request; approvers sign in to decide.</p></div>

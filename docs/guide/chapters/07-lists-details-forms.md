@@ -94,7 +94,7 @@ Tabs also work from the keyboard (← → Home End), and when there are too many
 
 ## Actions that need approval (P107, P108)
 
-Any action can be put behind an approval workflow (Settings › Approval workflows). The module says what the action is and what happens once it is decided; the approvals engine itself is never edited:
+Any action can be put behind an approval workflow: Approval workflows lists every module's own actions and deletes, and the organization's Owner switches one on, with no code (P161). The module says what the action is and what happens once it is decided; the approvals engine itself is never edited:
 
 ```js
 ACTIONS['Proformas.discount'] = { label: 'Discount on a proforma', icon: 'Percent',
