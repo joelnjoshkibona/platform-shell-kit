@@ -76,7 +76,7 @@ const MENU = [
   { label: 'Stock', items: [['Products', 'Package', 'products'], ['Stock movements', 'ArrowLeftRight', 'movements'], ['Deliveries', 'PackagePlus', 'deliveries', 'owner'], ['End-of-day count', 'ClipboardCheck', 'count']] },
   { label: 'Money', owner: true, items: [['Accounts', 'Landmark', 'accounts'], ['Expenses', 'Coins', 'expenses']] },
   { label: 'Shop', owner: true, items: [['Waiting for you', 'Hourglass', 'waiting', 'badge'], ['Users', 'UserCog', 'users'], ['Settings', 'Settings', 'settings'], ['Receipt', 'ReceiptText', 'receiptsettings']] },
-  { label: 'You', items: [['Notifications', 'Bell', 'alerts', 'unread'], ['Alerts and reminders', 'BellRing', 'alertsettings'], ['Profile', 'CircleUser', 'profile']] }
+  { label: 'You', items: [['Notifications', 'Bell', 'alerts', 'unread'], ['Alerts and reminders', 'BellRing', 'alertsettings'], ['Profile', 'CircleUser', 'profile'], ['Help and guides', 'LifeBuoy', 'help']] }
 ];
 const Drawer = { components: { Icon },
   setup() {

@@ -281,6 +281,26 @@ const TESTS = {
     ok(await p.evaluate(() => G.locations().length) === n + 7, 'P164: the approved file was not imported');
     await done('P164');
   },
+  /* P165: help on the phone: from Profile and the menu, a search, an article's phone steps and See also, Everything you can do first */
+  async P165(b) {
+    const p = await b.newPage({ viewport: { width: 1100, height: 900 } }); const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto('file://' + path.resolve(__dirname, '../../prototype-phone/index.html')); await p.waitForTimeout(1500);
+    const app = p.locator('.app');
+    await p.evaluate(() => { S.stack = []; S.route = 'profile'; }); await p.waitForTimeout(400);
+    await app.locator('[data-row=help]').click(); await p.waitForTimeout(400);
+    ok(await app.locator('[data-testid=help] [data-help]').first().getAttribute('data-help') === 'everything-you-can-do', 'P165: Everything you can do is not first');
+    await app.locator('input[type=search]').fill('pay later'); await p.waitForTimeout(250);
+    ok(await app.locator('[data-testid=help] [data-help]').count() === 1, 'P165: the search does not narrow the guides');
+    await app.locator('[data-help=take-a-payment-later]').click(); await p.waitForTimeout(400);
+    const art = await app.locator('[data-testid=help-article]').innerText();
+    ok(art.includes('Who can do this') && art.includes('Take payment') && art.includes('See also'), 'P165: an article lacks its phone steps, who, or See also');
+    await p.evaluate(() => { S.stack = []; S.route = 'home'; S.drawer = true; }); await p.waitForTimeout(400);
+    await app.locator('aside button:has-text("Help and guides")').click(); await p.waitForTimeout(400);
+    ok(await app.locator('[data-testid=help]').count() === 1, 'P165: the menu does not open Help');
+    ok(!errs.length, 'P165: page errors: ' + errs.join(' | '));
+    await p.close(); console.log('✓ P165');
+  },
 };
 
 (async () => {

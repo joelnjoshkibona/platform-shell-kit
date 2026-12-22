@@ -65,16 +65,38 @@ function readArticles() {
       const id = meta.id || f.slice(0, -3);
       if (id !== f.slice(0, -3)) throw new Error(`${rel(file)}: id "${id}" must match the file name`);
       for (const k of ['title', 'module', 'who']) if (!meta[k]) throw new Error(`${rel(file)}: front matter needs "${k}"`);
-      const a = { id, lang, file, title: meta.title, module: meta.module, who: meta.who, screens: list(meta.screens), related: list(meta.related), order: +meta.order || 99, shots: [] };
+      const a = { id, lang, file, title: meta.title, module: meta.module, who: meta.who, screens: list(meta.screens), related: list(meta.related), order: meta.order === undefined || meta.order === '' ? 99 : +meta.order, shots: [] };
       a.body = parseShots(a, m[2]);
       out.push(a);
     }
   }
   const ids = new Set(out.map(a => a.lang + '/' + a.id));
   for (const a of out) for (const r of a.related) if (!ids.has(a.lang + '/' + r)) throw new Error(`${rel(a.file)}: related "${r}" is not an article`);
-  return out.sort((x, y) => x.lang.localeCompare(y.lang) || x.module.localeCompare(y.module) || x.order - y.order || x.title.localeCompare(y.title));
+  // a module with an article of order 0 (Everything you can do) comes first; the rest by name
+  const first = new Set(out.filter(a => a.order === 0).map(a => a.lang + '/' + a.module));
+  const rank = a => first.has(a.lang + '/' + a.module) ? 0 : 1;
+  out.sort((x, y) => x.lang.localeCompare(y.lang) || rank(x) - rank(y) || x.module.localeCompare(y.module) || x.order - y.order || x.title.localeCompare(y.title));
+  for (const a of out) a.body = everything(a, out);
+  return out;
 }
 const rel = f => path.relative(L.ROOT, f);
+
+/** The first sentence of an article: what it is for, in its own words (the overview's lines). */
+function firstSentence(a) {
+  const para = a.body.split(/\n\s*\n/).map(t => t.trim()).find(t => t && !t.startsWith('\u0000') && !t.startsWith('#') && !t.startsWith('>')) || '';
+  const one = para.replace(/\s+/g, ' ').match(/^.*?[.!?](?=\s|$)/);
+  return (one ? one[0] : para).replace(/[①②③④⑤⑥⑦⑧⑨]/g, '').replace(/\s+/g, ' ').trim();
+}
+/**
+ * A line "::: everything" becomes every other article of its language, by module, each with its first sentence (P165), so
+ * the overview is never behind. `phoneOnly`: only those with an "## On the phone" section (the phone app's own list).
+ */
+function everything(a, all, phoneOnly = false) {
+  if (!/^::: everything[ \t]*$/m.test(a.body)) return a.body;
+  const others = all.filter(o => o.lang === a.lang && o.id !== a.id && (!phoneOnly || o.phone));
+  const list = [...new Set(others.map(o => o.module))].map(m => `### ${m}\n\n` + others.filter(o => o.module === m).map(o => `- [${o.title}](help:${o.id}): ${firstSentence(o)}`).join('\n')).join('\n\n');
+  return a.body.replace(/^::: everything[ \t]*$/m, list);
+}
 
 function parseShots(a, body) {
   return body.replace(/^::: shot ?(.*)\n([\s\S]*?)^:::[ \t]*$/gm, (all, head, inner) => {
