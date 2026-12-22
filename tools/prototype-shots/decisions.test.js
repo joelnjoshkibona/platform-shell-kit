@@ -214,6 +214,33 @@ const TESTS = {
     await go(p, () => nav('request-types'));
     await on('Locations.delete').click(); await p.waitForTimeout(400);
     ok(await p.evaluate(() => !G.approvalNeeded('Locations.delete', 'aru')), 'P161: switched off, the action still asks');
+    // a change: Save asks, shows what changes, and leaves the record as it was; approved, it is saved; changed meanwhile, it is not
+    const turn = async (key) => { await go(p, () => nav('request-types')); await on(key).click(); await p.waitForTimeout(300); };
+    const other = (kind, id, action) => p.evaluate(([kind, id, action]) => { const r = G.openRequestFor(action, { kind, id }); if (r) r.requester = 'baraka.mushi@kilimaretail.co.tz'; return r && r.id; }, [kind, id, action]);
+    const name = async () => { await go(p, () => { G.locId = 'aru'; nav('location'); }); return p.locator('main h2').first().innerText(); };
+    const change = async (to) => {
+      await name(); await p.locator('main button:has-text("Edit")').first().click(); await p.waitForTimeout(500);
+      await p.locator('#ld-n').fill(to); await p.locator('main button:has-text("Request to save")').click(); await p.waitForTimeout(400);
+      ok((await p.locator('[role=dialog] [data-testid=request-changes]').innerText()).includes(to), 'P161: the request does not show what changes');
+      await p.locator('[role=dialog] button:has-text("Send for approval")').click(); await p.waitForTimeout(400);
+      return other('location', 'aru', 'Locations.edit');
+    };
+    await turn('Locations.edit');
+    const edit = await change('Arusha Central');
+    ok(!!edit && !(await name()).includes('Central'), 'P161: a change was saved before it was approved');
+    if (edit) { await decide(p, edit, 'approve'); ok((await name()).includes('Arusha Central'), 'P161: the approved change was not saved'); }
+    const stale = await change('Arusha Old Town');
+    if (stale) { await turn('Locations.edit'); await name(); await p.locator('main button:has-text("Edit")').first().click(); await p.waitForTimeout(500); await p.locator('#ld-p').fill('+255 700 000 000'); await p.locator('main button:has-text("Save changes")').click(); await p.waitForTimeout(400);
+      await decide(p, stale, 'approve'); ok((await p.locator('main').innerText()).includes('was changed since'), 'P161: an outdated change does not say so'); ok(!(await name()).includes('Old Town'), 'P161: an outdated change overwrote a newer one'); }
+    // a new record: there is none until it is approved
+    await turn('Locations.create');
+    await go(p, () => nav('locations')); await p.evaluate(() => { G.openForm('Locations', { prefill: { parent: 'nz' } }); }); await p.waitForTimeout(500);
+    await p.locator('#nl-n').fill('Babati Branch'); await p.locator('#nl-c').fill('BBT-01'); await p.locator('[role=dialog] button:has-text("Request to create")').click(); await p.waitForTimeout(500);
+    await p.locator('[role=dialog] button:has-text("Send for approval")').click(); await p.waitForTimeout(500);
+    ok(!await p.locator('[data-testid=location-form]').count(), 'P161: the form stays open after its request was sent');
+    await go(p, () => nav('locations')); ok(!(await p.locator('main').innerText()).includes('Babati'), 'P161: the record exists before it was approved');
+    await go(p, () => nav('approvals')); await p.locator('main [role=tab]:has-text("My requests")').click(); await p.waitForTimeout(400); await p.locator('main :text("Babati Branch")').first().click(); await p.waitForTimeout(600);
+    ok((await p.locator('main [data-testid=request-changes]').innerText()).includes('BBT-01'), 'P161: the request page does not show the new record');
     await done('P161');
   },
 };

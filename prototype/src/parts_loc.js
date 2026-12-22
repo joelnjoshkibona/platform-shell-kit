@@ -162,14 +162,20 @@
       function save(after) {
         N.tried = true; err.value = ''; if (!ok.value) return false;
         const bad = checkContext('Locations', ctx, { name: N.name, code: N.code, type: N.type, parent: N.parent }); if (bad) { err.value = bad; return false; }   // the server's 422
-        const id = ulid('loc'); const par = locById(N.parent);
+        const par = locById(N.parent);
+        if (G.approvalNeeded('Locations.create', N.parent)) {   /* P161: there is no record yet: the request holds the form */
+          const data = { name: N.name.trim(), code: N.code.trim().toUpperCase(), type: N.type, parent: N.parent };
+          G.approvalGate('Locations.create', { kind: 'location', id: ulid('new'), label: data.name, loc: N.parent, data, changes: [['Name', null, data.name], ['Code', null, data.code], ['Type', null, LTYPES[N.type].label], ['Parent', null, par.name]], onSent: () => { draft.onSuccess(); DIALOGS.includes(p.dialog) ? closeDialog(p.dialog, true) : goBack(); } }, () => {});
+          return;
+        }
+        const id = ulid('loc');
         locsOf().push(L(id, N.name.trim(), N.code.trim().toUpperCase(), N.type, N.parent, { region: par.region, district: par.district, ward: '', address: '', phone: '', email: '' }));
         draft.onSuccess(); toast('Location created', N.name.trim() + ' under ' + par.name, 'MapPin');
         if (after === 'stay') { Object.assign(N, { name: '', code: '', tried: false, ...ctx.prefill, ...fixed }); nextTick(() => draft.arm()); return false; }
         if ((after || ctx.after) === 'open') setTimeout(() => openLoc(id), 50);
         return true;
       }
-      useDialogFooter(p.dialog, { status: () => draftLine(draft), actions: () => [{ label: 'Create and add another', run: () => save('stay') }, { label: 'Create location', primary: true, run: () => save(ctx.after) }] });
+      useDialogFooter(p.dialog, { status: () => draftLine(draft), actions: () => G.approvalNeeded('Locations.create', N.parent) ? [{ label: 'Request to create', primary: true, keepOpen: true, run: () => save('') }] : [{ label: 'Create and add another', run: () => save('stay') }, { label: 'Create location', primary: true, run: () => save(ctx.after) }] });
       if (p.dialog) keepDraftOnClose(draft, p.dialog);
       const createParent = (q) => toast('Opens New location for the parent', q ? 'Prefilled with "' + q + '".' : '', 'Info');
       return { N, types, ok, draft, err, is, why, createParent, locById, LTYPES };
@@ -485,7 +491,17 @@
       const parentOpts = computed(() => { if (!loc.value) return []; const ban = new Set(subtreeIds(loc.value.id)); return locsOf().filter(l => !ban.has(l.id)).map(l => ({ value: l.id, label: ' '.repeat(depthOf(l.id) * 3) + l.name })); });
       const typeOpts = Object.entries(LTYPES).filter(([k]) => k !== 'org').map(([value, t]) => ({ value, label: t.label, icon: t.icon }));
       const statusOpts = [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }];
-      function saveEdit() { const n2 = v => (v === undefined || v === null || String(v).trim() === '') ? null : Number(String(v).trim().replace(',', '.')); D.lat = n2(D.lat); D.lng = n2(D.lng); const moved = D.parent !== loc.value.parent; const n = subtreeIds(loc.value.id).length; Object.assign(loc.value, D, { updatedAt: fmtDay(isoDay(TODAY)), updatedBy: ME.email }); logActivity({ icon: moved ? 'Move' : 'Pencil', text: moved ? 'Location moved' : 'Location changed', what: loc.value.name, loc: loc.value.id }); draft.onSuccess(); T.edit = false; toast('Location saved', moved ? `Moved under ${locById(D.parent).name}. Closure rebuilt for ${n} location${n > 1 ? 's' : ''}; people below keep inherited roles from the new parent.` : 'Change written to the activity log.', 'MapPin'); }
+      /* P161: while changing a location waits for approval, Save asks with what changed; the record stays as it is */
+      const EDIT_FIELDS = { name: 'Name', code: 'Code', type: 'Type', parent: 'Parent', status: 'Status', phone: 'Phone', email: 'Email', hours: 'Opening hours', address: 'Street', district: 'District' };
+      const editAsks = computed(() => !!(loc.value && G.approvalNeeded('Locations.edit', loc.value.id)));
+      const shown = (k, v) => k === 'parent' ? (locById(v) || {}).name : k === 'type' ? (LTYPES[v] || {}).label : k === 'status' ? (LSTAT[v] || {}).label : v;
+      function submitEdit() {
+        const changes = Object.entries(EDIT_FIELDS).filter(([k]) => (D[k] || '') !== (loc.value[k] || '')).map(([k, label]) => [label, shown(k, loc.value[k]) || '', shown(k, D[k]) || '']);
+        if (!editAsks.value || !changes.length) return saveEdit();
+        const data = Object.fromEntries(Object.keys(EDIT_FIELDS).map(k => [k, D[k]]));
+        G.approvalGate('Locations.edit', { kind: 'location', id: loc.value.id, label: loc.value.name, loc: loc.value.id, ver: loc.value.ver || 1, data, changes, onSent: () => { draft.onSuccess(); T.edit = false; } }, saveEdit);
+      }
+      function saveEdit() { const n2 = v => (v === undefined || v === null || String(v).trim() === '') ? null : Number(String(v).trim().replace(',', '.')); D.lat = n2(D.lat); D.lng = n2(D.lng); const moved = D.parent !== loc.value.parent; const n = subtreeIds(loc.value.id).length; Object.assign(loc.value, D, { ver: (loc.value.ver || 1) + 1, updatedAt: fmtDay(isoDay(TODAY)), updatedBy: ME.email }); logActivity({ icon: moved ? 'Move' : 'Pencil', text: moved ? 'Location moved' : 'Location changed', what: loc.value.name, loc: loc.value.id }); draft.onSuccess(); T.edit = false; toast('Location saved', moved ? `Moved under ${locById(D.parent).name}. Closure rebuilt for ${n} location${n > 1 ? 's' : ''}; people below keep inherited roles from the new parent.` : 'Change written to the activity log.', 'MapPin'); }
       /* users */
       const assignable = computed(() => MEMBERS.filter(m => !direct.value.some(a => a.email === m.email)).map(m => ({ value: m.email, label: m.name + ' · ' + ROLE[m.role] })));
       function openAssign() { if (G.viewAs) return readOnly(); Object.assign(T, { assign: true, who: (assignable.value[0] || {}).value || '', roles: [], primary: false }); }
@@ -503,7 +519,7 @@
       const toggleRole = (id) => { T.roles = T.roles.includes(id) ? T.roles.filter(x => x !== id) : [...T.roles, id]; };
       function refresh() { if (T.loading) return; T.loading = true; setTimeout(() => { T.loading = false; T.updatedAt = Date.now(); }, 700); }
       function newFormHere() { if (G.viewAs) return readOnly(); nav('builder'); toast('Prototype opens the sample form', 'A real form here starts with location ' + loc.value.code + ' and private to its people.', 'Info'); }
-      return { QU, LSU, ucols, uTabs, uQuick, exportUsers, importHere, draft, cancelEdit, coordErr, usePosition, H, HIST, moreHist, X, deps, blocking, doDelete, moreItems, onMore, G, T, D, loc, crumbs, kids, direct, people, forms, tabs, bars, kpi, LTYPES, LSTAT, STAT, ACCENTS, activityOf, ROLE, openLoc, nav, memberByEmail, roleById, initials, canEditLoc, canAssign, canViewAs, startEdit, saveEdit, parentOpts, typeOpts, statusOpts, assignable, openAssign, doAssign, userMenu, onUser, customRoles, toggleRole, usersAt, respOf, audienceOf, locName, openForm, newFormHere, refresh, startViewAs, inScope, ME, myPerms, mediaById, subtreeIds, locById };
+      return { editAsks, submitEdit, QU, LSU, ucols, uTabs, uQuick, exportUsers, importHere, draft, cancelEdit, coordErr, usePosition, H, HIST, moreHist, X, deps, blocking, doDelete, moreItems, onMore, G, T, D, loc, crumbs, kids, direct, people, forms, tabs, bars, kpi, LTYPES, LSTAT, STAT, ACCENTS, activityOf, ROLE, openLoc, nav, memberByEmail, roleById, initials, canEditLoc, canAssign, canViewAs, startEdit, saveEdit, parentOpts, typeOpts, statusOpts, assignable, openAssign, doAssign, userMenu, onUser, customRoles, toggleRole, usersAt, respOf, audienceOf, locName, openForm, newFormHere, refresh, startViewAs, inScope, ME, myPerms, mediaById, subtreeIds, locById };
     },
     template: `<div v-if="!loc || !inScope(loc.id)" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><Icon name="MapPinOff" :size="22" class="text-muted-foreground"/></span><h2 class="text-lg font-semibold">{{ loc ? 'Not one of their locations' : 'Location not found' }}</h2><p class="text-sm text-muted-foreground">{{ loc ? G.viewAs.name + ' is not assigned here or above it, so this page returns 403 for them.' : 'It may have been removed or belong to another organization.' }}</p><Button class="mt-2" variant="outline" @click="nav('locations')"><Icon name="ArrowLeft" :size="14"/>All locations</Button></div>
     <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto max-w-[1200px]']">
@@ -584,7 +600,7 @@
               <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="UserPen" :size="13"/>Updated by</dt><dd>{{ (memberByEmail(loc.updatedBy) || { name: '–' }).name }}</dd>
               <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="Hash" :size="13"/>UUID</dt><dd class="truncate font-mono text-xs leading-5" :title="loc.uuid">{{ loc.uuid }}</dd></dl></div></Card>
         </div>
-        <Card v-else class="kpi"><form class="grid grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:p-5" @submit.prevent="saveEdit">
+        <Card v-else class="kpi"><form class="grid grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:p-5" @submit.prevent="submitEdit">
           <DraftBanner :draft="draft"/>
           <div class="flex items-center justify-between"><h3 class="font-semibold">Edit location</h3><Badge variant="outline">{{ D.code }}</Badge></div>
           <div class="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
@@ -605,7 +621,7 @@
             <div class="sm:col-span-2"><FilePicker v-model="D.photo" accept="image" :max-size="5" label="Photo" help="Shown on the location card and to respondents of its public forms."/></div>
             <div class="sm:col-span-2"><RichText v-model="D.notes" label="Directions and notes" :max="600" placeholder="How to find it, parking, who to ask for…"/></div>
           </div>
-          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end"><DraftStatus :draft="draft"/><Button type="button" variant="outline" @click="cancelEdit">Cancel</Button><Button type="submit" :disabled="!D.name || !D.code || !!coordErr.lat || !!coordErr.lng"><Icon name="Check" :size="14"/>Save changes</Button></div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end"><DraftStatus :draft="draft"/><Button type="button" variant="outline" @click="cancelEdit">Cancel</Button><Button type="submit" :disabled="!D.name || !D.code || !!coordErr.lat || !!coordErr.lng"><Icon :name="editAsks ? 'Stamp' : 'Check'" :size="14"/>{{ editAsks ? 'Request to save' : 'Save changes' }}</Button></div>
         </form></Card>
       </template>
 

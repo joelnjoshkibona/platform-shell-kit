@@ -5,6 +5,8 @@
   const OPEN_RQ = ['submitted', 'in_review'];
   const ACTIONS = { 'Forms.publish': { label: 'Publish a form', icon: 'Send', effect: 'The form goes live and starts accepting responses.' }, 'Responses.export': { label: 'Export responses', icon: 'FileSpreadsheet', effect: 'The export is generated and the requester gets a download link valid for 24 hours.' }, 'Responses.void': { label: 'Reset a respondent', icon: 'RotateCcw', effect: 'The respondent can answer the form again; their old response is voided.' }, 'Locations.manage': { label: 'Deactivate a location', icon: 'MapPinOff', effect: 'The location is deactivated and its forms stop accepting responses.',
     pick: { module: 'locations', kind: 'location', label: 'Location', find: (id) => { const l = locById(id); return l && { label: l.name, loc: l.id }; } } },
+    'Locations.create': { label: 'Create a location', icon: 'Plus', effect: 'The location is created as it was filled in.' },
+    'Locations.edit': { label: 'Change a location', icon: 'Pencil', effect: 'The changes are saved.' },
     'Locations.delete': { label: 'Delete a location', icon: 'Trash2', effect: 'The location is deleted and kept in Trash for 30 days.' },
     'Roles.delete': { label: 'Delete a role', icon: 'Trash2', effect: 'The role is deleted. Nobody can be given it any more.' } };
   /* P161: every action that changes a record can wait for an approval; the organization's Owner switches it on here, no code.
@@ -15,6 +17,17 @@
     const l = locById(req.subject.id); if (!l) return 'the location is already gone.';
     if (descendantsOf(l.id).length || formsAt(l.id).length) return l.name + ' has locations or records under it now.';
     const list = locsOf(); list.splice(list.indexOf(l), 1);
+  };
+  /* a change carries the version it was made on; a new record's request holds the form until it is approved */
+  ACTIONS['Locations.edit'].apply = (req) => {
+    const l = locById(req.subject.id); if (!l) return 'the location is gone.';
+    if ((l.ver || 1) !== req.subject.ver) return l.name + ' was changed since. Look at it again and send a new request.';
+    Object.assign(l, req.subject.data, { ver: (l.ver || 1) + 1 });
+  };
+  ACTIONS['Locations.create'].apply = (req) => {
+    const d = req.subject.data; if (!locById(d.parent)) return 'the location it belongs under is gone.';
+    if (locsOf().some(l => l.code === d.code)) return 'another location has the code ' + d.code + ' now.';
+    const id = ulid('loc'); locsOf().push(L(id, d.name, d.code, d.type, d.parent, { ward: '', address: '', phone: '', email: '' })); req.subject.id = id;
   };
   ACTIONS['Roles.delete'].apply = (req) => {
     const x = roleById(req.subject.id); if (!x) return 'the role is already gone.';
@@ -244,6 +257,10 @@
           </div></li></ol>`
   };
 
+  /* P161: what an edit or a new record would save, as it was filled in: each field's name, its value now and the new one */
+  const RequestChanges = { props: { changes: Array, card: Boolean },
+    template: `<section :class="card ? 'kpi rounded-xl border bg-card p-4 shadow-sm' : 'rounded-lg border p-3'" data-testid="request-changes"><h3 class="text-sm font-semibold">{{ changes.some(c => c[1] !== null) ? 'What changes' : 'What is created' }}</h3>
+      <dl class="mt-2 grid gap-2 text-sm"><div v-for="c in changes" :key="c[0]" class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3"><dt class="text-muted-foreground">{{ c[0] }}</dt><dd class="min-w-0 break-words"><template v-if="c[1] !== null"><span class="text-muted-foreground line-through">{{ c[1] || 'empty' }}</span><span class="sr-only"> becomes </span><span aria-hidden="true"> → </span></template><span class="font-medium">{{ c[2] || 'empty' }}</span></dd></div></dl></section>` };
   /* ---------- New request dialog */
   const NewRequestDialog = {
     setup() {
@@ -260,12 +277,12 @@
         tried.value = true; if (!NR.subject && !picked.value) return;
         const f = picked.value; const no = 'RQ-2026-' + String(Math.max(0, ...reqsOf().map(r => +r.no.slice(-4))) + 1).padStart(4, '0');
         const r = reactive({ id: ulid('rq'), no, type: NR.type, status: 'submitted', step: 0, requester: ME.email, loc: reqLoc.value, subject: NR.subject ? { ...NR.subject } : { kind: pick.value.kind, id: NR.pickId, label: f.label }, note: NR.note.trim(), at: Date.now(), approvals: [] });
-        r.log = reactive([]); reqsOf().unshift(r); notifyStep(r); NR.open = false; toast('Request sent', no + ' goes to ' + preview.value[0].people.map(p => p.name).join(', ') + '. You can keep working; we notify you when it is decided.', 'Send');
+        r.log = reactive([]); reqsOf().unshift(r); notifyStep(r); NR.open = false; if (NR.subject && NR.subject.onSent) NR.subject.onSent(); toast('Request sent', no + ' goes to ' + preview.value[0].people.map(p => p.name).join(', ') + '. You can keep working; we notify you when it is decided.', 'Send');
         if (!NR.subject) openReq(r.id);
       }
       return { NR, types, t, pick, preview, submit, tried, ruleText, ACTIONS, locName, reqLoc, locById };
     },
-    template: `<Dialog :open="NR.open" @update:open="v => NR.open = v">
+    template: `<Dialog :open="NR.open" front @update:open="v => NR.open = v">
       <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">{{ NR.subject ? 'This needs approval' : 'New request' }}</h2><p class="text-sm text-muted-foreground">{{ NR.subject ? 'A workflow is on for this action. Send it for sign-off; it runs by itself once approved.' : 'Ask for sign-off on an action that needs approval.' }}</p></div>
       <div class="grid grid-cols-[minmax(0,1fr)] gap-3">
         <div v-if="NR.subject" class="flex items-start gap-3 rounded-lg border p-3"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon :name="ACTIONS[t.action].icon" :size="16"/></span><div class="min-w-0 text-sm"><p class="font-medium">{{ t.name }}</p><p class="text-muted-foreground">{{ NR.subject.label }}</p><p v-if="NR.subject.meta" class="text-xs text-muted-foreground">{{ NR.subject.meta }}</p></div></div>
@@ -276,6 +293,7 @@
         <div v-if="preview.length" class="rounded-lg border bg-muted/30 p-3 text-sm"><p class="font-medium">Route</p><p class="text-xs text-muted-foreground">Location: {{ reqLoc === 'ho' ? 'Head Office (organization-wide)' : (locById(reqLoc) || {}).name }}</p>
           <ol class="mt-2 grid gap-1.5"><li v-for="(p, i) in preview" :key="i" class="flex gap-2"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-background text-[11px] font-semibold tnum ring-1 ring-border">{{ i + 1 }}</span><span class="min-w-0"><span class="font-medium">{{ p.st.name }}</span> → {{ p.people.map(x => x.name).join(', ') }}<span v-if="p.escalated" class="text-warning"> (escalated)</span><span v-if="p.short" class="text-warning"> (short: Owner joins)</span></span></li></ol>
           <p class="mt-2 text-xs text-muted-foreground">When approved: {{ ACTIONS[t.action].effect }}</p></div>
+        <RequestChanges v-if="NR.subject && NR.subject.changes" :changes="NR.subject.changes"/>
       </div>
       <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="NR.open=false">Cancel</Button><Button @click="submit"><Icon name="Send" :size="14"/>Send for approval</Button></div>
     </Dialog>`
@@ -395,6 +413,7 @@
                 <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="MapPin" :size="13"/>Location</dt><dd class="flex flex-wrap items-center gap-x-3 gap-y-1"><RecordLink module="Locations" :id="req.loc"/><RecordLink module="Locations" :id="req.loc" tab="users" label="Its people"/></dd>
                 <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="ClipboardList" :size="13"/>About</dt><dd><button v-if="opener" type="button" class="text-left text-primary underline-offset-4 hover:underline" @click="opener.open(req.subject.id)">{{ req.subject.label }}</button><span v-else>{{ req.subject.label }}</span></dd>
                 <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="AlignLeft" :size="13"/>Note</dt><dd>{{ req.note || '–' }}</dd></dl></div></Card>
+            <RequestChanges v-if="req.subject.changes" :changes="req.subject.changes" card/>
             <Card class="kpi" style="animation-delay:120ms"><div class="p-4"><h3 class="text-sm font-semibold">When approved</h3><p class="mt-1 text-sm text-muted-foreground">{{ ACTIONS[t.action].effect }}</p></div></Card>
           </div>
         </template>
@@ -464,7 +483,7 @@
       return { G, ED, edit, addStep, move, addOpts, addApprover, locOpts, previewFor, valid, save, rtypesOf, ACTIONS, approverText, openCount, canManage, toast, stepCapacity, workflowOk, wfOf, isOn, Q, groups, tabs, setOn, CHANNELS, NEVENTS, toggleChan, stepChannels, quiet: quietOf, nav };
     },
     template: `<div class="mx-auto grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-4">
-      <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Approval workflows</h2><p class="text-sm text-muted-foreground">Everything a user can do to a record, by module. Switch one on and it waits for sign-off before it runs.</p></div>
+      <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Approval workflows</h2><p class="text-sm text-muted-foreground">Everything a user can do to a record, by module: create it, change it, delete it, and each module's own actions. Switch one on and it waits for sign-off before it runs.</p></div>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="Q.tab" :items="tabs"/></div>
       <section v-for="(g, gi) in groups" :key="g.module" class="kpi overflow-hidden rounded-xl border bg-card shadow-sm" :style="{ animationDelay: (gi*50)+'ms' }" :aria-label="g.module">
         <h3 class="flex items-center justify-between gap-3 border-b bg-muted/30 px-4 py-2.5 text-sm font-semibold">{{ g.module }}<span class="text-xs font-normal text-muted-foreground tnum">{{ g.on }} of {{ g.of }} need approval</span></h3>
