@@ -77,6 +77,12 @@ Every screen is built against these rules. Where code and the prototype disagree
 
 - A reset is by code: "Forgot password?" sends a 6-digit code to the email or, for a phone number, by SMS (the answer is the same whether or not an account matches), then the same screen asks for the code, the new password (its rules shown as they are met) and the password again. "Send a new code" replaces the last one. Success goes back to Sign in with a toast; the code alone never resets anything, and nothing waits for a link.
 
+**An organization that requires two-step verification (P167)**
+
+- A new organization starts with Require two-step verification off; Settings › Security says "Users without it are asked to set it up before they can continue." and "N users still need to." Switching it on signs nobody out.
+- While it is on, a user who signed in with a password and has no authenticator app meets one full page (phone: one full screen) right after entering the organization, outside the shell: the QR or the key (Copy; on the phone Open in authenticator app), the 6-digit code and Turn on, the recovery codes and I have saved them, then the organization. Only Sign out and Open another organization lead away; no menu, no bottom bar.
+- Google sign-in (P146), API keys and View as are never stopped. The server answers the organization's data with 403 `two_step_required` while the step is owed, and the app opens the step whatever asked. Stop using the app is not offered while it is on.
+
 **Page transitions (D13)**
 
 - The curtain plays on first load and on every page change, sidebar included; not between sign-in steps or between tabs inside a page.

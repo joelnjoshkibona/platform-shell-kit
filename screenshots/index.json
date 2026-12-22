@@ -56,6 +56,34 @@
     "file": "twofa__phone-dark.png"
   },
   {
+    "name": "tworeq",
+    "route": "tworeq",
+    "title": "Two-step required: set up before going on (P167)",
+    "combo": "desktop-light",
+    "file": "tworeq__desktop-light.png"
+  },
+  {
+    "name": "tworeq",
+    "route": "tworeq",
+    "title": "Two-step required: set up before going on (P167)",
+    "combo": "desktop-dark",
+    "file": "tworeq__desktop-dark.png"
+  },
+  {
+    "name": "tworeq",
+    "route": "tworeq",
+    "title": "Two-step required: set up before going on (P167)",
+    "combo": "phone-light",
+    "file": "tworeq__phone-light.png"
+  },
+  {
+    "name": "tworeq",
+    "route": "tworeq",
+    "title": "Two-step required: set up before going on (P167)",
+    "combo": "phone-dark",
+    "file": "tworeq__phone-dark.png"
+  },
+  {
     "name": "orgpick",
     "route": "orgpick",
     "title": "Choose organization",
@@ -1027,6 +1055,34 @@
     "title": "Brand color: a custom color, adjusted for readability, with the light and dark preview (P46)",
     "combo": "phone-light",
     "file": "workspace--custom-accent__phone-light.png"
+  },
+  {
+    "name": "tworeq--codes",
+    "route": "tworeq",
+    "title": "Two-step required: the recovery codes, then on into the organization (P167)",
+    "combo": "desktop-light",
+    "file": "tworeq--codes__desktop-light.png"
+  },
+  {
+    "name": "tworeq--codes",
+    "route": "tworeq",
+    "title": "Two-step required: the recovery codes, then on into the organization (P167)",
+    "combo": "phone-dark",
+    "file": "tworeq--codes__phone-dark.png"
+  },
+  {
+    "name": "workspace--security",
+    "route": "workspace",
+    "title": "Settings › Security: Require two-step verification, and how many users still need to (P167)",
+    "combo": "desktop-light",
+    "file": "workspace--security__desktop-light.png"
+  },
+  {
+    "name": "workspace--security",
+    "route": "workspace",
+    "title": "Settings › Security: Require two-step verification, and how many users still need to (P167)",
+    "combo": "phone-dark",
+    "file": "workspace--security__phone-dark.png"
   },
   {
     "name": "location--users",

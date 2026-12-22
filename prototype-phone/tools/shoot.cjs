@@ -131,6 +131,9 @@ const only = process.argv[3] ? process.argv[3].split(',') : null;
       ['twostep', "S.route = 'twostep'"], ['devices', "S.route = 'devices'"], ['user', "S.uid = 'u2'; S.route = 'user'"], ['delegations', "S.route = 'delegations'"], ['notifrules', "S.route = 'notifrules'"], ['statuses', "S.route = 'statuses'"], ['locations', "S.route = 'locations'"], ['location', "S.locId = 'l1'; S.route = 'location'"]]
       .flatMap(([n, how]) => [false, true].map(dark => ['p166-' + n + (dark ? '-dark' : ''), () => set(([how, dark]) => { APPR.remove = false; APPR.location = false; TWO.step = ''; S.stack = ['profile'];
         if (how.includes('=')) eval(how); else document.querySelector('[data-p166="' + how + '"]').click(); S.dark = dark; }, [how, dark])]))),
+    /* P167: an organization that requires two-step, light and dark: the step's three screens, Open another organization, and Settings */
+    ...Object.fromEntries(['key', 'code', 'codes', 'orgs', 'settings'].flatMap(n => [false, true].map(dark => ['p167-' + n + (dark ? '-dark' : ''), async () => { await set(([n, dark]) => { document.querySelector('[data-p167="' + n + '"]').click(); S.dark = dark; }, [n, dark]);
+      if (n === 'settings') { await p.waitForTimeout(400); await set(() => document.querySelector('.app [data-testid=twostep-lacking]').scrollIntoView({ block: 'center' })); } }]))),
   };
   for (const [n, fn] of Object.entries(steps)) { if (only && !only.includes(n)) continue; await reset(); if (await fn() !== 'shot') await shot(n); }
   console.log('errors:', JSON.stringify(errs)); await b.close();

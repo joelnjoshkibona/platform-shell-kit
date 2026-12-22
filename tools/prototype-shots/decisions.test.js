@@ -371,6 +371,63 @@ const TESTS = {
     ok(!errs.length, 'P166: page errors: ' + errs.join(' | '));
     await p.close(); console.log('✓ P166');
   },
+  /* P167: an organization that requires two-step stops a user without an authenticator app at one full page, before anything else */
+  async P167(b) {
+    /* the web: the step, outside the shell; the code, the recovery codes, then the organization */
+    let { p, done } = await open(b, 'tworeq');
+    const step = p.locator('[data-testid=tworeq]');
+    let txt = await step.innerText();
+    ok(txt.includes('Set up two-step verification') && txt.includes('Kilima Retail asks every user'), 'P167: the step does not say what and why');
+    ok(await step.locator('svg[aria-label^="QR code"]').count() === 1 && await step.locator('button:has-text("Copy")').count() === 1 && await step.locator('input[aria-label^="Digit"]').count() === 6 && await step.locator('button:has-text("Turn on")').count() === 1, 'P167: the step lacks the QR, the key with Copy, the code or Turn on');
+    ok(await p.locator('aside nav, header button[aria-label="Search everything"], [data-testid=sidebar]').count() === 0, 'P167: the step shows the menu or the top bar');
+    ok(await step.locator('[data-testid=tworeq-signout]').count() === 1 && await step.locator('[data-testid=tworeq-other]').count() === 1, 'P167: the step lacks Sign out or Open another organization');
+    ok(await step.locator('a, button').evaluateAll(els => els.filter(e => e.offsetParent).map(e => e.textContent.trim())).then(l => l.every(x => ['Copy', 'Turn on', 'Sign out', 'Open another organization'].includes(x))), 'P167: the step offers a way out other than Sign out and Open another organization');
+    for (const [i, d] of [...'123456'].entries()) await step.locator('input[aria-label^="Digit"]').nth(i).fill(d);
+    await step.locator('button:has-text("Turn on")').click(); await p.waitForTimeout(900);
+    ok(await p.locator('[data-testid=tworeq-codes] li').count() === 8, 'P167: Turn on does not show the recovery codes');
+    await step.locator('button:has-text("I have saved them")').click(); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => G.route) === 'dashboard' && await p.evaluate(() => G.org.name) === 'Kilima Retail', 'P167: I have saved them does not open the organization');
+    /* the organization picker: one that requires it stops the user without an app; one that does not opens; Google is never stopped */
+    await go(p, () => { G.route = 'orgpick'; G.noApp = true; });
+    await p.locator('button:has-text("Kilima Wholesale")').click(); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => G.route) === 'dashboard', 'P167: an organization that does not require it stopped the user');
+    await go(p, () => { G.route = 'orgpick'; G.noApp = true; });
+    await p.locator('main button:has-text("Pwani Agro Dealers")').click(); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => G.route) === 'tworeq' && (await step.innerText()).includes('Pwani Agro Dealers asks'), 'P167: an organization that requires it did not stop the user without an app');
+    await step.locator('[data-testid=tworeq-other]').click(); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => G.route) === 'orgpick', 'P167: Open another organization does not open the organization picker');
+    /* Settings › Security: the two lines; a new organization starts with the switch off */
+    await go(p, () => { G.switchOrg('k', { instant: true }); G.pendingTab = 'security'; G.route = 'workspace'; });
+    txt = await p.locator('main').innerText();
+    ok(txt.includes('Users without it are asked to set it up before they can continue.') && /2 users still need to\./.test(txt), 'P167: Settings › Security does not say who still needs to');
+    ok(!/member/i.test(txt), 'P167: Settings › Security says member');
+    await go(p, () => { G.newOrg = true; });
+    await p.locator('#no-n').fill('Kilima Logistics'); await p.waitForTimeout(200);
+    await p.locator('[role=dialog] button:has-text("Create organization")').click(); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => { const o = G.orgs.find(x => x.name === 'Kilima Logistics'); return o && o.require2fa === false; }), 'P167: a new organization does not start with the requirement off');
+    await done('P167');
+    /* the phone: a full screen, no bottom bar, no menu; Copy and Open in authenticator app; the code; the recovery codes */
+    const ph = await b.newPage({ viewport: { width: 1100, height: 900 } }); const errs = [];
+    ph.on('pageerror', e => errs.push(e.message));
+    await ph.goto('file://' + path.resolve(__dirname, '../../prototype-phone/index.html')); await ph.waitForTimeout(1500);
+    const app = ph.locator('.app');
+    await ph.locator('[data-p167=key]').click(); await ph.waitForTimeout(500);
+    ok(await app.locator('[data-testid=tworeq-key] button:has-text("Copy")').count() === 1, 'P167 phone: the step has no Copy for the key');
+    const link = app.locator('[data-testid=tworeq-open]');
+    ok((await link.innerText()).includes('Open in authenticator app') && (await link.getAttribute('href')).startsWith('otpauth://totp/'), 'P167 phone: the step has no Open in authenticator app (otpauth link)');
+    ok(await app.locator('nav[aria-label=Main]').count() === 0 && await app.locator('button[aria-label="Open menu"]').count() === 0, 'P167 phone: the step shows the bottom bar or the menu');
+    ok(await app.locator('[data-testid=tworeq-signout]').count() === 1 && await app.locator('[data-testid=tworeq-other]').count() === 1, 'P167 phone: the step lacks Sign out or Open another organization');
+    await app.locator('button:has-text("Next")').click(); await ph.waitForTimeout(300);
+    await app.locator('[data-testid=tworeq-code] input').fill('123456'); await ph.waitForTimeout(150);
+    await app.locator('button:has-text("Turn on")').click(); await ph.waitForTimeout(300);
+    ok(await app.locator('[data-testid=tworeq-codes] li').count() === 8 && await app.locator('button:has-text("Share")').count() === 1, 'P167 phone: Turn on does not show the recovery codes with Share');
+    await app.locator('button:has-text("I have saved them")').click(); await ph.waitForTimeout(400);
+    ok(await ph.evaluate(() => S.route) === 'home', 'P167 phone: I have saved them does not open the organization');
+    await ph.locator('[data-p167=settings]').click(); await ph.waitForTimeout(500);
+    ok(/users? still needs? to\./.test(await app.innerText()), 'P167 phone: Settings does not say who still needs to');
+    ok(!errs.length, 'P167 phone: page errors: ' + errs.join(' | '));
+    await ph.close(); console.log('✓ P167');
+  },
 };
 
 (async () => {

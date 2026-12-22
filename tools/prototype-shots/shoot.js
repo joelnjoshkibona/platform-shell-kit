@@ -35,7 +35,7 @@ const tab = (p, label) => p.locator(`main [role=tab]:has-text("${label}")`).firs
 
 /* Every screen in the prototype (ScreensPill). `full` = full-page capture. */
 const SCREENS = [
-  ['login', 'Sign in'], ['twofa', 'Two-step verification'], ['orgpick', 'Choose organization'],
+  ['login', 'Sign in'], ['twofa', 'Two-step verification'], ['tworeq', 'Two-step required: set up before going on (P167)'], ['orgpick', 'Choose organization'],
   ['dashboard', 'Dashboard', { full: true }], ['forms', 'Forms list', { full: true }], ['templates', 'Templates', { full: true }],
   ['members', 'Users', { full: true }], ['roles', 'Roles list', { full: true }], ['role', 'Role details (Editor)', { full: true }],
   ['locations', 'Locations list', { full: true }], ['location', 'Location details (Arusha)', { full: true }],
@@ -59,6 +59,8 @@ const STATES = [
   { name: 'role--leave-guard', route: 'roles', title: 'Leave without saving dialog', run: async p => { await p.locator(row('Zone manager')).first().click(); await p.waitForTimeout(1100); await tab(p, 'Permissions'); await p.waitForTimeout(300); await p.locator('main li:has-text("Forms.delete") [role=checkbox]').first().click(); await p.locator('nav[aria-label=Breadcrumb] button').first().click(); } },
   { name: 'workspace--statuses', route: 'workspace', title: 'Settings › Statuses: rename, translate, recolor and reorder a workflow\'s statuses (P47)', combos: ['desktop-light', 'phone-dark'], run: async p => { await p.locator('[role=tab]:visible:has-text("Statuses")').first().click(); } },
   { name: 'workspace--custom-accent', route: 'workspace', title: 'Brand color: a custom color, adjusted for readability, with the light and dark preview (P46)', combos: ['desktop-light', 'desktop-dark', 'phone-light'], run: async p => { await p.click('main [aria-label="Custom color"]'); await p.fill('#w-acc-hex', '#ffd400'); await p.locator('main h3:has-text("Brand color")').scrollIntoViewIfNeeded(); } },
+  { name: 'tworeq--codes', route: 'tworeq', title: 'Two-step required: the recovery codes, then on into the organization (P167)', combos: ['desktop-light', 'phone-dark'], run: async p => { for (const [i, d] of [...'123456'].entries()) await p.locator('[data-testid=tworeq] input').nth(i).fill(d); await p.click('button:has-text("Turn on")'); await p.waitForTimeout(800); } },
+  { name: 'workspace--security', route: 'workspace', title: 'Settings › Security: Require two-step verification, and how many users still need to (P167)', combos: ['desktop-light', 'phone-dark'], run: async p => { await p.locator('[role=tab]:visible:has-text("Security")').first().click(); } },
   { name: 'location--users', route: 'location', title: 'Location users tab', run: async p => { await tab(p, 'Users'); } },
   { name: 'location--users-scoped', route: 'location', title: 'Location users tab as a scoped list card: own search + quick tab in the link (P39)', run: async p => { await tab(p, 'Users'); await p.waitForTimeout(500); await p.locator('main section[data-list-card] [role=tab]:has-text("Here")').click(); await p.fill('main input[aria-label="Search people or roles"]', 'a'); } },
   { name: 'members--import-map', route: 'members', title: 'Import wizard: Map, columns matched by label or key (P152)', combos: ['desktop-light', 'phone-dark'], run: async p => { await p.click('[data-testid=list-import]'); await p.waitForTimeout(400); await p.click('[data-testid=import-example]'); await p.waitForTimeout(200); await p.click('[data-testid=dialog-footer] button:has-text("Next")'); } },

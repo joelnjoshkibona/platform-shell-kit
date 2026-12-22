@@ -19,7 +19,7 @@ A product on the platform (the Bootbox example, or any product started from it) 
 ```
 
 - The **web app** and the **phone app** never touch the database. They call the API over HTTPS with a sign-in token, and show what it returns.
-- The **API** checks who is asking (sign-in), what they may do (permissions, named like `Tasks.create`) and where (their organization and locations), then reads or writes the database.
+- The **API** checks who is asking (sign-in), what they may do (permissions, named like `Tasks.create`) and where (their organization and locations), then reads or writes the database. In an organization that requires two-step verification, a user who has not set up an authenticator app gets only a 403 `two_step_required` for the organization's data until they do (P167), whatever client they use.
 - The **prototype** is not connected to anything. It holds its own fake data so a screen can be clicked and judged before any code exists.
 
 ## The core every product inherits
