@@ -120,6 +120,16 @@
     return openDialog({ kind: 'form', size: 'lg', title: 'Import ' + spec.noun, sub: spec.module, closeLabel: 'Cancel', prefKey: 'import:' + spec.module, component: ImportWizard, props: { spec } });
   }
   G.openImport = openImport;
+  /* Design system only: a module whose create waits for approval (P164), with its own small file */
+  G.openImportThatWaits = () => {
+    const types = () => Object.entries(LTYPES).filter(([k]) => k !== 'org').map(([value, t]) => ({ value, label: t.label || t.name || value, keys: [t.label || t.name || value, value] }));
+    G.switchApprovalOn('Locations.create');
+    return openImport({ module: 'Locations', noun: 'locations', perm: null, asks: { create: 'Locations.create', edit: 'Locations.edit' }, match: ['code'], fixed: null,
+      fields: [{ key: 'name', label: 'Name', required: true, example: 'Babati Branch' }, { key: 'code', label: 'Code', required: true, example: 'BBT-01' }, { key: 'type', label: 'Type', plural: 'Types', required: true, choices: true, options: types, example: 'Branch' }],
+      find: (k, v) => locsOf().find(l => l.code === v),
+      apply(rows) { rows.forEach(r => { if (!this.find('code', r.rec.code)) locsOf().push(L(ulid('loc'), r.rec.name, r.rec.code, r.rec.type, 'ho', { ward: '', address: '', phone: '', email: '' })); }); },
+      example: { name: 'new-stores.csv', csv: ['Name,Code,Type', ...['Babati', 'Singida', 'Kondoa', 'Mbulu', 'Karatu', 'Same', 'Mwanga'].map((n, i) => n + ' Store,NEW-0' + (i + 1) + ',branch')].join('\n') } });
+  };
 
   /* the template: the fields' labels as headers (required ones marked), one example row. In the app it is Excel with a
      second sheet listing each reference's and choice's values; the prototype gives the first sheet as CSV. */
@@ -215,19 +225,30 @@
           why: r.status === 'wrong' ? r.why : r.status === 'exists' && ifExists === 'skip' ? 'Already exists (same ' + (spec.fields.find(f => f.key === r.by) || {}).label.toLowerCase() + '): skipped, as asked.' : '' }));
         const c = (s) => out.filter(r => r.status === s).length;
         const imp = { headers: W.headers, nothing, held: c('held'), counts: { imported: c('imported'), updated: c('updated'), skipped: c('skipped'), wrong: c('wrong') }, rows: out.filter(r => r.status === 'skipped' || r.status === 'wrong') };
-        startJobRun({ kind: 'import', title: 'Import ' + spec.noun + ': ' + W.name, format: /\.xlsx?$/i.test(W.name) ? 'Excel' : 'CSV', rows: rows.length, imp,
+        /* P164: while creating or changing these waits, the file is one request; it imports once approved. Both wait: one after the other */
+        const run = () => startJobRun({ kind: 'import', title: 'Import ' + spec.noun + ': ' + W.name, format: /\.xlsx?$/i.test(W.name) ? 'Excel' : 'CSV', rows: rows.length, imp,
           apply: stop ? null : () => spec.apply(rows.filter(r => r.status !== 'wrong'), ifExists),
           params: [['Module', spec.module], ['File', W.name + ' (' + rows.length + ' rows)'],
             ['Columns', W.headers.map((h, i) => W.map[i] ? h + ' → ' + spec.fields.find(f => f.key === W.map[i]).label : null).filter(Boolean).join(' · ')],
             ...fixed.value.map(x => [x.label, x.value + ' (every row)']),
             ...(Object.keys(W.values).filter(k => W.values[k]).length ? [['Values', pending.value.filter(v => W.values[v.id]).map(v => '"' + v.raw + '" → ' + ((v.field.options().find(o => o.value === W.values[v.id]) || {}).label)).join(' · ')]] : []),
             ['If it exists', ifExists === 'update' ? 'Update it' : 'Skip it'], ['If a row is wrong', nothing ? 'Import nothing' : 'Skip it']] });
+        if (!asks.value.length) { run(); return; }
+        if (stop) { toast('Nothing to ask for', 'A row is wrong and you chose Import nothing: fix it, or choose Skip it.', 'TriangleAlert'); return; }
+        const rowsIn = rows.filter(r => r.status === 'new' || (r.status === 'exists' && ifExists === 'update'));
+        const f1 = spec.fields[0].key;
+        const ask = (left) => ({ kind: 'import', id: ulid('imp'), label: W.name + ', ' + rowsIn.length + ' ' + spec.noun, loc: 'ho', noun: spec.noun, meta: left.length > 1 ? 'Changing the ones that exist is asked for next, once this is approved.' : '',
+          rows: rowsIn.map(r => ({ label: r.rec[f1], sub: (r.status === 'new' ? 'New' : 'Changed') + ' · row ' + r.no })),
+          start: markRaw((req) => { if (left.length > 1) { G.askAgain(req, left[1], ask(left.slice(1))); return; } req.job = run().id; }) });
+        G.approvalGate(asks.value[0], ask(asks.value), () => {});
       }
 
+      /* which of the module's create and edit wait, for what this file does */
+      const asks = computed(() => { const a = spec.asks || {}, on = (k) => k && G.approvalNeeded(k, 'ho'); return W.step < 3 ? [] : [...(count('new') && on(a.create) ? [a.create] : []), ...(count('exists') && W.ifExists === 'update' && matchMapped.value.length && on(a.edit) ? [a.edit] : [])]; });
       useDialogFooter(p.dialog, {
-        status: () => W.step === 3 ? 'Nothing is written until you press Import.' : 'Step ' + (W.step + 1) + ' of 4',
+        status: () => W.step === 3 ? asks.value.length ? 'Nothing is written until it is approved.' : 'Nothing is written until you press Import.' : 'Step ' + (W.step + 1) + ' of 4',
         actions: () => [...(W.step ? [{ label: 'Back', keepOpen: true, run: back }] : []),
-          W.step < 3 ? { label: 'Next', primary: true, keepOpen: true, run: next } : { label: writes.value ? 'Import ' + writes.value + ' ' + (writes.value === 1 ? spec.noun.replace(/s$/, '') : spec.noun) : 'Import', primary: true, run: start }],
+          W.step < 3 ? { label: 'Next', primary: true, keepOpen: true, run: next } : { label: writes.value ? (asks.value.length ? 'Request to import ' : 'Import ') + writes.value + ' ' + (writes.value === 1 ? spec.noun.replace(/s$/, '') : spec.noun) : 'Import', primary: true, run: start }],
       });
       return { W, spec, fields, fixed, mapOpts, setMap, missing, samples, pendingBy, pending, valueOpts, checked, count, matchMapped, writes, useExample, downloadTemplate, fmtSize, IMPORT_STEPS, IMPORT_ROWS_LIMIT, IMPORT_MB };
     },

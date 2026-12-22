@@ -36,7 +36,7 @@ An action could wait for approval only after a developer had marked it, and only
 
 - **The server decides, in one place.** The check sits where every caller passes: the web, the phone, bulk actions, API keys and synced changes. A button that asks is a convenience, not the guard. The answer is a 409 that says approval is needed.
 - **Workflows are matched by permission key** (`Locations.delete`), the name the action already has (P160).
-- **Bulk:** a row whose action needs approval is skipped with the reason; it is asked for on the record. One request for many records waits for its own decision.
+- **Bulk:** many records are one request (P164).
 - **Phone:** asking needs a connection, as deciding does.
 - `"approval": false` with `"approval_why"` rules an action out; `"approval": "on"` starts it on; nothing means it is listed, off.
 - An organization's existing workflows, and whether they are on, stay as they are.
@@ -48,13 +48,14 @@ An action could wait for approval only after a developer had marked it, and only
 - **A change carries the version it was made on.** If the record changed since, it is not run and says so, so nothing newer is overwritten. One open request to change a record at a time.
 - **A new record does not exist until it is approved.** The request holds the form; its location is the one the form chose. Several may wait at once. Once approved it is created by the user who asked, by the same rules as then, and the request links to it.
 - **What is secret is never kept on a request**: a form that takes a password or gives a key is ruled out, with the reason.
-- **An import** is refused while creating or changing what it brings waits for approval, and says so before it starts. A synced change made without a connection is refused with the reason, as any refused change.
+- **An import** of what waits is one request (P164). A synced change made without a connection is refused with the reason, as any refused change.
 - One Owner's edit runs at once, as their other actions.
 
 ## Later
 
-- One request for many records (bulk, import), decided as one.
-- A condition ("only above 1,000,000") on the same page.
+- A condition ("only above 1,000,000") on the same page: not wanted for now (owner 2026-12-22).
+
+(One request for many records is P164.)
 
 ## Tests (kit check)
 
