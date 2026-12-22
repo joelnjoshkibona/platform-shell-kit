@@ -620,9 +620,9 @@ function useOverlayEsc(p, emit) {
   onBeforeUnmount(() => { sync(false); window.removeEventListener('keydown', onKey); });
 }
 const Dialog = {
-  props: { open: Boolean }, emits: ['update:open'],
+  props: { open: Boolean, front: Boolean }, emits: ['update:open'],   // front: over the form dialogs that are open (P161: a form's Save that asks for approval)
   setup(p, { emit }) { useOverlayEsc(p, emit); },
-  template: `<Teleport to="body"><Transition name="dlg"><div v-if="open" class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4" style="padding-bottom:var(--kbd,0px)">
+  template: `<Teleport to="body"><Transition name="dlg"><div v-if="open" class="fixed inset-0 flex items-end justify-center p-0 sm:items-center sm:p-4" :style="{ paddingBottom: 'var(--kbd,0px)', zIndex: front ? 80 : 50 }">
     <div class="absolute inset-0 bg-black/70" @click="$emit('update:open', false)"></div>
     <div role="dialog" aria-modal="true" class="dlg-panel relative grid max-h-[calc(100dvh-1rem-var(--kbd,0px))] w-full max-w-lg gap-4 overflow-y-auto overscroll-contain border bg-background p-6 shadow-lg rounded-t-xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-xl" style="padding-bottom:calc(1.5rem + env(safe-area-inset-bottom,0px))">
       <button type="button" class="absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" @click="$emit('update:open', false)" aria-label="Close"><Icon name="X" :size="16"/></button>
@@ -5185,14 +5185,20 @@ const ShellMod = (() => {
       function save(after) {
         N.tried = true; err.value = ''; if (!ok.value) return false;
         const bad = checkContext('Locations', ctx, { name: N.name, code: N.code, type: N.type, parent: N.parent }); if (bad) { err.value = bad; return false; }   // the server's 422
-        const id = ulid('loc'); const par = locById(N.parent);
+        const par = locById(N.parent);
+        if (G.approvalNeeded('Locations.create', N.parent)) {   /* P161: there is no record yet: the request holds the form */
+          const data = { name: N.name.trim(), code: N.code.trim().toUpperCase(), type: N.type, parent: N.parent };
+          G.approvalGate('Locations.create', { kind: 'location', id: ulid('new'), label: data.name, loc: N.parent, data, changes: [['Name', null, data.name], ['Code', null, data.code], ['Type', null, LTYPES[N.type].label], ['Parent', null, par.name]], onSent: () => { draft.onSuccess(); DIALOGS.includes(p.dialog) ? closeDialog(p.dialog, true) : goBack(); } }, () => {});
+          return;
+        }
+        const id = ulid('loc');
         locsOf().push(L(id, N.name.trim(), N.code.trim().toUpperCase(), N.type, N.parent, { region: par.region, district: par.district, ward: '', address: '', phone: '', email: '' }));
         draft.onSuccess(); toast('Location created', N.name.trim() + ' under ' + par.name, 'MapPin');
         if (after === 'stay') { Object.assign(N, { name: '', code: '', tried: false, ...ctx.prefill, ...fixed }); nextTick(() => draft.arm()); return false; }
         if ((after || ctx.after) === 'open') setTimeout(() => openLoc(id), 50);
         return true;
       }
-      useDialogFooter(p.dialog, { status: () => draftLine(draft), actions: () => [{ label: 'Create and add another', run: () => save('stay') }, { label: 'Create location', primary: true, run: () => save(ctx.after) }] });
+      useDialogFooter(p.dialog, { status: () => draftLine(draft), actions: () => G.approvalNeeded('Locations.create', N.parent) ? [{ label: 'Request to create', primary: true, keepOpen: true, run: () => save('') }] : [{ label: 'Create and add another', run: () => save('stay') }, { label: 'Create location', primary: true, run: () => save(ctx.after) }] });
       if (p.dialog) keepDraftOnClose(draft, p.dialog);
       const createParent = (q) => toast('Opens New location for the parent', q ? 'Prefilled with "' + q + '".' : '', 'Info');
       return { N, types, ok, draft, err, is, why, createParent, locById, LTYPES };
@@ -5508,7 +5514,17 @@ const ShellMod = (() => {
       const parentOpts = computed(() => { if (!loc.value) return []; const ban = new Set(subtreeIds(loc.value.id)); return locsOf().filter(l => !ban.has(l.id)).map(l => ({ value: l.id, label: ' '.repeat(depthOf(l.id) * 3) + l.name })); });
       const typeOpts = Object.entries(LTYPES).filter(([k]) => k !== 'org').map(([value, t]) => ({ value, label: t.label, icon: t.icon }));
       const statusOpts = [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }];
-      function saveEdit() { const n2 = v => (v === undefined || v === null || String(v).trim() === '') ? null : Number(String(v).trim().replace(',', '.')); D.lat = n2(D.lat); D.lng = n2(D.lng); const moved = D.parent !== loc.value.parent; const n = subtreeIds(loc.value.id).length; Object.assign(loc.value, D, { updatedAt: fmtDay(isoDay(TODAY)), updatedBy: ME.email }); logActivity({ icon: moved ? 'Move' : 'Pencil', text: moved ? 'Location moved' : 'Location changed', what: loc.value.name, loc: loc.value.id }); draft.onSuccess(); T.edit = false; toast('Location saved', moved ? `Moved under ${locById(D.parent).name}. Closure rebuilt for ${n} location${n > 1 ? 's' : ''}; people below keep inherited roles from the new parent.` : 'Change written to the activity log.', 'MapPin'); }
+      /* P161: while changing a location waits for approval, Save asks with what changed; the record stays as it is */
+      const EDIT_FIELDS = { name: 'Name', code: 'Code', type: 'Type', parent: 'Parent', status: 'Status', phone: 'Phone', email: 'Email', hours: 'Opening hours', address: 'Street', district: 'District' };
+      const editAsks = computed(() => !!(loc.value && G.approvalNeeded('Locations.edit', loc.value.id)));
+      const shown = (k, v) => k === 'parent' ? (locById(v) || {}).name : k === 'type' ? (LTYPES[v] || {}).label : k === 'status' ? (LSTAT[v] || {}).label : v;
+      function submitEdit() {
+        const changes = Object.entries(EDIT_FIELDS).filter(([k]) => (D[k] || '') !== (loc.value[k] || '')).map(([k, label]) => [label, shown(k, loc.value[k]) || '', shown(k, D[k]) || '']);
+        if (!editAsks.value || !changes.length) return saveEdit();
+        const data = Object.fromEntries(Object.keys(EDIT_FIELDS).map(k => [k, D[k]]));
+        G.approvalGate('Locations.edit', { kind: 'location', id: loc.value.id, label: loc.value.name, loc: loc.value.id, ver: loc.value.ver || 1, data, changes, onSent: () => { draft.onSuccess(); T.edit = false; } }, saveEdit);
+      }
+      function saveEdit() { const n2 = v => (v === undefined || v === null || String(v).trim() === '') ? null : Number(String(v).trim().replace(',', '.')); D.lat = n2(D.lat); D.lng = n2(D.lng); const moved = D.parent !== loc.value.parent; const n = subtreeIds(loc.value.id).length; Object.assign(loc.value, D, { ver: (loc.value.ver || 1) + 1, updatedAt: fmtDay(isoDay(TODAY)), updatedBy: ME.email }); logActivity({ icon: moved ? 'Move' : 'Pencil', text: moved ? 'Location moved' : 'Location changed', what: loc.value.name, loc: loc.value.id }); draft.onSuccess(); T.edit = false; toast('Location saved', moved ? `Moved under ${locById(D.parent).name}. Closure rebuilt for ${n} location${n > 1 ? 's' : ''}; people below keep inherited roles from the new parent.` : 'Change written to the activity log.', 'MapPin'); }
       /* users */
       const assignable = computed(() => MEMBERS.filter(m => !direct.value.some(a => a.email === m.email)).map(m => ({ value: m.email, label: m.name + ' · ' + ROLE[m.role] })));
       function openAssign() { if (G.viewAs) return readOnly(); Object.assign(T, { assign: true, who: (assignable.value[0] || {}).value || '', roles: [], primary: false }); }
@@ -5526,7 +5542,7 @@ const ShellMod = (() => {
       const toggleRole = (id) => { T.roles = T.roles.includes(id) ? T.roles.filter(x => x !== id) : [...T.roles, id]; };
       function refresh() { if (T.loading) return; T.loading = true; setTimeout(() => { T.loading = false; T.updatedAt = Date.now(); }, 700); }
       function newFormHere() { if (G.viewAs) return readOnly(); nav('builder'); toast('Prototype opens the sample form', 'A real form here starts with location ' + loc.value.code + ' and private to its people.', 'Info'); }
-      return { QU, LSU, ucols, uTabs, uQuick, exportUsers, importHere, draft, cancelEdit, coordErr, usePosition, H, HIST, moreHist, X, deps, blocking, doDelete, moreItems, onMore, G, T, D, loc, crumbs, kids, direct, people, forms, tabs, bars, kpi, LTYPES, LSTAT, STAT, ACCENTS, activityOf, ROLE, openLoc, nav, memberByEmail, roleById, initials, canEditLoc, canAssign, canViewAs, startEdit, saveEdit, parentOpts, typeOpts, statusOpts, assignable, openAssign, doAssign, userMenu, onUser, customRoles, toggleRole, usersAt, respOf, audienceOf, locName, openForm, newFormHere, refresh, startViewAs, inScope, ME, myPerms, mediaById, subtreeIds, locById };
+      return { editAsks, submitEdit, QU, LSU, ucols, uTabs, uQuick, exportUsers, importHere, draft, cancelEdit, coordErr, usePosition, H, HIST, moreHist, X, deps, blocking, doDelete, moreItems, onMore, G, T, D, loc, crumbs, kids, direct, people, forms, tabs, bars, kpi, LTYPES, LSTAT, STAT, ACCENTS, activityOf, ROLE, openLoc, nav, memberByEmail, roleById, initials, canEditLoc, canAssign, canViewAs, startEdit, saveEdit, parentOpts, typeOpts, statusOpts, assignable, openAssign, doAssign, userMenu, onUser, customRoles, toggleRole, usersAt, respOf, audienceOf, locName, openForm, newFormHere, refresh, startViewAs, inScope, ME, myPerms, mediaById, subtreeIds, locById };
     },
     template: `<div v-if="!loc || !inScope(loc.id)" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><Icon name="MapPinOff" :size="22" class="text-muted-foreground"/></span><h2 class="text-lg font-semibold">{{ loc ? 'Not one of their locations' : 'Location not found' }}</h2><p class="text-sm text-muted-foreground">{{ loc ? G.viewAs.name + ' is not assigned here or above it, so this page returns 403 for them.' : 'It may have been removed or belong to another organization.' }}</p><Button class="mt-2" variant="outline" @click="nav('locations')"><Icon name="ArrowLeft" :size="14"/>All locations</Button></div>
     <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto max-w-[1200px]']">
@@ -5607,7 +5623,7 @@ const ShellMod = (() => {
               <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="UserPen" :size="13"/>Updated by</dt><dd>{{ (memberByEmail(loc.updatedBy) || { name: '–' }).name }}</dd>
               <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="Hash" :size="13"/>UUID</dt><dd class="truncate font-mono text-xs leading-5" :title="loc.uuid">{{ loc.uuid }}</dd></dl></div></Card>
         </div>
-        <Card v-else class="kpi"><form class="grid grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:p-5" @submit.prevent="saveEdit">
+        <Card v-else class="kpi"><form class="grid grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:p-5" @submit.prevent="submitEdit">
           <DraftBanner :draft="draft"/>
           <div class="flex items-center justify-between"><h3 class="font-semibold">Edit location</h3><Badge variant="outline">{{ D.code }}</Badge></div>
           <div class="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
@@ -5628,7 +5644,7 @@ const ShellMod = (() => {
             <div class="sm:col-span-2"><FilePicker v-model="D.photo" accept="image" :max-size="5" label="Photo" help="Shown on the location card and to respondents of its public forms."/></div>
             <div class="sm:col-span-2"><RichText v-model="D.notes" label="Directions and notes" :max="600" placeholder="How to find it, parking, who to ask for…"/></div>
           </div>
-          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end"><DraftStatus :draft="draft"/><Button type="button" variant="outline" @click="cancelEdit">Cancel</Button><Button type="submit" :disabled="!D.name || !D.code || !!coordErr.lat || !!coordErr.lng"><Icon name="Check" :size="14"/>Save changes</Button></div>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end"><DraftStatus :draft="draft"/><Button type="button" variant="outline" @click="cancelEdit">Cancel</Button><Button type="submit" :disabled="!D.name || !D.code || !!coordErr.lat || !!coordErr.lng"><Icon :name="editAsks ? 'Stamp' : 'Check'" :size="14"/>{{ editAsks ? 'Request to save' : 'Save changes' }}</Button></div>
         </form></Card>
       </template>
 
@@ -7218,6 +7234,8 @@ const ShellMod = (() => {
   const OPEN_RQ = ['submitted', 'in_review'];
   const ACTIONS = { 'Forms.publish': { label: 'Publish a form', icon: 'Send', effect: 'The form goes live and starts accepting responses.' }, 'Responses.export': { label: 'Export responses', icon: 'FileSpreadsheet', effect: 'The export is generated and the requester gets a download link valid for 24 hours.' }, 'Responses.void': { label: 'Reset a respondent', icon: 'RotateCcw', effect: 'The respondent can answer the form again; their old response is voided.' }, 'Locations.manage': { label: 'Deactivate a location', icon: 'MapPinOff', effect: 'The location is deactivated and its forms stop accepting responses.',
     pick: { module: 'locations', kind: 'location', label: 'Location', find: (id) => { const l = locById(id); return l && { label: l.name, loc: l.id }; } } },
+    'Locations.create': { label: 'Create a location', icon: 'Plus', effect: 'The location is created as it was filled in.' },
+    'Locations.edit': { label: 'Change a location', icon: 'Pencil', effect: 'The changes are saved.' },
     'Locations.delete': { label: 'Delete a location', icon: 'Trash2', effect: 'The location is deleted and kept in Trash for 30 days.' },
     'Roles.delete': { label: 'Delete a role', icon: 'Trash2', effect: 'The role is deleted. Nobody can be given it any more.' } };
   /* P161: every action that changes a record can wait for an approval; the organization's Owner switches it on here, no code.
@@ -7228,6 +7246,17 @@ const ShellMod = (() => {
     const l = locById(req.subject.id); if (!l) return 'the location is already gone.';
     if (descendantsOf(l.id).length || formsAt(l.id).length) return l.name + ' has locations or records under it now.';
     const list = locsOf(); list.splice(list.indexOf(l), 1);
+  };
+  /* a change carries the version it was made on; a new record's request holds the form until it is approved */
+  ACTIONS['Locations.edit'].apply = (req) => {
+    const l = locById(req.subject.id); if (!l) return 'the location is gone.';
+    if ((l.ver || 1) !== req.subject.ver) return l.name + ' was changed since. Look at it again and send a new request.';
+    Object.assign(l, req.subject.data, { ver: (l.ver || 1) + 1 });
+  };
+  ACTIONS['Locations.create'].apply = (req) => {
+    const d = req.subject.data; if (!locById(d.parent)) return 'the location it belongs under is gone.';
+    if (locsOf().some(l => l.code === d.code)) return 'another location has the code ' + d.code + ' now.';
+    const id = ulid('loc'); locsOf().push(L(id, d.name, d.code, d.type, d.parent, { ward: '', address: '', phone: '', email: '' })); req.subject.id = id;
   };
   ACTIONS['Roles.delete'].apply = (req) => {
     const x = roleById(req.subject.id); if (!x) return 'the role is already gone.';
@@ -7457,6 +7486,10 @@ const ShellMod = (() => {
           </div></li></ol>`
   };
 
+  /* P161: what an edit or a new record would save, as it was filled in: each field's name, its value now and the new one */
+  const RequestChanges = { props: { changes: Array, card: Boolean },
+    template: `<section :class="card ? 'kpi rounded-xl border bg-card p-4 shadow-sm' : 'rounded-lg border p-3'" data-testid="request-changes"><h3 class="text-sm font-semibold">{{ changes.some(c => c[1] !== null) ? 'What changes' : 'What is created' }}</h3>
+      <dl class="mt-2 grid gap-2 text-sm"><div v-for="c in changes" :key="c[0]" class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3"><dt class="text-muted-foreground">{{ c[0] }}</dt><dd class="min-w-0 break-words"><template v-if="c[1] !== null"><span class="text-muted-foreground line-through">{{ c[1] || 'empty' }}</span><span class="sr-only"> becomes </span><span aria-hidden="true"> → </span></template><span class="font-medium">{{ c[2] || 'empty' }}</span></dd></div></dl></section>` };
   /* ---------- New request dialog */
   const NewRequestDialog = {
     setup() {
@@ -7473,12 +7506,12 @@ const ShellMod = (() => {
         tried.value = true; if (!NR.subject && !picked.value) return;
         const f = picked.value; const no = 'RQ-2026-' + String(Math.max(0, ...reqsOf().map(r => +r.no.slice(-4))) + 1).padStart(4, '0');
         const r = reactive({ id: ulid('rq'), no, type: NR.type, status: 'submitted', step: 0, requester: ME.email, loc: reqLoc.value, subject: NR.subject ? { ...NR.subject } : { kind: pick.value.kind, id: NR.pickId, label: f.label }, note: NR.note.trim(), at: Date.now(), approvals: [] });
-        r.log = reactive([]); reqsOf().unshift(r); notifyStep(r); NR.open = false; toast('Request sent', no + ' goes to ' + preview.value[0].people.map(p => p.name).join(', ') + '. You can keep working; we notify you when it is decided.', 'Send');
+        r.log = reactive([]); reqsOf().unshift(r); notifyStep(r); NR.open = false; if (NR.subject && NR.subject.onSent) NR.subject.onSent(); toast('Request sent', no + ' goes to ' + preview.value[0].people.map(p => p.name).join(', ') + '. You can keep working; we notify you when it is decided.', 'Send');
         if (!NR.subject) openReq(r.id);
       }
       return { NR, types, t, pick, preview, submit, tried, ruleText, ACTIONS, locName, reqLoc, locById };
     },
-    template: `<Dialog :open="NR.open" @update:open="v => NR.open = v">
+    template: `<Dialog :open="NR.open" front @update:open="v => NR.open = v">
       <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">{{ NR.subject ? 'This needs approval' : 'New request' }}</h2><p class="text-sm text-muted-foreground">{{ NR.subject ? 'A workflow is on for this action. Send it for sign-off; it runs by itself once approved.' : 'Ask for sign-off on an action that needs approval.' }}</p></div>
       <div class="grid grid-cols-[minmax(0,1fr)] gap-3">
         <div v-if="NR.subject" class="flex items-start gap-3 rounded-lg border p-3"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon :name="ACTIONS[t.action].icon" :size="16"/></span><div class="min-w-0 text-sm"><p class="font-medium">{{ t.name }}</p><p class="text-muted-foreground">{{ NR.subject.label }}</p><p v-if="NR.subject.meta" class="text-xs text-muted-foreground">{{ NR.subject.meta }}</p></div></div>
@@ -7489,6 +7522,7 @@ const ShellMod = (() => {
         <div v-if="preview.length" class="rounded-lg border bg-muted/30 p-3 text-sm"><p class="font-medium">Route</p><p class="text-xs text-muted-foreground">Location: {{ reqLoc === 'ho' ? 'Head Office (organization-wide)' : (locById(reqLoc) || {}).name }}</p>
           <ol class="mt-2 grid gap-1.5"><li v-for="(p, i) in preview" :key="i" class="flex gap-2"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-background text-[11px] font-semibold tnum ring-1 ring-border">{{ i + 1 }}</span><span class="min-w-0"><span class="font-medium">{{ p.st.name }}</span> → {{ p.people.map(x => x.name).join(', ') }}<span v-if="p.escalated" class="text-warning"> (escalated)</span><span v-if="p.short" class="text-warning"> (short: Owner joins)</span></span></li></ol>
           <p class="mt-2 text-xs text-muted-foreground">When approved: {{ ACTIONS[t.action].effect }}</p></div>
+        <RequestChanges v-if="NR.subject && NR.subject.changes" :changes="NR.subject.changes"/>
       </div>
       <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="NR.open=false">Cancel</Button><Button @click="submit"><Icon name="Send" :size="14"/>Send for approval</Button></div>
     </Dialog>`
@@ -7608,6 +7642,7 @@ const ShellMod = (() => {
                 <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="MapPin" :size="13"/>Location</dt><dd class="flex flex-wrap items-center gap-x-3 gap-y-1"><RecordLink module="Locations" :id="req.loc"/><RecordLink module="Locations" :id="req.loc" tab="users" label="Its people"/></dd>
                 <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="ClipboardList" :size="13"/>About</dt><dd><button v-if="opener" type="button" class="text-left text-primary underline-offset-4 hover:underline" @click="opener.open(req.subject.id)">{{ req.subject.label }}</button><span v-else>{{ req.subject.label }}</span></dd>
                 <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="AlignLeft" :size="13"/>Note</dt><dd>{{ req.note || '–' }}</dd></dl></div></Card>
+            <RequestChanges v-if="req.subject.changes" :changes="req.subject.changes" card/>
             <Card class="kpi" style="animation-delay:120ms"><div class="p-4"><h3 class="text-sm font-semibold">When approved</h3><p class="mt-1 text-sm text-muted-foreground">{{ ACTIONS[t.action].effect }}</p></div></Card>
           </div>
         </template>
@@ -7677,7 +7712,7 @@ const ShellMod = (() => {
       return { G, ED, edit, addStep, move, addOpts, addApprover, locOpts, previewFor, valid, save, rtypesOf, ACTIONS, approverText, openCount, canManage, toast, stepCapacity, workflowOk, wfOf, isOn, Q, groups, tabs, setOn, CHANNELS, NEVENTS, toggleChan, stepChannels, quiet: quietOf, nav };
     },
     template: `<div class="mx-auto grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-4">
-      <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Approval workflows</h2><p class="text-sm text-muted-foreground">Everything a user can do to a record, by module. Switch one on and it waits for sign-off before it runs.</p></div>
+      <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Approval workflows</h2><p class="text-sm text-muted-foreground">Everything a user can do to a record, by module: create it, change it, delete it, and each module's own actions. Switch one on and it waits for sign-off before it runs.</p></div>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="Q.tab" :items="tabs"/></div>
       <section v-for="(g, gi) in groups" :key="g.module" class="kpi overflow-hidden rounded-xl border bg-card shadow-sm" :style="{ animationDelay: (gi*50)+'ms' }" :aria-label="g.module">
         <h3 class="flex items-center justify-between gap-3 border-b bg-muted/30 px-4 py-2.5 text-sm font-semibold">{{ g.module }}<span class="text-xs font-normal text-muted-foreground tnum">{{ g.on }} of {{ g.of }} need approval</span></h3>
@@ -9644,7 +9679,7 @@ const ShellMod = (() => {
   }
   G.appState = appState;
 
-  return { AuthView, ShellView, comps: { MotionLab, DemoDonut, DocLines, DocFlow, DocTrail, FormPage, LocationForm, BatchBar, BatchResult, DialogStack, DialogLayer, RecordTabView, HelpPage, HelpArticlePage, HowDoI, ReportsPage, ReportPage, MyJobsPage, JobPage, JobProgress, JobPreview, LogsPage, QueuePage, ScheduledTasksPage, TrashPage, NotificationsPage, PermissionsPage, SysHead, SysKpi, RecordLink, LocationPreview, RolePreview, RequestPreview, ListCard, ListRows, ListShare, ImportWizard, LockedField, BackButton, ConnectionNotice, AppUpdateBanner, AppUpdateRequired, AppNotifsAsk, AppNotifsRow, AppBackHint, AppSplash, AppIcon, PhoneMock, LockScreen, SessionExpired, PermissionCard, ActionSheet, ScanView, PrinterCard, StaleStamp, BottomBar, KeyboardSim, PhoneOverlays, LocationsPage, LocationPage, AssignSheet, ViewAsDialog, ViewAsBanner, NewLocationDialog, BrandMark, ProductLoader, ExampleSignInArt, StatusPill, StatusesCard, NotifPrefsSheet, ApprovalSteps, NewRequestDialog, ApprovalsPage, ApproveDialog, RequestPage, RequestTypesPage, DelegationsPage, MediaThumb, FilePicker, MediaLibraryDialog, MediaPage, ApiSelect, RichText, DraftBanner, DraftStatus, MyDraftsSheet, DeleteDialog, RelatedLink, DatePicker, RefreshButton, ListToolbar, FiltersDialog, HeaderSearch, DashboardPage, DesignPage, SideNav, MenusPage, RolesPage, RolePage, NewRoleDialog, GrantDialog, PlaceholderPage, NoAccessPage, FormsList, TemplatesPage, MembersPage, WorkspacePage, ResultChartSettings, Spark, OrgAvatar, AccentPicker, OrgSwitcher, NewOrgDialog } };
+  return { AuthView, ShellView, comps: { MotionLab, DemoDonut, DocLines, DocFlow, DocTrail, FormPage, LocationForm, BatchBar, BatchResult, DialogStack, DialogLayer, RecordTabView, HelpPage, HelpArticlePage, HowDoI, ReportsPage, ReportPage, MyJobsPage, JobPage, JobProgress, JobPreview, LogsPage, QueuePage, ScheduledTasksPage, TrashPage, NotificationsPage, PermissionsPage, SysHead, SysKpi, RecordLink, LocationPreview, RolePreview, RequestPreview, ListCard, ListRows, ListShare, ImportWizard, LockedField, BackButton, ConnectionNotice, AppUpdateBanner, AppUpdateRequired, AppNotifsAsk, AppNotifsRow, AppBackHint, AppSplash, AppIcon, PhoneMock, LockScreen, SessionExpired, PermissionCard, ActionSheet, ScanView, PrinterCard, StaleStamp, BottomBar, KeyboardSim, PhoneOverlays, LocationsPage, LocationPage, AssignSheet, ViewAsDialog, ViewAsBanner, NewLocationDialog, BrandMark, ProductLoader, ExampleSignInArt, StatusPill, StatusesCard, NotifPrefsSheet, ApprovalSteps, NewRequestDialog, RequestChanges, ApprovalsPage, ApproveDialog, RequestPage, RequestTypesPage, DelegationsPage, MediaThumb, FilePicker, MediaLibraryDialog, MediaPage, ApiSelect, RichText, DraftBanner, DraftStatus, MyDraftsSheet, DeleteDialog, RelatedLink, DatePicker, RefreshButton, ListToolbar, FiltersDialog, HeaderSearch, DashboardPage, DesignPage, SideNav, MenusPage, RolesPage, RolePage, NewRoleDialog, GrantDialog, PlaceholderPage, NoAccessPage, FormsList, TemplatesPage, MembersPage, WorkspacePage, ResultChartSettings, Spark, OrgAvatar, AccentPicker, OrgSwitcher, NewOrgDialog } };
 })();
 
 /* ================================================================ ROOT */
