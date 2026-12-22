@@ -173,6 +173,49 @@ const TESTS = {
       await done('P112 ' + w);
     }
   },
+  /* P161: an Owner switches an action's approval on, with no code: its delete then asks, and runs once approved (or says why it was not run) */
+  async P161(b) {
+    const { p, done } = await open(b, 'request-types');
+    const on = (key) => p.locator(`main [data-action="${key}"] [role=switch]`);
+    ok(await on('Locations.delete').getAttribute('aria-checked') === 'false', 'P161: Delete a location does not start off');
+    await on('Locations.delete').click(); await p.waitForTimeout(400);
+    ok(await on('Locations.delete').getAttribute('aria-checked') === 'true', 'P161: the switch did not turn the approval on');
+    ok((await p.locator('main [data-action="Locations.delete"]').innerText()).includes('The owner'), 'P161: a first workflow does not start with the Owner as approver');
+    ok(await p.evaluate(() => G.approvalNeeded('Locations.delete', 'aru') && !G.approvalNeeded('Roles.delete')), 'P161: the switch reached another action, or not its own');
+    // a location with nothing under it: Delete asks instead of deleting
+    const ask = async () => {
+      for (const id of ['aruw', 'msh', 'shy', 'mlc', 'kko']) {
+        await go(p, (id) => { G.locId = id; nav('location'); }, id);
+        if (!await p.locator('main button[aria-label="More actions"]').count()) continue;
+        await p.locator('main button[aria-label="More actions"]').first().click(); await p.waitForTimeout(300);
+        await p.locator('[role=menuitem]:has-text("Request to delete")').click(); await p.waitForTimeout(900);
+        const dlg = p.locator('[role=dialog]').last(), send = dlg.locator('button:has-text("Request to delete")');
+        if (!await send.count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); continue; }
+        ok(!await dlg.locator('#del-yes').count(), 'P161: a request to delete still asks to type YES');
+        await send.click(); await p.waitForTimeout(400);
+        await p.locator('[role=dialog] button:has-text("Send for approval")').click(); await p.waitForTimeout(400);
+        return p.evaluate((id) => { const loc = G.locId; const r = G.openRequestFor('Locations.delete', { kind: 'location', id: loc }); if (r) r.requester = 'baraka.mushi@kilimaretail.co.tz'; return r && { rq: r.id, loc, name: r.subject.label }; }, id);
+      }
+      return null;
+    };
+    const one = await ask();
+    ok(!!one, 'P161: the delete did not become a request');
+    if (one) {
+      ok((await p.locator('main h2').first().innerText()).includes(one.name), 'P161: the record was deleted before it was approved');
+      await decide(p, one.rq, 'approve');
+      ok((await p.locator('main').innerText()).includes('The location is deleted'), 'P161: the approved delete does not say what happened');
+      await go(p, (id) => { G.locId = id; nav('location'); }, one.loc);
+      ok((await p.locator('main').innerText()).includes('Location not found'), 'P161: the approved delete did not run');
+      // approved after the record went another way: the request says it was not run
+      const two = await ask();
+      if (two) { await p.evaluate(({ two, gone }) => { G.openRequestFor('Locations.delete', { kind: 'location', id: two.loc }).subject.id = gone; }, { two, gone: one.loc }); await decide(p, two.rq, 'approve'); ok((await p.locator('main').innerText()).includes('It was not run: the location is already gone.'), 'P161: a request that could not be run does not say why'); }
+      else fail('P161: no second location to ask about');
+    }
+    await go(p, () => nav('request-types'));
+    await on('Locations.delete').click(); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => !G.approvalNeeded('Locations.delete', 'aru')), 'P161: switched off, the action still asks');
+    await done('P161');
+  },
 };
 
 (async () => {

@@ -480,7 +480,7 @@
       const deps = computed(() => { if (!loc.value) return []; const out = []; const k = descendantsOf(loc.value.id).length; if (k) out.push({ icon: 'GitFork', label: k + ' location' + (k > 1 ? 's' : '') + ' under it' }); const u = usersAt(loc.value.id).length; if (u && !(descendantsOf(loc.value.id).length || formsAt(loc.value.id).length)) out.push({ icon: 'Users', label: u + ' people assigned here (assignments are removed)' }); const f = formsAt(loc.value.id).length; if (f) out.push({ icon: 'ClipboardList', label: f + ' form' + (f > 1 ? 's' : '') + ' owned here' }); return out; });
       const blocking = computed(() => !!(loc.value && (descendantsOf(loc.value.id).length || formsAt(loc.value.id).length)));
       function doDelete() { const p = loc.value.parent; const list = locsOf(); list.splice(list.indexOf(loc.value), 1); X.del = false; toast('Location deleted', 'Kept in Trash for 30 days.', 'Trash2'); nav(p ? 'location' : 'locations'); if (p) G.locId = p; }
-      const moreItems = computed(() => [{ id: 'copy', label: 'Copy link', icon: 'Link' }, { id: 'hist', label: 'History', icon: 'History' }, ...(canEditLoc() && loc.value && loc.value.parent ? [{ separator: true }, { id: 'del', label: 'Delete location', icon: 'Trash2', destructive: true }] : [])]);
+      const moreItems = computed(() => [{ id: 'copy', label: 'Copy link', icon: 'Link' }, { id: 'hist', label: 'History', icon: 'History' }, ...(canEditLoc() && loc.value && loc.value.parent ? [{ separator: true }, { id: 'del', label: G.approvalNeeded('Locations.delete', loc.value.id) ? 'Request to delete' : 'Delete location', icon: 'Trash2', destructive: true }] : [])]);
       function onMore(it) { if (it.id === 'copy') toast('Link copied', PRODUCT.domain + '/' + G.org.slug + '/locations/' + loc.value.uuid + '?tab=' + T.tab, 'Link'); if (it.id === 'hist') T.tab = 'history'; if (it.id === 'del') X.del = true; }
       const parentOpts = computed(() => { if (!loc.value) return []; const ban = new Set(subtreeIds(loc.value.id)); return locsOf().filter(l => !ban.has(l.id)).map(l => ({ value: l.id, label: ' '.repeat(depthOf(l.id) * 3) + l.name })); });
       const typeOpts = Object.entries(LTYPES).filter(([k]) => k !== 'org').map(([value, t]) => ({ value, label: t.label, icon: t.icon }));
@@ -658,7 +658,7 @@
             <div class="min-w-0 text-sm"><p><span class="font-medium">{{ h.who }}</span> {{ h.what }}</p><p v-if="h.detail" class="text-xs text-muted-foreground">{{ h.detail }}</p><p class="text-xs text-muted-foreground tnum">{{ h.when }}</p></div></li></ol>
         <div class="mt-4 flex justify-center"><Button v-if="H.shown < HIST.length" variant="outline" size="sm" :disabled="H.loading" @click="moreHist"><Icon :name="H.loading ? 'LoaderCircle' : 'ChevronDown'" :size="14" :class="H.loading && 'animate-spin'"/>Load older</Button><p v-else class="text-xs text-muted-foreground">That's everything.</p></div></div></Card>
       <AssignSheet/>
-      <DeleteDialog v-model:open="X.del" :name="loc.name" :deps="deps" :blocking="blocking" @confirm="doDelete"/>
+      <DeleteDialog v-model:open="X.del" :name="loc.name" :deps="deps" :blocking="blocking" :gate="{ action: 'Locations.delete', subject: { kind: 'location', id: loc.id, label: loc.name, loc: loc.id } }" @confirm="doDelete"/>
       <NewLocationDialog/>
     </div>`
   };

@@ -1016,7 +1016,7 @@ const ShellMod = (() => {
         ...(canEditRole() && !role.value.locked ? [{ id: 'copy', label: 'Copy permissions from…', icon: 'CopyPlus' }] : []),
         ...(canEditRole() ? [{ id: 'dup', label: 'Duplicate', icon: 'Copy' }] : []),
         { id: 'hist', label: 'History', icon: 'History' },
-        ...(canEditRole() && !role.value.system ? [{ separator: true }, { id: 'del', label: 'Delete role', icon: 'Trash2', destructive: true }] : [])]);
+        ...(canEditRole() && !role.value.system ? [{ separator: true }, { id: 'del', label: G.approvalNeeded('Roles.delete') ? 'Request to delete' : 'Delete role', icon: 'Trash2', destructive: true }] : [])]);
       function onMore(it) {
         if (it.id === 'link') G.toast('Link copied', PRODUCT.domain + '/' + G.org.slug + '/roles/' + role.value.id + '?tab=' + R2.tab, 'Link');
         if (it.id === 'copy') { if (G.viewAs) return readOnly(); R2.from = (ROLES.find(r => !r.locked && r.id !== role.value.id) || {}).id || ''; R2.copy = true; }
@@ -1184,7 +1184,7 @@ const ShellMod = (() => {
         <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Leave without saving?</h2><p class="text-sm text-muted-foreground">{{ role.name }} has {{ diff.add.length }} added and {{ diff.remove.length }} removed permissions that are not saved.</p></div>
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="R2.leave=null">Stay</Button><Button variant="outline" class="text-destructive" @click="leaveAnyway">Discard and leave</Button><Button @click="saveDraft(); leaveAnyway()"><Icon name="Check" :size="14"/>Save and leave</Button></div>
       </Dialog>
-      <DeleteDialog v-model:open="R2.del" :name="role.name" :deps="deps" :blocking="holders.length > 0" @confirm="doDelete"/>
+      <DeleteDialog v-model:open="R2.del" :name="role.name" :deps="deps" :blocking="holders.length > 0" :gate="{ action: 'Roles.delete', subject: { kind: 'role', id: role.id, label: role.name } }" @confirm="doDelete"/>
     </div>`
   };
 

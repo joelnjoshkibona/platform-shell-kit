@@ -119,7 +119,7 @@ Inbox: Waiting for me / My requests / All (or My locations).
 
 ### Approval workflows  ·  `/{org}/approval-workflows`
 
-Workflow cards + editor sheet: steps, approvers, capacity rule (D40), notifications (D43).
+Every action by module with a switch (P161) + editor sheet: steps, approvers, capacity rule (D40), notifications (D43).
 
 - **Approval workflows** — [desktop-light](screenshots/request-types__desktop-light.png), [desktop-dark](screenshots/request-types__desktop-dark.png), [phone-light](screenshots/request-types__phone-light.png), [phone-dark](screenshots/request-types__phone-dark.png)
 - **Workflow editor with notifications + capacity error (D40, D43)** — [desktop-light](screenshots/request-types--editor__desktop-light.png), [phone-dark](screenshots/request-types--editor__phone-dark.png)

@@ -485,17 +485,18 @@
 
   /* ---------- Delete with dependency check + type YES gate */
   const DeleteDialog = {
-    props: { open: Boolean, title: String, name: String, deps: { type: Array, default: () => [] }, blocking: Boolean },
+    /* P161: gate = { action, subject }: while the action's workflow is on, the dialog asks for approval instead (no YES to type: nothing is deleted yet) */
+    props: { open: Boolean, title: String, name: String, deps: { type: Array, default: () => [] }, blocking: Boolean, gate: Object },
     emits: ['update:open', 'confirm'],
-    setup(p) { const yes = ref(''); const checking = ref(true); watch(() => p.open, v => { if (v) { yes.value = ''; checking.value = true; setTimeout(() => checking.value = false, 500); } }); return { yes, checking }; },
+    setup(p, { emit }) { const yes = ref(''); const checking = ref(true); watch(() => p.open, v => { if (v) { yes.value = ''; checking.value = true; setTimeout(() => checking.value = false, 500); } }); const asks = computed(() => !!(p.gate && G.approvalNeeded(p.gate.action, p.gate.subject.loc))); function ask() { emit('update:open', false); G.approvalGate(p.gate.action, p.gate.subject, () => emit('confirm')); } return { yes, checking, asks, ask }; },
     template: `<Dialog :open="open" @update:open="v => $emit('update:open', v)">
-      <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">{{ title || 'Delete ' + name + '?' }}</h2><p class="text-sm text-muted-foreground">This can't be undone.</p></div>
+      <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">{{ asks ? 'Request to delete ' + name + '?' : title || 'Delete ' + name + '?' }}</h2><p class="text-sm text-muted-foreground">{{ asks ? 'Deleting it needs approval. Nothing changes until it is approved.' : "This can't be undone." }}</p></div>
       <div v-if="checking" class="flex items-center gap-2 text-sm text-muted-foreground"><Icon name="LoaderCircle" :size="15" class="animate-spin"/>Checking what depends on it…</div>
       <template v-else>
         <div v-if="deps.length" :class="['rounded-lg border p-3 text-sm', blocking ? 'border-destructive/40 bg-destructive/5' : 'bg-muted/40']"><p class="font-medium">{{ blocking ? 'Move or remove these first:' : 'Also affected:' }}</p><ul class="mt-1.5 grid gap-1"><li v-for="d in deps" :key="d.label" class="flex items-center gap-2"><Icon :name="d.icon" :size="14" class="text-muted-foreground"/>{{ d.label }}</li></ul></div>
-        <div v-if="!blocking" class="grid gap-1.5"><label for="del-yes" class="text-sm">Type <span class="font-mono font-semibold">YES</span> to confirm</label><Input id="del-yes" v-model="yes" autocomplete="off"/></div>
+        <div v-if="!blocking && !asks" class="grid gap-1.5"><label for="del-yes" class="text-sm">Type <span class="font-mono font-semibold">YES</span> to confirm</label><Input id="del-yes" v-model="yes" autocomplete="off"/></div>
       </template>
-      <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="$emit('update:open', false)">Cancel</Button><Button v-if="!blocking" variant="destructive" :disabled="checking || yes !== 'YES'" @click="$emit('confirm')"><Icon name="Trash2" :size="14"/>Delete</Button></div>
+      <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="$emit('update:open', false)">Cancel</Button><Button v-if="!blocking && asks" :disabled="checking" @click="ask"><Icon name="Stamp" :size="14"/>Request to delete</Button><Button v-else-if="!blocking" variant="destructive" :disabled="checking || yes !== 'YES'" @click="$emit('confirm')"><Icon name="Trash2" :size="14"/>Delete</Button></div>
     </Dialog>`
   };
 
