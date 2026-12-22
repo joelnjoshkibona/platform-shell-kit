@@ -63,6 +63,16 @@ if '--base' in sys.argv and v:
         errors.append(f"files changed but kit_version is still {kit['kit_version']} (patch bump for fixes without a decision)")
     if not errors: print(f"base {bkit['kit_version']} -> {kit['kit_version']}; decisions changed: {decided or 'none'}")
 
+# ---- the prototype skill's summary is what keeps a session from asking about a settled decision again: it names each one from P39 on
+skill = os.path.join(ROOT, 'skills', 'platform-prototype', 'SKILL.md')
+if os.path.exists(skill):
+    s = open(skill, encoding='utf-8').read()
+    named = {int(x) for x in re.findall(r'P(\d+)', s)}
+    for a, b in re.findall(r'P(\d+)[–-]P(\d+)', s): named |= set(range(int(a), int(b) + 1))
+    log = open(os.path.join(ROOT, 'docs', 'PLATFORM_DECISIONS.md'), encoding='utf-8').read()
+    unnamed = [n for n in map(int, re.findall(r'^\| P(\d+) \|', log, re.M)) if n >= 39 and n not in named]
+    if unnamed: errors.append('skills/platform-prototype/SKILL.md does not name ' + ', '.join(f'P{n}' for n in unnamed) + ': add each to the list in "Step 2" (and tell the owner to upload the skill)')
+
 # ---- Source checks: what a decision says a shared file must not name (P107–P110)
 def src(name):
     f = os.path.join(ROOT, 'prototype', 'src', name)
