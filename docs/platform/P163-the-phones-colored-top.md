@@ -8,6 +8,7 @@ Status: **decided** (kit 2.21.0). Amends P56 (the header bar stays quiet; the co
 - The bar with the title, search and avatar stays plain. Lists, forms and every other page stay plain: the color says where one starts.
 - **The color is always made from the accent**, the organization's when it has its own (P46), never a color of its own: `--top` is 36% accent into near-black, 20% in dark. White text on it reads at 4.5:1 or better for any accent. The app works the shade out once when the accent is set and keeps the finished color, so an older web view needs no `color-mix`.
 - Signed out, the accent is the product's.
+- **In the app, the strip under the phone's clock stays plain** on the sign-in screens and the menu, as it does above Home's title bar: Android draws the clock and the icons for the theme, dark in light, and they would be lost on the shade. The prototype draws its own white ones.
 
 ## A record's top (`RecordTop`)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the build guide (P91): Markdown chapters -> one self-contained HTML page (contents, search, light/dark, print).
+"""Builds the build guide: Markdown chapters -> one self-contained HTML page (contents, search, light/dark, print).
 No dependencies. Copy this file into a product as tools/guide/build.py.
 
   python3 tools/guide/build.py                       # the options in tools/guide/build.args, else the kit defaults
