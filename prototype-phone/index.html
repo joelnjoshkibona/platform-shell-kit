@@ -2368,9 +2368,8 @@ const NotifRules = { components: { Header, Icon, Toggle, Sheet, Btn },
     const R = reactive({ id: '', who: '', ch: {} });
     const rule = computed(() => NRULES.find(r => r.id === R.id) || NRULES[0]);
     const open = (r) => { Object.assign(R, { id: r.id, who: r.who, ch: { ...r.ch } }); S.sheet = 'rule'; };
-    const save = () => { const r = rule.value; r.who = R.who; r.ch = { ...R.ch }; S.sheet = null; toast('Saved for ' + ORG); };
     const flip = (r, v) => { r.on = v; toast((v ? 'On: ' : 'Off: ') + r.event.toLowerCase().replace(/^an? /, '')); };
-    return { S, NRULES, R, rule, open, save, flip, chanText, CHAN, ORG };
+    return { S, NRULES, R, rule, open, flip, chanText, CHAN, ORG };
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header title="Notification rules" pushed hide-search/>
     <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="space-y-3 p-3 pb-8" data-testid="notif-rules">
@@ -2380,12 +2379,13 @@ const NotifRules = { components: { Header, Icon, Toggle, Sheet, Btn },
         <Toggle :model-value="r.on" :label="'Rule on: ' + r.event" @update:model-value="flip(r, $event)"/></div>
         <div class="flex items-center gap-3 px-4 py-3"><span class="min-w-0 flex-1"><span class="block text-sm font-medium">Sign-in and account messages</span><span class="block text-xs text-muted-foreground">Codes, new devices, a changed email: always on</span></span><Toggle :model-value="true" locked label="Sign-in and account messages: always on"/></div></div></div></div>
     <Sheet :open="S.sheet === 'rule'" :title="rule.event" sub="For this organization" @close="S.sheet = null"><div class="space-y-4 px-4 pb-4" data-testid="rule-sheet">
-      <div><p class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Who gets it</p><div class="space-y-2"><button v-for="w in rule.whoOpts" :key="w" type="button" :aria-pressed="R.who === w" :class="['press flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm', R.who === w ? 'border-primary bg-primary/10 font-medium' : '']" @click="R.who = w"><Icon :name="R.who === w ? 'CircleCheck' : 'Circle'" :size="18" :class="R.who === w ? 'text-primary' : 'text-muted-foreground'"/>{{ w }}</button></div></div>
+      <div class="flex items-center gap-3 rounded-xl border px-3.5 py-3"><span class="min-w-0 flex-1 text-sm font-medium">{{ rule.on ? 'On for ' + ORG : 'Off for ' + ORG }}</span><Toggle :model-value="rule.on" :label="'Rule on: ' + rule.event" @update:model-value="flip(rule, $event)"/></div>
+      <div><p class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Who gets it</p><p class="rounded-xl border px-3.5 py-2.5 text-sm">{{ rule.who }}</p></div>
       <div><p class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">By</p><div class="divide-y overflow-hidden rounded-xl border">
-        <div class="flex items-center gap-3 px-3.5 py-2.5"><Icon name="Bell" :size="17" class="text-muted-foreground"/><span class="min-w-0 flex-1 text-sm">In app <span class="text-xs text-muted-foreground">· always</span></span><Toggle :model-value="true" locked label="In app: always on"/></div>
-        <div v-for="c in CHAN" :key="c[0]" class="flex items-center gap-3 px-3.5 py-2.5"><Icon :name="c[2]" :size="17" class="text-muted-foreground"/><span class="min-w-0 flex-1 text-sm">{{ c[1] }}</span><Toggle v-model="R.ch[c[0]]" :label="c[1]"/></div></div>
-        <p class="mt-2 text-xs text-muted-foreground">SMS and push wait for the end of quiet hours.</p></div></div>
-      <template #footer><Btn full @click="save">Save</Btn></template></Sheet></div>` };
+        <div class="flex items-center gap-3 px-3.5 py-2.5"><Icon name="Bell" :size="17" class="text-muted-foreground"/><span class="min-w-0 flex-1 text-sm">In app</span><span class="text-xs text-muted-foreground">Always</span></div>
+        <div v-for="c in CHAN" :key="c[0]" class="flex items-center gap-3 px-3.5 py-2.5"><Icon :name="c[2]" :size="17" class="text-muted-foreground"/><span class="min-w-0 flex-1 text-sm">{{ c[1] }}</span><span class="text-xs text-muted-foreground">{{ rule.ch[c[0]] ? 'Yes' : 'No' }}</span></div></div>
+        <p class="mt-2 text-xs text-muted-foreground">Who gets it and by which channels come with the rule. Each user picks their own channels in Alerts and reminders; SMS and push wait for the end of quiet hours.</p></div></div>
+      <template #footer><Btn v="outline" full @click="S.sheet = null">Close</Btn></template></Sheet></div>` };
 
 /* ---- statuses (P47): each workflow's, by what they describe; a code is fixed, its name and color are the organization's */
 const WF_TONE = { muted: ['Muted', 'muted'], info: ['Info', 'primary'], wait: ['Waiting', 'warning'], warn: ['Warning', 'warning'], live: ['Live', 'primary'], ok: ['Done', 'success'], bad: ['Problem', 'destructive'], off: ['Off', 'muted'] };

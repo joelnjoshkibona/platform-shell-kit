@@ -349,11 +349,11 @@ const TESTS = {
     /* my requests: the steps, Send a reminder now, Cancel request */
     await at('waiting', "S.role = 'cashier'; S.waitTab = 'mine'"); await app.locator('[data-request=RQ-0032]').click(); await wait();
     ok(await app.locator('[data-testid=request-steps] li').count() === 2 && await app.locator('button:has-text("Send a reminder now")').count() === 1 && await app.locator('button:has-text("Cancel request")').count() === 1, 'P166: a request lacks its steps, Send a reminder now or Cancel request');
-    /* notification rules: each with its switch, a sheet for its channels; statuses: a rename sheet */
+    /* notification rules: each with its switch, a sheet showing who and its channels; statuses: a rename sheet */
     await at('settings', "S.role = 'owner'"); await app.locator('[data-row=notifrules]').click(); await wait();
     ok(await app.locator('[data-testid=notif-rules] [role=switch]').count() >= 6, 'P166: notification rules have no switches');
     await app.locator('[data-rule=n3] button').first().click(); await wait(250);
-    ok(await app.locator('[data-testid=rule-sheet] [role=switch]').count() === 4, 'P166: a rule sheet lacks its channels');
+    ok(await app.locator('[data-testid=rule-sheet] [role=switch]').count() === 1 && (await app.locator('[data-testid=rule-sheet]').innerText()).includes('Who gets it'), 'P166: a rule sheet should show who and its channels, with only its own switch');
     await at('settings'); await app.locator('[data-row=statuses]').click(); await wait();
     await app.locator('[data-status="sale.part"]').click(); await wait(250);
     await app.locator('[data-testid=status-sheet] input[aria-label=Name]').fill('Partly paid'); await app.locator('button:text-is("Save")').click(); await wait(250);

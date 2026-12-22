@@ -75,8 +75,9 @@ removed, nor can users remove themselves, and the foot says so.
 - Settings has an **Organization** group: **Notification rules**, **Statuses** and **Locations**; Locations is in the
   menu too.
 - **Notification rules**: each rule, what happens, who is told and by which channels, with its switch. Tapping one opens
-  a sheet to choose who gets it and its channels (In app always; Email, SMS, Push). Sign-in and account messages are
-  always on (P160). Switching a rule is for this organization only.
+  a sheet that shows who gets it and its channels, with the same switch: as on the web (P97), an organization switches a
+  rule on or off and does not change who gets it or its channels, and each user picks their own channels. Sign-in and
+  account messages are always on (P160). Switching a rule is for this organization only.
 - **Statuses**: each workflow's, grouped by what they describe, each as its colored pill and its code. Tapping one opens
   a sheet to rename it, give its Kiswahili name and choose its color; the code is fixed (P47). Reset to defaults asks
   first. The pills everywhere in the app read these names and colors.
