@@ -8,6 +8,7 @@
 /* Layout concept: one 390 x 844 phone (the only layout there is) beside a prototype picker on a desktop, the app alone on a phone.
    Tokens are the example's own (blue accent), kept in HSL channels; the sizes are the phone kit's (see the Design system screen). */
 tailwind.config = {
+  darkMode: ['selector', '[data-theme="dark"]'], // the Light / Dark chosen here, never the computer's own theme
   theme: { extend: {
     borderColor: { DEFAULT: 'hsl(var(--border))' }, // the default under every `border`: Tailwind's own (a light gray) would win over the theme's in dark
     fontFamily: { sans: ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'], mono: ['"Geist Mono"', 'ui-monospace', 'monospace'] },
