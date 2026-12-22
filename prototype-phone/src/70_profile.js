@@ -31,7 +31,7 @@ const Profile = { components: { Header, Icon, Av, Pill, Seg, SetRow, Toggle, Btn
     const viewAs = () => { S.dialog = { title: S.role === 'owner' ? 'View as Rehema?' : 'Back to Amina?', text: S.role === 'owner' ? 'You see the shop as she does. Nothing you do is saved as hers.' : 'Leave Rehema’s view.', action: S.role === 'owner' ? 'View as Rehema' : 'Go back', cancel: 'Cancel', ok: () => { S.role = S.role === 'owner' ? 'cashier' : 'owner'; toast(S.role === 'cashier' ? 'Viewing as Rehema' : 'Back to Amina'); } }; };
     const signOut = () => signOutAsk();
     const healthSub = computed(() => { const n = (HEALTH.exact ? 0 : 1) + (HEALTH.autostart === 'confirmed' || HEALTH.autostart === 'proven' ? 0 : 1); return n ? n + (n === 1 ? ' thing needs' : ' things need') + ' attention' : 'Bootbox works with the app closed'; });
-    return { S, ME, REPORT_SUB, themes, setTheme, check, viewAs, signOut, unread, go, toast, UPD, REL, healthSub };
+    return { TWO, DEVICES, S, ME, REPORT_SUB, themes, setTheme, check, viewAs, signOut, unread, go, toast, UPD, REL, healthSub };
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header title="Profile" pushed hide-search/>
     <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="top px-4 pb-14 pt-5"><div class="flex items-center gap-4"><span class="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-white/15 text-2xl font-bold">{{ ME.ini }}</span>
@@ -40,12 +40,16 @@ const Profile = { components: { Header, Icon, Av, Pill, Seg, SetRow, Toggle, Btn
       <div><div class="divide-y overflow-hidden rounded-xl border bg-card">
         <SetRow icon="Bell" title="Notifications" :sub="unread ? unread + ' new' : 'All read'" @click="go('alerts')"/><SetRow icon="BellRing" title="Alerts and reminders" sub="What reaches you, and how" @click="go('alertsettings')"/></div></div>
 
+      <div><p class="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Account</p><div class="divide-y overflow-hidden rounded-xl border bg-card">
+        <SetRow icon="UserRound" title="Your details" sub="Name, username, email and phone" data-row="details" @click="S.sheet = 'details'"/><SetRow icon="KeyRound" title="Password" sub="Change it, and sign out everywhere else" data-row="password" @click="S.sheet = 'password'"/>
+        <SetRow icon="Forward" title="Delegations" sub="Someone approves for you while you are away" data-row="delegations" @click="go('delegations')"/><SetRow icon="Send" title="My requests" sub="What you asked for approval, step by step" data-row="myrequests" @click="S.waitTab = 'mine'; go('waiting')"/></div></div>
+
       <div><p class="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Look</p><div class="rounded-xl border bg-card p-4"><p class="mb-2.5 flex items-center gap-2 text-sm font-medium"><Icon name="SunMoon" :size="18" class="text-muted-foreground"/>Theme</p><Seg :model-value="S.themeMode" :tabs="themes" @update:model-value="setTheme"/></div>
         <div class="mt-2 overflow-hidden rounded-xl border bg-card"><SetRow icon="Languages" title="Language" value="English"/></div></div>
 
       <div><p class="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Security</p><div class="divide-y overflow-hidden rounded-xl border bg-card">
         <SetRow icon="Lock" title="Lock the app" :sub="S.lock ? 'After ' + S.lockAfter + ' away' : 'Off'" no-chev @click="S.lock = !S.lock"><Toggle :model-value="S.lock" label="Lock the app"/></SetRow>
-        <SetRow icon="ShieldCheck" title="Two-step verification" value="On"/><SetRow icon="Smartphone" title="Trusted devices" value="2"/></div></div>
+        <SetRow icon="ShieldCheck" title="Two-step verification" :sub="TWO.app ? 'Authenticator app' : 'Code by email'" value="On" data-row="twostep" @click="go('twostep')"/><SetRow icon="Smartphone" title="Trusted devices" sub="They skip the code for 30 days" :value="String(DEVICES.length)" data-row="devices" @click="go('devices')"/></div></div>
 
       <div><p class="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">This phone</p><div class="divide-y overflow-hidden rounded-xl border bg-card">
         <SetRow icon="Printer" title="Receipt printer" :sub="S.printFail === 'none' ? 'No printer chosen' : S.printer + ' · paired'" @click="S.sheet = 'printer'"/>

@@ -37,8 +37,8 @@ const Home = { components: { Header, Icon, Section, Kpi, Av, Tile, Pill, AgeChip
       <template v-if="owner && waitingN"><Section title="Waiting for you" :link="'All ' + waitingN" @link="go('waiting')"/>
       <div class="overflow-hidden rounded-xl border bg-card"><button v-for="(w, i) in waitingRows" :key="w.id" type="button" :class="['press flex w-full items-center gap-3 px-4 py-3 text-left', i ? 'border-t' : '']" @click="go('waiting')">
         <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-warning/15 text-warning"><Icon :name="w.icon" :size="18"/></span><span class="min-w-0 flex-1"><span class="block text-sm font-medium leading-snug">{{ w.title }}</span><span class="block truncate text-xs text-muted-foreground">{{ w.sub }}</span></span><Icon name="ChevronRight" :size="18" class="shrink-0 text-muted-foreground"/></button></div></template>
-      <div v-else-if="!owner" class="rise mt-4 flex items-center gap-3 rounded-xl border bg-card p-4"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted"><Icon name="Hourglass" :size="20" class="text-muted-foreground"/></span>
-        <span class="min-w-0 flex-1"><span class="block text-sm font-semibold">2 requests wait for Amina</span><span class="block truncate text-xs text-muted-foreground">Undo S-1290 · Expense EXP-0035</span></span></div>
+      <button v-else-if="S.role === 'cashier'" type="button" class="press rise mt-4 flex w-full items-center gap-3 rounded-xl border bg-card p-4 text-left" data-testid="home-my-requests" @click="S.waitTab = 'mine'; go('waiting')"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted"><Icon name="Hourglass" :size="20" class="text-muted-foreground"/></span>
+        <span class="min-w-0 flex-1"><span class="block text-sm font-semibold">2 requests wait for Amina</span><span class="block truncate text-xs text-muted-foreground">Undo S-1290 · Expense EXP-0035</span></span><Icon name="ChevronRight" :size="18" class="shrink-0 text-muted-foreground"/></button>
 
       <Section title="Who owes the most" link="All customers" @link="tab('customers')"/>
       <div class="overflow-hidden rounded-xl border bg-card"><button v-for="(c, i) in owing" :key="c.id" type="button" :class="['press flex w-full py-2.5 items-center gap-3 px-4 text-left', i ? 'border-t' : '']" @click="go('customer', c.id)">
@@ -54,16 +54,4 @@ const Home = { components: { Header, Icon, Section, Kpi, Av, Tile, Pill, AgeChip
         <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ cust(s.c).name }}</span><span class="block truncate text-xs text-muted-foreground">{{ s.id }} · {{ s.time }} · {{ saleLine(s.lines[0]) }}</span></span>
         <span class="text-sm font-semibold tnum">{{ money(saleTotal(s)) }}</span></button></div>
     </div></div></div>` };
-
-/* what waits for the owner: each card is decided on the spot */
-const Waiting = { components: { Header, Icon, Pill, Btn, Empty },
-  setup() { const items = computed(() => WAITING.filter(w => !S.waitingDone.includes(w.id)));
-    const decide = (w, yes) => { S.waitingDone.push(w.id); toast(yes ? 'Approved: ' + w.title.split(' · ')[0] : 'Declined: ' + w.title.split(' · ')[0]); };
-    return { items, decide, S }; },
-  template: `<div class="flex min-h-0 flex-1 flex-col"><Header title="Waiting for you" pushed hide-search/>
-    <div class="scroll min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-4">
-      <Empty v-if="!items.length" icon="CircleCheck" title="Nothing is waiting" text="Rehema's requests show up here the moment she sends them."/>
-      <div v-for="w in items" :key="w.id" class="rise mb-3 rounded-xl border bg-card p-4">
-        <div class="flex items-start gap-3"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-warning/15 text-warning"><Icon :name="w.icon" :size="20"/></span>
-          <div class="min-w-0 flex-1"><Pill tone="warning">{{ w.kind }}</Pill><p class="mt-1.5 text-sm font-semibold leading-snug">{{ w.title }}</p><p class="mt-0.5 text-sm text-muted-foreground">{{ w.sub }}</p></div></div>
-        <div class="mt-4 grid grid-cols-2 gap-2"><Btn v="outline" size="md" @click="decide(w, false)">Decline</Btn><Btn size="md" @click="decide(w, true)">Approve</Btn></div></div></div></div>` };
+/* Waiting for you (what waits for you, delegations asked of you, and your own requests) is in 75_people.js (P166) */

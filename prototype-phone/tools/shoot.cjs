@@ -126,11 +126,11 @@ const only = process.argv[3] ? process.argv[3].split(',') : null;
     'update-dark': () => set(() => { S.stack = ['profile']; S.route = 'update'; UPD.step = 'downloading'; UPD.pct = 51; S.dark = true; }),
     health: () => set(() => { S.stack = ['profile']; S.route = 'health'; }), 'health-confirmed': () => set(() => { S.stack = ['profile']; S.route = 'health'; HEALTH.autostart = 'confirmed'; HEALTH.exact = true; }),
     licenses: () => set(() => { S.stack = ['profile']; S.route = 'licenses'; }),
-    'health-dark': () => set(() => { S.stack = ['profile']; S.route = 'health'; S.dark = true; }),
-    'count-dark': () => set(() => { S.route = 'count'; S.countStep = 2; S.countPane = 'count'; S.counted.p2 = 3; S.dark = true; }), 'deliveries-dark': () => set(() => { S.route = 'deliveries'; S.dark = true; }), 'product-dark': () => set(() => { S.route = 'product'; S.pid = 'p2'; S.dark = true; }), 'accounts-dark': () => set(() => { S.route = 'accounts'; S.dark = true; }),
-    'home-dark': () => set(() => { S.role = 'owner'; S.route = 'home'; S.dark = true; }),
-    'till-dark': () => set(() => { S.route = 'till'; S.dark = true; }),
-    'sale-dark': () => set(() => { S.route = 'sale'; S.saleId = 'S-1304'; S.dark = true; })
+    /* P166: the account, people and organization screens, light and dark: a state from the picker's P166 group, or a page */
+    ...Object.fromEntries([['details', 'details'], ['details-code', 'detailscode'], ['password', 'password'], ['twostep-key', 'twokey'], ['twostep-codes', 'twocodes'], ['twostep-required', 'tworequired'], ['user-remove-ask', 'removeask'], ['delegation-asked', 'waitdeleg'], ['ask-colleague', 'askdeleg'], ['my-requests', 'myrequests'], ['request', 'request'], ['rule', 'rule'], ['status', 'status'], ['location-ask', 'locask'],
+      ['twostep', "S.route = 'twostep'"], ['devices', "S.route = 'devices'"], ['user', "S.uid = 'u2'; S.route = 'user'"], ['delegations', "S.route = 'delegations'"], ['notifrules', "S.route = 'notifrules'"], ['statuses', "S.route = 'statuses'"], ['locations', "S.route = 'locations'"], ['location', "S.locId = 'l1'; S.route = 'location'"]]
+      .flatMap(([n, how]) => [false, true].map(dark => ['p166-' + n + (dark ? '-dark' : ''), () => set(([how, dark]) => { APPR.remove = false; APPR.location = false; TWO.step = ''; S.stack = ['profile'];
+        if (how.includes('=')) eval(how); else document.querySelector('[data-p166="' + how + '"]').click(); S.dark = dark; }, [how, dark])]))),
   };
   for (const [n, fn] of Object.entries(steps)) { if (only && !only.includes(n)) continue; await reset(); if (await fn() !== 'shot') await shot(n); }
   console.log('errors:', JSON.stringify(errs)); await b.close();

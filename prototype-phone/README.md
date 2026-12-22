@@ -40,6 +40,7 @@ Payment page. People: Customers and Customer page, Suppliers and Supplier page. 
 batches, movements), Stock movements, Deliveries and Delivery page (check, pay), Receive stock, End-of-day count with cash up.
 Money: Expenses, Accounts and Account page (history, check, move money). You and the shop: Alerts, Alerts and reminders,
 Profile, Users, Settings, App update (P79: one card), Background health (P119: the checks the modules supply, the auto-start card), Design system.
+Account, people and the organization (P166): Your details and Password (sheets; a new email or phone gets a code first), Two-step verification (set up on the same phone: the key with Copy, Open in authenticator app, a QR only for another device, the code, the recovery codes), Trusted devices, a user's page (Remove from the organization), Waiting for you with My requests and a request's page (its steps, Send a reminder now, Cancel request), Delegations (Ask a colleague; one asked of you on Waiting for you), and in Settings, Notification rules, Statuses and Locations (list, page, form). Drawn in `src/71_account.js`, `src/75_people.js` and `src/78b_org.js`.
 Messages (P120): conversations (swipe to archive with Undo, the long-press menu), a conversation (one state per sent message, Retry, the SMS-parts counter, the SIM chip) and first run.
 Hidden space (P121): setup (passphrase twice with the short-passphrase warning, the recovery key once), search that opens it with the passphrase ("open sesame"), Hidden (conversations, rules with Undo, locks when you leave), and the Block ChoiceSheet and MessageDetails.
 Getting in: Sign in, Two-step code, Locked, Session ended. Phone states: no signal, update ready (the short offer: Later or Update), update required.
@@ -48,7 +49,7 @@ Getting in: Sign in, Two-step code, Locked, Session ended. Phone states: no sign
 
 **Keyboard open** (the picker's Phone state, P71) draws a stand-in keyboard and shows what the app does on Android 10, where the web view is not resized: every sheet lifts above the keyboard and the page behind keeps above it.
 
-Use the picker to switch the signed-in person (Amina the owner, Rehema the cashier: her changes wait for the owner), the theme,
+Use the picker to switch the signed-in user (Amina the owner, Omari an admin, Rehema the cashier: her changes wait for the owner, and Omari's wait when the owner made them wait, P161), the theme,
 the list state, and to open any sheet. The menu is flat (grouped labels, no dropdowns) and owner-only groups hide for the cashier.
 
 ## Data modes (P102)

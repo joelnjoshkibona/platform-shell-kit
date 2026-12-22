@@ -301,6 +301,76 @@ const TESTS = {
     ok(!errs.length, 'P165: page errors: ' + errs.join(' | '));
     await p.close(); console.log('✓ P165');
   },
+  /* P166: the account, people and organization screens on the phone, each opened from its row */
+  async P166(b) {
+    const p = await b.newPage({ viewport: { width: 1100, height: 900 } }); const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto('file://' + path.resolve(__dirname, '../../prototype-phone/index.html')); await p.waitForTimeout(1500);
+    const app = p.locator('.app'), wait = (t = 400) => p.waitForTimeout(t);
+    const at = async (route, js) => { await p.evaluate(([r, j]) => { S.stack = []; S.sheet = null; S.dialog = null; S.drawer = false; if (j) eval(j); S.route = r; }, [route, js || '']); await wait(); };
+    /* two-step: on this phone, the key with Copy and an otpauth link; the QR only for another device */
+    await at('profile', "S.role = 'owner'; TWO.app = false; TWO.step = ''");
+    await app.locator('[data-row=twostep]').click(); await wait();
+    await app.locator('button:has-text("Use an authenticator app")').click(); await wait(250);
+    ok(await app.locator('[data-testid=twostep-key] button:has-text("Copy")').count() === 1, 'P166: two-step has no Copy for the key');
+    const open = app.locator('[data-testid=open-authenticator]');
+    ok((await open.innerText()).includes('Open in authenticator app') && (await open.getAttribute('href')).startsWith('otpauth://totp/'), 'P166: two-step has no Open in authenticator app (otpauth link)');
+    ok(await app.locator('[data-testid=twostep-key] svg[aria-label^="QR code"]').count() === 0, 'P166: the QR shows before it is asked for');
+    await p.evaluate(() => { S.require2fa = true; TWO.app = true; TWO.step = ''; }); await wait(250);
+    ok(await app.locator('[data-testid=twostep-required]').count() === 1 && await app.locator('button:has-text("Stop using the app")').count() === 0, 'P166: two-step can be stopped while the organization requires it');
+    await p.evaluate(() => { S.require2fa = false; }); await wait(250);
+    ok(await app.locator('button:has-text("Stop using the app")').count() === 1, 'P166: two-step cannot be stopped');
+    /* trusted devices; your details, a new email gets a code */
+    await at('profile'); await app.locator('[data-row=devices]').click(); await wait();
+    ok((await app.locator('[data-testid=devices]').innerText()).includes('This phone') && await app.locator('button:has-text("Forget all others")').count() === 1, 'P166: trusted devices lack This phone or Forget all others');
+    await at('profile'); await app.locator('[data-row=details]').click(); await wait();
+    await app.locator('[data-testid=details-form] input[type=email]').fill('amina.mushi@example.com'); await wait(150);
+    await app.locator('[data-testid=details-form] input[type=password]').fill('password');
+    await app.locator('button:has-text("Send the code")').click(); await wait(250);
+    ok(await app.locator('[data-testid=details-code]').count() === 1, 'P166: a new email is not confirmed by a code');
+    /* a user's page: Remove from the organization; Request to remove while the Owner made it wait */
+    await at('users', "S.role = 'owner'; APPR.remove = false"); await app.locator('[data-user=u2]').click(); await wait();
+    ok((await app.locator('[data-testid=user-remove]').innerText()).includes('Remove from the organization'), 'P166: a user page has no Remove from the organization');
+    await p.evaluate(() => { S.role = 'admin'; APPR.remove = true; }); await wait(250);
+    ok((await app.locator('[data-testid=user-remove]').innerText()).includes('Request to remove'), 'P166: removing does not say Request to remove while it waits');
+    const n = await p.evaluate(() => MYREQS.length);
+    await app.locator('[data-testid=user-remove]').click(); await wait(250);
+    ok((await app.locator('[role=alertdialog]').innerText()).includes('waits for approval'), 'P166: the remove dialog does not say it waits');
+    await app.locator('[role=alertdialog] button:has-text("Request to remove")').click(); await wait(250);
+    ok(await p.evaluate(() => MYREQS.length) === n + 1 && await p.evaluate(() => USERS.some(u => u.id === 'u2')), 'P166: the request was not sent, or the user was removed at once');
+    /* delegations: Ask a colleague; a delegation asked of you, on Waiting for you, with Accept */
+    await at('profile', "S.role = 'owner'"); await app.locator('[data-row=delegations]').click(); await wait();
+    ok(await app.locator('[data-testid=ask-colleague]').count() === 1, 'P166: Delegations has no Ask a colleague');
+    await at('waiting', "S.waitTab = 'for'");
+    const card = app.locator('[data-testid=waiting] [data-testid=deleg-asked]').first();
+    ok(await card.count() === 1, 'P166: a delegation asked of you is not on Waiting for you');
+    await card.locator('button:has-text("Accept")').click(); await wait(250);
+    ok(await p.evaluate(() => DELEGS.find(g => g.id === 'g3').st) === 'accepted', 'P166: Accept did not accept the delegation');
+    /* my requests: the steps, Send a reminder now, Cancel request */
+    await at('waiting', "S.role = 'cashier'; S.waitTab = 'mine'"); await app.locator('[data-request=RQ-0032]').click(); await wait();
+    ok(await app.locator('[data-testid=request-steps] li').count() === 2 && await app.locator('button:has-text("Send a reminder now")').count() === 1 && await app.locator('button:has-text("Cancel request")').count() === 1, 'P166: a request lacks its steps, Send a reminder now or Cancel request');
+    /* notification rules: each with its switch, a sheet for its channels; statuses: a rename sheet */
+    await at('settings', "S.role = 'owner'"); await app.locator('[data-row=notifrules]').click(); await wait();
+    ok(await app.locator('[data-testid=notif-rules] [role=switch]').count() >= 6, 'P166: notification rules have no switches');
+    await app.locator('[data-rule=n3] button').first().click(); await wait(250);
+    ok(await app.locator('[data-testid=rule-sheet] [role=switch]').count() === 4, 'P166: a rule sheet lacks its channels');
+    await at('settings'); await app.locator('[data-row=statuses]').click(); await wait();
+    await app.locator('[data-status="sale.part"]').click(); await wait(250);
+    await app.locator('[data-testid=status-sheet] input[aria-label=Name]').fill('Partly paid'); await app.locator('button:text-is("Save")').click(); await wait(250);
+    ok(await p.evaluate(() => statusOf('sale', 'part').label) === 'Partly paid', 'P166: a status was not renamed');
+    /* locations: a real form; Request to save and Request to delete while the Owner made them wait */
+    await at('locations', "S.role = 'admin'; APPR.location = true"); await app.locator('[data-location=l2]').click(); await wait();
+    ok((await app.locator('[data-testid=location-delete]').innerText()).includes('Request to delete'), 'P166: Delete does not say Request to delete while it waits');
+    await app.locator('[data-testid=location-edit]').click(); await wait(250);
+    ok(await app.locator('[data-testid=location-form] input').count() >= 4 && (await app.locator('[data-testid=location-save]').innerText()).includes('Request to save'), 'P166: the location form lacks its fields or Request to save');
+    await app.locator('[data-testid=location-form] input[type=tel]').fill('+255 22 211 0499');
+    const m = await p.evaluate(() => MYREQS.length); await app.locator('[data-testid=location-save]').click(); await wait(250);
+    ok(await p.evaluate(() => MYREQS.length) === m + 1 && await p.evaluate(() => locOf('l2').phone) === '', 'P166: saving was not asked for, or ran at once');
+    await p.evaluate(() => { S.role = 'owner'; }); await wait(250);
+    ok((await app.locator('[data-testid=location-delete]').innerText()).trim() === 'Delete', 'P166: the Owner’s own delete waits');
+    ok(!errs.length, 'P166: page errors: ' + errs.join(' | '));
+    await p.close(); console.log('✓ P166');
+  },
 };
 
 (async () => {
