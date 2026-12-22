@@ -511,6 +511,7 @@ Guide: `docs/architecture/MODULES.md`.
 - [ ] Every related record is a `RecordLink` from the registry; checked without the permission, deleted and missing (P85); a plain click opens the record dialog, so the module declares `page` (P111)
 - [ ] The implementation plan, the progress tracker and the build guide are updated in the same change (P91–P92)
 - [ ] Checked at 360px and 1280px, light and dark; no horizontal page scroll
+- [ ] A prototype: `node tools/prototype-shots/theme-check.js` says "every theme reads" (the built file, styles from the internet, on a computer set to light and to dark)
 - [ ] Looked at as a design, not only as working (P133): grouped sections, no rows of empty values, every field labelled, a real module icon, numbers formatted, tabs as wide as the Overview, nothing cut off; reviewed by someone who did not build it
 - [ ] Zero console errors and zero console warnings (e2e asserts it)
 - [ ] Every menu, select, popover and tooltip is portalled and stays on screen

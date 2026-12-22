@@ -1,4 +1,6 @@
 module.exports = Object.assign({
+  // `dark:` follows the theme chosen in the page, and the computer's own only while none is (System)
+  darkMode: ['variant', ['@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) & }', ':root[data-theme="dark"] &']],
   theme: { extend: {
     borderColor: { DEFAULT: 'hsl(var(--border))' }, // the default under every `border`: Tailwind's own (a light gray) would win over the theme's in dark
     colors: {
