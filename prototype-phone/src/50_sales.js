@@ -52,7 +52,7 @@ const Row = { props: { k: String, v: String, mono: Boolean }, template: `<div cl
 const Card = { props: { title: String, icon: String }, components: { Icon },
   template: `<section class="rise rounded-xl border bg-card"><h3 v-if="title" class="flex items-center gap-2 px-4 pt-3.5 text-sm font-semibold"><Icon v-if="icon" :name="icon" :size="17" class="text-muted-foreground"/>{{ title }}</h3><div class="px-4 pb-2"><slot/></div></section>` };
 
-const SalePage = { components: { Header, Icon, Av, Pill, Btn, Card, Row, SaleStatus, Sheet, FooterBar },
+const SalePage = { components: { RecordTop, Header, Icon, Av, Pill, Btn, Card, Row, SaleStatus, Sheet, FooterBar },
   setup() {
     const s = computed(() => SALES.find(x => x.id === S.saleId) || SALES[0]);
     const c = computed(() => cust(s.value.c));
@@ -69,9 +69,9 @@ const SalePage = { components: { Header, Icon, Av, Pill, Btn, Card, Row, SaleSta
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header :title="s.id" pushed hide-search/>
     <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="space-y-3 p-3 pb-6">
+      <RecordTop :title="s.day + ', ' + s.time" label="Sale total" :amount="money(total)" :chips="[['Wallet', s.method], ['User', 'Sold by ' + s.by]]"><template #status><SaleStatus :s="s.pay" class="!bg-white !text-neutral-900"/></template></RecordTop>
       <section class="rise rounded-xl border bg-card p-4"><button type="button" class="press -m-1 flex w-[calc(100%+8px)] items-center gap-3 rounded-md p-1 text-left" @click="!c.walkin && go('customer', c.id)"><Av :c="c" :size="36"/>
-          <span class="min-w-0 flex-1"><span class="block truncate text-base font-semibold">{{ c.name }}</span><span class="block text-xs text-muted-foreground">{{ s.day }}, {{ s.time }} · sold by {{ s.by }}</span></span><Icon v-if="!c.walkin" name="ChevronRight" :size="18" class="text-muted-foreground"/></button>
-        <div class="mt-4 flex items-end justify-between"><div><p class="text-xs text-muted-foreground">Sale total</p><p class="text-2xl font-bold leading-tight tracking-tight tnum">{{ money(total) }}</p></div><SaleStatus :s="s.pay"/></div>
+          <span class="min-w-0 flex-1"><span class="block truncate text-base font-semibold">{{ c.name }}</span><span class="block text-xs text-muted-foreground">{{ c.phone || 'Customer' }}</span></span><Icon v-if="!c.walkin" name="ChevronRight" :size="18" class="text-muted-foreground"/></button>
         <div v-if="s.pay === 'unpaid' || s.pay === 'part'" class="mt-3 flex items-center justify-between rounded-md bg-warning/10 px-3.5 py-2.5 text-sm"><span class="text-warning">Left to pay</span><b class="text-warning tnum">{{ money(left) }}</b></div></section>
       <Card title="Items" icon="ShoppingCart"><div v-for="l in s.lines" :key="l[0]" class="flex items-center justify-between border-b py-3 last:border-0"><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ prod(l[0]).name }}</span><span class="block text-xs text-muted-foreground tnum">{{ l[1] }} × {{ money(prod(l[0]).price) }} · oldest batch</span></span><span class="text-sm font-semibold tnum">{{ money(prod(l[0]).price * l[1]) }}</span></div></Card>
       <Card title="Payment" icon="Wallet"><Row k="Method" :v="s.method"/><Row k="Paid" :v="money(paidOf(s))"/><Row k="Left to pay" :v="money(left)"/></Card>

@@ -34,11 +34,10 @@ const Profile = { components: { Header, Icon, Av, Pill, Seg, SetRow, Toggle, Btn
     return { S, ME, REPORT_SUB, themes, setTheme, check, viewAs, signOut, unread, go, toast, UPD, REL, healthSub };
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header title="Profile" pushed hide-search/>
-    <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="space-y-4 p-3 pb-8">
-      <section class="rise flex items-center gap-4 rounded-xl border bg-card p-4"><span class="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">{{ ME.ini }}</span>
-        <div class="min-w-0"><p class="truncate text-xl font-bold leading-tight">{{ ME.full }}</p><p class="truncate text-sm text-muted-foreground">{{ ME.email }}</p><div class="mt-1.5 flex gap-1.5"><Pill tone="primary">{{ ME.role }}</Pill><Pill>Office Shop</Pill></div></div></section>
-
-      <div><p class="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Alerts</p><div class="divide-y overflow-hidden rounded-xl border bg-card">
+    <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="top px-4 pb-14 pt-5"><div class="flex items-center gap-4"><span class="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-white/15 text-2xl font-bold">{{ ME.ini }}</span>
+        <div class="min-w-0"><p class="break-words text-xl font-bold leading-tight">{{ ME.full }}</p><p class="break-words text-sm text-white/75">{{ ME.email }}</p></div></div><div class="mt-3 flex flex-wrap gap-1.5"><span class="chip-top">{{ ME.role }}</span><span class="chip-top">Office Shop</span></div></div>
+      <div class="relative -mt-10 space-y-4 p-3 pb-8">
+      <div><div class="divide-y overflow-hidden rounded-xl border bg-card">
         <SetRow icon="Bell" title="Notifications" :sub="unread ? unread + ' new' : 'All read'" @click="go('alerts')"/><SetRow icon="BellRing" title="Alerts and reminders" sub="What reaches you, and how" @click="go('alertsettings')"/></div></div>
 
       <div><p class="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Look</p><div class="rounded-xl border bg-card p-4"><p class="mb-2.5 flex items-center gap-2 text-sm font-medium"><Icon name="SunMoon" :size="18" class="text-muted-foreground"/>Theme</p><Seg :model-value="S.themeMode" :tabs="themes" @update:model-value="setTheme"/></div>
@@ -67,9 +66,12 @@ const PhoneSheets = { components: { Sheet, Icon, Btn },
     const act = (m) => { S.sheet = null; toast(m); };
     const printers = [['RPP02N', '66:12:8A:0B:7C:41', true], ['MTP-II', '00:11:22:33:AA:BB', false]];
     const sel = ref(S.printer); const rec = computed(() => recData());
-    return { S, c, act, printers, sel, toast, rec };
+    /* P163: + New: what the modules let this user add, the most used first */
+    const news = computed(() => [['Sale', 'Open the till', 'ShoppingCart', () => go('till')], ['Order', 'To collect later', 'ClipboardList', () => go('neworder')], ['Expense', S.role === 'owner' ? 'Money that left the shop' : 'Waits for Amina', 'Coins', () => tab('expenses')], ...(S.role === 'owner' ? [['Stock received', 'A new batch came in', 'PackagePlus', () => go('receive')]] : [])]);
+    return { S, c, act, printers, sel, toast, rec, news };
   },
   template: `<div>
+    <Sheet :open="S.sheet === 'new'" title="New" @close="S.sheet = null"><div class="px-3 pb-3"><button v-for="a in news" :key="a[0]" type="button" class="press flex min-h-[52px] w-full items-center gap-3.5 rounded-md px-2 py-2 text-left" @click="S.sheet = null; a[3]()"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><Icon :name="a[2]" :size="19"/></span><span><span class="block text-sm font-medium">{{ a[0] }}</span><span class="block text-xs text-muted-foreground">{{ a[1] }}</span></span></button></div></Sheet>
     <Sheet :open="S.sheet === 'call'" :title="c.name" :sub="c.phone" @close="S.sheet = null"><div class="px-3 pb-3"><button v-for="a in [['Call','Phone','Calling ' + c.phone],['WhatsApp','MessageCircle','Opening WhatsApp'],['Send SMS','MessageSquare','Opening messages'],['Copy number','Copy','Number copied']]" :key="a[0]" type="button" class="press flex py-2 w-full items-center gap-3.5 rounded-md px-2 text-left" @click="act(a[2])">
       <span class="grid h-9 w-9 place-items-center rounded-md bg-muted"><Icon :name="a[1]" :size="19"/></span><span class="text-sm font-medium">{{ a[0] }}</span></button></div></Sheet>
     <Sheet :open="S.sheet === 'share'" title="Share receipt" @close="S.sheet = null"><div class="px-4 pb-4">

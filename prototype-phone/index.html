@@ -8,6 +8,7 @@
 /* Layout concept: one 390 x 844 phone (the only layout there is) beside a prototype picker on a desktop, the app alone on a phone.
    Tokens are the example's own (blue accent), kept in HSL channels; the sizes are the phone kit's (see the Design system screen). */
 tailwind.config = {
+  darkMode: ['selector', '[data-theme="dark"]'], // the Light / Dark chosen here, never the computer's own theme
   theme: { extend: {
     borderColor: { DEFAULT: 'hsl(var(--border))' }, // the default under every `border`: Tailwind's own (a light gray) would win over the theme's in dark
     fontFamily: { sans: ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'], mono: ['"Geist Mono"', 'ui-monospace', 'monospace'] },
@@ -38,6 +39,14 @@ body { margin: 0; background: hsl(var(--canvas)); font-family: Geist, ui-sans-se
 :where(.app) input { font: inherit; color: inherit; }
 .scroll { scrollbar-width: none; overscroll-behavior: contain; } .scroll::-webkit-scrollbar { display: none; }
 .tnum { font-variant-numeric: tabular-nums; }
+/* P163: the colored top. One deep shade of the accent, the same recipe for every accent, so white text on it always reads (at least 6:1); a soft light of the accent in the corner */
+.app { --top: color-mix(in srgb, hsl(var(--primary)) 36%, #05070d); --top-light: color-mix(in srgb, hsl(var(--primary)) 60%, transparent); }
+.app.dark { --top: color-mix(in srgb, hsl(var(--primary)) 20%, #06080e); --top-light: color-mix(in srgb, hsl(var(--primary)) 34%, transparent); }
+.top { position: relative; overflow: hidden; color: #fff; background: var(--top); }
+.top::before { content: ''; position: absolute; right: -56px; top: -64px; width: 220px; height: 220px; border-radius: 999px; background: var(--top-light); filter: blur(44px); pointer-events: none; }
+.top > * { position: relative; }
+.chip-top { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: rgb(255 255 255 / .14); padding: 4px 10px; font-size: 12px; font-weight: 500; }
+.glow { box-shadow: 0 8px 20px -6px hsl(var(--primary) / .5); }
 .press { transition: transform .12s ease, background-color .12s ease; } .press:active { transform: scale(.98); }
 .sheet-enter-active, .sheet-leave-active { transition: transform .28s cubic-bezier(.2,.8,.2,1); } .sheet-enter-from, .sheet-leave-to { transform: translateY(100%); }
 .fade-enter-active, .fade-leave-active { transition: opacity .2s ease; } .fade-enter-from, .fade-leave-to { opacity: 0; }
@@ -288,6 +297,13 @@ const Tile = { props: { p: Object, size: { type: Number, default: 40 } },
 
 const AgeChip = { props: { days: Number }, components: { Pill },
   template: `<Pill v-if="days > 0" round :tone="days > 30 ? 'destructive' : days > 7 ? 'warning' : 'muted'">{{ days > 7 ? days + ' days' : 'This week' }}</Pill>` };
+/* P163: a record's top: what it is in one dark card. A round picture or tile (slot `lead`), its name or its amount large, its
+   status, up to three short facts as chips, and the quick things to do with it (call, message) as buttons inside the card. */
+const RecordTop = { props: { title: String, sub: String, amount: String, label: String, chips: { type: Array, default: () => [] }, actions: { type: Array, default: () => [] } }, components: { Icon },
+  template: `<section class="top rise rounded-xl p-4" data-testid="record-top"><div class="flex items-start gap-3"><slot name="lead"/><div class="min-w-0 flex-1"><p :class="['break-words font-semibold leading-tight', amount ? 'text-sm' : 'text-lg']">{{ title }}</p><p v-if="sub" class="mt-0.5 text-xs text-white/75">{{ sub }}</p></div><slot name="status"/></div>
+    <div v-if="amount" class="mt-3"><p class="text-xs text-white/75">{{ label }}</p><p class="text-[26px] font-bold leading-tight tracking-tight tnum">{{ amount }}</p></div>
+    <div v-if="chips.length" class="mt-3 flex flex-wrap gap-1.5"><span v-for="c in chips" :key="c[1]" class="chip-top"><Icon :name="c[0]" :size="12"/>{{ c[1] }}</span></div>
+    <div v-if="actions.length" class="mt-4 grid gap-2" :style="{ gridTemplateColumns: 'repeat(' + actions.length + ', minmax(0, 1fr))' }"><button v-for="a in actions" :key="a[1]" type="button" class="press flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-lg bg-white/15 text-xs font-semibold" @click="a[2]()"><Icon :name="a[0]" :size="18"/>{{ a[1] }}</button></div></section>` };
 const SaleStatus = { props: { s: String }, components: { Pill },
   template: `<Pill :tone="s === 'paid' ? 'success' : s === 'part' ? 'warning' : s === 'undone' ? 'muted' : 'destructive'">{{ { paid: 'Paid', part: 'Part paid', unpaid: 'Unpaid', undone: 'Undone' }[s] }}</Pill>` };
 const LevelBadge = { props: { p: Object }, components: { Pill },
@@ -326,14 +342,14 @@ const Header = { props: { title: String, pushed: Boolean, hideSearch: Boolean },
     <button type="button" class="press ml-0.5 mr-1 grid h-9 w-9 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-label="Your profile" @click="go('profile')">{{ ME.ini }}</button></header>` };
 
 const TabBar = { components: { Icon },
-  setup() { const all = [['home', 'Home', 'House'], ['sales', 'Sales', 'Receipt'], ['sell', 'Sell', 'ShoppingCart'], ['customers', 'Customers', 'Users'], ['alerts', 'Alerts', 'Bell']];
+  setup() { const all = [['home', 'Home', 'House'], ['sales', 'Sales', 'Receipt'], ['new', 'New', 'Plus'], ['customers', 'Customers', 'Users'], ['alerts', 'Alerts', 'Bell']];
     const items = computed(() => all.filter(i => i[0] !== 'alerts' || BACKEND.caps().notifications));   /* P117: no notifications capability, no Alerts tab */
     return { S, items, unread, tab, go }; },
   template: `<nav class="relative z-20 flex shrink-0 items-end border-t bg-background px-1" :style="{ paddingBottom: 'var(--sa-bottom)', height: 'calc(56px + var(--sa-bottom))' }" aria-label="Main">
     <template v-for="it in items" :key="it[0]">
-      <button v-if="it[0] === 'sell'" type="button" class="press relative flex flex-1 flex-col items-center pb-1.5" aria-label="Sell: open the till" @click="go('till')">
-        <span class="-mt-4 grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background"><Icon name="ShoppingCart" :size="22"/></span>
-        <span class="mt-1 text-[11px] font-medium text-primary">Sell</span></button>
+      <button v-if="it[0] === 'new'" type="button" class="press relative flex flex-1 flex-col items-center pb-1.5" aria-label="New" :aria-expanded="S.sheet === 'new'" @click="S.sheet = 'new'">
+        <span :class="['glow -mt-5 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground ring-4 ring-background transition-transform duration-200', S.sheet === 'new' ? 'rotate-45' : '']"><Icon name="Plus" :size="26"/></span>
+        <span class="mt-0.5 text-[11px] font-semibold text-primary">New</span></button>
       <button v-else type="button" class="press flex h-14 flex-1 flex-col items-center justify-center gap-0.5" :aria-current="S.route === it[0] || (it[0] === 'alerts' && S.route === 'alerts') ? 'page' : undefined" @click="tab(it[0])">
         <span :class="['relative grid h-7 w-12 place-items-center rounded-full transition-colors', S.route === it[0] ? 'bg-primary/10 text-primary' : 'text-muted-foreground']"><Icon :name="it[2]" :size="20"/>
           <span v-if="it[0] === 'alerts' && unread" class="absolute right-3 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white">{{ unread }}</span></span>
@@ -359,7 +375,7 @@ const Drawer = { components: { Icon },
   },
   template: `<div v-if="S.drawer" class="absolute inset-0 z-[60]"><transition name="fade" appear><div class="absolute inset-0 bg-black/50" @click="S.drawer = false"></div></transition>
     <transition name="drawer" appear><aside class="absolute inset-y-0 left-0 flex w-[304px] max-w-[88%] flex-col bg-background shadow-2xl" aria-label="Menu">
-      <div class="shrink-0 bg-primary px-5 pb-5 text-primary-foreground" :style="{ paddingTop: 'calc(20px + var(--sa-top))' }">
+      <div class="top shrink-0 px-5 pb-5" :style="{ paddingTop: 'calc(20px + var(--sa-top))' }">
         <div class="flex items-center gap-3"><span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/20 text-base font-bold">{{ ME.ini }}</span>
           <div class="min-w-0"><p class="truncate text-base font-bold leading-tight">{{ ME.full }}</p><p class="truncate text-xs opacity-75">{{ ME.email }}</p></div></div>
         <div class="mt-3 flex flex-wrap gap-1.5"><span class="rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium">{{ ME.role }}</span><span class="rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium">Office Shop</span></div></div>
@@ -657,10 +673,10 @@ const AmountField = { props: { label: String, modelValue: Number, max: Number, d
 const Section = { props: { title: String, link: String }, components: { Icon },
   template: `<div class="mb-2 mt-6 flex items-center justify-between px-1"><h2 class="text-base font-semibold">{{ title }}</h2><button v-if="link" type="button" class="press -mr-2 flex h-8 items-center gap-0.5 rounded-lg px-2 text-sm font-medium text-primary" @click="$emit('link')">{{ link }}<Icon name="ChevronRight" :size="16"/></button></div>` };
 
-const Kpi = { props: { label: String, icon: String, tone: { type: String, default: 'primary' }, value: String, hint: String }, components: { Icon },
+const Kpi = { props: { label: String, icon: String, tone: { type: String, default: 'primary' }, value: String, hint: String, trend: Number }, components: { Icon },
   template: `<div class="rise rounded-xl border bg-card p-4"><div class="flex items-start justify-between"><p class="text-xs text-muted-foreground">{{ label }}</p>
-    <span :class="['grid h-8 w-8 place-items-center rounded-lg', { primary: 'bg-primary/10 text-primary', warning: 'bg-warning/15 text-warning', success: 'bg-success/15 text-success' }[tone]]"><Icon :name="icon" :size="16"/></span></div>
-    <p class="mt-2 text-2xl font-bold leading-tight tracking-tight tnum">{{ value }}</p><p class="mt-0.5 truncate text-xs text-muted-foreground">{{ hint }}</p></div>` };
+    <span :class="['grid h-8 w-8 shrink-0 place-items-center rounded-full', { primary: 'bg-primary/10 text-primary', warning: 'bg-warning/15 text-warning', success: 'bg-success/15 text-success' }[tone]]"><Icon :name="icon" :size="16"/></span></div>
+    <p class="mt-2 text-2xl font-bold leading-tight tracking-tight tnum">{{ value }}</p><p class="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"><span v-if="trend" :class="['flex items-center gap-0.5 font-semibold tnum', trend > 0 ? 'text-success' : 'text-destructive']"><Icon :name="trend > 0 ? 'TrendingUp' : 'TrendingDown'" :size="13"/>{{ Math.abs(trend) }}%</span><span class="truncate">{{ hint }}</span></p></div>` };
 
 const Home = { components: { Header, Icon, Section, Kpi, Av, Tile, Pill, AgeChip, LevelBadge, Balance, SyncLine },
   setup() {
@@ -668,32 +684,32 @@ const Home = { components: { Header, Icon, Section, Kpi, Av, Tile, Pill, AgeChip
     const hour = 'Good afternoon';
     const owing = computed(() => CUSTOMERS.filter(c => c.owes > 0).sort((a, b) => b.owes - a.owes).slice(0, 3));
     const low = computed(() => PRODUCTS.filter(p => level(p) !== 'ok'));
+    const waitingRows = computed(() => WAITING.filter(w => !S.waitingDone.includes(w.id)).slice(0, 3));
     const actions = computed(() => owner.value
       ? [['Sell', 'Open the till', 'ShoppingCart', () => go('till')], ['Receive stock', 'A new batch came in', 'PackagePlus', () => go('receive')], ['Take payment', 'Pays the oldest first', 'Wallet', () => tab('customers')], ['Close the day', 'Count stock and cash', 'ClipboardCheck', () => tab('count')]]
       : [['Sell', 'Open the till', 'ShoppingCart', () => go('till')], ['Take payment', 'Pays the oldest first', 'Wallet', () => tab('customers')], ['Add expense', 'Waits for Amina', 'Coins', () => tab('expenses')], ['Count stock', 'End of the day', 'ClipboardCheck', () => tab('count')]]);
-    return { S, ME, owner, hour, owing, low, actions, waitingN, WAITING, SALES, cust, saleTotal, saleLine, money, go, tab, tint };
+    return { S, ME, owner, hour, waitingRows, owing, low, actions, waitingN, WAITING, SALES, cust, saleTotal, saleLine, money, go, tab, tint };
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header title="Home"/>
-    <div class="scroll min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-4">
-      <p class="text-xs text-muted-foreground">Office Shop · Tue 13 Oct 2026</p>
-      <h2 class="text-xl font-bold leading-tight tracking-tight">{{ hour }}, {{ ME.name }}</h2>
-      <SyncLine/>
-
-      <button v-if="owner && waitingN" type="button" class="press rise mt-4 flex w-full items-center gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 text-left" @click="go('waiting')">
-        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-warning/20 text-warning"><Icon name="Hourglass" :size="22"/></span>
-        <span class="min-w-0 flex-1"><span class="block text-sm font-semibold">{{ waitingN }} things wait for you</span><span class="block truncate text-xs text-muted-foreground">{{ WAITING[0].title }}</span></span><Icon name="ChevronRight" :size="20" class="text-muted-foreground"/></button>
-      <div v-else-if="!owner" class="rise mt-4 flex items-center gap-3 rounded-xl border bg-card p-4"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-muted"><Icon name="Hourglass" :size="22" class="text-muted-foreground"/></span>
-        <span class="min-w-0 flex-1"><span class="block text-sm font-semibold">2 requests wait for Amina</span><span class="block truncate text-xs text-muted-foreground">Undo S-1290 · Expense EXP-0035</span></span></div>
-
-      <div class="mt-4 grid grid-cols-2 gap-3"><button v-for="a in actions" :key="a[0]" type="button" class="press rise flex min-h-[80px] flex-col items-start justify-between rounded-xl border bg-card p-4 text-left" @click="a[3]()">
-        <span class="grid h-9 w-9 place-items-center rounded-md bg-primary text-primary-foreground"><Icon :name="a[2]" :size="20"/></span>
-        <span><span class="block text-sm font-semibold leading-tight">{{ a[0] }}</span><span class="block text-xs text-muted-foreground">{{ a[1] }}</span></span></button></div>
-
-      <div class="mt-3 grid grid-cols-2 gap-3">
-        <Kpi label="Sales today" icon="ShoppingCart" value="TZS 8,500" hint="9 sales · 13 units"/>
+    <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="top px-4 pb-14 pt-4" data-testid="home-top">
+        <p class="text-xs text-white/75">Office Shop · Tue 13 Oct 2026</p>
+        <h2 class="mt-0.5 text-xl font-bold leading-tight tracking-tight">{{ hour }}, {{ ME.name }}</h2><p class="mt-0.5 text-sm text-white/75">{{ ME.role }}</p></div>
+      <div class="relative -mt-10 px-3 pb-6">
+      <div class="grid grid-cols-2 gap-3">
+        <Kpi label="Sales today" icon="ShoppingCart" value="TZS 8,500" :trend="12" hint="9 sales"/>
         <Kpi label="Owed to you" icon="HandCoins" tone="warning" value="TZS 75,000" hint="by 27 customers"/>
         <Kpi v-if="owner" label="Stock value" icon="Package" value="TZS 80,480" hint="what you paid for it"/>
-        <Kpi label="Low or out" icon="TriangleAlert" tone="warning" value="1" hint="Trident"/></div>
+        <Kpi v-if="owner" label="Low or out" icon="TriangleAlert" tone="warning" value="1" hint="Trident"/></div>
+      <SyncLine/>
+
+      <div class="mt-3 grid grid-cols-4 gap-2"><button v-for="a in actions" :key="a[0]" type="button" class="press rise flex min-h-[88px] flex-col items-center gap-2 rounded-xl border bg-card px-1 py-3 text-center" @click="a[3]()">
+        <span class="glow grid h-10 w-10 place-items-center rounded-full bg-primary text-primary-foreground"><Icon :name="a[2]" :size="19"/></span><span class="text-xs font-semibold leading-tight">{{ a[0] }}</span></button></div>
+
+      <template v-if="owner && waitingN"><Section title="Waiting for you" :link="'All ' + waitingN" @link="go('waiting')"/>
+      <div class="overflow-hidden rounded-xl border bg-card"><button v-for="(w, i) in waitingRows" :key="w.id" type="button" :class="['press flex w-full items-center gap-3 px-4 py-3 text-left', i ? 'border-t' : '']" @click="go('waiting')">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-warning/15 text-warning"><Icon :name="w.icon" :size="18"/></span><span class="min-w-0 flex-1"><span class="block text-sm font-medium leading-snug">{{ w.title }}</span><span class="block truncate text-xs text-muted-foreground">{{ w.sub }}</span></span><Icon name="ChevronRight" :size="18" class="shrink-0 text-muted-foreground"/></button></div></template>
+      <div v-else-if="!owner" class="rise mt-4 flex items-center gap-3 rounded-xl border bg-card p-4"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted"><Icon name="Hourglass" :size="20" class="text-muted-foreground"/></span>
+        <span class="min-w-0 flex-1"><span class="block text-sm font-semibold">2 requests wait for Amina</span><span class="block truncate text-xs text-muted-foreground">Undo S-1290 · Expense EXP-0035</span></span></div>
 
       <Section title="Who owes the most" link="All customers" @link="tab('customers')"/>
       <div class="overflow-hidden rounded-xl border bg-card"><button v-for="(c, i) in owing" :key="c.id" type="button" :class="['press flex w-full py-2.5 items-center gap-3 px-4 text-left', i ? 'border-t' : '']" @click="go('customer', c.id)">
@@ -708,7 +724,7 @@ const Home = { components: { Header, Icon, Section, Kpi, Av, Tile, Pill, AgeChip
       <div class="overflow-hidden rounded-xl border bg-card"><button v-for="(s, i) in SALES.slice(0, 4)" :key="s.id" type="button" :class="['press flex w-full py-2 items-center gap-3 px-4 text-left', i ? 'border-t' : '']" @click="go('sale', s.id)">
         <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ cust(s.c).name }}</span><span class="block truncate text-xs text-muted-foreground">{{ s.id }} · {{ s.time }} · {{ saleLine(s.lines[0]) }}</span></span>
         <span class="text-sm font-semibold tnum">{{ money(saleTotal(s)) }}</span></button></div>
-    </div></div>` };
+    </div></div></div>` };
 
 /* what waits for the owner: each card is decided on the spot */
 const Waiting = { components: { Header, Icon, Pill, Btn, Empty },
@@ -988,7 +1004,7 @@ const Row = { props: { k: String, v: String, mono: Boolean }, template: `<div cl
 const Card = { props: { title: String, icon: String }, components: { Icon },
   template: `<section class="rise rounded-xl border bg-card"><h3 v-if="title" class="flex items-center gap-2 px-4 pt-3.5 text-sm font-semibold"><Icon v-if="icon" :name="icon" :size="17" class="text-muted-foreground"/>{{ title }}</h3><div class="px-4 pb-2"><slot/></div></section>` };
 
-const SalePage = { components: { Header, Icon, Av, Pill, Btn, Card, Row, SaleStatus, Sheet, FooterBar },
+const SalePage = { components: { RecordTop, Header, Icon, Av, Pill, Btn, Card, Row, SaleStatus, Sheet, FooterBar },
   setup() {
     const s = computed(() => SALES.find(x => x.id === S.saleId) || SALES[0]);
     const c = computed(() => cust(s.value.c));
@@ -1005,9 +1021,9 @@ const SalePage = { components: { Header, Icon, Av, Pill, Btn, Card, Row, SaleSta
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header :title="s.id" pushed hide-search/>
     <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="space-y-3 p-3 pb-6">
+      <RecordTop :title="s.day + ', ' + s.time" label="Sale total" :amount="money(total)" :chips="[['Wallet', s.method], ['User', 'Sold by ' + s.by]]"><template #status><SaleStatus :s="s.pay" class="!bg-white !text-neutral-900"/></template></RecordTop>
       <section class="rise rounded-xl border bg-card p-4"><button type="button" class="press -m-1 flex w-[calc(100%+8px)] items-center gap-3 rounded-md p-1 text-left" @click="!c.walkin && go('customer', c.id)"><Av :c="c" :size="36"/>
-          <span class="min-w-0 flex-1"><span class="block truncate text-base font-semibold">{{ c.name }}</span><span class="block text-xs text-muted-foreground">{{ s.day }}, {{ s.time }} · sold by {{ s.by }}</span></span><Icon v-if="!c.walkin" name="ChevronRight" :size="18" class="text-muted-foreground"/></button>
-        <div class="mt-4 flex items-end justify-between"><div><p class="text-xs text-muted-foreground">Sale total</p><p class="text-2xl font-bold leading-tight tracking-tight tnum">{{ money(total) }}</p></div><SaleStatus :s="s.pay"/></div>
+          <span class="min-w-0 flex-1"><span class="block truncate text-base font-semibold">{{ c.name }}</span><span class="block text-xs text-muted-foreground">{{ c.phone || 'Customer' }}</span></span><Icon v-if="!c.walkin" name="ChevronRight" :size="18" class="text-muted-foreground"/></button>
         <div v-if="s.pay === 'unpaid' || s.pay === 'part'" class="mt-3 flex items-center justify-between rounded-md bg-warning/10 px-3.5 py-2.5 text-sm"><span class="text-warning">Left to pay</span><b class="text-warning tnum">{{ money(left) }}</b></div></section>
       <Card title="Items" icon="ShoppingCart"><div v-for="l in s.lines" :key="l[0]" class="flex items-center justify-between border-b py-3 last:border-0"><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ prod(l[0]).name }}</span><span class="block text-xs text-muted-foreground tnum">{{ l[1] }} × {{ money(prod(l[0]).price) }} · oldest batch</span></span><span class="text-sm font-semibold tnum">{{ money(prod(l[0]).price * l[1]) }}</span></div></Card>
       <Card title="Payment" icon="Wallet"><Row k="Method" :v="s.method"/><Row k="Paid" :v="money(paidOf(s))"/><Row k="Left to pay" :v="money(left)"/></Card>
@@ -1043,7 +1059,7 @@ const CustomersList = { components: { Header, Icon, Av, Pill, Seg, Empty, AgeChi
           <Av :c="c" :size="36"/><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ c.name }}</span><span class="mt-0.5 flex items-center gap-1.5"><AgeChip v-if="c.owes > 0" :days="c.days"/><span v-else class="truncate text-xs text-muted-foreground">{{ c.phone || 'No phone' }}</span></span></span><Balance :b="c.owes"/></button></div></div></div>
     <button type="button" class="press absolute right-4 z-30 grid h-9 w-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg" :style="{ bottom: '16px' }" aria-label="New customer" @click="toast('New customer: name and phone')"><Icon name="UserPlus" :size="23"/></button></div>` };
 
-const Customer = { components: { Header, Icon, Av, Pill, Btn, Seg, Card, Row, AgeChip, SaleStatus, Sheet, FooterBar },
+const Customer = { components: { RecordTop, Header, Icon, Av, Pill, Btn, Seg, Card, Row, AgeChip, SaleStatus, Sheet, FooterBar },
   setup() {
     const c = computed(() => cust(S.cid));
     const sales = computed(() => SALES.filter(s => s.c === S.cid));
@@ -1058,9 +1074,8 @@ const Customer = { components: { Header, Icon, Av, Pill, Btn, Seg, Card, Row, Ag
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header :title="c.name" pushed hide-search/>
     <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="space-y-3 p-3 pb-6">
-      <section class="rise rounded-xl border bg-card p-4"><div class="flex items-center gap-3.5"><Av :c="c" :size="44"/><div class="min-w-0"><h2 class="truncate text-xl font-semibold leading-tight tracking-tight">{{ c.name }}</h2><p class="font-mono text-xs text-muted-foreground">{{ c.no }}</p>
-          <button v-if="c.phone" type="button" class="press -ml-1 flex h-9 items-center gap-1.5 rounded-lg px-1 text-sm font-medium text-primary" @click="S.callTo = c; S.sheet = 'call'"><Icon name="Phone" :size="15"/>{{ c.phone }}</button><p v-else class="text-sm text-muted-foreground">No phone number</p></div></div>
-        <div class="mt-4 grid grid-cols-2 gap-3"><div class="rounded-md bg-muted/60 p-3"><p class="text-xs text-muted-foreground">{{ c.owes < 0 ? 'Prepaid' : 'Owes you' }}</p><p :class="['text-xl font-bold tnum', c.owes > 0 ? 'text-warning' : c.owes < 0 ? 'text-success' : '']">{{ money(Math.abs(c.owes)) }}</p><p class="text-xs text-muted-foreground">{{ c.owes > 0 ? 'oldest unpaid ' + c.days + ' days' : 'nothing to collect' }}</p></div>
+      <RecordTop :title="c.name" :sub="c.phone || 'No phone number'" :chips="[['Hash', c.no], ['CalendarDays', 'Since ' + c.since]]" :actions="c.phone ? [['Phone', 'Call', () => toast('Calling ' + c.phone)], ['MessageSquare', 'SMS', () => toast('Opening messages')], ['MessageCircle', 'WhatsApp', () => toast('Opening WhatsApp')]] : []"><template #lead><Av :c="c" :size="48"/></template></RecordTop>
+      <section class="rise rounded-xl border bg-card p-4"><div class="grid grid-cols-2 gap-3"><div class="rounded-md bg-muted/60 p-3"><p class="text-xs text-muted-foreground">{{ c.owes < 0 ? 'Prepaid' : 'Owes you' }}</p><p :class="['text-xl font-bold tnum', c.owes > 0 ? 'text-warning' : c.owes < 0 ? 'text-success' : '']">{{ money(Math.abs(c.owes)) }}</p><p class="text-xs text-muted-foreground">{{ c.owes > 0 ? 'oldest unpaid ' + c.days + ' days' : 'nothing to collect' }}</p></div>
           <div class="rounded-md bg-muted/60 p-3"><p class="text-xs text-muted-foreground">Bought</p><p class="text-xl font-bold tnum">{{ money(c.bought) }}</p><p class="text-xs text-muted-foreground">since {{ c.since }}</p></div></div></section>
       <Seg v-model="S.custPane" :tabs="tabs"/>
       <template v-if="S.custPane === 'overview'">
@@ -1116,11 +1131,10 @@ const Profile = { components: { Header, Icon, Av, Pill, Seg, SetRow, Toggle, Btn
     return { S, ME, REPORT_SUB, themes, setTheme, check, viewAs, signOut, unread, go, toast, UPD, REL, healthSub };
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header title="Profile" pushed hide-search/>
-    <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="space-y-4 p-3 pb-8">
-      <section class="rise flex items-center gap-4 rounded-xl border bg-card p-4"><span class="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">{{ ME.ini }}</span>
-        <div class="min-w-0"><p class="truncate text-xl font-bold leading-tight">{{ ME.full }}</p><p class="truncate text-sm text-muted-foreground">{{ ME.email }}</p><div class="mt-1.5 flex gap-1.5"><Pill tone="primary">{{ ME.role }}</Pill><Pill>Office Shop</Pill></div></div></section>
-
-      <div><p class="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Alerts</p><div class="divide-y overflow-hidden rounded-xl border bg-card">
+    <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="top px-4 pb-14 pt-5"><div class="flex items-center gap-4"><span class="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-white/15 text-2xl font-bold">{{ ME.ini }}</span>
+        <div class="min-w-0"><p class="break-words text-xl font-bold leading-tight">{{ ME.full }}</p><p class="break-words text-sm text-white/75">{{ ME.email }}</p></div></div><div class="mt-3 flex flex-wrap gap-1.5"><span class="chip-top">{{ ME.role }}</span><span class="chip-top">Office Shop</span></div></div>
+      <div class="relative -mt-10 space-y-4 p-3 pb-8">
+      <div><div class="divide-y overflow-hidden rounded-xl border bg-card">
         <SetRow icon="Bell" title="Notifications" :sub="unread ? unread + ' new' : 'All read'" @click="go('alerts')"/><SetRow icon="BellRing" title="Alerts and reminders" sub="What reaches you, and how" @click="go('alertsettings')"/></div></div>
 
       <div><p class="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Look</p><div class="rounded-xl border bg-card p-4"><p class="mb-2.5 flex items-center gap-2 text-sm font-medium"><Icon name="SunMoon" :size="18" class="text-muted-foreground"/>Theme</p><Seg :model-value="S.themeMode" :tabs="themes" @update:model-value="setTheme"/></div>
@@ -1149,9 +1163,12 @@ const PhoneSheets = { components: { Sheet, Icon, Btn },
     const act = (m) => { S.sheet = null; toast(m); };
     const printers = [['RPP02N', '66:12:8A:0B:7C:41', true], ['MTP-II', '00:11:22:33:AA:BB', false]];
     const sel = ref(S.printer); const rec = computed(() => recData());
-    return { S, c, act, printers, sel, toast, rec };
+    /* P163: + New: what the modules let this user add, the most used first */
+    const news = computed(() => [['Sale', 'Open the till', 'ShoppingCart', () => go('till')], ['Order', 'To collect later', 'ClipboardList', () => go('neworder')], ['Expense', S.role === 'owner' ? 'Money that left the shop' : 'Waits for Amina', 'Coins', () => tab('expenses')], ...(S.role === 'owner' ? [['Stock received', 'A new batch came in', 'PackagePlus', () => go('receive')]] : [])]);
+    return { S, c, act, printers, sel, toast, rec, news };
   },
   template: `<div>
+    <Sheet :open="S.sheet === 'new'" title="New" @close="S.sheet = null"><div class="px-3 pb-3"><button v-for="a in news" :key="a[0]" type="button" class="press flex min-h-[52px] w-full items-center gap-3.5 rounded-md px-2 py-2 text-left" @click="S.sheet = null; a[3]()"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><Icon :name="a[2]" :size="19"/></span><span><span class="block text-sm font-medium">{{ a[0] }}</span><span class="block text-xs text-muted-foreground">{{ a[1] }}</span></span></button></div></Sheet>
     <Sheet :open="S.sheet === 'call'" :title="c.name" :sub="c.phone" @close="S.sheet = null"><div class="px-3 pb-3"><button v-for="a in [['Call','Phone','Calling ' + c.phone],['WhatsApp','MessageCircle','Opening WhatsApp'],['Send SMS','MessageSquare','Opening messages'],['Copy number','Copy','Number copied']]" :key="a[0]" type="button" class="press flex py-2 w-full items-center gap-3.5 rounded-md px-2 text-left" @click="act(a[2])">
       <span class="grid h-9 w-9 place-items-center rounded-md bg-muted"><Icon :name="a[1]" :size="19"/></span><span class="text-sm font-medium">{{ a[0] }}</span></button></div></Sheet>
     <Sheet :open="S.sheet === 'share'" title="Share receipt" @close="S.sheet = null"><div class="px-4 pb-4">
@@ -1887,12 +1904,14 @@ const AuthShell = { props: { title: String, sub: String }, components: { Icon, B
     const update = () => { AUTH_UPD.state = 'downloading'; AUTH_UPD.pct = 0; const t = setInterval(() => { AUTH_UPD.pct = Math.min(100, AUTH_UPD.pct + 9); if (AUTH_UPD.pct === 100) { clearInterval(t); AUTH_UPD.state = 'install'; } }, 180); };
     return { U: AUTH_UPD, REL, check, update, toast };
   },
-  template: `<div class="flex min-h-0 flex-1 flex-col bg-background"><div class="scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-6" :style="{ paddingTop: 'var(--sa-top)', paddingBottom: 'var(--sa-bottom)' }">
-    <div v-if="U.state === 'available' || U.state === 'downloading' || U.state === 'install'" class="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4" role="status"><div class="flex items-start gap-3"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"><Icon name="Download" :size="18"/></span><div class="min-w-0 flex-1"><p class="text-sm font-semibold">Bootbox {{ REL.name }} is ready</p><p class="mt-0.5 text-xs text-muted-foreground">{{ REL.summary }}</p><p class="mt-0.5 text-xs text-muted-foreground">It is {{ REL.mb }} MB. Your data stays.</p></div></div>
+  template: `<div class="flex min-h-0 flex-1 flex-col bg-background"><div class="scroll flex min-h-0 flex-1 flex-col overflow-y-auto" :style="{ paddingBottom: 'var(--sa-bottom)' }">
+    <div class="top shrink-0 px-6 pb-12" :style="{ paddingTop: 'calc(40px + var(--sa-top))' }" data-testid="auth-top"><span class="grid h-12 w-12 place-items-center rounded-xl bg-white/15"><Icon name="Store" :size="22"/></span><h1 class="mt-5 text-2xl font-bold leading-tight tracking-tight">{{ title }}</h1><p class="mt-1 text-sm text-white/75">{{ sub }}</p></div>
+    <div class="relative -mt-6 flex flex-1 flex-col rounded-t-3xl bg-background px-6 pt-7">
+    <div v-if="U.state === 'available' || U.state === 'downloading' || U.state === 'install'" class="mb-6 rounded-xl border border-primary/30 bg-primary/5 p-4" role="status"><div class="flex items-start gap-3"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"><Icon name="Download" :size="18"/></span><div class="min-w-0 flex-1"><p class="text-sm font-semibold">Bootbox {{ REL.name }} is ready</p><p class="mt-0.5 text-xs text-muted-foreground">{{ REL.summary }}</p><p class="mt-0.5 text-xs text-muted-foreground">It is {{ REL.mb }} MB. Your data stays.</p></div></div>
       <div v-if="U.state === 'downloading'" class="mt-3"><p class="text-xs font-medium tnum">Downloading the update… {{ U.pct }}%</p><div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-primary/15"><div class="h-full rounded-full bg-primary" :style="{ width: U.pct + '%' }"></div></div></div>
       <Btn v-else full class="mt-3" @click="U.state === 'install' ? toast('Android opens its installer') : update()"><Icon name="Download" :size="16"/>{{ U.state === 'install' ? 'Install' : 'Update now' }}</Btn></div>
-    <div class="my-auto pt-4"><div class="mb-6 flex flex-col items-center text-center"><span class="grid h-12 w-12 place-items-center rounded-xl bg-primary text-primary-foreground"><Icon name="Store" :size="22"/></span><h1 class="mt-3 text-xl font-semibold">{{ title }}</h1><p class="mt-1 text-sm text-muted-foreground">{{ sub }}</p></div><slot/></div>
-    <div class="pb-3 pt-6 text-center text-xs text-muted-foreground"><button type="button" class="font-medium text-primary" @click="check">Check for updates</button> · {{ REL.have }}<span v-if="U.state === 'checking'" class="block pt-1">Checking…</span><span v-else-if="U.state === 'current'" class="block pt-1">You have the latest version</span></div></div></div>` };
+    <slot/>
+    <div class="mt-auto pb-3 pt-6 text-center text-xs text-muted-foreground"><button type="button" class="font-medium text-primary" @click="check">Check for updates</button> · {{ REL.have }}<span v-if="U.state === 'checking'" class="block pt-1">Checking…</span><span v-else-if="U.state === 'current'" class="block pt-1">You have the latest version</span></div></div></div></div>` };
 const SignIn = { components: { AuthShell, Btn },
   setup() { return { S, go, tab, toast }; },
   template: `<AuthShell title="Bootbox" sub="Business at your finger tips"><form class="grid gap-4" @submit.prevent="S.route = 'twofa'">
@@ -2309,9 +2328,9 @@ const Root = { components: { Screen, TabBar, Drawer, SearchView, PhoneSheets, Co
     const bar = computed(() => TABS.includes(S.route));
     return { S, scale, narrow, menu, clock, bar, KB };
   },
-  template: `<div :class="narrow ? '' : 'flex min-h-screen items-center justify-center gap-10 p-4'" :style="narrow ? 'height:100dvh' : ''">
+  template: `<div :class="narrow ? '' : 'flex min-h-screen items-start justify-center gap-10 p-4'" :style="narrow ? 'height:100dvh' : ''">
     <aside v-if="!narrow" class="w-64 shrink-0 rounded-xl bg-[hsl(var(--canvas))] p-4 text-[hsl(240_10%_20%)] ring-1 ring-black/10 dark:text-neutral-200 dark:ring-white/10"><h1 class="mb-1 text-base font-semibold">Bootbox Phone</h1><p class="mb-5 text-xs opacity-70">The shop drawn for a phone only. Everything is clickable. This panel is not part of the app.</p><Picker/></aside>
-    <div :style="narrow ? '' : { width: (390 * scale) + 'px', height: (844 * scale) + 'px' }" :class="narrow ? 'h-full w-full' : 'shrink-0'"><div :class="narrow ? 'h-full w-full' : 'origin-top-left'" :style="narrow ? '' : { transform: 'scale(' + scale + ')', width: '390px', height: '844px' }">
+    <div :style="narrow ? '' : { width: (390 * scale) + 'px', height: (844 * scale) + 'px' }" :class="narrow ? 'h-full w-full' : 'sticky top-4 shrink-0'"><div :class="narrow ? 'h-full w-full' : 'origin-top-left'" :style="narrow ? '' : { transform: 'scale(' + scale + ')', width: '390px', height: '844px' }">
       <div :class="['app relative flex flex-col overflow-hidden', S.dark ? 'dark' : '', S.reduce ? 'reduce' : '', S.slowmo ? 'slowmo' : '', S.net === 'offline' ? 'topbar' : '', narrow ? 'h-full w-full' : 'h-[844px] w-[390px] rounded-[44px] border-[10px] border-[#18181b] shadow-2xl ring-1 ring-black/10']" :style="KB.h ? { paddingBottom: KB.h + 'px' } : null">
         <div v-if="!narrow" class="pointer-events-none absolute inset-x-0 top-0 z-[100] flex h-[30px] items-center justify-between px-7 text-xs font-semibold"><span>{{ clock }}</span><span class="absolute left-1/2 top-1.5 h-5 w-20 -translate-x-1/2 rounded-full bg-[#18181b]"></span><span class="flex items-center gap-1"><Icon name="Signal" :size="12"/><Icon name="Wifi" :size="12"/><Icon name="BatteryFull" :size="14"/></span></div>
         <NetBar/><Screen/><TabBar v-if="bar"/><Drawer/><SearchView/><PhoneSheets/><Confirm/><UpdateOffer/><Toast/><DoneMoment/><UpdateRequired/><FirstSync/><SplashOpen/>

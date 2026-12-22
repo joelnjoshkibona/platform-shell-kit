@@ -120,6 +120,7 @@ npm run test:visual    # Playwright visual tests → web/tests/visual/__screensh
 
 # Prototype screenshots / comparison
 cd tools/prototype-shots && npm i && npm run shots    # regenerate docs/design/screenshots
+node theme-check.js ../../docs/design/prototype/index.html   # the file as a user opens it: every theme reads
 node compare.js --app ../../web/tests/visual/__screenshots__
 
 # Build guide after editing docs/guide/chapters, IMPLEMENTATION_PLAN.md or PROGRESS.md
