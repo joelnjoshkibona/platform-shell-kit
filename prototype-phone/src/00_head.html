@@ -38,6 +38,14 @@ body { margin: 0; background: hsl(var(--canvas)); font-family: Geist, ui-sans-se
 :where(.app) input { font: inherit; color: inherit; }
 .scroll { scrollbar-width: none; overscroll-behavior: contain; } .scroll::-webkit-scrollbar { display: none; }
 .tnum { font-variant-numeric: tabular-nums; }
+/* P163: the colored top. One deep shade of the accent, the same recipe for every accent, so white text on it always reads (at least 6:1); a soft light of the accent in the corner */
+.app { --top: color-mix(in srgb, hsl(var(--primary)) 36%, #05070d); --top-light: color-mix(in srgb, hsl(var(--primary)) 60%, transparent); }
+.app.dark { --top: color-mix(in srgb, hsl(var(--primary)) 20%, #06080e); --top-light: color-mix(in srgb, hsl(var(--primary)) 34%, transparent); }
+.top { position: relative; overflow: hidden; color: #fff; background: var(--top); }
+.top::before { content: ''; position: absolute; right: -56px; top: -64px; width: 220px; height: 220px; border-radius: 999px; background: var(--top-light); filter: blur(44px); pointer-events: none; }
+.top > * { position: relative; }
+.chip-top { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: rgb(255 255 255 / .14); padding: 4px 10px; font-size: 12px; font-weight: 500; }
+.glow { box-shadow: 0 8px 20px -6px hsl(var(--primary) / .5); }
 .press { transition: transform .12s ease, background-color .12s ease; } .press:active { transform: scale(.98); }
 .sheet-enter-active, .sheet-leave-active { transition: transform .28s cubic-bezier(.2,.8,.2,1); } .sheet-enter-from, .sheet-leave-to { transform: translateY(100%); }
 .fade-enter-active, .fade-leave-active { transition: opacity .2s ease; } .fade-enter-from, .fade-leave-to { opacity: 0; }

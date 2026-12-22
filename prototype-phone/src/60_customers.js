@@ -18,7 +18,7 @@ const CustomersList = { components: { Header, Icon, Av, Pill, Seg, Empty, AgeChi
           <Av :c="c" :size="36"/><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ c.name }}</span><span class="mt-0.5 flex items-center gap-1.5"><AgeChip v-if="c.owes > 0" :days="c.days"/><span v-else class="truncate text-xs text-muted-foreground">{{ c.phone || 'No phone' }}</span></span></span><Balance :b="c.owes"/></button></div></div></div>
     <button type="button" class="press absolute right-4 z-30 grid h-9 w-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg" :style="{ bottom: '16px' }" aria-label="New customer" @click="toast('New customer: name and phone')"><Icon name="UserPlus" :size="23"/></button></div>` };
 
-const Customer = { components: { Header, Icon, Av, Pill, Btn, Seg, Card, Row, AgeChip, SaleStatus, Sheet, FooterBar },
+const Customer = { components: { RecordTop, Header, Icon, Av, Pill, Btn, Seg, Card, Row, AgeChip, SaleStatus, Sheet, FooterBar },
   setup() {
     const c = computed(() => cust(S.cid));
     const sales = computed(() => SALES.filter(s => s.c === S.cid));
@@ -33,9 +33,8 @@ const Customer = { components: { Header, Icon, Av, Pill, Btn, Seg, Card, Row, Ag
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header :title="c.name" pushed hide-search/>
     <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="space-y-3 p-3 pb-6">
-      <section class="rise rounded-xl border bg-card p-4"><div class="flex items-center gap-3.5"><Av :c="c" :size="44"/><div class="min-w-0"><h2 class="truncate text-xl font-semibold leading-tight tracking-tight">{{ c.name }}</h2><p class="font-mono text-xs text-muted-foreground">{{ c.no }}</p>
-          <button v-if="c.phone" type="button" class="press -ml-1 flex h-9 items-center gap-1.5 rounded-lg px-1 text-sm font-medium text-primary" @click="S.callTo = c; S.sheet = 'call'"><Icon name="Phone" :size="15"/>{{ c.phone }}</button><p v-else class="text-sm text-muted-foreground">No phone number</p></div></div>
-        <div class="mt-4 grid grid-cols-2 gap-3"><div class="rounded-md bg-muted/60 p-3"><p class="text-xs text-muted-foreground">{{ c.owes < 0 ? 'Prepaid' : 'Owes you' }}</p><p :class="['text-xl font-bold tnum', c.owes > 0 ? 'text-warning' : c.owes < 0 ? 'text-success' : '']">{{ money(Math.abs(c.owes)) }}</p><p class="text-xs text-muted-foreground">{{ c.owes > 0 ? 'oldest unpaid ' + c.days + ' days' : 'nothing to collect' }}</p></div>
+      <RecordTop :title="c.name" :sub="c.phone || 'No phone number'" :chips="[['Hash', c.no], ['CalendarDays', 'Since ' + c.since]]" :actions="c.phone ? [['Phone', 'Call', () => toast('Calling ' + c.phone)], ['MessageSquare', 'SMS', () => toast('Opening messages')], ['MessageCircle', 'WhatsApp', () => toast('Opening WhatsApp')]] : []"><template #lead><Av :c="c" :size="48"/></template></RecordTop>
+      <section class="rise rounded-xl border bg-card p-4"><div class="grid grid-cols-2 gap-3"><div class="rounded-md bg-muted/60 p-3"><p class="text-xs text-muted-foreground">{{ c.owes < 0 ? 'Prepaid' : 'Owes you' }}</p><p :class="['text-xl font-bold tnum', c.owes > 0 ? 'text-warning' : c.owes < 0 ? 'text-success' : '']">{{ money(Math.abs(c.owes)) }}</p><p class="text-xs text-muted-foreground">{{ c.owes > 0 ? 'oldest unpaid ' + c.days + ' days' : 'nothing to collect' }}</p></div>
           <div class="rounded-md bg-muted/60 p-3"><p class="text-xs text-muted-foreground">Bought</p><p class="text-xl font-bold tnum">{{ money(c.bought) }}</p><p class="text-xs text-muted-foreground">since {{ c.since }}</p></div></div></section>
       <Seg v-model="S.custPane" :tabs="tabs"/>
       <template v-if="S.custPane === 'overview'">

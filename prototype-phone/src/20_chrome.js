@@ -11,6 +11,13 @@ const Tile = { props: { p: Object, size: { type: Number, default: 40 } },
 
 const AgeChip = { props: { days: Number }, components: { Pill },
   template: `<Pill v-if="days > 0" round :tone="days > 30 ? 'destructive' : days > 7 ? 'warning' : 'muted'">{{ days > 7 ? days + ' days' : 'This week' }}</Pill>` };
+/* P163: a record's top: what it is in one dark card. A round picture or tile (slot `lead`), its name or its amount large, its
+   status, up to three short facts as chips, and the quick things to do with it (call, message) as buttons inside the card. */
+const RecordTop = { props: { title: String, sub: String, amount: String, label: String, chips: { type: Array, default: () => [] }, actions: { type: Array, default: () => [] } }, components: { Icon },
+  template: `<section class="top rise rounded-xl p-4" data-testid="record-top"><div class="flex items-start gap-3"><slot name="lead"/><div class="min-w-0 flex-1"><p :class="['break-words font-semibold leading-tight', amount ? 'text-sm' : 'text-lg']">{{ title }}</p><p v-if="sub" class="mt-0.5 text-xs text-white/75">{{ sub }}</p></div><slot name="status"/></div>
+    <div v-if="amount" class="mt-3"><p class="text-xs text-white/75">{{ label }}</p><p class="text-[26px] font-bold leading-tight tracking-tight tnum">{{ amount }}</p></div>
+    <div v-if="chips.length" class="mt-3 flex flex-wrap gap-1.5"><span v-for="c in chips" :key="c[1]" class="chip-top"><Icon :name="c[0]" :size="12"/>{{ c[1] }}</span></div>
+    <div v-if="actions.length" class="mt-4 grid gap-2" :style="{ gridTemplateColumns: 'repeat(' + actions.length + ', minmax(0, 1fr))' }"><button v-for="a in actions" :key="a[1]" type="button" class="press flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-lg bg-white/15 text-xs font-semibold" @click="a[2]()"><Icon :name="a[0]" :size="18"/>{{ a[1] }}</button></div></section>` };
 const SaleStatus = { props: { s: String }, components: { Pill },
   template: `<Pill :tone="s === 'paid' ? 'success' : s === 'part' ? 'warning' : s === 'undone' ? 'muted' : 'destructive'">{{ { paid: 'Paid', part: 'Part paid', unpaid: 'Unpaid', undone: 'Undone' }[s] }}</Pill>` };
 const LevelBadge = { props: { p: Object }, components: { Pill },
@@ -49,14 +56,14 @@ const Header = { props: { title: String, pushed: Boolean, hideSearch: Boolean },
     <button type="button" class="press ml-0.5 mr-1 grid h-9 w-9 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-label="Your profile" @click="go('profile')">{{ ME.ini }}</button></header>` };
 
 const TabBar = { components: { Icon },
-  setup() { const all = [['home', 'Home', 'House'], ['sales', 'Sales', 'Receipt'], ['sell', 'Sell', 'ShoppingCart'], ['customers', 'Customers', 'Users'], ['alerts', 'Alerts', 'Bell']];
+  setup() { const all = [['home', 'Home', 'House'], ['sales', 'Sales', 'Receipt'], ['new', 'New', 'Plus'], ['customers', 'Customers', 'Users'], ['alerts', 'Alerts', 'Bell']];
     const items = computed(() => all.filter(i => i[0] !== 'alerts' || BACKEND.caps().notifications));   /* P117: no notifications capability, no Alerts tab */
     return { S, items, unread, tab, go }; },
   template: `<nav class="relative z-20 flex shrink-0 items-end border-t bg-background px-1" :style="{ paddingBottom: 'var(--sa-bottom)', height: 'calc(56px + var(--sa-bottom))' }" aria-label="Main">
     <template v-for="it in items" :key="it[0]">
-      <button v-if="it[0] === 'sell'" type="button" class="press relative flex flex-1 flex-col items-center pb-1.5" aria-label="Sell: open the till" @click="go('till')">
-        <span class="-mt-4 grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background"><Icon name="ShoppingCart" :size="22"/></span>
-        <span class="mt-1 text-[11px] font-medium text-primary">Sell</span></button>
+      <button v-if="it[0] === 'new'" type="button" class="press relative flex flex-1 flex-col items-center pb-1.5" aria-label="New" :aria-expanded="S.sheet === 'new'" @click="S.sheet = 'new'">
+        <span :class="['glow -mt-5 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground ring-4 ring-background transition-transform duration-200', S.sheet === 'new' ? 'rotate-45' : '']"><Icon name="Plus" :size="26"/></span>
+        <span class="mt-0.5 text-[11px] font-semibold text-primary">New</span></button>
       <button v-else type="button" class="press flex h-14 flex-1 flex-col items-center justify-center gap-0.5" :aria-current="S.route === it[0] || (it[0] === 'alerts' && S.route === 'alerts') ? 'page' : undefined" @click="tab(it[0])">
         <span :class="['relative grid h-7 w-12 place-items-center rounded-full transition-colors', S.route === it[0] ? 'bg-primary/10 text-primary' : 'text-muted-foreground']"><Icon :name="it[2]" :size="20"/>
           <span v-if="it[0] === 'alerts' && unread" class="absolute right-3 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white">{{ unread }}</span></span>
@@ -82,7 +89,7 @@ const Drawer = { components: { Icon },
   },
   template: `<div v-if="S.drawer" class="absolute inset-0 z-[60]"><transition name="fade" appear><div class="absolute inset-0 bg-black/50" @click="S.drawer = false"></div></transition>
     <transition name="drawer" appear><aside class="absolute inset-y-0 left-0 flex w-[304px] max-w-[88%] flex-col bg-background shadow-2xl" aria-label="Menu">
-      <div class="shrink-0 bg-primary px-5 pb-5 text-primary-foreground" :style="{ paddingTop: 'calc(20px + var(--sa-top))' }">
+      <div class="top shrink-0 px-5 pb-5" :style="{ paddingTop: 'calc(20px + var(--sa-top))' }">
         <div class="flex items-center gap-3"><span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/20 text-base font-bold">{{ ME.ini }}</span>
           <div class="min-w-0"><p class="truncate text-base font-bold leading-tight">{{ ME.full }}</p><p class="truncate text-xs opacity-75">{{ ME.email }}</p></div></div>
         <div class="mt-3 flex flex-wrap gap-1.5"><span class="rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium">{{ ME.role }}</span><span class="rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium">Office Shop</span></div></div>
