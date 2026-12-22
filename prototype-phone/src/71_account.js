@@ -25,6 +25,9 @@ const DEVICES = reactive([
   { id: 'd2', name: 'Chrome on Windows', icon: 'Monitor', what: 'Browser', where: 'Dar es Salaam', when: 'Yesterday, 16:02', ip: '196.249.97.14' },
   { id: 'd3', name: 'Firefox on a Mac', icon: 'Laptop', what: 'Browser', where: 'Arusha', when: '3 Dec', ip: '41.222.180.7' }
 ]);
+/* the QR an authenticator app on another device scans (drawn, not a real code) */
+const QR_CELLS = (() => { const n = 21, cells = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const eye = (a, b) => a < 7 && b < 7 && (a === 0 || a === 6 || b === 0 || b === 6 || (a > 1 && a < 5 && b > 1 && b < 5)); const inEye = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+      const on = inEye ? eye(x % 14, y % 14) || eye(x - 14, y) || eye(x, y - 14) : ((x * 7 + y * 13 + x * y) % 5 < 2); if (on) cells.push([x, y]); } return cells; })();
 /* a step that asks for the password first (new recovery codes, stopping the app): one sheet, its words and what it runs */
 const PW = reactive({ title: '', text: '', action: '', tone: 'primary', ok: null, value: '', err: '' });
 const askPassword = (o) => { Object.assign(PW, { tone: 'primary', ...o, value: '', err: '' }); S.sheet = 'pwask'; };
@@ -38,8 +41,7 @@ const TwoStepPage = { components: { Header, Icon, Btn, Pill, SetRow, SixBoxes },
     const saved = () => { TWO.app = true; TWO.step = ''; meUser().twofa = 'app'; toast('Sign-in now asks for your app’s code'); };
     const newCodes = () => askPassword({ title: 'New recovery codes', text: 'Your old codes stop working. Type your password to make new ones.', action: 'Make new codes', ok: () => { TWO.step = 'codes'; TWO.codes = TWO.codes.map(c => c.split('').reverse().join('')); } });
     const stop = () => askPassword({ title: 'Stop using the app?', text: 'Sign-in asks for a code by email again. Type your password to stop.', action: 'Stop using the app', tone: 'destructive', ok: () => { TWO.app = false; meUser().twofa = 'email'; toast('Sign-in asks for a code by email again'); } });
-    const qr = computed(() => { const n = 21, cells = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const eye = (a, b) => a < 7 && b < 7 && (a === 0 || a === 6 || b === 0 || b === 6 || (a > 1 && a < 5 && b > 1 && b < 5)); const inEye = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
-      const on = inEye ? eye(x % 14, y % 14) || eye(x - 14, y) || eye(x, y - 14) : ((x * 7 + y * 13 + x * y) % 5 < 2); if (on) cells.push([x, y]); } return cells; });
+    const qr = QR_CELLS;
     return { S, TWO, TWO_KEY, otpauth, twoHow, start, copyKey, openApp, confirm, saved, newCodes, stop, qr, toast, ORG, go };
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header title="Two-step verification" pushed hide-search/>

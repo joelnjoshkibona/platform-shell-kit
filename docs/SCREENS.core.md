@@ -10,6 +10,7 @@ Every screen in the prototype, where it lives in the real app, what gates it, an
 | --- | --- | --- | --- | --- |
 | Sign in | `/login` | AuthView (parts_shell.js) | `—` | 1 |
 | Two-step verification | `/login/2fa` | AuthView | `—` | 1 |
+| Two-step required (P167) | `/{org}/two-step` | AuthView | `—` | 1 |
 | Choose organization | `/orgs` | AuthView | `—` | 1 |
 | Dashboard | `/{org}` | DashboardPage (parts_list.js) | `— (home)` | 1 |
 | Users | `/{org}/users` | MembersPage | `Users.list` | 2 |
@@ -38,6 +39,13 @@ Email, phone or username + password. Show/hide password, remember device, errors
 TOTP 6-digit code boxes; "Trust this device for 30 days"; recovery code link.
 
 - **Two-step verification** — [desktop-light](screenshots/twofa__desktop-light.png), [desktop-dark](screenshots/twofa__desktop-dark.png), [phone-light](screenshots/twofa__phone-light.png), [phone-dark](screenshots/twofa__phone-dark.png)
+
+### Two-step required  ·  `/{org}/two-step`
+
+P167: an organization that requires two-step verification stops a user who signed in with a password and has no authenticator app, right after entering it and before anything else: the QR and the key with Copy, the 6-digit code and Turn on, then the recovery codes (Copy, Download, I have saved them), then on into the organization. Only Sign out and Open another organization lead away; the server refuses the organization's data with 403 `two_step_required` until it is done.
+
+- **Two-step required: set up before going on (P167)** — [desktop-light](screenshots/tworeq__desktop-light.png), [desktop-dark](screenshots/tworeq__desktop-dark.png), [phone-light](screenshots/tworeq__phone-light.png), [phone-dark](screenshots/tworeq__phone-dark.png)
+- **Two-step required: the recovery codes (P167)** — [desktop-light](screenshots/tworeq--codes__desktop-light.png), [phone-dark](screenshots/tworeq--codes__phone-dark.png)
 
 ### Choose organization  ·  `/orgs`
 
@@ -119,10 +127,11 @@ Media library; the same library opens from the FilePicker.
 
 ### Settings  ·  `/{org}/settings`
 
-One page of tabs (P42), `?tab=` in the link: General (identity, branding, brand color: preset or any color, derived and contrast-checked, light and dark preview; P41, P46) · product tabs (the example's: Results, chart view defaults) · Statuses (workflow labels, Swahili, tone and order; P47) · Notifications (quiet hours, D44) · Security (2FA, timeout).
+One page of tabs (P42), `?tab=` in the link: General (identity, branding, brand color: preset or any color, derived and contrast-checked, light and dark preview; P41, P46) · product tabs (the example's: Results, chart view defaults) · Statuses (workflow labels, Swahili, tone and order; P47) · Notifications (quiet hours, D44) · Security (Require two-step verification, off for a new organization, with how many users still need to, P167; timeout).
 
 - **Settings** — [desktop-light](screenshots/workspace__desktop-light.png), [desktop-dark](screenshots/workspace__desktop-dark.png), [phone-light](screenshots/workspace__phone-light.png), [phone-dark](screenshots/workspace__phone-dark.png)
 - **Brand color: custom, adjusted for readability (P46)** — [desktop-light](screenshots/workspace--custom-accent__desktop-light.png), [desktop-dark](screenshots/workspace--custom-accent__desktop-dark.png), [phone-light](screenshots/workspace--custom-accent__phone-light.png)
+- **Security: Require two-step verification, and how many users still need to (P167)** — [desktop-light](screenshots/workspace--security__desktop-light.png), [phone-dark](screenshots/workspace--security__phone-dark.png)
 
 ### Menu management  ·  `/{org}/menus`
 
