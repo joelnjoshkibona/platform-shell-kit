@@ -54,7 +54,8 @@ const Profile = { components: { Header, Icon, Av, Pill, Seg, SetRow, Toggle, Btn
         <SetRow v-if="S.reports === 'ask'" icon="Send" title="Send error reports" :sub="S.reportsOn ? 'Sent to Kilima Retail' : 'Off'" no-chev @click="S.reportsOn = !S.reportsOn"><Toggle :model-value="S.reportsOn" label="Send error reports"/></SetRow>
         <SetRow icon="Info" title="App version" value="1.0.2 (3)" no-chev/>
         <SetRow icon="Download" title="Updates" :sub="UPD.step === 'downloading' ? 'Downloading the update… ' + UPD.pct + '%' : S.update === 'required' ? 'Update needed' : UPD.step === 'current' ? 'Bootbox is up to date' : 'Bootbox ' + REL.name + ' is ready'" :value="UPD.step === 'current' ? '' : 'New'" @click="go('update')"/>
-        <SetRow icon="ShieldCheck" title="Background health" :sub="healthSub" @click="go('health')"/></div></div>
+        <SetRow icon="ShieldCheck" title="Background health" :sub="healthSub" @click="go('health')"/>
+        <SetRow icon="Scale" title="Open-source licenses" sub="The software Bootbox is built with" @click="go('licenses')"/></div></div>
 
       <div class="divide-y overflow-hidden rounded-xl border bg-card"><SetRow v-if="ME.role === 'Owner' || S.role === 'cashier'" icon="Eye" :title="S.role === 'owner' ? 'View as Rehema' : 'Back to Amina'" sub="See the shop as she does" @click="viewAs"/>
         <SetRow icon="LogOut" title="Sign out" danger no-chev @click="signOut"/></div></div></div></div>` };

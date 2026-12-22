@@ -120,6 +120,23 @@ const UpdatePage = { components: { Header, Icon, Btn },
 const UpdateRequired = { components: { Icon, Btn }, setup() { return { S, toast, REL }; },
   template: `<div v-if="S.update === 'required'" class="absolute inset-0 z-[110] flex flex-col items-center justify-center bg-background px-6 text-center" role="alertdialog" aria-modal="true" aria-labelledby="upd-req-title"><span class="grid h-14 w-14 place-items-center rounded-2xl bg-primary text-primary-foreground"><Icon name="Store" :size="26"/></span><h2 id="upd-req-title" class="mt-5 text-xl font-semibold">Update Bootbox to keep going</h2><p class="mt-2 text-sm text-muted-foreground">This version has to be updated before it can be used again. The update takes a minute; nothing you saved is lost.</p><div class="mt-6 w-full"><Btn full @click="toast('Downloading the update…')"><Icon name="Download" :size="16"/>Update now</Btn></div><p class="mt-3 text-xs text-muted-foreground tnum">Version {{ REL.have }} (build {{ REL.haveBuild }}) · needs build {{ REL.build }} or newer</p></div>` };
 
+/* P162: the open-source software in the app, each with its own license text. The build makes the list from what is really
+   in the app; these few stand for it. It is in the app, so it opens with no signal. */
+const MIT = (who) => 'MIT License\n\nCopyright (c) ' + who + '\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction […]\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND […]';
+const LICENSES = [
+  ['Geist', '5.2.8', 'OFL-1.1', 'Copyright 2024 The Geist Project Authors\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1. […]'],
+  ['Laravel', '13.17.0', 'MIT', MIT('Taylor Otwell')], ['Leaflet', '1.9.4', 'BSD-2-Clause', 'BSD 2-Clause License\n\nCopyright (c) 2010-2023, Volodymyr Agafonkin\n\nRedistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: […]'],
+  ['Lucide', '0.453.0', 'ISC', 'ISC License\n\nCopyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). […]'],
+  ['Pinia', '3.0.4', 'MIT', MIT('2019-present Eduardo San Martin Morote')], ['Vue', '3.5.43', 'MIT', MIT('2018-present, Yuxi (Evan) You')]];
+const LicensesPage = { components: { Header, Icon },
+  setup() { const at = ref(''); return { LICENSES, at }; },
+  template: `<div class="flex min-h-0 flex-1 flex-col"><Header title="Open-source licenses" pushed hide-search/>
+    <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="space-y-3 p-3 pb-8" data-testid="licenses">
+      <p class="px-2 text-sm text-muted-foreground">Bootbox is built with this software. Thank you to everyone who made it.</p>
+      <div class="divide-y overflow-hidden rounded-xl border bg-card"><div v-for="l in LICENSES" :key="l[0]">
+        <button type="button" class="press flex min-h-[48px] w-full items-center gap-3 px-4 py-2.5 text-left" :aria-expanded="at === l[0]" @click="at = at === l[0] ? '' : l[0]"><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ l[0] }}</span><span class="block text-xs text-muted-foreground">{{ l[1] }} · {{ l[2] }}</span></span><Icon :name="at === l[0] ? 'ChevronUp' : 'ChevronDown'" :size="18" class="shrink-0 text-muted-foreground/60"/></button>
+        <p v-if="at === l[0]" class="whitespace-pre-wrap break-words border-t bg-muted/30 px-4 py-3 text-xs leading-relaxed text-muted-foreground">{{ l[3] }}</p></div></div></div></div></div>` };
+
 /* P119: Background health, the checks the modules supply (made up: the example's reminders, on an Infinix) */
 const HEALTH = reactive({ exact: false, autostart: 'blocked' });
 const BackgroundHealth = { components: { Header, Icon, Btn },

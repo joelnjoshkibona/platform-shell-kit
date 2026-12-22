@@ -125,6 +125,7 @@ const only = process.argv[3] ? process.argv[3].split(',') : null;
     'update-page': () => set(() => { S.stack = ['profile']; S.route = 'update'; UPD.step = 'start'; }), 'update-ready': () => set(() => { S.stack = ['profile']; S.route = 'update'; UPD.step = 'ready'; }),
     'update-dark': () => set(() => { S.stack = ['profile']; S.route = 'update'; UPD.step = 'downloading'; UPD.pct = 51; S.dark = true; }),
     health: () => set(() => { S.stack = ['profile']; S.route = 'health'; }), 'health-confirmed': () => set(() => { S.stack = ['profile']; S.route = 'health'; HEALTH.autostart = 'confirmed'; HEALTH.exact = true; }),
+    licenses: () => set(() => { S.stack = ['profile']; S.route = 'licenses'; }),
     'health-dark': () => set(() => { S.stack = ['profile']; S.route = 'health'; S.dark = true; }),
     'count-dark': () => set(() => { S.route = 'count'; S.countStep = 2; S.countPane = 'count'; S.counted.p2 = 3; S.dark = true; }), 'deliveries-dark': () => set(() => { S.route = 'deliveries'; S.dark = true; }), 'product-dark': () => set(() => { S.route = 'product'; S.pid = 'p2'; S.dark = true; }), 'accounts-dark': () => set(() => { S.route = 'accounts'; S.dark = true; }),
     'home-dark': () => set(() => { S.role = 'owner'; S.route = 'home'; S.dark = true; }),
