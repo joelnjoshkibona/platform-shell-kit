@@ -7,7 +7,7 @@ Phone foundations › Motion entry in `docs/COMPONENTS.md`.
 
 P116 made the web app's motion answer one question, what just happened. The phone app had only short fades and rises: a record opened
 with no sense of going deeper, Back gave no sense of coming back, the splash simply vanished, and an important write (an order made, goods
-out, stock confirmed) ended in the same small toast as a filter change. People on a phone work fast and often outdoors; motion that says
+out, stock confirmed) ended in the same small toast as a filter change. Users on a phone work fast and often outdoors; motion that says
 where they are and what just happened saves them from re-reading the screen.
 
 ## Rules
@@ -34,7 +34,7 @@ where they are and what just happened saves them from re-reading the screen.
    The same holds for the router view: the leaving page is pinned at its own box.
 3. **Lists rise once.** The first load of a list rises in with P116's stagger (30ms, capped at 8 rows); Refresh, filters, search and scope
    move nothing; a new row is highlighted once.
-4. **The done moment.** After a write that matters (a record created that the person will hand over or act on, goods out, stock received
+4. **The done moment.** After a write that matters (a record created that the user will hand over or act on, goods out, stock received
    or confirmed, a payment recorded) a full-screen **done moment** replaces the toast: a ring and a tick draw (420ms), then the record's
    number, one line on what happens next, the facts (who, how many, how much) and the next actions (print, make another, open it)
    (`DoneMoment`). Everything else keeps the toast (P9).

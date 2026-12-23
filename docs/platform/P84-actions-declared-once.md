@@ -24,7 +24,7 @@ Status: **decided** (kit 1.12.0). From PROJECT_GENERATOR (`PHP/PROJECT_GENERATOR
 - `bulk`: it is also on the list's bulk bar, through `/{module}/bulk-action` (no fields there; a row it cannot apply to is
   skipped with the reason, P99).
 - `approval`: it is approval-gated (P107) without a class of its own: the platform's adapter finds the record within
-  the person's reach, takes its location (P108) and label, shows `effect`, and runs the same service once approved. The
+  the user's reach, takes its location (P108) and label, shows `effect`, and runs the same service once approved. The
   direct route refuses (409) while a workflow applies, so the gate cannot be stepped round.
 - The route `POST /{module}/{uuid}/{action}` goes to one platform controller: the record is found within reach (404
   otherwise), the service runs in a transaction, the fresh record comes back. The permissions are seeded from the

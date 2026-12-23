@@ -14,7 +14,7 @@ Status: **decided** (kit 1.14.0). From the owner's review of the system modules,
     - My settings (channels per kind, quiet hours, P36);
     - Rules (`Notifications.manage`, P160): which event tells whom by which channel, switched on or off for this organization only; sign-in and account messages are always on;
     - Announcements (`Announcements.send`, P160): one message to everyone or to chosen roles, with channels, now or scheduled. This replaces Broadcasts. The tab shows only when the Announcements module is on.
-  - **Permissions**: every permission in words with its name and module, the number of roles and people; a sheet listing the roles (links) and the people who have it through their main role.
+  - **Permissions**: every permission in words with its name and module, the number of roles and users; a sheet listing the roles (links) and the users who have it through their main role.
 - Routes: `logs`, `queue`, `scheduled-tasks` (not `tasks`, which products use for their own modules), `trash`, `notifications`, `permissions`.
 - The System menu: Monitoring (Logs, Queue, Scheduled tasks), Messaging (Notifications), Content (Media, Trash). The Broadcasts and Notification settings items are gone, folded into Notifications.
 

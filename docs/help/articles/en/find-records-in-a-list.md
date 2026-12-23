@@ -2,14 +2,14 @@
 id: find-records-in-a-list
 title: Find what you need in a list
 module: Lists
-screens: members, roles, locations, approvals, reports, trash, logs, queue, scheduled-tasks, my-jobs, media
+screens: users, roles, locations, approvals, reports, trash, logs, queue, scheduled-tasks, my-jobs, media
 who: Anyone who can open the list
 related: export-a-list
 order: 1
 ---
 Every list in the product works the same way: search, quick tabs, filters and sort sit in the same places, and the list remembers them in its link, so you can copy the link and send someone the same view.
 
-::: shot route=members
+::: shot route=users
 1 = header input[aria-label^="Search"] || header button[aria-label^="Search"]  Search this list (on a phone, tap the magnifier)
 2 = main button[aria-label^="Filters"]  Filters: by any field, simple or advanced
 3 = main button[aria-label^="Sort:"]  Sort: which field, and up or down

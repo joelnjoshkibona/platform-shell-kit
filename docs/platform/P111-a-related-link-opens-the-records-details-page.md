@@ -4,7 +4,7 @@ Status: **decided** (kit 1.26.0). Amends P85. The owner's decision while reviewi
 
 ## Why
 
-P85 opens a plain click on a related link as a small **preview in a side sheet**, a separate component (`preview`) that each module draws in addition to its details page. The preview shows less than the page, so people open the full page anyway. And the platform already has a better way to show another record without leaving your page: the **record dialog** of P101. Until now that dialog opened only when the link named a tab.
+P85 opens a plain click on a related link as a small **preview in a side sheet**, a separate component (`preview`) that each module draws in addition to its details page. The preview shows less than the page, so users open the full page anyway. And the platform already has a better way to show another record without leaving your page: the **record dialog** of P101. Until now that dialog opened only when the link named a tab.
 
 ## Decision
 

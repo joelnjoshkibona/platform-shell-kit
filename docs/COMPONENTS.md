@@ -224,10 +224,10 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Give every row View, Edit and Delete; the row itself opens View
 - Do: Make every change in a modal: Add and Edit share one line form; Delete asks once
 - Do: Mark a price that differs from the resolved one
-- Do: Fill lots oldest first (FIFO) in the line form and let the person change them
+- Do: Fill lots oldest first (FIFO) in the line form and let the user change them
 - Do: Show subtotal, discount, VAT and total under the list; stock kind shows lines and units
 - Do: Keep header and lines in one form with one draft and one save
-- Do: Set pricesIncludeVat when the price people quote is the price the customer pays
+- Do: Set pricesIncludeVat when the price users quote is the price the customer pays
 - Don't: Put inputs in the list rows
 - Don't: Use a <table> or native number spinners
 - Don't: Ask for YES to delete a line (it is an unsaved change of the document)
@@ -255,7 +255,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Show the parent a form was opened for, instead of its select
 - Do: Keep it read-only; the form sends the parent id
 - Don't: An editable select that happens to be prefilled
-- Don't: Hiding the parent completely: people must see what the record belongs to
+- Don't: Hiding the parent completely: users must see what the record belongs to
 
 ### File picker · Media library
 
@@ -463,7 +463,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 - Do: Status pill = dot + word; label and tone from the workflow lookup (P47)
 - Do: warning token for 'approaching a limit'
-- Do: Compare codes in code, show labels to people
+- Do: Compare codes in code, show labels to users
 - Don't: Color without a word
 - Don't: Raw colored spans
 - Don't: if (status.label === …): labels are editable
@@ -670,7 +670,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Use it for every value that points at another record: list cells, overview fields, child rows, activity lines (P85)
 - Do: Let a plain click open the record's details page in the record dialog (P111); declare page in defineModule so it can
 - Do: Let a modifier or middle click open the full page in a new tab
-- Do: Show the reason when the person cannot open it
+- Do: Show the reason when the user cannot open it
 - Do: Let it flow as text: an inline link with its icon inline, keeping a 32px tap area (P149)
 - Don't: Show a related record as plain text or a raw id
 - Don't: Keep a hand-made map of routes for links; register the module with defineModule
@@ -828,7 +828,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Forms (P100) | openForm(module, { prefill, lock, hide, disable, title, after }); useDialogFooter; a changed form keeps its draft when it closes |
 | Link | ?open=locations/ARU-01/users keeps the stack; ?form=locations.create&lock[parent]=… keeps a form |
 | Variants | record · confirm · form · info |
-| Used in | Requests (Its people), Locations (parent) |
+| Used in | Requests (Its users), Locations (parent) |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
@@ -946,37 +946,37 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `value` | `number` | `0` | Progress in percent while a job runs |
 | `run` | `JobRun` | – | The run shown on the job page (params, status, result, errors) |
 
-- Do: Start any export, report, import or big bulk action as a job and tell the person they can keep working (P95)
+- Do: Start any export, report, import or big bulk action as a job and tell the user they can keep working (P95)
 - Do: Show what was asked, the result with Download and the first rows, and errors in plain words
 - Do: Offer Run again on done, failed and expired runs
 - Do: For an import: count imported, updated, skipped and wrong, list the rows that did not go in with why, and give them back with Download these rows (P152)
 - Don't: Block the page with a spinner while a file is built
 - Don't: Download a large export in the request itself
-- Don't: Show a stack trace to the person who started the job
+- Don't: Show a stack trace to the user who started the job
 
 ### View as banner
 
-`app ViewAsBanner, ViewAsDialog (person | role)`
+`app ViewAsBanner, ViewAsDialog (user | role)`
 
 | Spec | Value |
 | --- | --- |
 | Banner | warning tint, 36px, eye icon, who · role · location · read-only, Exit |
 | Header | Exit view button stays visible while scrolling |
-| Dialog | person list with role and primary location, start location select, audit note |
+| Dialog | user list with role and primary location, start location select, audit note |
 | Variants | — |
 | Used in | Everywhere while viewing as |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `G.viewAs` | `{ kind: 'person' \| 'role', email, name, role, loc }` | – | Global state; 'role' uses a synthetic member that is never listed |
+| `G.viewAs` | `{ kind: 'user' \| 'role', email, name, role, loc }` | – | Global state; 'role' uses a synthetic user that is never listed |
 
-- Do: Two modes: a real person, or a role built from main role + custom role at a location
+- Do: Two modes: a real user, or a role built from main role + custom role at a location
 - Do: Roles page offers 'Preview this role'
 - Do: Banner above the header + Exit view in the header
 - Do: canEdit()/canManage() return false while active
 - Do: Audit every session: who, what was viewed, location, duration
 - Don't: Any write, email or OTP while viewing
-- Don't: Show the synthetic preview member in lists, counts, pickers or approvers
+- Don't: Show the synthetic preview user in lists, counts, pickers or approvers
 - Don't: 'Act as' (signing in as someone with write access); not part of the platform (D37)
 
 ## Data
@@ -1071,7 +1071,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `list` | `ServerTable & ListFilters & ListSort` | – | The whole composable object, not decomposed props |
-| `filterFields[].type` | `'text' \| 'number' \| 'date' \| 'boolean' \| 'select' \| 'select_paginated'` | – | select = short fixed sets (≤ 10, e.g. status); select_paginated = anything that grows (locations, people, forms) and renders a multi API select with its module |
+| `filterFields[].type` | `'text' \| 'number' \| 'date' \| 'boolean' \| 'select' \| 'select_paginated'` | – | select = short fixed sets (≤ 10, e.g. status); select_paginated = anything that grows (locations, users, forms) and renders a multi API select with its module |
 
 **Slots:** `#default` Right side: grid/list layout toggle for card grids only, Export, Import (only with the module's import block, P152), primary New
 
@@ -1081,7 +1081,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Location filters include the locations under the chosen ones by default (switch in the dialog); chips say 'and below'
 - Don't: Per-page hand-rolled filter dialogs
 - Don't: An Export without a backend route, or an Import without an import block
-- Don't: Pill or static select filters for locations, people or forms
+- Don't: Pill or static select filters for locations, users or forms
 - Don't: A table/cards toggle: lists that show rows have one mode (P40)
 
 ### Document flow · trail
@@ -1168,7 +1168,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | --- | --- | --- | --- |
 | `list` | `ListState` | – | The list; useBatch adds list.batch |
 | `actions` | `BatchAction[]` | – | { key, label, icon, danger?, typeYes?, can?(row), apply(row) }: the module's bulk actions |
-| `usable` | `() => boolean` | – | Whether this person may use any bulk action here |
+| `usable` | `() => boolean` | – | Whether this user may use any bulk action here |
 
 - Do: Keep tick boxes hidden until Batch is pressed
 - Do: Send All that match as the filter
@@ -1185,7 +1185,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | --- | --- |
 | Opens | Import beside Export in the list toolbar, only with the module's import block and its import permission (Users.import); an AppDialog (lg) with Cancel · Back · Next |
 | Upload | CSV (UTF-8, comma or semicolon) or Excel's first sheet; 10,000 rows and 10 MB (import_rows_limit), refused with the count; Template: the fields as headers, required marked, an example row, a sheet of choices |
-| Map | a select per column (Don't import included); matched by label in either language or key, case and spaces ignored; a required field unmapped blocks Next; the last mapping is kept per person and module |
+| Map | a select per column (Don't import included); matched by label in either language or key, case and spaces ignored; a required field unmapped blocks Next; the last mapping is kept per user and module |
 | Values | each reference or choice value that names no one record, once, with its row count; pick what it means or leave it; a name that matches two is listed, never guessed |
 | Check | a dry run: new · already exist · wrong, the wrong rows one by one; If it exists: Skip it / Update it (only with a match field); If a row is wrong: Import nothing / Skip it |
 | Scoped | from a scoped list the scope's fields are fixed (shown locked) and their columns not offered |
@@ -1202,10 +1202,10 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `spec.fixed` | `{ [key]: { value, label } }` | – | From a scoped list: every row gets these and their columns are not offered (as P100 locks a form) |
 | `dialog` | `AppDialog` | – | The dialog it is opened in; the wizard sets its footer (Back, Next, Import) |
 
-- Do: Show Import only when the module declares an import block and the person holds its import permission (Users.import)
+- Do: Show Import only when the module declares an import block and the user holds its import permission (Users.import)
 - Do: Refuse a file over the row or size limit at Upload, with its count
-- Do: Match headers by label (either language) or key, ignoring case and spaces; remember the last mapping per person and module
-- Do: List each unresolved value once with its row count; leave the choice to the person
+- Do: Match headers by label (either language) or key, ignoring case and spaces; remember the last mapping per user and module
+- Do: List each unresolved value once with its row count; leave the choice to the user
 - Do: Run the check as a dry run, then start the import as a job with the two choices in what was asked
 - Do: Send each row through the module's own create or edit service
 - Don't: Guess a name that matches two records
@@ -1235,7 +1235,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `rows` | `Row[]` | – | The page of rows (or all rows) |
 | `aggregate` | `Record<string, number>` | – | Totals of every filtered row, from GET /reports/{id}/aggregate |
 
-**Emits:** `update:view` (the person changed columns, pins, grouping, totals or the chart), `export` (format: xlsx · csv · pdf, starts a job (P95))
+**Emits:** `update:view` (the user changed columns, pins, grouping, totals or the chart), `export` (format: xlsx · csv · pdf, starts a job (P95))
 
 - Do: Keep the header row, pinned columns and totals row fixed while the table scrolls both ways
 - Do: Take totals of every filtered row from the server
@@ -1344,7 +1344,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `mode` | `'bio' \| 'pin'` | `'bio'` | Which way it opens; the person can switch |
+| `mode` | `'bio' \| 'pin'` | `'bio'` | Which way it opens; the user can switch |
 | `inline` | `boolean` | `false` | Prototype/demo only: draw inside a phone mock instead of over the page |
 
 **Emits:** `unlock`
@@ -1365,7 +1365,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | When | the server answered 401: the session ended. Never for a lost signal (that is P59) |
 | Look | full screen (layer 111): lock icon on a warning tint, "You were signed out", why, one 48px button |
 | Promise | what was open (drafts) is kept on the phone for this account and comes back after signing in |
-| After | Sign in again opens the sign-in screen; the person lands where they were |
+| After | Sign in again opens the sign-in screen; the user lands where they were |
 | Variants | one state |
 | Used in | Any screen, when the session ends. |
 
@@ -1425,7 +1425,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `open` | `boolean` | `false` | v-model:open |
-| `title` | `string` | – | The person or thing (the customer’s name) |
+| `title` | `string` | – | The customer, user or thing (the customer’s name) |
 | `sub` | `string` | – | A second line (the number) |
 | `actions` | `{ id, icon, label, hint? }[]` | `[]` | Rows, in order |
 | `inline` | `boolean` | `false` | Prototype/demo only |

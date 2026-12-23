@@ -1,9 +1,9 @@
 
   /* ================================================================ P95: BACKGROUND WORK AND ITS RESULTS (kit 1.15.0)
      Anything that may take more than a few seconds (an export, a report run, an import, a big bulk action) runs as a job.
-     The button says so and the person keeps working. Done or failed sends a notification that opens the JOB PAGE: what was
+     The button says so and the user keeps working. Done or failed sends a notification that opens the JOB PAGE: what was
      asked, progress, the result (Download, a preview, the row count, when it expires), errors in plain words, Run again.
-     My exports and reports (avatar menu) lists a person's runs; admins see all jobs in Queue (P97).
+     My exports and reports (avatar menu) lists a user's runs; admins see all jobs in Queue (P97).
      startJobRun({ kind, title, detail, format, params, rows, columns, preview, download, fail, imp, apply }) is the one entry point.
      An import (P152) carries imp (its counts and the rows that did not go in, with why) and apply (the writes, made when it ends). */
   const JOB_KIND = { export: ['Export', 'FileDown'], report: ['Report', 'ChartColumn'], import: ['Import', 'FileUp'], bulk: ['Bulk action', 'ListChecks'] };
@@ -34,7 +34,7 @@
   let jobNo = 43;
   const jobById = (id) => JOBRUNS.find(j => j.id === id);
   function openJob(id) { G.jobId = id; nav('job'); }
-  /* the one entry point: create a run, put it in the queue, let the person work, tell them when it is done */
+  /* the one entry point: create a run, put it in the queue, let the user work, tell them when it is done */
   function startJobRun(o) {
     const run = reactive({ id: ulid('jr'), no: 'JOB-' + String(jobNo++).padStart(4, '0'), kind: o.kind || 'export', title: o.title, format: o.format || 'CSV', status: 'waiting', progress: 0, by: ME.name, started: 'Just now',
       params: o.params || [], rows: o.rows, columns: o.columns, preview: o.preview, file: o.file, download: o.download ? markRaw(o.download) : null, fail: o.fail, imp: o.imp, apply: o.apply ? markRaw(o.apply) : null, skipped: o.skipped });

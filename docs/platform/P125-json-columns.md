@@ -17,7 +17,7 @@ spec, a build's results): D14 (kit first) and P123.
 ## Why
 
 A product of the kit (the project generator, a reporting module) keeps structured data next to a record. Without a
-decision a generator either refuses such a module or writes a text field people would type JSON into.
+decision a generator either refuses such a module or writes a text field users would type JSON into.
 
 ## Extension point
 

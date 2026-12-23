@@ -108,7 +108,7 @@
           <h3 class="font-semibold">{{ MOTION_LIST[6][0] }}</h3><p class="mt-1 text-xs text-muted-foreground">{{ MOTION_LIST[6][1] }}</p>
           <div class="mt-3 h-24"><Transition name="xfade" mode="out-in">
             <div v-if="S.loading" key="sk" class="grid gap-2" aria-busy="true"><div class="h-4 w-1/2 animate-pulse rounded bg-muted"></div><div class="h-3 w-3/4 animate-pulse rounded bg-muted/70"></div><div class="h-3 w-2/3 animate-pulse rounded bg-muted/70"></div></div>
-            <div v-else key="c" class="grid gap-1"><p class="text-sm font-semibold">Arusha Branch</p><p class="text-sm text-muted-foreground">12 people · 3 roles · updated today</p></div></Transition></div>
+            <div v-else key="c" class="grid gap-1"><p class="text-sm font-semibold">Arusha Branch</p><p class="text-sm text-muted-foreground">12 users · 3 roles · updated today</p></div></Transition></div>
           <div class="flex flex-wrap gap-2"><Button size="sm" variant="outline" @click="reload" data-testid="m-reload"><Icon name="RotateCcw" :size="14"/>Load again</Button><Button size="sm" variant="outline" :aria-expanded="S.open" @click="S.open=!S.open" data-testid="m-collapse"><Icon :name="S.open ? 'ChevronUp' : 'ChevronDown'" :size="14"/>{{ S.open ? 'Fewer filters' : 'More filters' }}</Button></div>
           <Collapse><div v-if="S.open" class="mt-3 grid gap-2 rounded-lg border bg-muted/30 p-3 text-sm" data-testid="m-collapsible"><p>Created between…</p><p>Type is…</p><p>Location includes the ones under it</p></div></Collapse>
         </section>

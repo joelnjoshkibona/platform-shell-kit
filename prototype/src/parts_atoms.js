@@ -185,7 +185,7 @@ const Sheet = {
       <button type="button" class="absolute right-4 top-4 z-10 rounded-sm opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" style="margin-top:env(safe-area-inset-top,0px)" @click="$emit('update:open', false)" aria-label="Close"><Icon name="X" :size="16"/></button>
       <slot/></div></Transition></Teleport>`
 };
-/* P101: tabs people can move through. Keyboard (WAI-ARIA tabs): ← → move and open, Home/End go to the ends, Tab moves into
+/* P101: tabs users can move through. Keyboard (WAI-ARIA tabs): ← → move and open, Home/End go to the ends, Tab moves into
    the content (only the open tab is in the Tab order). Too many to fit: the strip scrolls sideways with faded edges, the
    open tab always scrolls into view, and a More menu lists every tab with its count. */
 const Tabs = {

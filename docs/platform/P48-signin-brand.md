@@ -6,7 +6,7 @@ Builds on P1 (sign-in), P8 (page curtain) and P46 (brand colour).
 ## Decision
 
 - **The sign-in brand panel** (the left half on wide screens) shows the product's own content, from `PRODUCT.signin`:
-  - `headline`: one sentence, about 6–10 words, saying what the product does for the person signing in.
+  - `headline`: one sentence, about 6–10 words, saying what the product does for the user signing in.
   - `points`: exactly three `[lucideIcon, text]` lines, each a concrete job, not an adjective.
   - `art`: the name of a registered component drawn on the panel (a small, non-interactive picture of the product's real work), or `null` for none.
 

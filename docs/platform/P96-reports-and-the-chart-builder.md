@@ -35,7 +35,7 @@ Status: **decided** (kit 1.16.0); quick tabs and sorts amended by **P109** (kit 
 ## API
 
 - `GET /reports/list`
-- `GET /reports/{id}/view` (the definition and the person's views)
+- `GET /reports/{id}/view` (the definition and the user's views)
 - `GET /reports/{id}/rows` (the list contract, paged)
 - `GET /reports/{id}/aggregate` (totals over every filtered row, and per group)
 - `POST /reports/{id}/run` (an export, 202 + the run, P95)

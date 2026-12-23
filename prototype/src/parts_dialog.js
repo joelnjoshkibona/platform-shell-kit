@@ -2,7 +2,7 @@
      openDialog({ kind, title, size, fullscreen, fullPage, closeLabel, actions, status, beforeClose, confirmText, component, props })
        kind        'confirm' | 'form' | 'record' | 'info' — a preset for size, full screen and the footer (DLG_KINDS)
        size        'sm' 420 · 'md' 560 · 'lg' 760 · 'xl' 1100 — from what the dialog holds, never from how deep it is
-       fullscreen  shows ⤢ (form, record); the person's choice is remembered per kind of dialog (prefKey)
+       fullscreen  shows ⤢ (form, record); the user's choice is remembered per kind of dialog (prefKey)
        fullPage    () => void, where "Open full page" goes; without it the button is not shown
        actions     [{ label, run(d), primary?, danger?, keepOpen? }] — the right of the footer: the main one furthest right,
                    one more beside it, the rest under More
@@ -14,7 +14,7 @@
   const DIALOGS = reactive([]);
   const DLG_W = { sm: 'sm:max-w-[420px]', md: 'sm:max-w-[560px]', lg: 'sm:max-w-[760px]', xl: 'sm:max-w-[1100px]' };
   const DLG_KINDS = { confirm: { size: 'sm', fullscreen: false, closeLabel: 'Cancel' }, form: { size: 'md', fullscreen: true }, record: { size: 'xl', fullscreen: true }, info: { size: 'md', fullscreen: false } };
-  const dlgPrefs = (() => { try { return JSON.parse(localStorage.getItem('kit.dialogFull') || '{}'); } catch (e) { return {}; } })();   // on the person's account in the app
+  const dlgPrefs = (() => { try { return JSON.parse(localStorage.getItem('kit.dialogFull') || '{}'); } catch (e) { return {}; } })();   // on the user's account in the app
   let dlgSeq = 0;
   function openDialog(o) {
     const k = DLG_KINDS[o.kind || 'form'] || DLG_KINDS.form;
@@ -101,7 +101,7 @@
   };
   const DialogStack = { setup() { return { DIALOGS }; }, template: `<DialogLayer v-for="(d, i) in DIALOGS" :key="d.id" :d="d" :i="i"/>` };
 
-  /* P101: a tab the person may not see, or that does not exist, opens the first tab instead and says why */
+  /* P101: a tab the user may not see, or that does not exist, opens the first tab instead and says why */
   function guardTab(get, set, tabs, module) {
     watch(() => [get(), tabs.value.map(t => t.value).join()], () => {
       const t = get(); if (!t || !tabs.value.length || tabs.value.some(x => x.value === t)) return;
@@ -114,7 +114,7 @@
      openForm(module, { mode: 'create', prefill, lock, hide, disable: { field: reason }, title, after: 'stay' | 'open' | 'back', draft })
        prefill  filled, can be changed · lock  shown with its value, fixed (LockedField) · hide  not shown, value fixed
        disable  shown grayed with the reason · after  what Save does next · draft  a draft key to resume
-     The server checks the context first (GET /{module}/create/check: a lock to a record the person can't see is refused) and again on save
+     The server checks the context first (GET /{module}/create/check: a lock to a record the user can't see is refused) and again on save
      (a locked or hidden field sent with another value is a 422), so editing the link changes nothing.
      The form is written once: in a dialog its actions go to the dialog's footer (useDialogFooter); as a page (Open full page)
      the same actions sit in the page's sticky save bar. Closing a changed form saves its draft at once (keepDraftOnClose). */

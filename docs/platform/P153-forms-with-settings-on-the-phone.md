@@ -9,7 +9,7 @@ checks a lock, and in sync the server checks it again; the phone's sheet and foo
 `openForm('<module>.create', { prefill, lock, hide, disable, title, after })`, P100's call and names, so a product writes
 it once for the web and the phone:
 
-| Setting | What the person sees on the phone | Example |
+| Setting | What the user sees on the phone | Example |
 | --- | --- | --- |
 | `prefill` | the field is filled, and can be changed | due date = Friday |
 | `lock` | the field shows its value with a lock (LockedField, "Fixed for this form"), never a control | From = Kariakoo wholesaler |

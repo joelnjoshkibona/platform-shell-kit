@@ -7,7 +7,7 @@ Status: **decided** (kit 1.5.0). From a product whose shop pages had `BackButton
 
 - Every record page starts its breadcrumb with **Back**: outline `h-7` button, ArrowLeft and the word "Back",
   `aria-label` "Back to <screen>".
-- Back returns to the screen the person came from: a list with its filters and sort, another record and its tab, Home.
+- Back returns to the screen the user came from: a list with its filters and sort, another record and its tab, Home.
   The shell keeps that trail; it is not the browser's history, so it still works in the phone app and after links
   inside the app.
 - With no trail (a pasted link, a reload) Back goes to the record's list (`BACK_PARENT`).

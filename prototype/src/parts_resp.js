@@ -532,7 +532,7 @@ const App = {
     <ResponseSheet/>
     <Dialog v-model:open="S.confirmVoid">
       <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Void this response?</h2>
-        <p class="text-sm text-muted-foreground">It stops counting in the summary and exports. The answers and integrity log are kept. The person still cannot respond again unless you allow another attempt.</p></div>
+        <p class="text-sm text-muted-foreground">It stops counting in the summary and exports. The answers and integrity log are kept. The respondent still cannot respond again unless you allow another attempt.</p></div>
       <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="S.confirmVoid=false">Cancel</Button><Button variant="destructive" @click="confirmVoid">Void response</Button></div>
     </Dialog>
 

@@ -6,7 +6,7 @@ Status: **decided** (kit 1.12.0). From PROJECT_GENERATOR (`PHP/PROJECT_GENERATOR
 
 - Filters: allowlisted fields, each `{ operator, value }` with `eq, neq, in, nin, gt, gte, lt, lte, between, contains, begins, ends, null, not_null`.
 - Sorts: allowlisted fields. Paging: `per_page` up to 100; `paginate=false` for small lookups.
-- Default filters apply until the person filters the same field themselves.
+- Default filters apply until the user filters the same field themselves.
 - Bulk actions by ids or by the current filter (P84); export of the filtered list; grouped counts for quick tabs.
 - `/select/{module}` is the one picker endpoint and shows each module's `label` field from its manifest.
 

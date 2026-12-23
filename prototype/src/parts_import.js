@@ -6,9 +6,9 @@
                   options?() -> [{ value, label, keys: [what a cell may say] }] }]
        match   the fields that find a record that exists (Users: email, phone)
        fixed   { key: { value, label } }: from a scoped list (a location's Users tab) every row gets it and its column is not offered
-     ListShare shows Import beside Export when given one (importSpec) and the person holds spec.perm.
+     ListShare shows Import beside Export when given one (importSpec) and the user holds spec.perm.
      openImport(spec) opens ImportWizard in an AppDialog: Upload · Map · Values · Check, then startJobRun({ kind: 'import' }).
-     The last mapping is kept per person and module (localStorage here; on the person's account in the app). */
+     The last mapping is kept per user and module (localStorage here; on the user's account in the app). */
   const IMPORT_ROWS_LIMIT = 10000;   // the import_rows_limit setting
   const IMPORT_MB = 10;
   const impNorm = (s) => String(s == null ? '' : s).toLowerCase().replace(/\*/g, '').replace(/\s+/g, '');
@@ -87,13 +87,13 @@
     return { module: 'Users', noun: 'users', perm: 'Users.import', fields, match: ['email', 'phone'],
       fixed: fixedLoc ? { location_id: { value: fixedLoc.id, label: fixedLoc.name } } : null,
       rowCheck: r => r.email || r.phone ? '' : 'An email or a phone is needed to sign in.',
-      find: (k, v) => MEMBERS.find(m => k === 'phone' ? (m.phone || '').replace(/\D/g, '') === v.replace(/\D/g, '') : impSame(m[k]) === impSame(v)),
+      find: (k, v) => USERS.find(m => k === 'phone' ? (m.phone || '').replace(/\D/g, '') === v.replace(/\D/g, '') : impSame(m[k]) === impSame(v)),
       /* each row goes through the module's own invite (create) and edit: here, the same changes the Invite dialog makes */
       apply(rows, ifExists) {
         const assign = (email, loc) => { if (!loc || !email || assignsOf().some(a => a.email === email && a.loc === loc)) return; assignsOf().push({ id: ulid('ul'), email, loc, roles: [], primary: !assignsOf().some(a => a.email === email), granted: [], denied: [], since: 'Today' }); };
         rows.forEach(r => {
           if (r.status === 'new' && !this.find('email', r.rec.email || '-') && !(r.rec.phone && this.find('phone', r.rec.phone))) {
-            MEMBERS.push({ name: r.rec.name, email: r.rec.email || '', phone: r.rec.phone || '', username: '', role: r.rec.role, twofa: false, active: 'Invited', invited: true });
+            USERS.push({ name: r.rec.name, email: r.rec.email || '', phone: r.rec.phone || '', username: '', role: r.rec.role, twofa: false, active: 'Invited', invited: true });
             assign(r.rec.email, r.rec.location_id);
           } else if (r.status === 'exists' && ifExists === 'update' && r.exists) {
             ['name', 'phone', 'role'].forEach(k => { if (r.rec[k] && !(k === 'role' && r.exists.role === 'owner')) r.exists[k] = r.rec[k]; });   // never a blank cell over a value
@@ -146,7 +146,7 @@
       const W = reactive({ step: 0, file: null, name: '', size: 0, error: '', headers: [], rows: [], map: [], restored: false, values: {}, ifExists: 'skip', ifWrong: 'nothing', tried: false });
       const fields = computed(() => spec.fields.filter(f => !(spec.fixed || {})[f.key]));
       const fixed = computed(() => Object.entries(spec.fixed || {}).map(([k, v]) => ({ label: (spec.fields.find(f => f.key === k) || {}).label || k, value: v.label })));
-      const memKey = 'kit.importMap:' + ME.email + ':' + spec.module;   // on the person's account in the app
+      const memKey = 'kit.importMap:' + ME.email + ':' + spec.module;   // on the user's account in the app
       const remembered = () => { try { return JSON.parse(localStorage.getItem(memKey) || '{}'); } catch (e) { return {}; } };
 
       /* Upload: read the file, refuse what is over the limits, with the count */
@@ -266,7 +266,7 @@
           <span class="min-w-0 flex-1"><span class="block font-medium">Start from the template</span><span class="block text-xs text-muted-foreground">The columns {{ spec.module }} takes, required ones marked with *, and an example row. In the app it is an Excel file with a second sheet of the values each column may hold.</span></span>
           <Button size="sm" variant="outline" @click="downloadTemplate(spec)"><Icon name="Download" :size="14"/>Template</Button></div>
         <LockedField v-for="x in fixed" :key="x.label" :label="x.label" :value="x.value" sub="Every row gets it: its column is not offered"/>
-        <p v-if="spec.example" class="text-xs text-muted-foreground">No file at hand? <button type="button" class="font-medium text-primary underline-offset-4 hover:underline" data-testid="import-example" @click="useExample">Use the prototype's example file</button> (10 rows: a typo, a name that matches two locations, a role that does not exist, people who exist, wrong rows).</p>
+        <p v-if="spec.example" class="text-xs text-muted-foreground">No file at hand? <button type="button" class="font-medium text-primary underline-offset-4 hover:underline" data-testid="import-example" @click="useExample">Use the prototype's example file</button> (10 rows: a typo, a name that matches two locations, a role that does not exist, users who exist, wrong rows).</p>
       </template>
 
       <template v-else-if="W.step === 1">

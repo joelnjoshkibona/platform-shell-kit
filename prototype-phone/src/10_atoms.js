@@ -9,7 +9,7 @@ const money = (n) => 'TZS ' + Math.round(n).toLocaleString('en-US');
 const num = (n) => Math.round(n).toLocaleString('en-US');
 const tint = (c, a) => ({ background: 'color-mix(in srgb, ' + c + ' ' + (a || 15) + '%, transparent)' });
 
-/* ---- the shop (Office Shop): two people, two real products and a few more so lists have a shape */
+/* ---- the shop (Office Shop): two users, two real products and a few more so lists have a shape */
 const PRODUCTS = [
   { id: 'p1', name: 'Water', ini: 'WA', c: 'var(--c3)', price: 1000, step: 1, unit: 'bottle', units: 'bottles', stock: 91, reorder: 12, pack: 'Pack of 6' },
   { id: 'p2', name: 'Trident', ini: 'TR', c: 'var(--c5)', price: 250, step: 2, unit: 'piece', units: 'pieces', stock: 4, reorder: 20, pack: 'Box of 14' },

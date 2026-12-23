@@ -13,7 +13,7 @@
     .help-body .help-shot img{display:block;width:100%;height:auto;min-height:120px;background:hsl(var(--muted))}
     .help-body .help-marks{list-style:none;padding:.6rem .85rem;margin:0;display:grid;gap:.35rem;border-top:1px solid hsl(var(--border));font-size:.875rem}.help-body .help-marks li{display:flex;gap:.5rem;align-items:flex-start;margin:0}`;
     document.head.appendChild(st); })();
-  const helpLang = () => 'en';   /* the person's language once the product has more than one (docs/help/articles/<lang>) */
+  const helpLang = () => 'en';   /* the user's language once the product has more than one (docs/help/articles/<lang>) */
   const helpArts = () => HELP.filter(a => a.lang === helpLang());
   const helpById = (id) => helpArts().find(a => a.id === id);
   const helpFor = (route) => helpArts().filter(a => a.screens.includes(route));

@@ -52,7 +52,7 @@
   };
 
   /* ================================================================ P99: BATCH MODE
-     useBatch(LS, { noun, key, label, actions, usable })  Batch is off until the person turns it on (the Batch button, or a long
+     useBatch(LS, { noun, key, label, actions, usable })  Batch is off until the user turns it on (the Batch button, or a long
      press on a phone). Then: tick rows, Tick this page, or All N that match (sent as the filter, mode: filter); a bar with the
      count, Clear and the bulk actions; Done or Esc ends it. Changing the filters or the search clears the ticks (with a toast);
      All that match follows the filters. Actions: { key, label, icon, danger?, typeYes?, can?(row) -> true | reason, apply(row), allowed?() }.

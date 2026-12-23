@@ -1,4 +1,4 @@
-/* ============================================================ P166: people on the phone: a user's page, Waiting for you with your own requests,
+/* ============================================================ P166: users on the phone: a user's page, Waiting for you with your own requests,
    a request's page, and delegations (someone approves for you, P135)
    What the Owner made wait for approval (P161) says "Request to …" here too, and a request is sent with a toast. The
    Owner's own actions never wait. Asking needs a connection, as deciding does. */

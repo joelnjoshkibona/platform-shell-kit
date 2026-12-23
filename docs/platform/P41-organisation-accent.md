@@ -11,7 +11,7 @@ Builds on P8 (page transitions: the curtain) and the organisation's branding set
   - `--primary` and `--ring`, plus `--primary-foreground` where the accent needs a different one for contrast;
   - the page-change **curtain**: `--curtain` and `--curtain-fg`. Each accent has its own curtain pair, so the curtain always matches the primary colour (this settles the P8 curtain colour per product instead of hard-coding teal).
 - Nothing else follows the accent: backgrounds, borders, status colours, chart colours c1–c5 and the radius stay the product's tokens.
-- The owner (Settings permission) picks it on the workspace settings screen; it applies to everyone in the organisation from their next page load, and immediately for the person who changed it.
+- The owner (Settings permission) picks it on the workspace settings screen; it applies to everyone in the organisation from their next page load, and immediately for the user who changed it.
 - The accent is applied on sign-in, on switching organisation and on the first app load. The closed curtain in the server HTML uses the last accent this browser saw, so nothing flashes.
 
 ## Why

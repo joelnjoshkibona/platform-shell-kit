@@ -19,5 +19,5 @@ Amends the approval delegations (D113) and View as.
    - Decided per request, never cached across requests (a delegation starts and ends at midnight, with no event).
 4. **Seen everywhere**: a banner above the page ("You are acting as Amina Juma until 5 Dec: you have her permissions as
    well as your own"), the phone's account screen, `acting_as` in the profile, and History rows "update (acting as
-   Amina Juma)" with the person recorded, not only in words.
-5. **The users list may flag a person** ("On leave until 5 Dec"): a badge beside the role, filled by a product's hook.
+   Amina Juma)" with the user recorded, not only in words.
+5. **The users list may flag a user** ("On leave until 5 Dec"): a badge beside the role, filled by a product's hook.

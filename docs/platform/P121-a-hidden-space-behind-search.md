@@ -6,7 +6,7 @@ conversations), tested on an emulator with the real libsodium, and lifted into `
 
 ## Why
 
-- A product may keep things the person wants no one to know are there (an SMS app's blocked and private texts, a
+- A product may keep things the user wants no one to know are there (an SMS app's blocked and private texts, a
   journal's locked entries). A "Private" menu row, a settings entry or a lock icon tells anyone holding the phone that
   something is kept. Nothing said how to hide the door itself, nor how to lock it again.
 - Such a space needs pieces the library did not have: a new passphrase typed twice with its warning, a recovery key shown
@@ -21,7 +21,7 @@ conversations), tested on an emulator with the real libsodium, and lifted into `
 - **Every search tries its words first, at the same cost** (one key derivation, whether or not a space exists). A wrong
   passphrase and an ordinary search then run the same code and show results the same way: search looks and takes the
   same on a phone with a space and one without.
-- **It locks** when the person leaves its pages, when the app goes to the background (which also leaves its pages), and
+- **It locks** when the user leaves its pages, when the app goes to the background (which also leaves its pages), and
   after 5 minutes without use (the module's own clock, next to the key). A screen that finds it locked goes back to the
   first screen. `guardHiddenSpace(router, { routes, isOpen, lock, home })` does the first two.
 - **Its key is wrapped twice**: under a key derived from the passphrase (Argon2id, cost kept with the space so it can

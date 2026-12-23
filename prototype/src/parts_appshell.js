@@ -130,7 +130,7 @@
         <button type="button" class="justify-self-center text-xs font-medium text-muted-foreground underline-offset-4 hover:underline">Sign out</button></div></div>`
   };
 
-  /* P57: the server ended the session (not the signal). What the person had open stays on the phone for this account. */
+  /* P57: the server ended the session (not the signal). What the user had open stays on the phone for this account. */
   const SessionExpired = {
     props: { inline: Boolean }, emits: ['signin'],
     setup() { return { PRODUCT }; },
@@ -237,7 +237,7 @@
   function appState(k) {
     Object.assign(APP, { on: true, conn: null, checking: false, update: null, later: false, askNotifs: false, hint: false, closed: false, splash: false, perm: null, expired: false, locked: false, sheet: null, scan: false, printers: null, stale: null, kbd: false }); G.newOrg = false;
     const home = () => { if (!G.isShell(G.route) || G.route === 'design') nav('dashboard'); };
-    if (k === 'conn-page') { nav('members'); setTimeout(() => { APP.conn = 'page'; }, 50); }
+    if (k === 'conn-page') { nav('users'); setTimeout(() => { APP.conn = 'page'; }, 50); }
     else if (k === 'conn-banner') { home(); APP.conn = 'banner'; }
     else if (k === 'update') { home(); APP.update = 'available'; }
     else if (k === 'update-required') { home(); APP.update = 'required'; }
@@ -259,7 +259,7 @@
     else if (k === 'printers') { home(); APP.printers = 'list'; }
     else if (k === 'printers-none') { home(); APP.printers = 'none'; }
     else if (k === 'printers-off') { home(); APP.printers = 'off'; }
-    else if (k === 'actions') { nav('members'); setTimeout(() => { APP.sheet = 'phone'; }, 60); }
+    else if (k === 'actions') { nav('users'); setTimeout(() => { APP.sheet = 'phone'; }, 60); }
     else if (k === 'keyboard') { home(); G.newOrg = true; setTimeout(() => { APP.kbd = true; }, 80); }
   }
   G.appState = appState;

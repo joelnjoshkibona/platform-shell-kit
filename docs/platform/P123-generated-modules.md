@@ -8,7 +8,7 @@ A code generator can write most of a module from its definition: the columns, th
 filters, the form's fields, the tests and the words. The starter's scaffolders already write a module that follows the
 kit: its folder, manifest, registration, permissions, menu entry, organisation scope and phone sync. If a generator
 wrote the whole module itself, it would carry its own copy of those rules and drift from the kit with every release.
-If it rewrote whole files, it would destroy what a person added by hand.
+If it rewrote whole files, it would destroy what a developer added by hand.
 
 ## The decision
 
@@ -22,14 +22,14 @@ npm run make:module -- tasks --generated          # in web/
 ```
 
 The generator then fills the body and fills it again whenever the module's definition changes. It never runs a
-scaffolder again with `--force` on a module that exists: `--force` deletes the folder, with everything a person wrote.
+scaffolder again with `--force` on a module that exists: `--force` deletes the folder, with everything a developer wrote.
 
 ### 2. Scope is chosen when the module is made
 
 | `--scope` | Rows belong to | Model | Columns | Rules | Isolation test |
 |---|---|---|---|---|---|
 | `organisation` (default) | one organisation (P103) | `BelongsToOrganization` | `organization_id` | `unique_in_org`, `exists_in_org` | another organisation sees nothing |
-| `location` | one location inside an organisation (P12, P13) | as above, plus location-bearing | plus `location_id` | plus the location must be one the person can reach | a person sees only rows at locations they reach |
+| `location` | one location inside an organisation (P12, P13) | as above, plus location-bearing | plus `location_id` | plus the location must be one the user can reach | a user sees only rows at locations they reach |
 | `global` | nobody: shared reference data every organisation reads | no organisation scope | no `organization_id` | `unique`, `exists` | every organisation sees the same rows |
 
 The manifest records the choice: `"scope": "organisation" | "location" | "global"`.
@@ -57,10 +57,10 @@ With `--generated`, the scaffolders put every body region between named markers:
 ```
 
 - What is between a slot's markers belongs to the generator: it is replaced whole on every run.
-- Everything outside the markers belongs to people and is never touched.
+- Everything outside the markers belongs to the developers and is never touched.
 - The default body (a `name` and a `description`) sits inside the slots, so a module made with `--generated` works
   before any generator has filled it.
-- Without `--generated`, the files are exactly the `--generated` files less their marker lines: a person who
+- Without `--generated`, the files are exactly the `--generated` files less their marker lines: a developer who
   scaffolds by hand never sees a marker.
 - A slot name appears once per file. Markers are always balanced.
 

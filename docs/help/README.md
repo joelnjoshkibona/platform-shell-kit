@@ -1,6 +1,6 @@
 # The user guide (P98)
 
-For the people who **use** a product: one article per task, with pictures where numbered markers ①②③ point at what the text talks about.
+For the users of a product: one article per task, with pictures where numbered markers ①②③ point at what the text talks about.
 
 ```
 docs/help/

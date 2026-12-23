@@ -9,7 +9,7 @@ offer shows) and P48 (what the phone's sign-in screen carries).
 - The check waited 8 seconds after launch so the screens' own reads went first, and the offer (P79) was registered by the
   signed-in shell only. Someone on the sign-in screen saw nothing unless the version was below the minimum, and the update
   page needs a signed-in organisation. An older app could not be updated without signing in first.
-- A person stuck at sign-in (a password reset, a lock, a session that ended) is often the one who most needs the update.
+- A user stuck at sign-in (a password reset, a lock, a session that ended) is often the one who most needs the update.
 
 ## Decision
 

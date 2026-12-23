@@ -19,7 +19,7 @@ checks; the screen knows no plugin.
 
 | Part | What it is |
 | --- | --- |
-| `HealthCheck` | `{ key, icon, title, why, ok, now, fix?, confirm?, undo? }`: unique key (`<module>.<check>`), already translated words, **what it is now in words**, the **one action that fixes it** (or reviews it when fine), for a setting Android cannot report a `confirm` ("I allowed it"), and an `undo` that takes the person's word back ("Not allowed? Ask again"). |
+| `HealthCheck` | `{ key, icon, title, why, ok, now, fix?, confirm?, undo? }`: unique key (`<module>.<check>`), already translated words, **what it is now in words**, the **one action that fixes it** (or reviews it when fine), for a setting Android cannot report a `confirm` ("I allowed it"), and an `undo` that takes the user's word back ("Not allowed? Ask again"). |
 | `HealthSource` | `{ read(t), extra?, order? }`: reads the module's plugin and returns its checks in the order shown; `extra` is drawn under the checks (what it runs, test buttons); lower `order` first (default 50). |
 | `readHealth(sources, t)` | Every source's checks in order; a source that fails is counted and skipped, the others still show. |
 | `autostartCheck(…)` | The shared auto-start card (below), with the module's `proven` and `disproven`. `needsAutostart(maker)` says whether a maker keeps its own list; `confirmAutostart`, `autostartConfirmedAt` and `forgetAutostart` keep the answer (`{ build, at }`). |
@@ -33,14 +33,14 @@ checks; the screen knows no plugin.
 - **The screen**: a summary ("All good, <product> keeps working with the app closed" or "N things can stop <product> in the background"), then one
   card per check: icon, title, an **OK** or **Needs attention** pill, why it matters, "Now: …", and its buttons (the fix is primary while the check
   is not fine, outline once it is; with a confirm, the two sit side by side); an `undo` is a small link under them. Then each source's `extra`, then **Check now**.
-- **It reads everything again** when the person comes back from Android's settings: on `visibilitychange` **and** on window `focus`, because a system
+- **It reads everything again** when the user comes back from Android's settings: on `visibilitychange` **and** on window `focus`, because a system
   dialog over the app (a permission, the battery exemption) gives back only the focus. A fix skips the app lock while Android's screen is in front (P65).
 - **The Profile row** shows how many checks need attention, or "<product> works with the app closed".
 - **Nothing to check** (no module has a source): says so. **In a browser**: says the page works in the phone app.
 - **Auto-start** (on the makers with their own list: Transsion's Infinix, Tecno and itel, Xiaomi, Oppo, Realme, Vivo, Huawei, Honor, OnePlus):
   - why: "This phone does not start a closed app unless it is allowed to start by itself", then **the path in words** (on Transsion: Phone Master >
     Toolbox > Auto-start management > <product>; elsewhere: "<maker> keeps its own list …: allow <product> there");
-  - **Open settings** opens the maker's list; **I allowed it** records the person's answer;
+  - **Open settings** opens the maker's list; **I allowed it** records the user's answer;
   - its state is **proven** ("Allowed: it started by itself after the last restart"), when the module passes its own evidence (for example, its boot
     receiver ran after the phone last started, which Android only sends to an app it lets start by itself); **confirmed** ("Allowed (you confirmed
     it). Restarting the phone will check it."), kept with when it was said and **for the installed build only**, since an update can reset the

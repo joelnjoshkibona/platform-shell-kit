@@ -16,7 +16,7 @@ Every screen in the prototype, where it lives in the real app, what gates it, an
 | Dashboard | `/{org}` | DashboardPage (parts_list.js) | `— (home)` | 1 |
 | Forms list | `/{org}/forms` | FormsList (parts_shell.js) | `Forms.list` | 3 |
 | Templates | `/{org}/templates` | TemplatesPage | `Templates.list` | 3 |
-| Users | `/{org}/users` | MembersPage | `Users.list` | 2 |
+| Users | `/{org}/users` | UsersPage | `Users.list` | 2 |
 | Roles list | `/{org}/roles` | RolesPage (parts_shell.js) | `Roles.list` | 2 |
 | Role details (Editor) | `/{org}/roles/{id}?tab=` | RolePage | `Roles.list (edit: Roles.manage)` | 2 |
 | Locations list | `/{org}/locations` | LocationsPage (parts_loc.js) | `Locations.list` | 2 |
@@ -76,7 +76,7 @@ Template gallery; "Use" creates a form.
 
 Users list, invite dialog (main role + locations), direct grants (amber tags), View as.
 
-- **Users** — [desktop-light](screenshots/members__desktop-light.png), [desktop-dark](screenshots/members__desktop-dark.png), [phone-light](screenshots/members__phone-light.png), [phone-dark](screenshots/members__phone-dark.png)
+- **Users** — [desktop-light](screenshots/users__desktop-light.png), [desktop-dark](screenshots/users__desktop-dark.png), [phone-light](screenshots/users__phone-light.png), [phone-dark](screenshots/users__phone-dark.png)
 
 ### Roles list  ·  `/{org}/roles`
 
@@ -87,7 +87,7 @@ List page (D39): KPIs, All/Main/Custom tabs, toolbar, coverage bar, holders.
 
 ### Role details (Editor)  ·  `/{org}/roles/{id}?tab=`
 
-Overview / Permissions / Menus / People / History; staged edits + save bar + leave guard (D42); Preview this role (D37).
+Overview / Permissions / Menus / Users / History; staged edits + save bar + leave guard (D42); Preview this role (D37).
 
 - **Role details (Editor)** — [desktop-light](screenshots/role__desktop-light.png), [desktop-dark](screenshots/role__desktop-dark.png), [phone-light](screenshots/role__phone-light.png), [phone-dark](screenshots/role__phone-dark.png)
 - **Role details overview** — [desktop-light](screenshots/roles--zone-manager-overview__desktop-light.png), [phone-dark](screenshots/roles--zone-manager-overview__phone-dark.png)

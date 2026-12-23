@@ -5,7 +5,7 @@ Builds on P41 (the organisation's accent recolours primary and the curtain) and 
 
 ## Decision
 
-- **The organisation picks it, not each person.** One accent per organisation, set by the owner (Settings permission) in Settings › Brand colour. People still choose Light, Dark or System for themselves; that is the only personal colour choice. One look per organisation keeps support, training, screenshots and visual parity (P37) working.
+- **The organisation picks it, not each user.** One accent per organisation, set by the owner (Settings permission) in Settings › Brand colour. Users still choose Light, Dark or System for themselves; that is the only personal colour choice. One look per organisation keeps support, training, screenshots and visual parity (P37) working.
 - **Any colour.** The picker offers the six P41 presets plus **Custom**: a hex field and 12 suggested colours. No native colour input (P26).
 - **One input, everything derived.** The owner picks one colour, which is the **light-theme primary**. The kit works out everything else, in both themes: `--primary`, `--ring`, `--primary-foreground`, `--curtain` and `--curtain-fg`. Nobody types a foreground, a dark shade or a curtain colour.
 - **Contrast is enforced, not trusted.** These rules hold after derivation for every colour:

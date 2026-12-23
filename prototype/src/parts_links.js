@@ -23,7 +23,7 @@
     return m;
   }
   defineModule({ key: 'Roles', route: 'role', path: 'roles', label: 'Role', plural: 'roles', perm: 'Roles.list', backParent: 'roles', preview: RolePreview, page: RolePage,
-    tabs: [{ key: 'overview', label: 'Overview' }, { key: 'perms', label: 'Permissions' }, { key: 'menus', label: 'Menus' }, { key: 'people', label: 'People' }, { key: 'history', label: 'History' }],
+    tabs: [{ key: 'overview', label: 'Overview' }, { key: 'perms', label: 'Permissions' }, { key: 'menus', label: 'Menus' }, { key: 'users', label: 'Users' }, { key: 'history', label: 'History' }],
     get: () => G.roleId, set: (v) => { const r = roleById(v); if (r) G.roleId = r.id; return !!r; },
     find: (id) => { const r = roleById(id); return r ? { label: r.name, sub: r.system ? 'Built-in role' : 'Custom role' } : null; } });
   defineModule({ key: 'Locations', route: 'location', path: 'locations', label: 'Location', plural: 'locations', perm: 'Locations.list', backParent: 'locations', preview: LocationPreview, page: LocationPage,

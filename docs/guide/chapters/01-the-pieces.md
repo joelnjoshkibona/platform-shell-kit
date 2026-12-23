@@ -13,9 +13,9 @@ A product on the platform (the Bootbox example, or any product started from it) 
 ## How they talk
 
 ```
- person ──► web app (web/)  ──┐
+   user ──► web app (web/)  ──┐
                               ├──► API (api/) ──► database
- person ──► phone app (phone/)┘
+   user ──► phone app (phone/)┘
 ```
 
 - The **web app** and the **phone app** never touch the database. They call the API over HTTPS with a sign-in token, and show what it returns.

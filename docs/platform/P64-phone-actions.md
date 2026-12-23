@@ -4,7 +4,7 @@ Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Sourc
 
 ## Decision
 
-The things a phone does that a desktop does not. Call, SMS and WhatsApp open the system apps from an Action sheet on any phone number; Share and Copy on documents. Scan reads barcodes with the camera and always offers typing the code. Printing is over Bluetooth to a printer the person chose once and the app remembers. Each has its failure said in words.
+The things a phone does that a desktop does not. Call, SMS and WhatsApp open the system apps from an Action sheet on any phone number; Share and Copy on documents. Scan reads barcodes with the camera and always offers typing the code. Printing is over Bluetooth to a printer the user chose once and the app remembers. Each has its failure said in words.
 
 ## Rules
 

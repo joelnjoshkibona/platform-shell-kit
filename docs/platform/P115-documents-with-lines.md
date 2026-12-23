@@ -46,7 +46,7 @@ A document with lines is built from three library components and one page patter
   numbers win; a difference is a 409 (P88), never silently replaced.
 - The component **measures its own width** (P40): columns when the row fits, a card per line when it does not (a phone, a narrow dialog).
   No `<table>`, no horizontal scroll, no native number spinners. The line modal rises from the bottom on a phone (the Dialog rule).
-- Lots: `lots: true` adds a **Lots** section to the line form, filled **oldest first (FIFO)** with an "Oldest first" reset; the person may
+- Lots: `lots: true` adds a **Lots** section to the line form, filled **oldest first (FIFO)** with an "Oldest first" reset; the user may
   change it, and the list shows "n of m picked" per line. An action that moves stock (issue, record) refuses a line that is not fully
   picked and says which.
 - A document's forms open as AppDialog `xl` when priced (the columns need it), `lg` for quantities only (P100).
@@ -55,7 +55,7 @@ A document with lines is built from three library components and one page patter
 - Conversions (offer → order → invoice) copy the lines and link both records; the trail shows the chain.
 
 **On a phone, Add a line picks from the catalogue** (amended in kit 1.34.0, P118 for its motion). Typing an item name on a phone is slow
-and the person usually adds several lines in a row, so on a phone **Add a line** opens the **item catalogue** instead of the line form:
+and the user usually adds several lines in a row, so on a phone **Add a line** opens the **item catalogue** instead of the line form:
 
 - `ItemCatalogue`: the items as a list, a sticky search (name, SKU, barcode; P64 scan) and category chips, each item with its price and
   what is in stock, and the quantity already in the document as a badge. An item that cannot be added (out of stock where stock limits
@@ -69,7 +69,7 @@ and the person usually adds several lines in a row, so on a phone **Add a line**
 - Everything else is unchanged: the same lines, one draft, one save, the server recomputes and wins. On the web, and for kinds that need
   discount, VAT or lots on every line, Add a line keeps the line form.
 
-**Prices including VAT** (amended in kit 1.39.0). Where people quote the price the customer pays (shelf and counter prices), the
+**Prices including VAT** (amended in kit 1.39.0). Where users quote the price the customer pays (shelf and counter prices), the
 document declares `pricesIncludeVat` (sale and purchase kinds; off by default, when prices are before VAT and VAT is added on top):
 
 - The line form labels the unit price **incl. VAT** and shows the price **excl. VAT** under it as you type; the line total is the

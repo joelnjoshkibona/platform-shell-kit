@@ -59,7 +59,7 @@ const MessageThread = { components: { Header, Icon, Av, Sheet },
 const FirstRunDemo = { components: { Icon },
   setup() {
     const steps = [['MessageSquare', 'Make this your SMS app', 'Android only lets the default SMS app send, receive and block texts.', 'Set as default', false],
-      ['UserRound', 'Show names, not numbers', 'Contacts turn numbers into the people you know.', 'Allow contacts', true],
+      ['UserRound', 'Show names, not numbers', 'Contacts turn numbers into the names you know.', 'Allow contacts', true],
       ['Bell', 'Know when a text arrives', 'Notifications show new messages and let you reply from the shade.', 'Allow notifications', true]];
     const act = () => { MSG.note = ''; if (MSG.step + 1 < steps.length) MSG.step++; else { MSG.step = 0; S.nav = 'tab'; S.route = 'messages'; } };
     const no = () => (MSG.note = 'New texts will arrive silently. You can turn notifications on later in Settings.');

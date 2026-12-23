@@ -36,8 +36,8 @@
     ],
     jobs: [
       { id: 'j1', name: 'Export responses', detail: 'Customer Feedback: Mwanza, 2,340 rows to Excel', queue: 'exports', status: 'running', progress: 64, tries: 1, by: 'Amina Juma', when: 'Started 2 min ago' },
-      { id: 'j2', name: 'Send notification', detail: 'Approval needed: RQ-2026-0013 to 3 people', queue: 'notifications', status: 'waiting', progress: 0, tries: 0, by: 'System', when: 'Queued just now' },
-      { id: 'j3', name: 'Send notification', detail: 'Daily digest to 41 people', queue: 'notifications', status: 'failed', progress: 0, tries: 3, by: 'Scheduled task', when: 'Failed 09:40', error: 'Connection to smtp.mailgun.org:587 timed out (3 tries)' },
+      { id: 'j2', name: 'Send notification', detail: 'Approval needed: RQ-2026-0013 to 3 users', queue: 'notifications', status: 'waiting', progress: 0, tries: 0, by: 'System', when: 'Queued just now' },
+      { id: 'j3', name: 'Send notification', detail: 'Daily digest to 41 users', queue: 'notifications', status: 'failed', progress: 0, tries: 3, by: 'Scheduled task', when: 'Failed 09:40', error: 'Connection to smtp.mailgun.org:587 timed out (3 tries)' },
       { id: 'j4', name: 'Run report', detail: 'Sales by branch, October', queue: 'reports', status: 'done', progress: 100, tries: 1, by: 'Amina Juma', when: 'Finished 10:14', took: '4.8 s' },
       { id: 'j5', name: 'Import users', detail: 'staff-arusha.csv, 18 rows', queue: 'imports', status: 'failed', progress: 0, tries: 1, by: 'Amina Juma', when: 'Failed yesterday', error: '3 rows are wrong (row 7: the email anna@ is not valid) and Import nothing was chosen, so nothing was imported.' },
       { id: 'j6', name: 'Deliver webhook', detail: 'response.submitted to hooks.kilima.co.tz', queue: 'webhooks', status: 'waiting', progress: 0, tries: 2, by: 'System', when: 'Retry in 4 min' },
@@ -51,7 +51,7 @@
     ],
     trash: [
       { id: 'x1', label: 'Staff Satisfaction Survey 2025', module: 'Forms', by: 'Baraka Mushi', when: '3 days ago', left: 27, deps: ['142 responses', '2 approval requests'] },
-      { id: 'x2', label: 'Dodoma Branch', module: 'Locations', by: 'Amina Juma', when: '12 days ago', left: 18, deps: ['1 person assigned'] },
+      { id: 'x2', label: 'Dodoma Branch', module: 'Locations', by: 'Amina Juma', when: '12 days ago', left: 18, deps: ['1 user assigned'] },
       { id: 'x3', label: 'Seasonal staff', module: 'Roles', by: 'Neema Kimaro', when: '25 days ago', left: 5, deps: [] },
       { id: 'x4', label: 'logo-old.png', module: 'Media', by: 'Amina Juma', when: '28 days ago', left: 2, deps: [] },
       { id: 'x5', label: 'Product Training: Solar (draft)', module: 'Forms', by: 'Hamisi Swai', when: 'Yesterday', left: 29, deps: [] },
@@ -73,7 +73,7 @@
     rules: [
       { id: 'u1', event: 'An approval request is waiting', who: 'The step\'s approvers', channels: ['In app', 'Email', 'Push'], on: true },
       { id: 'u2', event: 'A request was decided', who: 'The requester', channels: ['In app', 'Email'], on: true },
-      { id: 'u3', event: 'An export, report or import finished', who: 'The person who started it', channels: ['In app', 'Push'], on: true },
+      { id: 'u3', event: 'An export, report or import finished', who: 'The user who started it', channels: ['In app', 'Push'], on: true },
       { id: 'u4', event: 'A scheduled task failed', who: 'Owners and admins', channels: ['In app', 'Email', 'SMS'], on: true },
       { id: 'u5', event: 'A form was published', who: 'Location heads in its scope', channels: ['In app'], on: false },
     ],
@@ -121,7 +121,7 @@
       const err = ref(null);
       const cols = {
         activity: [{ key: 'text', label: 'What happened', identity: true, priority: 1, min: 260, text: e => e.text }, { key: 'who', label: 'Who', priority: 2, min: 150, fold: 'meta', text: e => e.who }, { key: 'loc', label: 'Location', priority: 4, min: 160, fold: 'meta', text: e => e.loc ? ((locById(e.loc) || {}).name || '') : '' }, { key: 'when', label: 'When', priority: 3, min: 110, fold: 'meta', text: e => e.when }],
-        signins: [{ key: 'who', label: 'Person', identity: true, priority: 1, min: 220, text: e => e.who }, { key: 'result', label: 'Result', status: true, priority: 2, min: 130, text: e => SYS_SIGNIN[e.result][0], variant: e => SYS_SIGNIN[e.result][1] }, { key: 'device', label: 'Device', priority: 4, min: 170, fold: 'meta', text: e => e.device }, { key: 'where', label: 'From', priority: 3, min: 170, fold: 'meta', text: e => e.where + ' · ' + e.ip }, { key: 'when', label: 'When', priority: 2, min: 120, fold: 'meta', text: e => e.when }],
+        signins: [{ key: 'who', label: 'User', identity: true, priority: 1, min: 220, text: e => e.who }, { key: 'result', label: 'Result', status: true, priority: 2, min: 130, text: e => SYS_SIGNIN[e.result][0], variant: e => SYS_SIGNIN[e.result][1] }, { key: 'device', label: 'Device', priority: 4, min: 170, fold: 'meta', text: e => e.device }, { key: 'where', label: 'From', priority: 3, min: 170, fold: 'meta', text: e => e.where + ' · ' + e.ip }, { key: 'when', label: 'When', priority: 2, min: 120, fold: 'meta', text: e => e.when }],
         errors: [{ key: 'message', label: 'Error', identity: true, priority: 1, min: 280, text: e => e.message }, { key: 'kind', label: 'Kind', priority: 5, min: 120, fold: 'badge', mono: true, text: e => e.kind }, { key: 'level', label: 'Level', status: true, priority: 2, min: 90, text: e => e.level, variant: e => e.level === 'error' ? 'destructive' : e.level === 'warning' ? 'warning' : 'secondary' }, { key: 'count', label: 'Times', hero: true, priority: 1, min: 70, text: e => e.count + '×' }, { key: 'last', label: 'Last seen', priority: 3, min: 120, fold: 'meta', text: e => 'Last ' + e.last }],
         requests: [{ key: 'path', label: 'Request', identity: true, mono: true, priority: 1, min: 300, text: e => e.method + ' ' + e.path }, { key: 'status', label: 'Status', status: true, priority: 2, min: 80, text: e => String(e.status), variant: e => e.status >= 500 ? 'destructive' : e.status >= 400 ? 'warning' : 'success' }, { key: 'ms', label: 'Time', hero: true, priority: 1, min: 80, text: e => (e.ms / 1000).toFixed(1) + ' s' }, { key: 'who', label: 'Who', priority: 3, min: 140, fold: 'meta', text: e => e.who + ' · ' + e.when }],
         archives: [{ key: 'month', label: 'Month', identity: true, priority: 1, min: 180, text: e => e.month }, { key: 'log', label: 'Log', priority: 2, min: 130, fold: 'badge', text: e => e.log }, { key: 'rows', label: 'Entries', priority: 3, min: 110, fold: 'meta', text: e => e.rows.toLocaleString('en-US') + ' entries' }, { key: 'size', label: 'Size', priority: 4, min: 90, fold: 'meta', text: e => e.size }],
@@ -266,16 +266,16 @@
       const tabs = computed(() => [{ value: 'inbox', label: 'Inbox', count: SYS.inbox.filter(n => n.unread).length || undefined }, { value: 'settings', label: 'My settings' }, ...(sysCan('Notifications.manage') ? [{ value: 'rules', label: 'Rules' }] : []), ...(sysCan('Announcements.send') ? [{ value: 'announcements', label: 'Announcements' }] : [])]);
       const readAll = () => { SYS.inbox.forEach(n => n.unread = false); toast('All marked as read', '', 'CheckCheck'); };
       const A = reactive({ open: false, title: '', body: '', to: 'everyone', roles: [], when: 'now', at: '', email: true, sms: false, push: false });
-      const audience = computed(() => A.to === 'everyone' ? MEMBERS.length : MEMBERS.filter(m => A.roles.includes(m.role)).length);
+      const audience = computed(() => A.to === 'everyone' ? USERS.length : USERS.filter(m => A.roles.includes(m.role)).length);
       const send = () => { if (!A.title.trim() || !A.body.trim()) return; const ch = ['In app', ...(A.email ? ['Email'] : []), ...(A.sms ? ['SMS'] : []), ...(A.push ? ['Push'] : [])];
         SYS.announcements.unshift({ id: ulid('a'), title: A.title.trim(), to: A.to === 'everyone' ? 'Everyone' : A.roles.map(r => (roleById(r) || {}).name).join(', '), channels: ch, status: A.when === 'now' ? 'sent' : 'scheduled', when: A.when === 'now' ? 'Just now' : A.at || 'Later', by: ME.name, reach: audience.value });
-        A.open = false; toast(A.when === 'now' ? 'Announcement sent' : 'Announcement scheduled', audience.value + ' people · ' + ch.join(', '), 'Megaphone'); Object.assign(A, { title: '', body: '', roles: [], when: 'now' }); };
+        A.open = false; toast(A.when === 'now' ? 'Announcement sent' : 'Announcement scheduled', audience.value + ' users · ' + ch.join(', '), 'Megaphone'); Object.assign(A, { title: '', body: '', roles: [], when: 'now' }); };
       const roleOpts = computed(() => ROLES.map(r => ({ id: r.id, name: r.name })));
       const toggleRole = (id) => { const i = A.roles.indexOf(id); if (i >= 0) A.roles.splice(i, 1); else A.roles.push(id); };
       return { G, SYS, tab, tabs, readAll, A, audience, send, roleOpts, toggleRole, openJob };
     },
     template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
-      <SysHead title="Notifications" sub="What reaches you and how; for admins, who is told about what, and announcements to many people."/>
+      <SysHead title="Notifications" sub="What reaches you and how; for admins, who is told about what, and announcements to many users."/>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="tab" :items="tabs"/></div>
       <Card v-if="tab==='inbox'"><div class="flex items-center justify-between border-b px-4 py-2.5"><p class="text-sm font-medium">Inbox</p><Button variant="ghost" size="sm" @click="readAll"><Icon name="CheckCheck" :size="15"/>Mark all read</Button></div>
         <ul class="divide-y"><li v-for="n in SYS.inbox" :key="n.id"><button type="button" :class="['flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-accent/60', n.unread ? 'bg-primary/[.04]' : '']" @click="n.unread = false; if (n.job) openJob(n.job)">
@@ -291,17 +291,17 @@
         <span class="flex flex-wrap gap-1"><Badge v-for="c in r.channels" :key="c" variant="outline">{{ c }}</Badge></span><Switch v-model="r.on" :aria-label="'Rule on: ' + r.event"/></li></ul></Card>
       <template v-else-if="tab==='announcements'"><div class="flex justify-end"><Button size="sm" @click="A.open = true"><Icon name="Megaphone" :size="15"/>Send an announcement</Button></div>
         <Card><ul class="divide-y"><li v-for="a in SYS.announcements" :key="a.id" class="flex flex-wrap items-start gap-3 px-4 py-3"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="Megaphone" :size="16"/></span>
-          <span class="min-w-0 flex-1"><span class="block text-sm font-medium">{{ a.title }}</span><span class="block text-xs text-muted-foreground">To {{ a.to }} · {{ a.reach }} people · {{ a.channels.join(', ') }} · by {{ a.by }}</span></span><span class="text-right"><Badge :variant="a.status==='sent' ? 'success' : 'secondary'">{{ a.status==='sent' ? 'Sent' : 'Scheduled' }}</Badge><span class="mt-1 block text-xs text-muted-foreground">{{ a.when }}</span></span></li></ul></Card></template>
+          <span class="min-w-0 flex-1"><span class="block text-sm font-medium">{{ a.title }}</span><span class="block text-xs text-muted-foreground">To {{ a.to }} · {{ a.reach }} users · {{ a.channels.join(', ') }} · by {{ a.by }}</span></span><span class="text-right"><Badge :variant="a.status==='sent' ? 'success' : 'secondary'">{{ a.status==='sent' ? 'Sent' : 'Scheduled' }}</Badge><span class="mt-1 block text-xs text-muted-foreground">{{ a.when }}</span></span></li></ul></Card></template>
       <Dialog :open="A.open" @update:open="v => A.open = v"><div class="grid gap-4 p-5 sm:p-6">
         <div><h2 class="text-lg font-semibold">Send an announcement</h2><p class="text-sm text-muted-foreground">Everyone chosen gets it as a notification, by the channels you pick (quiet hours apply).</p></div>
         <div class="grid gap-1.5"><Label>Title</Label><Input v-model="A.title" placeholder="System update on Saturday"/></div>
-        <div class="grid gap-1.5"><Label>Message</Label><Textarea v-model="A.body" rows="3" placeholder="What people need to know"/></div>
+        <div class="grid gap-1.5"><Label>Message</Label><Textarea v-model="A.body" rows="3" placeholder="What users need to know"/></div>
         <div class="grid gap-1.5"><Label>Who</Label><div class="flex gap-2"><Button size="sm" :variant="A.to==='everyone' ? 'default' : 'outline'" @click="A.to='everyone'">Everyone</Button><Button size="sm" :variant="A.to==='roles' ? 'default' : 'outline'" @click="A.to='roles'">By role</Button></div>
           <div v-if="A.to==='roles'" class="flex flex-wrap gap-1.5"><button v-for="r in roleOpts" :key="r.id" type="button" @click="toggleRole(r.id)" :class="['h-8 rounded-md border px-2.5 text-xs font-medium', A.roles.includes(r.id) ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground']">{{ r.name }}</button></div>
-          <p class="text-xs text-muted-foreground">{{ audience }} people</p></div>
+          <p class="text-xs text-muted-foreground">{{ audience }} users</p></div>
         <div class="flex flex-wrap gap-4 text-sm"><span class="text-muted-foreground">In app always ·</span><label class="flex items-center gap-2"><Switch v-model="A.email" aria-label="Send by email"/>Email</label><label class="flex items-center gap-2"><Switch v-model="A.sms" aria-label="Send by SMS"/>SMS</label><label class="flex items-center gap-2"><Switch v-model="A.push" aria-label="Send by push"/>Push</label></div>
         <div class="flex gap-2"><Button size="sm" :variant="A.when==='now' ? 'default' : 'outline'" @click="A.when='now'">Send now</Button><Button size="sm" :variant="A.when==='later' ? 'default' : 'outline'" @click="A.when='later'">Schedule</Button><Input v-if="A.when==='later'" v-model="A.at" class="h-8" placeholder="Mon 10 Nov 08:00"/></div>
-        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="A.open = false">Cancel</Button><Button :disabled="!A.title.trim() || !A.body.trim() || !audience" @click="send"><Icon name="Send" :size="15"/>{{ A.when==='now' ? 'Send to ' + audience + ' people' : 'Schedule' }}</Button></div></div></Dialog>
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="A.open = false">Cancel</Button><Button :disabled="!A.title.trim() || !A.body.trim() || !audience" @click="send"><Icon name="Send" :size="15"/>{{ A.when==='now' ? 'Send to ' + audience + ' users' : 'Schedule' }}</Button></div></div></Dialog>
     </div>`
   };
 
@@ -309,17 +309,17 @@
   const PermissionsPage = {
     setup() {
       const rolesWith = (p) => ROLES.filter(r => r.perms.includes(p.name));
-      const peopleWith = (p) => MEMBERS.filter(m => !m.invited && (roleById(m.role) || { perms: [] }).perms.includes(p.name));
+      const usersWith = (p) => USERS.filter(m => !m.invited && (roleById(m.role) || { perms: [] }).perms.includes(p.name));
       const mods = [...new Set(PERMS.map(p => p.module))];
       const LS = useList({ noun: 'permissions', rows: () => PERMS, search: (p, s) => (p.name + ' ' + p.label + ' ' + p.module).toLowerCase().includes(s), sorts: [{ value: 'module', label: 'By module', get: p => p.module + p.name }, { value: 'roles', label: 'Fewest roles', get: p => rolesWith(p).length }],
         fields: () => [{ key: 'module', label: 'Module', type: 'select', options: mods.map(m => ({ value: m, label: m })), get: p => p.module }] });
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });
       const open = ref(null);
-      const cols = [{ key: 'label', label: 'Permission', identity: true, priority: 1, min: 240, text: p => p.label }, { key: 'name', label: 'Name', priority: 4, min: 170, fold: 'badge', mono: true, text: p => p.name }, { key: 'module', label: 'Module', priority: 5, min: 140, fold: 'meta', text: p => p.module }, { key: 'roles', label: 'Roles', priority: 2, min: 90, fold: 'meta', text: p => rolesWith(p).length + ' roles' }, { key: 'people', label: 'People', priority: 3, min: 90, fold: 'meta', text: p => peopleWith(p).length + ' people' }];
-      return { G, LS, cols, open, rolesWith, peopleWith, PERMS, roleById };
+      const cols = [{ key: 'label', label: 'Permission', identity: true, priority: 1, min: 240, text: p => p.label }, { key: 'name', label: 'Name', priority: 4, min: 170, fold: 'badge', mono: true, text: p => p.name }, { key: 'module', label: 'Module', priority: 5, min: 140, fold: 'meta', text: p => p.module }, { key: 'roles', label: 'Roles', priority: 2, min: 90, fold: 'meta', text: p => rolesWith(p).length + ' roles' }, { key: 'users', label: 'Users', priority: 3, min: 90, fold: 'meta', text: p => usersWith(p).length + ' users' }];
+      return { G, LS, cols, open, rolesWith, usersWith, PERMS, roleById };
     },
     template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
-      <SysHead title="Permissions" sub="Every permission in words, the roles that grant it, and the people who have it. Grant them through roles."/>
+      <SysHead title="Permissions" sub="Every permission in words, the roles that grant it, and the users who have it. Grant them through roles."/>
       <ListCard :list="LS">
         <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="p => p.name" empty="No permissions match." @open="p => open = p">
           <template #icon="{ row: p }"><span class="grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="KeyRound" :size="16"/></span></template>
@@ -329,7 +329,7 @@
         <div class="border-b p-4 pr-12"><p class="font-mono text-xs text-muted-foreground">{{ open.name }}</p><h2 class="mt-0.5 font-semibold">{{ open.label }}</h2><p class="text-sm text-muted-foreground">{{ open.module }}</p></div>
         <div class="grid gap-4 overflow-y-auto p-4 text-sm">
           <div><p class="mb-1.5 text-xs font-medium text-muted-foreground">Roles that grant it ({{ rolesWith(open).length }})</p><ul class="grid gap-1.5"><li v-for="r in rolesWith(open)" :key="r.id"><RecordLink module="Roles" :id="r.id"/></li><li v-if="!rolesWith(open).length" class="text-muted-foreground">No role grants it yet.</li></ul></div>
-          <div><p class="mb-1.5 text-xs font-medium text-muted-foreground">People with it through their main role ({{ peopleWith(open).length }})</p><ul class="divide-y rounded-lg border"><li v-for="m in peopleWith(open)" :key="m.email" class="flex items-center justify-between gap-2 px-3 py-2"><span class="min-w-0 truncate">{{ m.name }}</span><span class="shrink-0 text-xs text-muted-foreground">{{ (roleById(m.role) || {}).name }}</span></li></ul>
-            <p class="mt-1.5 text-xs text-muted-foreground">People may also have it at some locations through a custom role: open their user page to see where.</p></div></div></div></Sheet>
+          <div><p class="mb-1.5 text-xs font-medium text-muted-foreground">Users with it through their main role ({{ usersWith(open).length }})</p><ul class="divide-y rounded-lg border"><li v-for="m in usersWith(open)" :key="m.email" class="flex items-center justify-between gap-2 px-3 py-2"><span class="min-w-0 truncate">{{ m.name }}</span><span class="shrink-0 text-xs text-muted-foreground">{{ (roleById(m.role) || {}).name }}</span></li></ul>
+            <p class="mt-1.5 text-xs text-muted-foreground">Users may also have it at some locations through a custom role: open their user page to see where.</p></div></div></div></Sheet>
     </div>`
   };

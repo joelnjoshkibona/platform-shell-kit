@@ -54,4 +54,4 @@ const Home = { components: { Header, Icon, Section, Kpi, Av, Tile, Pill, AgeChip
         <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ cust(s.c).name }}</span><span class="block truncate text-xs text-muted-foreground">{{ s.id }} · {{ s.time }} · {{ saleLine(s.lines[0]) }}</span></span>
         <span class="text-sm font-semibold tnum">{{ money(saleTotal(s)) }}</span></button></div>
     </div></div></div>` };
-/* Waiting for you (what waits for you, delegations asked of you, and your own requests) is in 75_people.js (P166) */
+/* Waiting for you (what waits for you, delegations asked of you, and your own requests) is in 75_users.js (P166) */

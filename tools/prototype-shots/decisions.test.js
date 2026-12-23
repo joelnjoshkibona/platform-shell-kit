@@ -117,12 +117,12 @@ const TESTS = {
     ok(t.includes('Reads results and reports only.'), 'P110: the registry\'s role description is not used');
     await s.done('P110 example');
     // a detail route: inside the shell with its title and its parent's menu item; one not listed is not
-    s = await open(b, 'members', { html: registry("{ permissions: [], roles: {}, detailRoutes: [{ route: 'thing', title: () => 'Thing T-1', parent: 'members' }] }") });
+    s = await open(b, 'users', { html: registry("{ permissions: [], roles: {}, detailRoutes: [{ route: 'thing', title: () => 'Thing T-1', parent: 'users' }] }") });
     const r = await s.p.evaluate(() => [G.isShell('thing'), G.isShell('nothing')]);
     ok(r.join() === 'true,false', `P110: isShell for a listed / an unlisted route gave ${r}`);
     await go(s.p, () => nav('thing'));
     ok((await s.p.locator('header, main').first().innerText()).includes('Thing T-1') || (await s.p.title()).includes('Thing T-1') || (await s.p.locator('body').innerText()).includes('Thing T-1'), 'P110: a detail route does not get its title');
-    ok(await s.p.evaluate(() => G.navRoute) === 'members', 'P110: a detail route does not highlight its parent menu item');
+    ok(await s.p.evaluate(() => G.navRoute) === 'users', 'P110: a detail route does not highlight its parent menu item');
     await s.done('P110 detail route');
   },
   /* P111: a plain click on a RecordLink opens the record's details page in the record dialog; the sheet only without a page */
@@ -135,7 +135,7 @@ const TESTS = {
     ok(await dialogs().count() === 1 && await sheets().count() === 0, 'P111: a plain click on a location link did not open one record dialog (and no sheet)');
     ok((await dialogs().last().locator('[role=tab][aria-selected=true]').allInnerTexts()).join() === 'Overview', 'P111: the record dialog did not open on Overview');
     await dialogs().last().locator('[data-testid=dialog-footer] button:has-text("Close")').click(); await p.waitForTimeout(400);
-    await p.locator('main a[aria-label="Open Its people"]').click(); await p.waitForTimeout(600);
+    await p.locator('main a[aria-label="Open Its users"]').click(); await p.waitForTimeout(600);
     ok((await dialogs().last().locator('[role=tab][aria-selected=true]').allInnerTexts()).join().startsWith('Users'), 'P111: a link with tab did not open that tab');
     await dialogs().last().locator('[data-testid=dialog-footer] button:has-text("Close")').click(); await p.waitForTimeout(400);
     // Ctrl/Cmd-click is the browser's (a new tab), not ours
@@ -165,7 +165,7 @@ const TESTS = {
       }
       if (w === 1280) ok(stacked === 0, 'P112 1280px: a wide list stacked');
       if (w === 390) { await go(p, () => nav('queue')); ok(await p.locator('main [data-testid=lr-stack]').count() === 0, 'P112 390px: Queue, whose titles fit, stacked'); }
-      for (const r of ['scheduled-tasks', 'locations', 'approvals', 'members', 'queue', 'trash', 'my-jobs']) {
+      for (const r of ['scheduled-tasks', 'locations', 'approvals', 'users', 'queue', 'trash', 'my-jobs']) {
         await go(p, (r) => nav(r), r);
         const sx = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         ok(sx <= 0, `P112 ${w}px: ${r} scrolls sideways by ${sx}px`);
@@ -245,11 +245,11 @@ const TESTS = {
   },
   /* P164: many records, one request, decided as a whole; run as a job, each record checked again */
   async P164(b) {
-    const { p, done } = await open(b, 'members');
+    const { p, done } = await open(b, 'users');
     await p.evaluate(() => G.switchApprovalOn('Users.removeFromOrganization'));
-    const names = () => p.evaluate(() => G.members().map(m => m.name));
+    const names = () => p.evaluate(() => G.users().map(m => m.name));
     const ask = async () => {
-      await go(p, () => nav('members')); await p.locator('main button[aria-label^="Batch"]').first().click(); await p.waitForTimeout(300);
+      await go(p, () => nav('users')); await p.locator('main button[aria-label^="Batch"]').first().click(); await p.waitForTimeout(300);
       await p.locator('[data-testid=batch-all]').first().click(); await p.waitForTimeout(200);
       const more = p.locator('main [data-testid=batch-bar] button:has-text("More")'); if (await more.count()) await more.first().click(); await p.waitForTimeout(300);
       await p.locator('[role=menuitem]:has-text("Request to remove")').first().click(); await p.waitForTimeout(400);
@@ -262,7 +262,7 @@ const TESTS = {
     ok((await names()).length === before.length, 'P164: rows were done before the request was approved');
     await decide(p, one.id, 'reject'); await p.waitForTimeout(400);
     ok((await names()).length === before.length, 'P164: a rejected batch did something');
-    const two = await ask(), gone = await p.evaluate(() => { const i = G.members().findIndex(m => m.role !== 'owner' && !m.invited); return G.members().splice(i, 1)[0].name; });   // one left meanwhile
+    const two = await ask(), gone = await p.evaluate(() => { const i = G.users().findIndex(m => m.role !== 'owner' && !m.invited); return G.users().splice(i, 1)[0].name; });   // one left meanwhile
     await decide(p, two.id, 'approve'); await p.waitForTimeout(3600);
     ok((await names()).length < before.length - 2, 'P164: the approved batch did not run');
     await p.locator('main button:has-text("See what was done")').click(); await p.waitForTimeout(500);
@@ -301,7 +301,7 @@ const TESTS = {
     ok(!errs.length, 'P165: page errors: ' + errs.join(' | '));
     await p.close(); console.log('✓ P165');
   },
-  /* P166: the account, people and organization screens on the phone, each opened from its row */
+  /* P166: the account, users and organization screens on the phone, each opened from its row */
   async P166(b) {
     const p = await b.newPage({ viewport: { width: 1100, height: 900 } }); const errs = [];
     p.on('pageerror', e => errs.push(e.message));

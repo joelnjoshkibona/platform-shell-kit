@@ -353,7 +353,7 @@ const DATASETS = {
   },
   pay: {
     rows: PAY, key:'id', icon: () => I.wrench, avatarRound:true, avatarCls: r=>statusCls(r.status), searchHint:'Search worker, item or record',
-    // Identity leads with the worker (a name people recognise); the record number is demoted to a mono badge.
+    // Identity leads with the worker (a name users recognise); the record number is demoted to a mono badge.
     baseMeta: r => r.job,
     columns: [
       {key:'worker', label:'Worker', identity:true, priority:1, min:220, sortable:true, cell:r=>r.worker},

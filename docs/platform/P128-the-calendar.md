@@ -17,8 +17,8 @@ day. A record without a start date is not shown.
 needs its own `{Module}.list`, and with none the page says there is nothing to show.
 
 - Each module on the calendar is a **source** with its name and a colour; a legend shows them, and each can be hidden
-  (remembered per person on this device).
-- A person sees a module's records only with its `{Module}.list` permission, and only those they could reach in its
+  (remembered per user on this device).
+- A user sees a module's records only with its `{Module}.list` permission, and only those they could reach in its
   list: the organisation, and the locations they reach for a location-scoped module (the same narrowing as the
   website's pickers).
 - A record shows its name (the module's label column) and opens its own page (the record dialog, P111).
@@ -32,7 +32,7 @@ move by the view's span. The range asked for is at most 100 days.
 ### 4. The endpoint
 
 `GET /calendar?start=YYYY-MM-DD&end=YYYY-MM-DD` answers
-`{ sources: [{ module, label, color }], items: [{ module, uuid, title, start, end }] }` for the person: every source
+`{ sources: [{ module, label, color }], items: [{ module, uuid, title, start, end }] }` for the user: every source
 they may see, and the records overlapping the range (start on or before `end`, and end, or start when there is no end,
 on or after `start`).
 
@@ -44,6 +44,6 @@ key (P123: it is one of the manifest keys a generator may write).
 ## Checks
 
 - A record is shown when its dates overlap the range, as a bar when it has an end; not without a start.
-- A module the person may not list is not a source; a location-scoped module shows only the locations they reach.
+- A module the user may not list is not a source; a location-scoped module shows only the locations they reach.
 - A range longer than 100 days is refused (`422`).
 - `calendar` naming a column that is not a date or datetime is refused when the module is loaded (a loud error).
