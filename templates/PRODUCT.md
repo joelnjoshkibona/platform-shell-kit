@@ -16,7 +16,7 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
 
 ## Who uses it
 
-| Person | What they do |
+| Who | What they do |
 | --- | --- |
 | Owner / Admin | Runs the organization: users, roles, locations, settings, menus, approval workflows |
 | Editor | Builds and publishes forms, reads results, exports (subject to approvals) |
@@ -28,7 +28,7 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
 
 - **Path-based tenants:** `/{org}/…` for the admin app, `/{org}/f/{formSlug}` for respondents.
 - **Membership:** one user can belong to several organizations, with a role in each. They choose at sign-in and switch from the sidebar; switching plays the page curtain and reloads every list.
-- **Locations:** each organization has a location tree (organization → zones → branches → warehouses). Forms can be owned by a location (D23); a private form is shared only with that location's people or with invited respondents.
+- **Locations:** each organization has a location tree (organization → zones → branches → warehouses). Forms can be owned by a location (D23); a private form is shared only with that location's users or with invited respondents.
 
 ## Forms (v1)
 
@@ -36,7 +36,7 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
 - **Builder:** inline Google-Forms-style cards in a denser layout. A form has sections, and conditional logic per option ("go to section"), required toggles, and duplicate/delete/reorder.
 - **Storage:** hybrid. Versioned JSON definitions (`form_versions.definition`) plus one row per answer. A published form is never edited in place; publishing makes a new version.
 - **Settings:**
-  - responses: accepting, one per person, edit after submit (off when timed), email me new responses;
+  - responses: accepting, one per respondent, edit after submit (off when timed), email me new responses;
   - timer: off, whole form, or per section; when the respondent closes the tab, resume or auto-submit (D2);
   - integrity: single tab, fullscreen, block copy/paste, and the violation policy (warn and log, auto-submit after N, or void);
   - sharing: anyone with the link, or invited emails; bot protection;
@@ -86,7 +86,7 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
   - Menu Management is information-only, with drag-to-reorder and a gear that opens settings.
 - **Locations:** a tree list plus details with the tabs Overview, Details, Users, Forms and History (D26).
 - **View as (D24, D37):**
-  - read-only, in two modes: a real person, or a role preview;
+  - read-only, in two modes: a real user, or a role preview;
   - a banner shows who or what is being viewed, and everything is audited;
   - there is no "Act as".
 - **Search (D29, D30):** inside a module, the top-bar search filters that module. On the Dashboard it is global, grouped by module, with "See all in X".

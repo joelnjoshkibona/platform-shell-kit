@@ -1,4 +1,4 @@
-# P166 · The account, people and organization screens on the phone
+# P166 · The account, users and organization screens on the phone
 
 Status: **decided** (kit 2.25.0). Amends P97, P161 and P163; owner 2026-12-22 ("build the phone screens for those 11 tasks").
 
@@ -114,7 +114,7 @@ defaults, Locations, New location. "User", never person or member; "organization
 `prototype-phone`: Profile (`70_profile.js`) has the Account and Security rows; `71_account.js` draws Your details,
 Password, Two-step verification and Trusted devices; `75_people.js` a user's page, Waiting for you with My requests, a
 request's page and Delegations; `78b_org.js` Notification rules, Statuses and Locations. The picker signs in as Omari,
-an Admin, whose actions wait while the Owner made them wait, and its group "Account, people, organization (P166)" opens
+an Admin, whose actions wait while the Owner made them wait, and its group "Account, users, organization (P166)" opens
 each state, with the two approvals to switch on.
 
 ## Tests (kit check)

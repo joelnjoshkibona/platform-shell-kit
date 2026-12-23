@@ -26,12 +26,12 @@ A module that needs more on the phone adds one class under the module's key (Boo
 ### Sync mode details (completing P102)
 
 - The changes feed's cursor is opaque. Each module's cursor is its last `(updated_at, id)`, compared as the database stores them. Syncable tables keep `updated_at` to the microsecond and carry a `version`, which counts up on every save (`HasVersion`).
-- A module opts in with `"sync": { "keep": { "days": N } }` in its `module.json`. The phone keeps what changed in the last N days (or everything the person may see).
+- A module opts in with `"sync": { "keep": { "days": N } }` in its `module.json`. The phone keeps what changed in the last N days (or everything the user may see).
 - Every pushed change runs through the module's own Create, Edit or Delete service, so validation and rules are the server's. A failure is `refused`, with the messages.
 - **Keep mine** and **Send again** send the change with a **new key**: the old key's answer (the conflict, the refusal) is what the server remembers for it.
-- A change from the server never overwrites a record that still has the person's changes waiting. A record with a change in conflict or refused holds its later changes until the person decides.
+- A change from the server never overwrites a record that still has the user's changes waiting. A record with a change in conflict or refused holds its later changes until the user decides.
 - **Throw it away** takes the record back to the server's last copy, which the phone keeps beside the record (`synced`), or removes it if the server never had it.
-- The sync run is carried by the app's interface, which has the person's sign-in. The phone's store decides what happens to each record.
+- The sync run is carried by the app's interface, which has the user's sign-in. The phone's store decides what happens to each record.
 - The shell's own answers (organisations, profile and permissions, menus) are remembered on the phone, so a sync-mode app opens without signal.
 - On-the-phone mode: no sign-in; the app is "this phone" (one organisation, every permission). Modules that need the server (Approvals, Users) declare the modes they work in and are left out.
 

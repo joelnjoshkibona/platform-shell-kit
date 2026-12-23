@@ -1,4 +1,4 @@
-/* ================================================================ SHELL MODULE: auth, sidebar, forms list, templates, members, workspace */
+/* ================================================================ SHELL MODULE: auth, sidebar, forms list, templates, users, workspace */
 const ShellMod = (() => {
   /* P110: the product's registry (parts_product.js, put above this line by assemble.py). The shell names no product
      permission, role default or route: they all come from here. With no registry, the shell runs with the core modules only. */
@@ -74,7 +74,7 @@ const ShellMod = (() => {
           <div class="col-span-2 sm:col-span-1"><Select :model-value="r.tone" :options="tones" :aria-label="'Color for ' + r.code" @update:model-value="t => { r.tone = t; saved('Color'); }"/></div>
         </div></div>
       <p class="text-xs text-muted-foreground">Adding a status is a release, not a setting: it needs a new transition in code. Products add their workflows (bookings, invoices, orders) to this list.</p></div></Card>`
-  };  const MEMBERS = reactive([
+  };  const USERS = reactive([
     { name: 'Amina Juma', email: 'amina.juma@kilimaretail.co.tz', phone: '+255 712 345 678', username: 'amina.j', role: 'owner', twofa: true, active: 'Now' },
     { name: 'Neema Kimaro', email: 'neema.kimaro@kilimaretail.co.tz', phone: '+255 754 220 913', username: 'neema.k', role: 'admin', twofa: true, active: '1h ago' },
     { name: 'Baraka Mushi', email: 'baraka.mushi@kilimaretail.co.tz', phone: '+255 689 401 118', username: 'baraka', role: 'editor', twofa: true, active: 'Today' },
@@ -85,7 +85,7 @@ const ShellMod = (() => {
   const TEMPLATES = [
     { name: 'Staff assessment', desc: 'Timed sections, no going back, integrity rules on.', icon: 'GraduationCap', tags: ['Timed', '3 sections', '12 questions'], system: true, accent: 'teal' },
     { name: 'Customer satisfaction', desc: 'Rating, linear scale and a few choice questions.', icon: 'Smile', tags: ['1 section', '7 questions'], system: true, accent: 'blue' },
-    { name: 'Quiz with branching', desc: 'Answers send people to different sections.', icon: 'Split', tags: ['Branching', '4 sections'], system: true, accent: 'violet' },
+    { name: 'Quiz with branching', desc: 'Answers send respondents to different sections.', icon: 'Split', tags: ['Branching', '4 sections'], system: true, accent: 'violet' },
     { name: 'Supplier evaluation', desc: 'Grids to score suppliers on delivery, quality and price.', icon: 'Truck', tags: ['Grids', '2 sections'], system: true, accent: 'amber' },
     { name: 'Event registration', desc: 'Sessions, dietary choice and shirt size.', icon: 'CalendarCheck', tags: ['1 section', '6 questions'], system: true, accent: 'rose' },
     { name: 'Kilima monthly branch audit', desc: 'Our branch checklist for supervisors. Made by Neema.', icon: 'ClipboardCheck', tags: ['Kilima Retail', '5 sections', '28 questions'], system: false, accent: 'teal' },
@@ -93,7 +93,7 @@ const ShellMod = (() => {
 
   const ME = { name: 'Amina Juma', email: 'amina.juma@kilimaretail.co.tz', phone: '+255 712 345 678', username: 'amina.j', twofa: true, active: 'Now' };
   const ORGS = reactive([
-    { id: 'k', name: 'Kilima Retail', slug: 'kilima-retail', initial: 'K', accent: 'teal', role: 'owner', require2fa: true, viewDefaults: {}, lastUsed: 'Today', forms: null, members: null },
+    { id: 'k', name: 'Kilima Retail', slug: 'kilima-retail', initial: 'K', accent: 'teal', role: 'owner', require2fa: true, viewDefaults: {}, lastUsed: 'Today', forms: null, users: null },
     { id: 'w', name: 'Kilima Wholesale', slug: 'kilima-wholesale', initial: 'W', accent: 'amber', role: 'admin', require2fa: false, viewDefaults: {}, lastUsed: 'Yesterday',
       forms: [
         { id: 'w1', title: 'Distributor Credit Application Review', status: 'live', responses: 34, spark: [2, 3, 5, 4, 3, 6, 4, 3, 2, 2], closes: 'No close date', accent: 'amber', timed: false, priv: true, sections: 3, questions: 16, owner: 'Juma Mrema', edited: 'Today', flagged: 0 },
@@ -101,7 +101,7 @@ const ShellMod = (() => {
         { id: 'w3', title: 'Truck Driver Induction Quiz', status: 'draft', responses: 0, spark: null, closes: 'Not published', accent: 'rose', timed: true, priv: false, sections: 2, questions: 15, owner: 'Juma Mrema', edited: '1 hour ago', flagged: 0 },
         { id: 'w4', title: 'Quarterly Stock Count Sign-off', status: 'closed', responses: 12, spark: [0, 1, 2, 3, 2, 2, 1, 1, 0, 0], closes: 'Closed 5 Oct', accent: 'slate', timed: false, priv: true, sections: 1, questions: 8, owner: 'Amina Juma', edited: 'Last week', flagged: 0 },
       ],
-      members: [
+      users: [
         { name: 'Juma Mrema', email: 'juma@kilimawholesale.co.tz', phone: '+255 784 113 920', username: 'juma.m', role: 'owner', twofa: true, active: 'Now' },
         { ...ME, email: 'amina.juma@kilimaretail.co.tz', role: 'admin' },
         { name: 'Saidi Ngowi', email: 'saidi@kilimawholesale.co.tz', phone: '', username: 'saidi', role: 'editor', twofa: false, active: '2 days ago' },
@@ -112,25 +112,25 @@ const ShellMod = (() => {
         { id: 'p1', loc: 'pbg', title: 'Farmer Training: Tractor Safety', status: 'live', responses: 128, spark: [9, 14, 12, 16, 13, 11, 15, 12, 14, 12], closes: 'Closes 12 Nov', accent: 'blue', timed: true, priv: false, sections: 3, questions: 14, owner: 'Godfrey Laizer', edited: '4 days ago', flagged: 9 },
         { id: 'p2', title: 'Dealer Satisfaction 2026', status: 'closed', responses: 77, spark: [8, 9, 11, 7, 8, 9, 7, 6, 3, 0], closes: 'Closed 30 Sep', accent: 'violet', timed: false, priv: true, sections: 2, questions: 11, owner: 'Godfrey Laizer', edited: '2 weeks ago', flagged: 0 },
       ],
-      members: [
+      users: [
         { name: 'Godfrey Laizer', email: 'godfrey@pwaniagro.co.tz', phone: '+255 767 448 120', username: 'glaizer', role: 'owner', twofa: true, active: 'Today' },
         { name: 'Happiness Minja', email: 'happiness@pwaniagro.co.tz', phone: '', username: '', role: 'editor', twofa: true, active: 'Yesterday' },
         { ...ME, role: 'viewer', active: 'Now' },
       ] },
   ]);
-  ORGS[0].forms = [...FORMS]; ORGS[0].members = [...MEMBERS];
+  ORGS[0].forms = [...FORMS]; ORGS[0].users = [...USERS];
   ORGS.forEach(o => { o.logo = o.id === 'k' ? 'm2' : ''; o.footer = o.id === 'k' ? '<p>Kilima Retail Ltd · Samora Avenue, Dar es Salaam</p><p>Questions? Write to <a href="mailto:hr@kilimaretail.co.tz">hr@kilimaretail.co.tz</a> or call <strong>+255 22 211 0400</strong>.</p>' : ''; });
   G.org = ORGS[0];
   const ROLE = { owner: 'Owner', admin: 'Admin', editor: 'Editor', viewer: 'Viewer' };
   const canEdit = () => !G.viewAs && G.org.role !== 'viewer';
   const canManage = () => !G.viewAs && ['owner', 'admin'].includes(G.org.role);
   const formCount = (o) => (o === G.org ? FORMS : o.forms).filter(f => f.status !== 'archived').length;
-  function loadOrg(o) { FORMS.splice(0, FORMS.length, ...o.forms); MEMBERS.splice(0, MEMBERS.length, ...o.members); G.org = o; G.search = ''; }
+  function loadOrg(o) { FORMS.splice(0, FORMS.length, ...o.forms); USERS.splice(0, USERS.length, ...o.users); G.org = o; G.search = ''; }
   function switchOrg(id, opts = {}) {
     const o = ORGS.find(x => x.id === id); if (!o) return;
     if (o === G.org) { if (opts.go) nav('dashboard'); return; }
     if (G.viewAs) { const l = assignsOf(); const i = l.findIndex(x => x.email === PREVIEW_EMAIL); if (i >= 0) l.splice(i, 1); } G.viewAs = null; if (G.route === 'location') G.route = 'locations';
-    G.org.forms = [...FORMS]; G.org.members = [...MEMBERS];
+    G.org.forms = [...FORMS]; G.org.users = [...USERS];
     if (opts.instant) { loadOrg(o); return; }
     G.switching = true;
     if (!G.isShell(G.route)) G.route = 'dashboard';
@@ -138,7 +138,7 @@ const ShellMod = (() => {
       toast(`Switched to ${o.name}`, `You are ${o.role === 'admin' || o.role === 'owner' ? 'an' : 'a'} ${ROLE[o.role].toLowerCase()} here.${o.role === 'viewer' ? ' You can see results but not edit.' : ''}`, 'ArrowLeftRight'); }, 450);
   }
   function createOrg({ name, slug, accent }) {
-    const o = reactive({ logo: '', footer: '', id: ulid('o'), name, slug, initial: name.trim()[0].toUpperCase(), accent, role: 'owner', require2fa: false, viewDefaults: {}, lastUsed: 'Now', forms: [], members: [{ ...ME, role: 'owner' }] });
+    const o = reactive({ logo: '', footer: '', id: ulid('o'), name, slug, initial: name.trim()[0].toUpperCase(), accent, role: 'owner', require2fa: false, viewDefaults: {}, lastUsed: 'Now', forms: [], users: [{ ...ME, role: 'owner' }] });
     ORGS.push(o); switchOrg(o.id);
     setTimeout(() => toast(`${name} created`, 'You are the Owner. Invite your team from Users.', 'Building2'), 500);
   }
@@ -149,7 +149,7 @@ const ShellMod = (() => {
   const sidebarNav = computed(() => [
     { id: 'forms', label: 'Forms', icon: 'ClipboardList', count: FORMS.filter(f => f.status !== 'archived').length },
     { id: 'templates', label: 'Templates', icon: 'LayoutTemplate' },
-    { id: 'members', label: 'Users', icon: 'Users', count: MEMBERS.length },
+    { id: 'users', label: 'Users', icon: 'Users', count: USERS.length },
     { id: 'workspace', label: 'Workspace settings', icon: 'Settings' },
   ]);
   function openForm(f) {
@@ -490,7 +490,7 @@ const ShellMod = (() => {
     { id: 'forms', label: 'Forms', icon: 'ClipboardList', route: 'forms', perm: 'Forms.list', visible: true },
     { id: 'templates', label: 'Templates', icon: 'LayoutTemplate', route: 'templates', perm: 'Templates.list', visible: true },
     { id: 'access', label: 'Users and access', icon: 'ShieldCheck', mode: 'dropdown', anim: 'default', visible: true,
-      groups: [{ label: '', items: [{ id: 'members', label: 'Users', icon: 'Users', route: 'members', perm: 'Users.list' }, { id: 'roles', label: 'Roles', icon: 'Shield', route: 'roles', perm: 'Roles.list' }, { id: 'permissions', label: 'Permissions', icon: 'KeyRound', route: 'permissions', perm: 'Permissions.list' }] }] },
+      groups: [{ label: '', items: [{ id: 'users', label: 'Users', icon: 'Users', route: 'users', perm: 'Users.list' }, { id: 'roles', label: 'Roles', icon: 'Shield', route: 'roles', perm: 'Roles.list' }, { id: 'permissions', label: 'Permissions', icon: 'KeyRound', route: 'permissions', perm: 'Permissions.list' }] }] },
     { id: 'geo', label: 'Locations', icon: 'MapPin', mode: 'dropdown', anim: 'default', visible: true,
       groups: [{ label: '', items: [{ id: 'locations', label: 'Locations', icon: 'MapPin', route: 'locations', perm: 'Locations.list' }] }] },
     { id: 'approvals-menu', label: 'Approvals', icon: 'Stamp', mode: 'dropdown', anim: 'default', visible: true,
@@ -519,8 +519,8 @@ const ShellMod = (() => {
   /* ---------- Access: permission catalog, roles, OR rule (spatie-style) */
   const PERMS = [
     ...REG.permissions,   /* P110: the product's catalog first, from its registry */
-    { name: 'Users.list', label: 'See users', module: 'Users and access' }, { name: 'Users.invite', label: 'Invite and remove users', module: 'Users and access' }, { name: 'Users.import', label: 'Import users from a file', module: 'Users and access' }, { name: 'Roles.list', label: 'See roles', module: 'Users and access' }, { name: 'Roles.manage', label: 'Create and edit roles', module: 'Users and access' }, { name: 'Permissions.list', label: 'See permission catalog', module: 'Users and access' }, { name: 'Users.impersonate', label: 'View as another person', module: 'Users and access' },
-    { name: 'Locations.list', label: 'See locations', module: 'Locations' }, { name: 'Locations.manage', label: 'Create and edit locations', module: 'Locations' }, { name: 'Locations.assign', label: 'Assign people and location roles', module: 'Locations' }, { name: 'Countries.list', label: 'See countries', module: 'Locations' },
+    { name: 'Users.list', label: 'See users', module: 'Users and access' }, { name: 'Users.invite', label: 'Invite and remove users', module: 'Users and access' }, { name: 'Users.import', label: 'Import users from a file', module: 'Users and access' }, { name: 'Roles.list', label: 'See roles', module: 'Users and access' }, { name: 'Roles.manage', label: 'Create and edit roles', module: 'Users and access' }, { name: 'Permissions.list', label: 'See permission catalog', module: 'Users and access' }, { name: 'Users.impersonate', label: 'View as another user', module: 'Users and access' },
+    { name: 'Locations.list', label: 'See locations', module: 'Locations' }, { name: 'Locations.manage', label: 'Create and edit locations', module: 'Locations' }, { name: 'Locations.assign', label: 'Assign users and location roles', module: 'Locations' }, { name: 'Countries.list', label: 'See countries', module: 'Locations' },
     { name: 'PhoneReleases.list', label: 'See phone releases', module: 'Phone and reports' }, { name: 'PhoneReleases.create', label: 'Publish phone releases', module: 'Phone and reports' }, { name: 'Reports.list', label: 'See reports', module: 'Phone and reports' },
     { name: 'Logs.list', label: 'See logs', module: 'System' }, { name: 'Queue.list', label: 'See queue', module: 'System' }, { name: 'Queue.retry', label: 'Retry, cancel and delete jobs', module: 'System' }, { name: 'ScheduledTasks.manage', label: 'Run, pause and resume scheduled tasks', module: 'System' }, { name: 'Trash.list', label: 'See deleted records', module: 'System' }, { name: 'Trash.restore', label: 'Restore deleted records', module: 'System' }, { name: 'Trash.purge', label: 'Delete records for good and empty the trash', module: 'System' }, { name: 'ScheduledTasks.list', label: 'See scheduled tasks', module: 'System' },
     { name: 'Notifications.list', label: 'See notifications', module: 'System' }, { name: 'Notifications.manage', label: 'Switch notification rules for the organization', module: 'System' }, { name: 'Announcements.send', label: 'Send announcements', module: 'System' }, { name: 'Media.list', label: 'See media library', module: 'System' },
@@ -544,7 +544,7 @@ const ShellMod = (() => {
   Object.entries(REG.roles).forEach(([id, r]) => { if (r.name && !ROLES.some(x => x.id === id)) ROLES.push({ id, name: r.name, desc: r.desc || '', system: r.system !== false, perms: [...(r.perms || [])] }); });
   const DIRECT = reactive({}); // email -> [perm]
   const roleById = (id) => ROLES.find(r => r.id === id);
-  const permsOfSubject = (sub) => !sub ? [] : sub.kind === 'role' ? roleById(sub.id).perms : (() => { const m = MEMBERS.find(x => x.email + x.phone === sub.id); if (!m) return []; return [...new Set([...(roleById(m.role) || { perms: [] }).perms, ...(DIRECT[m.email + m.phone] || [])])]; })();
+  const permsOfSubject = (sub) => !sub ? [] : sub.kind === 'role' ? roleById(sub.id).perms : (() => { const m = USERS.find(x => x.email + x.phone === sub.id); if (!m) return []; return [...new Set([...(roleById(m.role) || { perms: [] }).perms, ...(DIRECT[m.email + m.phone] || [])])]; })();
   const leafVisible = (leaf, perms) => !leaf.perm || perms.includes(leaf.perm);
   const menuVisibleFor = (m, perms) => m.visible !== false && (m.groups ? leaves(m).some(l => leafVisible(l, perms)) : leafVisible(m, perms)); // OR rule
   const myPerms = computed(() => G.viewAs ? viewAsPerms(G.viewAs.email) : (roleById(G.org.role) || { perms: ALLP }).perms);
@@ -556,7 +556,7 @@ const ShellMod = (() => {
 
   const NAV = reactive({ open: null, panel: null, dir: 'push', q: '', flyout: null, flyPos: {} });
   watch(() => G.navRoute, (r) => { const p = parentOf(r); if (p && p.mode === 'dropdown') NAV.open = p.id; });
-  function countFor(id) { if (id === 'approvals' || id === 'approvals-menu') return waitingForMe.value.length || null; return id === 'forms' ? FORMS.filter(f => f.status !== 'archived' && formVisible(f)).length : id === 'members' ? MEMBERS.length : null; }
+  function countFor(id) { if (id === 'approvals' || id === 'approvals-menu') return waitingForMe.value.length || null; return id === 'forms' ? FORMS.filter(f => f.status !== 'archived' && formVisible(f)).length : id === 'users' ? USERS.length : null; }
 
   /* height animation hooks for dropdowns */
   const expandHooks = {
@@ -692,8 +692,8 @@ const ShellMod = (() => {
   const MenusPage = {
     setup() {
       const C = reactive({ subject: '', collapsed: {}, edit: null, draft: null, newGroup: '' });
-      const subjectOpts = computed(() => [{ value: '', label: 'Nobody (just show settings)' }, { group: 'Roles' }, ...ROLES.map(r => ({ value: 'role:' + r.id, label: r.name, icon: 'Shield' })), { group: 'Users' }, ...MEMBERS.map(m => ({ value: 'user:' + m.email + m.phone, label: m.name + ' · ' + m.role, icon: 'UserRound' }))]);
-      const subject = computed(() => { if (!C.subject) return null; const [kind, ...rest] = C.subject.split(':'); const id = rest.join(':'); return { kind, id, name: kind === 'role' ? roleById(id).name : (MEMBERS.find(m => m.email + m.phone === id) || {}).name }; });
+      const subjectOpts = computed(() => [{ value: '', label: 'Nobody (just show settings)' }, { group: 'Roles' }, ...ROLES.map(r => ({ value: 'role:' + r.id, label: r.name, icon: 'Shield' })), { group: 'Users' }, ...USERS.map(m => ({ value: 'user:' + m.email + m.phone, label: m.name + ' · ' + m.role, icon: 'UserRound' }))]);
+      const subject = computed(() => { if (!C.subject) return null; const [kind, ...rest] = C.subject.split(':'); const id = rest.join(':'); return { kind, id, name: kind === 'role' ? roleById(id).name : (USERS.find(m => m.email + m.phone === id) || {}).name }; });
       const sp = computed(() => permsOfSubject(subject.value));
       const flat = (m) => m.groups ? m.groups.flatMap(g => g.items.map(it => ({ it, group: g.label }))) : [];
       const typeText = (m) => m.groups ? MODES[m.mode].label + (m.mode === 'section' ? '' : ' · ' + ANIMS[animOf(m)]) : 'Link';
@@ -864,18 +864,18 @@ const ShellMod = (() => {
   /* ---------- Grant popup: role first, user as exception */
   const GrantDialog = {
     setup() {
-      const member = computed(() => GRANT.subject && GRANT.subject.kind === 'user' ? MEMBERS.find(m => m.email + m.phone === GRANT.subject.id) : null);
-      const role = computed(() => GRANT.subject ? (GRANT.subject.kind === 'role' ? roleById(GRANT.subject.id) : roleById(member.value && member.value.role)) : null);
-      const roleCount = computed(() => role.value ? MEMBERS.filter(m => m.role === role.value.id).length : 0);
+      const user = computed(() => GRANT.subject && GRANT.subject.kind === 'user' ? USERS.find(m => m.email + m.phone === GRANT.subject.id) : null);
+      const role = computed(() => GRANT.subject ? (GRANT.subject.kind === 'role' ? roleById(GRANT.subject.id) : roleById(user.value && user.value.role)) : null);
+      const roleCount = computed(() => role.value ? USERS.filter(m => m.role === role.value.id).length : 0);
       function toggle(pn) { const i = GRANT.picked.indexOf(pn); i > -1 ? GRANT.picked.splice(i, 1) : GRANT.picked.push(pn); }
       function confirm() {
         if (!GRANT.picked.length) return;
-        if (GRANT.target === 'role' && role.value && !role.value.locked) { GRANT.picked.forEach(pn => { if (!role.value.perms.includes(pn)) role.value.perms.push(pn); }); G.toast(`Added to ${role.value.name}`, `${GRANT.picked.length} permission${GRANT.picked.length > 1 ? 's' : ''}. ${roleCount.value} ${roleCount.value === 1 ? 'person' : 'people'} with this role now see it.`, 'Shield'); }
-        else if (member.value) { const k = member.value.email + member.value.phone; DIRECT[k] = [...new Set([...(DIRECT[k] || []), ...GRANT.picked])]; G.toast(`Given to ${member.value.name} only`, 'Shown as a direct permission on their profile.', 'UserRound'); }
+        if (GRANT.target === 'role' && role.value && !role.value.locked) { GRANT.picked.forEach(pn => { if (!role.value.perms.includes(pn)) role.value.perms.push(pn); }); G.toast(`Added to ${role.value.name}`, `${GRANT.picked.length} permission${GRANT.picked.length > 1 ? 's' : ''}. ${roleCount.value} ${roleCount.value === 1 ? 'user' : 'users'} with this role now see it.`, 'Shield'); }
+        else if (user.value) { const k = user.value.email + user.value.phone; DIRECT[k] = [...new Set([...(DIRECT[k] || []), ...GRANT.picked])]; G.toast(`Given to ${user.value.name} only`, 'Shown as a direct permission on their profile.', 'UserRound'); }
         GRANT.open = false;
       }
       const ownerLocked = computed(() => role.value && role.value.locked);
-      return { GRANT, member, role, roleCount, toggle, confirm, permLabel, holdersOf, ownerLocked };
+      return { GRANT, user, role, roleCount, toggle, confirm, permLabel, holdersOf, ownerLocked };
     },
     template: `<Dialog :open="GRANT.open" @update:open="v => GRANT.open = v">
       <div v-if="GRANT.subject" class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Give access to {{ GRANT.title }}</h2>
@@ -891,10 +891,10 @@ const ShellMod = (() => {
         <label :class="['flex cursor-pointer items-start gap-3 rounded-lg border p-3', GRANT.target==='role' ? 'border-primary bg-primary/5 ring-1 ring-primary' : '', ownerLocked && 'opacity-50']">
           <RadioGroupItem :checked="GRANT.target==='role'" :disabled="ownerLocked" @select="GRANT.target='role'" class="mt-0.5"/>
           <span class="min-w-0"><span class="flex items-center gap-2 text-sm font-medium">Add to the {{ role && role.name }} role<Badge variant="secondary">Recommended</Badge></span>
-            <span class="mt-0.5 block text-xs text-muted-foreground">Everyone with this role gets it ({{ roleCount }} {{ roleCount===1 ? 'person' : 'people' }}). Easier to audit.</span></span></label>
-        <label v-if="member" :class="['flex cursor-pointer items-start gap-3 rounded-lg border p-3', GRANT.target==='user' ? 'border-warning bg-warning/5 ring-1 ring-warning' : '']">
+            <span class="mt-0.5 block text-xs text-muted-foreground">Everyone with this role gets it ({{ roleCount }} {{ roleCount===1 ? 'user' : 'users' }}). Easier to audit.</span></span></label>
+        <label v-if="user" :class="['flex cursor-pointer items-start gap-3 rounded-lg border p-3', GRANT.target==='user' ? 'border-warning bg-warning/5 ring-1 ring-warning' : '']">
           <RadioGroupItem :checked="GRANT.target==='user'" @select="GRANT.target='user'" class="mt-0.5"/>
-          <span class="min-w-0 flex-1"><span class="block text-sm font-medium">Give only {{ member.name }}</span>
+          <span class="min-w-0 flex-1"><span class="block text-sm font-medium">Give only {{ user.name }}</span>
             <span class="mt-0.5 block text-xs text-muted-foreground">An exception. It stays with them even if their role changes.</span>
             <Input v-if="GRANT.target==='user'" v-model="GRANT.reason" class="mt-2" placeholder="Reason, e.g. covering for Neema until 31 Oct"/></span></label>
       </div>
@@ -903,15 +903,15 @@ const ShellMod = (() => {
     </Dialog>`
   };
 
-  /* ---------- Roles: list page + details page (D39). Main roles = one per person org-wide; custom roles are given at a location and add to the main role (D21). */
+  /* ---------- Roles: list page + details page (D39). Main roles = one per user org-wide; custom roles are given at a location and add to the main role (D21). */
   function openRole(id, tab) { G.roleId = id; nav('role', tab); }
   G.roleId = 'editor';
-  /* who holds a role: main roles from users, custom roles from location assignments (one row per person, with their locations) */
+  /* who holds a role: main roles from users, custom roles from location assignments (one row per user, with their locations) */
   function roleHolders(id) {
     const r = roleById(id); if (!r) return [];
-    if (r.system) return MEMBERS.filter(m => m.role === id && m.email !== PREVIEW_EMAIL).map(m => ({ key: m.email + m.phone, m, locs: [] }));
+    if (r.system) return USERS.filter(m => m.role === id && m.email !== PREVIEW_EMAIL).map(m => ({ key: m.email + m.phone, m, locs: [] }));
     const by = new Map();
-    assignsOf().filter(a => a.email !== PREVIEW_EMAIL && a.roles.includes(id)).forEach(a => { const m = memberByEmail(a.email); if (!m) return; const k = m.email + m.phone; if (!by.has(k)) by.set(k, { key: k, m, locs: [] }); by.get(k).locs.push(a.loc); });
+    assignsOf().filter(a => a.email !== PREVIEW_EMAIL && a.roles.includes(id)).forEach(a => { const m = userByEmail(a.email); if (!m) return; const k = m.email + m.phone; if (!by.has(k)) by.set(k, { key: k, m, locs: [] }); by.get(k).locs.push(a.loc); });
     return [...by.values()];
   }
   const roleIcon = (r) => r.locked ? 'Crown' : r.system ? 'Shield' : 'ShieldPlus';
@@ -932,7 +932,7 @@ const ShellMod = (() => {
       return { NEWROLE, fromOpts, taken, create };
     },
     template: `<Dialog :open="NEWROLE.open" @update:open="v => NEWROLE.open = v">
-      <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">New custom role</h2><p class="text-sm text-muted-foreground">Custom roles are given to people at a location, on top of their main role.</p></div>
+      <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">New custom role</h2><p class="text-sm text-muted-foreground">Custom roles are given to users at a location, on top of their main role.</p></div>
       <div class="grid gap-3">
         <div class="grid gap-1.5"><label for="nr-name" class="text-sm font-medium">Role name <span class="text-destructive">*</span></label><Input id="nr-name" v-model="NEWROLE.name" placeholder="Regional manager" :aria-invalid="taken"/><p v-if="taken" class="text-xs text-destructive">A role with this name already exists.</p></div>
         <div class="grid gap-1.5"><label for="nr-desc" class="text-sm font-medium">Description</label><Textarea id="nr-desc" v-model="NEWROLE.desc" rows="2" placeholder="Who gets it and what it is for"/></div>
@@ -946,31 +946,31 @@ const ShellMod = (() => {
   const RolesPage = {
     setup() {
       const LS = useList({ noun: 'roles', rows: () => ROLES, search: (r, q) => (r.name + ' ' + r.desc).toLowerCase().includes(q), sort: 'rank',
-        sorts: [{ value: 'rank', label: 'Default order', get: r => ROLES.indexOf(r) }, { value: 'name', label: 'Name', get: r => r.name.toLowerCase() }, { value: 'perms', label: 'Permissions', get: r => r.perms.length }, { value: 'people', label: 'People', get: r => roleHolders(r.id).length }],
+        sorts: [{ value: 'rank', label: 'Default order', get: r => ROLES.indexOf(r) }, { value: 'name', label: 'Name', get: r => r.name.toLowerCase() }, { value: 'perms', label: 'Permissions', get: r => r.perms.length }, { value: 'users', label: 'Users', get: r => roleHolders(r.id).length }],
         fields: () => [
           { key: 'type', label: 'Type', type: 'select', options: [{ value: 'main', label: 'Main role' }, { value: 'custom', label: 'Custom (location) role' }], get: r => r.system ? 'main' : 'custom' },
-          { key: 'people', label: 'People', type: 'number', get: r => roleHolders(r.id).length },
+          { key: 'users', label: 'Users', type: 'number', get: r => roleHolders(r.id).length },
           { key: 'perms', label: 'Permissions', type: 'number', get: r => r.perms.length },
         ] });
       const typeTabs = computed(() => [{ value: 'all', label: 'All', count: ROLES.length }, { value: 'main', label: 'Main', count: ROLES.filter(r => r.system).length }, { value: 'custom', label: 'Custom', count: ROLES.filter(r => !r.system).length }]);
       const quick = computed({ get: () => { const f = LS.S.filters.type; return !f ? 'all' : (f.op === 'in' && f.value.length === 1) ? f.value[0] : ''; }, set: v => LS.setFilter('type', v === 'all' ? null : { op: 'in', value: [v] }) });
       watchEffect(() => { if (G.view === 'roles') listCount.value = (G.search || '').trim().length >= 2 ? LS.rows.value.length : null; });
-      const kpi = computed(() => { const custom = ROLES.filter(r => !r.system); const holders = new Set(); custom.forEach(r => roleHolders(r.id).forEach(h => holders.add(h.key))); return { total: ROLES.length, custom: custom.length, people: MEMBERS.filter(m => m.email !== PREVIEW_EMAIL).length, located: holders.size, direct: Object.values(DIRECT).filter(a => a.length).length, perms: PERMS.length }; });
-      const menu = (r) => [{ id: 'open', label: 'Open', icon: 'ArrowUpRight' }, { id: 'perms', label: 'Permissions', icon: 'KeyRound' }, { id: 'people', label: 'People', icon: 'Users' },
+      const kpi = computed(() => { const custom = ROLES.filter(r => !r.system); const holders = new Set(); custom.forEach(r => roleHolders(r.id).forEach(h => holders.add(h.key))); return { total: ROLES.length, custom: custom.length, users: USERS.filter(m => m.email !== PREVIEW_EMAIL).length, located: holders.size, direct: Object.values(DIRECT).filter(a => a.length).length, perms: PERMS.length }; });
+      const menu = (r) => [{ id: 'open', label: 'Open', icon: 'ArrowUpRight' }, { id: 'perms', label: 'Permissions', icon: 'KeyRound' }, { id: 'users', label: 'Users', icon: 'Users' },
         ...(canViewAs() && !r.locked ? [{ id: 'preview', label: 'Preview this role', icon: 'ScanEye' }] : []),
         ...(canEditRole() ? [{ separator: true }, { id: 'dup', label: 'Duplicate', icon: 'Copy' }] : [])];
       function onMenu(r, it) {
-        if (['open', 'perms', 'people'].includes(it.id)) openRole(r.id, it.id === 'open' ? null : it.id);
+        if (['open', 'perms', 'users'].includes(it.id)) openRole(r.id, it.id === 'open' ? null : it.id);
         if (it.id === 'preview') G.viewAsPick = { role: r.id };
         if (it.id === 'dup') duplicateRole(r);
       }
-      // P40 columns: identity = role; type folds to a title badge; permissions, people and menus fold into the meta line
+      // P40 columns: identity = role; type folds to a title badge; permissions, users and menus fold into the meta line
       const cols = [
         { key: 'name', label: 'Role', identity: true, priority: 1, min: 240, sort: 'name', text: r => r.name },
         { key: 'type', label: 'Type', priority: 4, min: 90, fold: 'badge', text: r => r.system ? 'Main' : 'Custom', variant: r => r.system ? 'secondary' : 'outline' },
         { key: 'perms', label: 'Permissions', priority: 2, min: 200, fold: 'meta', sort: 'perms', text: r => r.perms.length + '/' + PERMS.length + ' permissions' },
         { key: 'menus', label: 'Menus', priority: 5, min: 80, fold: 'meta', right: true, text: r => menusFor(r) + '/' + MENU.length + ' menus' },
-        { key: 'people', label: 'People', priority: 3, min: 110, fold: 'meta', sort: 'people', text: r => { const n = roleHolders(r.id).length; return n + (n === 1 ? ' person' : ' people'); } },
+        { key: 'users', label: 'Users', priority: 3, min: 110, fold: 'meta', sort: 'users', text: r => { const n = roleHolders(r.id).length; return n + (n === 1 ? ' user' : ' users'); } },
       ];
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
       return { G, LS, cols, typeTabs, quick, kpi, menu, onMenu, openRole, roleHolders, roleIcon, menusFor, PERMS, MENU, canEditRole, newRole, initials };
@@ -979,9 +979,9 @@ const ShellMod = (() => {
       <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Roles</h2><p class="text-sm text-muted-foreground">Bundles of permissions. Everyone has one main role; custom roles are given at a location and add to it.</p></div>
       <div class="grid grid-cols-2 gap-2 lg:grid-cols-4 [&>*]:min-w-0">
         <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Roles</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Shield" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.total"/></p><p class="mt-1 text-[11px] text-muted-foreground">{{ kpi.total - kpi.custom }} main · {{ kpi.custom }} custom</p></div>
-        <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:60ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">People</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Users" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.people"/></p><p class="mt-1 text-[11px] text-muted-foreground">Each holds one main role</p></div>
+        <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:60ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Users</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Users" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.users"/></p><p class="mt-1 text-[11px] text-muted-foreground">Each holds one main role</p></div>
         <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:120ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">With a custom role</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="MapPin" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.located"/></p><p class="mt-1 text-[11px] text-muted-foreground">Given at one or more locations</p></div>
-        <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:180ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Direct grants</p><span class="grid h-6 w-6 place-items-center rounded-md bg-warning/15 text-warning"><Icon name="UserRound" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.direct"/></p><p class="mt-1 text-[11px] text-muted-foreground">People with exceptions outside a role</p></div>
+        <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:180ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Direct grants</p><span class="grid h-6 w-6 place-items-center rounded-md bg-warning/15 text-warning"><Icon name="UserRound" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.direct"/></p><p class="mt-1 text-[11px] text-muted-foreground">Users with exceptions outside a role</p></div>
       </div>
       <ListCard :list="LS" :tabs="typeTabs" v-model:quick="quick">
         <template #actions><Button v-if="canEditRole()" size="sm" @click="newRole"><Icon name="Plus" :size="15"/>New<span class="hidden sm:inline"> role</span></Button></template>
@@ -989,7 +989,7 @@ const ShellMod = (() => {
           <template #icon="{ row: r }"><span :class="['grid h-10 w-10 place-items-center rounded-lg', r.locked ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary']"><Icon :name="roleIcon(r)" :size="17"/></span></template>
           <template #cell-name="{ row: r }"><span class="inline-flex items-center gap-1.5">{{ r.name }}<Icon v-if="r.locked" name="Lock" :size="11" class="text-muted-foreground" aria-label="Locked"/></span></template>
           <template #cell-perms="{ row: r }"><div class="flex items-center gap-2"><div class="h-1.5 flex-1 overflow-hidden rounded-full" style="background:color-mix(in oklab,var(--c1) 18%,hsl(var(--card)))"><Meter :value="r.perms.length / PERMS.length * 100" class="rounded-full bg-c1"/></div><span class="w-12 shrink-0 text-right text-xs tnum text-muted-foreground">{{ r.perms.length }}/{{ PERMS.length }}</span></div></template>
-          <template #cell-people="{ row: r }"><div v-if="roleHolders(r.id).length" class="flex items-center"><span v-for="h in roleHolders(r.id).slice(0, 3)" :key="h.key" class="-ml-1.5 grid h-6 w-6 place-items-center rounded-full bg-muted text-[9px] font-semibold uppercase ring-2 ring-card first:ml-0" :title="h.m.name">{{ initials(h.m.name) }}</span><span class="ml-1.5 text-xs tnum text-muted-foreground">{{ roleHolders(r.id).length }}</span></div><span v-else class="text-muted-foreground">–</span></template>
+          <template #cell-users="{ row: r }"><div v-if="roleHolders(r.id).length" class="flex items-center"><span v-for="h in roleHolders(r.id).slice(0, 3)" :key="h.key" class="-ml-1.5 grid h-6 w-6 place-items-center rounded-full bg-muted text-[9px] font-semibold uppercase ring-2 ring-card first:ml-0" :title="h.m.name">{{ initials(h.m.name) }}</span><span class="ml-1.5 text-xs tnum text-muted-foreground">{{ roleHolders(r.id).length }}</span></div><span v-else class="text-muted-foreground">–</span></template>
           <template #actions="{ row: r }"><DropdownMenu :items="menu(r)" @select="it => onMenu(r, it)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + r.name"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu></template>
         </ListRows>
         <div v-else class="grid place-items-center p-10 text-center"><Icon name="ShieldOff" :size="22" class="text-muted-foreground"/><p class="mt-2 font-medium">No roles match</p><p class="text-sm text-muted-foreground">Try other filters, or clear the search.</p><Button class="mt-3" variant="outline" size="sm" @click="G.search=''; LS.clearAll()">Clear search and filters</Button></div>
@@ -1021,7 +1021,7 @@ const ShellMod = (() => {
       const dirty = computed(() => diff.value.add.length + diff.value.remove.length > 0);
       /* motion: Save shows a short Saved state in the bar before it slides away */
       let savedT = null;
-      function saveDraft() { R2.saved = true; clearTimeout(savedT); savedT = setTimeout(() => { R2.saved = false; }, 900); const n = holders.value.length; role.value.perms.splice(0, role.value.perms.length, ...R2.draft); Object.assign(role.value, { updatedAt: 'Today', updatedBy: ME.name }); G.toast('Role saved', n ? 'Applies to ' + n + (n === 1 ? ' person' : ' people') + ' on their next request.' : 'Nobody holds it yet.', 'Shield'); }
+      function saveDraft() { R2.saved = true; clearTimeout(savedT); savedT = setTimeout(() => { R2.saved = false; }, 900); const n = holders.value.length; role.value.perms.splice(0, role.value.perms.length, ...R2.draft); Object.assign(role.value, { updatedAt: 'Today', updatedBy: ME.name }); G.toast('Role saved', n ? 'Applies to ' + n + (n === 1 ? ' user' : ' users') + ' on their next request.' : 'Nobody holds it yet.', 'Shield'); }
       function discardDraft() { reseed(); }
       /* leaving with unsaved changes asks first (sidebar, breadcrumb, search, anything that uses nav) */
       G.leaveGuard = (route, sub, then) => { if (!dirty.value) return false; R2.leave = { route, sub, then }; return true; };   // then: a caller's own step (Back, P49) instead of nav
@@ -1047,8 +1047,8 @@ const ShellMod = (() => {
       const holders = computed(() => role.value ? roleHolders(role.value.id) : []);
       const directOf = (m) => DIRECT[m.email + m.phone] || [];
       const byModule = computed(() => modules.value.map(([mod, list], i) => { const n = list.filter(p => has(p.name)).length; return { mod, n, total: list.length, pct: Math.round(n / list.length * 100), color: 'var(--c' + ((i % 5) + 1) + ')' }; }));
-      const kpi = computed(() => { const r = role.value; const locs = new Set(holders.value.flatMap(h => h.locs)); return { pct: Math.round(applied.value / PERMS.length * 100), menus: MENU.filter(m => menuVisibleFor(m, R2.draft)).length, people: holders.value.length, locs: locs.size, direct: holders.value.filter(h => directOf(h.m).length).length }; });
-      const tabs = computed(() => [{ value: 'overview', label: 'Overview' }, { value: 'perms', label: 'Permissions', count: applied.value }, { value: 'menus', label: 'Menus' }, { value: 'people', label: 'People', count: holders.value.length }, { value: 'history', label: 'History' }]);
+      const kpi = computed(() => { const r = role.value; const locs = new Set(holders.value.flatMap(h => h.locs)); return { pct: Math.round(applied.value / PERMS.length * 100), menus: MENU.filter(m => menuVisibleFor(m, R2.draft)).length, users: holders.value.length, locs: locs.size, direct: holders.value.filter(h => directOf(h.m).length).length }; });
+      const tabs = computed(() => [{ value: 'overview', label: 'Overview' }, { value: 'perms', label: 'Permissions', count: applied.value }, { value: 'menus', label: 'Menus' }, { value: 'users', label: 'Users', count: holders.value.length }, { value: 'history', label: 'History' }]);
       watch(tabs, (t) => { if (props.embedId) emit('tabs', t); }, { immediate: true });
       guardTab(() => R2.tab, (v) => { R2.tab = v; }, tabs, 'Roles');
       function goModule(mod) { R2.filter = 'all'; R2.q = mod; R2.tab = 'perms'; }
@@ -1062,7 +1062,7 @@ const ShellMod = (() => {
       const copyDiff = computed(() => { const src = roleById(R2.from); if (!src || !role.value) return null; return { add: src.perms.filter(p => !has(p)).length, remove: role.value.perms.filter(p => !src.perms.includes(p)).length }; });
       function doCopy() { const src = roleById(R2.from); R2.draft = [...src.perms]; R2.copy = false; R2.tab = 'perms'; G.toast('Copied, not saved yet', 'Review the changes from ' + src.name + ', then Save.', 'Copy'); }
       /* delete: custom roles only, blocked while anyone holds it */
-      const deps = computed(() => { const n = holders.value.length; const out = []; if (n) out.push({ icon: 'Users', label: n + ' person' + (n > 1 ? 's hold' : ' holds') + ' it at ' + kpi.value.locs + ' location' + (kpi.value.locs > 1 ? 's' : '') }); return out; });
+      const deps = computed(() => { const n = holders.value.length; const out = []; if (n) out.push({ icon: 'Users', label: n + ' user' + (n > 1 ? 's hold' : ' holds') + ' it at ' + kpi.value.locs + ' location' + (kpi.value.locs > 1 ? 's' : '') }); return out; });
       function doDelete() { const i = ROLES.indexOf(role.value); const nm = role.value.name; ROLES.splice(i, 1); R2.del = false; G.toast('Role deleted', nm + ' is gone. Kept in the audit log.', 'Trash2'); nav('roles'); }
       const moreItems = computed(() => !role.value ? [] : [{ id: 'link', label: 'Copy link', icon: 'Link' },
         ...(canEditRole() && !role.value.locked ? [{ id: 'copy', label: 'Copy permissions from…', icon: 'CopyPlus' }] : []),
@@ -1076,10 +1076,10 @@ const ShellMod = (() => {
         if (it.id === 'hist') R2.tab = 'history';
         if (it.id === 'del') { if (G.viewAs) return readOnly(); R2.del = true; }
       }
-      const peopleMenu = (h) => [{ id: 'user', label: role.value.system ? 'Change main role in Users' : 'Open in Users', icon: 'UserRound' },
+      const usersMenu = (h) => [{ id: 'user', label: role.value.system ? 'Change main role in Users' : 'Open in Users', icon: 'UserRound' },
         ...(h.locs.length ? [{ id: 'loc', label: 'Open ' + (locById(h.locs[0]) || {}).name, icon: 'MapPin' }] : []),
         ...(canViewAs() && h.m.email !== ME.email ? [{ id: 'as', label: 'View as', icon: 'Eye' }] : [])];
-      function onPeople(h, it) { if (it.id === 'user') nav('members'); if (it.id === 'loc') openLoc(h.locs[0], 'users'); if (it.id === 'as') startViewAs(h.m.email, h.locs[0]); }
+      function onUsers(h, it) { if (it.id === 'user') nav('users'); if (it.id === 'loc') openLoc(h.locs[0], 'users'); if (it.id === 'as') startViewAs(h.m.email, h.locs[0]); }
       const HIST = computed(() => { const n = role.value ? role.value.name : ''; return [
         { icon: 'KeyRound', who: 'Amina Juma', what: 'applied Responses.export', detail: 'Export responses', when: '6 Oct 2026, 11:02' },
         { icon: 'ListTree', who: 'Amina Juma', what: 'made Reports visible', detail: 'Ticked Reports.list in Menus', when: '6 Oct 2026, 11:01' },
@@ -1090,7 +1090,7 @@ const ShellMod = (() => {
         { icon: 'CirclePlus', who: 'Amina Juma', what: 'created ' + n, detail: '', when: '12 Mar 2025, 15:30' },
       ]; });
       function moreHist() { R2.hLoading = true; setTimeout(() => { R2.shown += 6; R2.hLoading = false; }, 500); }
-      return { diff, dirty, saveDraft, discardDraft, leaveAnyway, G, R2, role, ro, modules, has, togglePerm, toggleModule, modState, filtered, menuOf, applied, toggleLeaf, toggleParent, pState, holders, directOf, byModule, kpi, tabs, goModule, refresh, startEdit, nameTaken, saveEdit, copyOpts, copyDiff, doCopy, deps, doDelete, moreItems, onMore, peopleMenu, onPeople, HIST, moreHist,
+      return { diff, dirty, saveDraft, discardDraft, leaveAnyway, G, R2, role, ro, modules, has, togglePerm, toggleModule, modState, filtered, menuOf, applied, toggleLeaf, toggleParent, pState, holders, directOf, byModule, kpi, tabs, goModule, refresh, startEdit, nameTaken, saveEdit, copyOpts, copyDiff, doCopy, deps, doDelete, moreItems, onMore, usersMenu, onUsers, HIST, moreHist,
         PERMS, MENU, leaves, menuVisibleFor, leafVisible, permLabel, roleIcon, canViewAs, canEditRole, initials, locById, openLoc, nav, ROLES };
     },
     template: `<div v-if="!role" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><Icon name="ShieldOff" :size="22" class="text-muted-foreground"/></span><h2 class="text-lg font-semibold">Role not found</h2><p class="text-sm text-muted-foreground">It may have been deleted.</p><Button class="mt-2" variant="outline" @click="nav('roles')"><Icon name="ArrowLeft" :size="14"/>All roles</Button></div>
@@ -1112,7 +1112,7 @@ const ShellMod = (() => {
         <div class="grid grid-cols-2 gap-2 lg:grid-cols-4 [&>*]:min-w-0">
           <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Permissions</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="KeyRound" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum">{{ applied }}<span class="text-sm font-normal text-muted-foreground">/{{ PERMS.length }}</span></p><div class="mt-2 h-1.5 overflow-hidden rounded-full" style="background:color-mix(in oklab,var(--c1) 18%,hsl(var(--card)))"><Meter :value="kpi.pct" class="rounded-full bg-c1"/></div></div>
           <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:60ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Menus visible</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="ListTree" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum">{{ kpi.menus }}<span class="text-sm font-normal text-muted-foreground">/{{ MENU.length }}</span></p><p class="mt-1 text-[11px] text-muted-foreground">Top-level menus in the sidebar</p></div>
-          <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:120ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">People</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Users" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.people"/></p><p class="mt-1 text-[11px] text-muted-foreground">{{ role.system ? 'As their main role' : 'At ' + kpi.locs + ' location' + (kpi.locs===1 ? '' : 's') }}</p></div>
+          <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:120ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Users</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Users" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.users"/></p><p class="mt-1 text-[11px] text-muted-foreground">{{ role.system ? 'As their main role' : 'At ' + kpi.locs + ' location' + (kpi.locs===1 ? '' : 's') }}</p></div>
           <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:180ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">With direct grants</p><span class="grid h-6 w-6 place-items-center rounded-md bg-warning/15 text-warning"><Icon name="UserRound" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.direct"/></p><p class="mt-1 text-[11px] text-muted-foreground">Holders with exceptions</p></div>
         </div>
         <div class="grid grid-cols-1 gap-3 lg:grid-cols-3 [&>*]:min-w-0">
@@ -1126,10 +1126,10 @@ const ShellMod = (() => {
             <h3 class="text-sm font-semibold">About this role</h3>
             <p class="mt-2 text-sm">{{ role.desc }}</p>
             <div class="mt-3 rounded-lg bg-muted/60 p-2.5 text-xs text-muted-foreground"><p v-if="role.locked" class="flex gap-2"><Icon name="Lock" :size="13" class="mt-px shrink-0"/>Always has every permission. It can't be edited, previewed or deleted.</p>
-              <p v-else-if="role.system" class="flex gap-2"><Icon name="Shield" :size="13" class="mt-px shrink-0"/>A main role. Every person has exactly one, set in Users. Applies across the whole organization.</p>
-              <p v-else class="flex gap-2"><Icon name="MapPin" :size="13" class="mt-px shrink-0"/>A custom role. Given at a location and everything under it, on top of the person's main role.</p></div>
+              <p v-else-if="role.system" class="flex gap-2"><Icon name="Shield" :size="13" class="mt-px shrink-0"/>A main role. Every user has exactly one, set in Users. Applies across the whole organization.</p>
+              <p v-else class="flex gap-2"><Icon name="MapPin" :size="13" class="mt-px shrink-0"/>A custom role. Given at a location and everything under it, on top of the user's main role.</p></div>
             <dl class="mt-3 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-t pt-3 text-xs"><dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="CalendarPlus" :size="12"/>Created</dt><dd class="tnum">{{ role.createdAt || '12 Mar 2025' }}</dd><dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="UserRound" :size="12"/>Created by</dt><dd class="truncate">{{ role.createdBy || (role.system ? 'System' : 'Amina Juma') }}</dd><dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="CalendarClock" :size="12"/>Updated</dt><dd class="tnum">{{ role.updatedAt || '6 Oct 2026' }}</dd><dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="UserRound" :size="12"/>Updated by</dt><dd class="truncate">{{ role.updatedBy || 'Amina Juma' }}</dd></dl>
-            <div class="mt-3 flex items-center justify-between border-t pt-3"><h3 class="text-sm font-semibold">People</h3><Button variant="ghost" size="sm" class="-mr-2 h-7" @click="R2.tab='people'">All<Icon name="ChevronRight" :size="13"/></Button></div>
+            <div class="mt-3 flex items-center justify-between border-t pt-3"><h3 class="text-sm font-semibold">Users</h3><Button variant="ghost" size="sm" class="-mr-2 h-7" @click="R2.tab='users'">All<Icon name="ChevronRight" :size="13"/></Button></div>
             <ul v-if="holders.length" class="mt-2 grid gap-2"><li v-for="h in holders.slice(0,4)" :key="h.key" class="flex items-center gap-2.5"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-[11px] font-semibold uppercase text-primary">{{ initials(h.m.name) }}</span><div class="min-w-0 flex-1"><p class="truncate text-sm font-medium">{{ h.m.name }}</p><p class="truncate text-xs text-muted-foreground">{{ h.locs.length ? h.locs.map(l => (locById(l)||{}).name).join(', ') : (h.m.email || h.m.phone) }}</p></div></li></ul>
             <p v-else class="mt-2 text-sm text-muted-foreground">Nobody holds this role yet.</p></div></Card>
         </div>
@@ -1184,22 +1184,22 @@ const ShellMod = (() => {
           </li>
         </ul></div></Card>
 
-      <!-- PEOPLE -->
-      <Card v-if="R2.tab==='people'" class="kpi"><div class="p-4">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><p class="text-xs text-muted-foreground">{{ role.system ? 'People whose main role is ' + role.name + '.' : 'People given ' + role.name + ' at a location. It covers that location and everything under it.' }}</p>
-          <Button variant="outline" size="sm" @click="role.system ? nav('members') : nav('locations')"><Icon :name="role.system ? 'Users' : 'MapPin'" :size="14"/>{{ role.system ? 'Manage in Users' : 'Assign at a location' }}</Button></div>
-        <div v-if="!holders.length" class="grid place-items-center rounded-lg border border-dashed p-8 text-center"><Icon name="UserRoundX" :size="20" class="text-muted-foreground"/><p class="mt-2 text-sm font-medium">Nobody holds this role yet</p><p class="text-xs text-muted-foreground">{{ role.system ? "Change someone's main role in Users." : 'Open a location, then People, to give it to someone there.' }}</p></div>
+      <!-- USERS -->
+      <Card v-if="R2.tab==='users'" class="kpi"><div class="p-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><p class="text-xs text-muted-foreground">{{ role.system ? 'Users whose main role is ' + role.name + '.' : 'Users given ' + role.name + ' at a location. It covers that location and everything under it.' }}</p>
+          <Button variant="outline" size="sm" @click="role.system ? nav('users') : nav('locations')"><Icon :name="role.system ? 'Users' : 'MapPin'" :size="14"/>{{ role.system ? 'Manage in Users' : 'Assign at a location' }}</Button></div>
+        <div v-if="!holders.length" class="grid place-items-center rounded-lg border border-dashed p-8 text-center"><Icon name="UserRoundX" :size="20" class="text-muted-foreground"/><p class="mt-2 text-sm font-medium">Nobody holds this role yet</p><p class="text-xs text-muted-foreground">{{ role.system ? "Change someone's main role in Users." : 'Open a location, then Users, to give it to someone there.' }}</p></div>
         <ul v-else class="divide-y rounded-lg border">
           <li v-for="h in holders" :key="h.key" class="flex flex-wrap items-center gap-3 p-3">
             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{{ initials(h.m.name) }}</span>
             <div class="min-w-0 flex-1"><p class="truncate text-sm font-medium">{{ h.m.name }}</p><p class="truncate text-xs text-muted-foreground">{{ h.m.email || h.m.phone }}</p></div>
-            <DropdownMenu :items="peopleMenu(h)" @select="it => onPeople(h, it)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + h.m.name"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu>
+            <DropdownMenu :items="usersMenu(h)" @select="it => onUsers(h, it)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + h.m.name"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu>
             <div v-if="h.locs.length || directOf(h.m).length" class="flex w-full flex-wrap gap-1 pl-11">
               <button v-for="l in h.locs" :key="l" type="button" class="inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary hover:underline" @click="openLoc(l, 'users')"><Icon name="MapPin" :size="11"/>{{ (locById(l) || {}).name }}</button>
               <span v-for="d in directOf(h.m)" :key="d" class="inline-flex items-center gap-1 rounded-md bg-warning/15 px-1.5 py-0.5 text-[11px] font-medium text-warning" :title="permLabel(d)"><Icon name="UserRound" :size="11"/>+ {{ d }}</span></div>
           </li>
         </ul>
-        <p v-if="holders.some(h => directOf(h.m).length)" class="mt-2 text-xs text-muted-foreground">Amber tags are direct grants: exceptions given to one person outside their role.</p>
+        <p v-if="holders.some(h => directOf(h.m).length)" class="mt-2 text-xs text-muted-foreground">Amber tags are direct grants: exceptions given to one user outside their role.</p>
       </div></Card>
 
       <!-- HISTORY -->
@@ -1228,7 +1228,7 @@ const ShellMod = (() => {
         <span class="font-medium">Unsaved changes</span>
         <span class="inline-flex items-center gap-1 rounded-md bg-c1/15 px-1.5 py-0.5 text-xs font-medium tnum" :title="diff.add.join(', ')"><Icon name="Plus" :size="11"/>{{ diff.add.length }}</span>
         <span class="inline-flex items-center gap-1 rounded-md bg-destructive/10 px-1.5 py-0.5 text-xs font-medium tnum text-destructive" :title="diff.remove.join(', ')"><Icon name="Minus" :size="11"/>{{ diff.remove.length }}</span>
-        <span class="hidden text-xs text-muted-foreground sm:inline">Affects {{ holders.length }} {{ holders.length===1 ? 'person' : 'people' }}</span>
+        <span class="hidden text-xs text-muted-foreground sm:inline">Affects {{ holders.length }} {{ holders.length===1 ? 'user' : 'users' }}</span>
         <span class="flex flex-1 justify-end gap-2"><Button variant="ghost" size="sm" @click="discardDraft">Discard</Button><Button size="sm" @click="saveDraft"><Icon name="Check" :size="14"/>Save changes</Button></span>
         </template>
       </div></Transition>
@@ -1296,7 +1296,7 @@ const ShellMod = (() => {
       demo: `<DropdownMenu :items="[{id:'e',label:'Edit',icon:'Pencil'},{id:'d',label:'Duplicate',icon:'Copy'},{separator:true},{id:'a',label:'Archive',icon:'Archive',destructive:true}]" label="Actions" align="start" @select="it => G.toast('Clicked ' + it.label,'','MousePointerClick')"><template #trigger><Button variant="outline"><Icon name="EllipsisVertical"/>Open menu</Button></template></DropdownMenu>` },
     { name: 'Dialog · Sheet', ui: 'Dialog, Sheet', tag: 'Overlays', specs: [['Dialog', 'max-width 512px, 24px padding, 16px gap, rounded-xl (bottom sheet on phones), max-height 100dvh − 2rem, scrolls'], ['Overlay', 'black 70%'], ['Sheet', 'right: full width → 512px; left (nav): 300px; 220ms slide'], ['Footer', 'buttons right-aligned; stacked reversed on phones']], variants: 'confirm, form, destructive confirm; sheet right/left', used: 'Publish, grant access, gear popup, response detail, mobile nav.',
       demo: `<div class="flex flex-wrap gap-2"><Button variant="outline" @click="s.dlg=true">Open dialog</Button><Button variant="outline" @click="s.sheet=true">Open sheet</Button></div>
-        <Dialog v-model:open="s.dlg"><div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Publish version 4</h2><p class="text-sm text-muted-foreground">People mid-attempt finish on the version they started.</p></div><div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="s.dlg=false">Cancel</Button><Button @click="s.dlg=false">Publish</Button></div></Dialog>
+        <Dialog v-model:open="s.dlg"><div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Publish version 4</h2><p class="text-sm text-muted-foreground">Respondents mid-attempt finish on the version they started.</p></div><div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="s.dlg=false">Cancel</Button><Button @click="s.dlg=false">Publish</Button></div></Dialog>
         <Sheet v-model:open="s.sheet"><div class="border-b p-5 pr-12"><h2 class="font-semibold">Response detail</h2><p class="mt-1 text-sm text-muted-foreground">Sheets hold long detail without leaving the page.</p></div><div class="p-5 text-sm text-muted-foreground">Content scrolls here.</div></Sheet>` },
     { name: 'Tooltip · Toast', ui: 'Tooltip, Sonner', tag: 'Feedback', specs: [['Tooltip', 'primary fill, 12px text, 12px x · 6px y, 300ms delay, portal'], ['Toast', 'max-width 384px, 14px padding, title 14px/500, description 12px, icon 16px, 3.4s'], ['Position', 'toasts bottom-center on phones, bottom-right from lg']], variants: 'default, danger (timer)', used: 'Icon buttons, confirmations after every action.',
       demo: `<div class="flex flex-wrap items-center gap-2"><Tooltip content="Copy responder link"><Button variant="outline" size="icon" aria-label="Copy link"><Icon name="Link"/></Button></Tooltip><Button variant="outline" @click="G.toast('Link copied','https://' + PRODUCT.domain + '/f/cs-assessment-q4','Link')">Show toast</Button></div>` },
@@ -1335,10 +1335,10 @@ const ShellMod = (() => {
     { name: 'Drafts', ui: 'DraftBanner, DraftStatus, My drafts (useFormDraft)', tag: 'Feedback', specs: [['Autosave', '4s after the last change, to the server'], ['Footer', 'Saving… / Draft saved 12:41 / Unsaved changes + Save draft'], ['Create', '"You have 2 drafts" → picker: Resume, Delete'], ['Edit', 'warning banner: unsaved changes from 2 hours ago · Discard · Restore'], ['Never', 'secrets, one-shot dialogs, wizards']], variants: 'create · edit', used: 'New location, location details; every create/edit form',
       demo: `<div class="grid max-w-lg gap-3"><div class="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2 text-sm"><Icon name="History" :size="15" class="text-muted-foreground"/><span class="flex-1">You have 2 drafts for this form.</span><Button size="sm" variant="outline" class="h-7">View drafts</Button></div><div class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm"><Icon name="History" :size="15" class="text-warning"/><span class="flex-1">You have unsaved changes from 2 hours ago.</span><Button size="sm" variant="outline" class="h-7 bg-background">Discard</Button><Button size="sm" class="h-7">Restore</Button></div><div class="flex flex-wrap items-center gap-4 text-xs text-muted-foreground"><span class="flex items-center gap-1.5"><Icon name="LoaderCircle" :size="13" class="animate-spin"/>Saving draft…</span><span class="flex items-center gap-1.5"><Icon name="Check" :size="13" class="text-c1"/>Draft saved 12:41</span><Button variant="outline" size="sm" @click="G.myDrafts=true"><Icon name="FilePen" :size="14"/>Open My drafts</Button></div></div>` },
     { name: 'Batch mode', ui: 'useBatch, BatchBar, ListRows (P99)', tag: 'Data', specs: [['Off', 'no tick boxes; Batch in the toolbar (or a long press on a phone) turns it on'], ['Bar', 'Done · count · Tick this page · All N that match · Clear · actions (2 + More; phone: bottom bar)'], ['Run', '≤100 at once with done/skipped and why; all that match or more = a job (P95); deletes need YES'], ['Waits (P164)', 'asks: the action\'s key; while its approval is on the button says Request to …, and the batch is one request, decided as a whole'], ['Clears', 'filters or search change clears the ticks (toast); Esc or Done ends']], variants: 'off · ticked rows · all that match · result', used: 'Users, Trash',
-      demo: `<div class="grid gap-2 text-sm"><p class="text-muted-foreground">Open Users and press Batch.</p><Button size="sm" variant="outline" class="justify-self-start" @click="nav(\'members\')"><Icon name="ListChecks" :size="14"/>Open Users</Button></div>` },
-    { name: 'Import wizard', ui: 'ImportWizard, openImport(spec), ListShare importSpec (P152)', tag: 'Data', specs: [['Opens', 'Import beside Export in the list toolbar, only with the module\'s import block and its import permission (Users.import); an AppDialog (lg) with Cancel · Back · Next'], ['Upload', 'CSV (UTF-8, comma or semicolon) or Excel\'s first sheet; 10,000 rows and 10 MB (import_rows_limit), refused with the count; Template: the fields as headers, required marked, an example row, a sheet of choices'], ['Map', 'a select per column (Don\'t import included); matched by label in either language or key, case and spaces ignored; a required field unmapped blocks Next; the last mapping is kept per person and module'], ['Values', 'each reference or choice value that names no one record, once, with its row count; pick what it means or leave it; a name that matches two is listed, never guessed'], ['Check', 'a dry run: new · already exist · wrong, the wrong rows one by one; If it exists: Skip it / Update it (only with a match field); If a row is wrong: Import nothing / Skip it'], ['Scoped', 'from a scoped list the scope\'s fields are fixed (shown locked) and their columns not offered'], ['Then', 'Import starts a job (P95): its page counts imported, updated, skipped, wrong and gives the rows back with a Why column'], ['Waits (P164)', 'while creating (or changing) its records waits for approval, the last button says Request to import, and the file is one request; the job starts once it is approved']], variants: 'upload · map · values · check · refused file · scoped', used: 'Users, Location › Users',
+      demo: `<div class="grid gap-2 text-sm"><p class="text-muted-foreground">Open Users and press Batch.</p><Button size="sm" variant="outline" class="justify-self-start" @click="nav(\'users\')"><Icon name="ListChecks" :size="14"/>Open Users</Button></div>` },
+    { name: 'Import wizard', ui: 'ImportWizard, openImport(spec), ListShare importSpec (P152)', tag: 'Data', specs: [['Opens', 'Import beside Export in the list toolbar, only with the module\'s import block and its import permission (Users.import); an AppDialog (lg) with Cancel · Back · Next'], ['Upload', 'CSV (UTF-8, comma or semicolon) or Excel\'s first sheet; 10,000 rows and 10 MB (import_rows_limit), refused with the count; Template: the fields as headers, required marked, an example row, a sheet of choices'], ['Map', 'a select per column (Don\'t import included); matched by label in either language or key, case and spaces ignored; a required field unmapped blocks Next; the last mapping is kept per user and module'], ['Values', 'each reference or choice value that names no one record, once, with its row count; pick what it means or leave it; a name that matches two is listed, never guessed'], ['Check', 'a dry run: new · already exist · wrong, the wrong rows one by one; If it exists: Skip it / Update it (only with a match field); If a row is wrong: Import nothing / Skip it'], ['Scoped', 'from a scoped list the scope\'s fields are fixed (shown locked) and their columns not offered'], ['Then', 'Import starts a job (P95): its page counts imported, updated, skipped, wrong and gives the rows back with a Why column'], ['Waits (P164)', 'while creating (or changing) its records waits for approval, the last button says Request to import, and the file is one request; the job starts once it is approved']], variants: 'upload · map · values · check · refused file · scoped', used: 'Users, Location › Users',
       demo: `<div class="grid gap-2 text-sm"><p class="text-muted-foreground">The wizard on the platform's Users list, with the prototype's example file. The two job pages show Skip it and Import nothing.</p><div class="flex flex-wrap gap-2"><Button size="sm" variant="outline" data-testid="demo-import" @click="G.openImport()"><Icon name="Upload" :size="14"/>Import users</Button><Button size="sm" variant="outline" data-testid="demo-import-asks" @click="G.openImportThatWaits()"><Icon name="Stamp" :size="14"/>Import locations, with approval</Button><Button size="sm" variant="outline" @click="G.jobId=\'jr40\'; nav(\'job\')"><Icon name="FileUp" :size="14"/>JOB-0040</Button><Button size="sm" variant="outline" @click="G.jobId=\'jr39\'; nav(\'job\')"><Icon name="FileUp" :size="14"/>JOB-0039</Button></div></div>` },
-    { name: 'AppDialog · Record dialog', ui: 'openDialog, DialogStack, RecordTabView (P100, P101)', tag: 'Overlays', specs: [['Sizes', 'sm 420 · md 560 · lg 760 · xl 1100 · full; from what it holds, never from depth'], ['Header', 'module · title · ⤢ Full screen (remembered) · the record\'s tabs; a trail of the dialogs below'], ['Footer', 'Close · Open full page (left) · status · actions (right, main furthest right, More)'], ['Closing', 'only the footer, Esc or Back, top dialog first; no ×; outside clicks do nothing'], ['Forms (P100)', 'openForm(module, { prefill, lock, hide, disable, title, after }); useDialogFooter; a changed form keeps its draft when it closes'], ['Link', '?open=locations/ARU-01/users keeps the stack; ?form=locations.create&lock[parent]=… keeps a form']], variants: 'record · confirm · form · info', used: 'Requests (Its people), Locations (parent)',
+    { name: 'AppDialog · Record dialog', ui: 'openDialog, DialogStack, RecordTabView (P100, P101)', tag: 'Overlays', specs: [['Sizes', 'sm 420 · md 560 · lg 760 · xl 1100 · full; from what it holds, never from depth'], ['Header', 'module · title · ⤢ Full screen (remembered) · the record\'s tabs; a trail of the dialogs below'], ['Footer', 'Close · Open full page (left) · status · actions (right, main furthest right, More)'], ['Closing', 'only the footer, Esc or Back, top dialog first; no ×; outside clicks do nothing'], ['Forms (P100)', 'openForm(module, { prefill, lock, hide, disable, title, after }); useDialogFooter; a changed form keeps its draft when it closes'], ['Link', '?open=locations/ARU-01/users keeps the stack; ?form=locations.create&lock[parent]=… keeps a form']], variants: 'record · confirm · form · info', used: 'Requests (Its users), Locations (parent)',
       demo: `<div class="grid gap-2 text-sm"><p class="text-muted-foreground">Open a location's Users tab without leaving this page:</p><p><RecordLink module="Locations" id="aru" tab="users" label="Arusha Branch · Users"/></p><p class="text-muted-foreground">A form opened with a context (P100): parent locked, type hidden, code prefilled and disabled with a reason.</p><Button size="sm" variant="outline" class="justify-self-start" data-testid="demo-form-context" @click="G.openForm(\'Locations\', { title: \'New branch in Arusha\', lock: { parent: \'aru\' }, hide: { type: \'branch\' }, prefill: { code: \'ARU-02\' }, disable: { code: \'Codes are given by head office\' }, after: \'open\' })"><Icon name="FilePlus2" :size="14"/>New branch in Arusha</Button></div>` },
     { name: 'Help · How do I…', ui: 'HelpPage, HelpArticlePage, HowDoI (P98)', tag: 'Help', specs: [['Articles', 'Markdown in docs/help/articles/<lang>/, one per task, grouped by module'], ['Pictures', 'tools/help/build.js draws ①②③ on the named elements; desktop light + phone dark; legend under each'], ['In the app', 'Help and guides (sidebar foot) · How do I… (top bar, every screen) · #/help/<id>'], ['Checks', 'a missing marker fails the build; a screen change carries its articles (check.sh)']], variants: 'list · search · article · sheet', used: 'Help',
       demo: `<div class="grid gap-2 text-sm"><p class="text-muted-foreground">Open Help and guides for the articles with their marked pictures, or press How do I… in the top bar.</p><Button size="sm" variant="outline" class="justify-self-start" @click="nav(\'help\')"><Icon name="LifeBuoy" :size="14"/>Open Help and guides</Button></div>` },
@@ -1349,14 +1349,14 @@ const ShellMod = (() => {
     { name: 'Record link', ui: 'RecordLink (P85, P111): a related record as a link, from the module registry', tag: 'Navigation', specs: [['Look', 'primary text, PanelTop 13px ("Open …"; PanelRightOpen "Preview …" for the sheet), underline on hover'], ['Flow (P149)', 'an inline link, its icon inline and kept with the first word: a long name wraps word by word inside a sentence; a 32px tap area from padding with a matching negative margin'], ['Click', 'plain: the record\'s details page in a record dialog, on Overview or the link\'s tab (P111); a module with no page: its preview in the side sheet with View full page · modifier or middle: new tab'], ['Address', 'a real href #/{path}/{id}; View full page keeps ?tab= and stamps ?back='], ['No permission', 'plain text + lock, the reason in the tooltip'], ['Empty / deleted / missing', '– · label struck through + Deleted · No longer exists']], variants: 'link (dialog) · link (sheet, no page) · no permission · deleted · missing · empty', used: 'Location parent, approval request location; every foreign key on every page',
       demo: `<div class="grid gap-2 text-sm"><p>Location: <RecordLink module="Locations" id="aru"/></p><p>Role: <RecordLink module="Roles" id="admin"/></p><p>Request (no details page, so a sheet): <RecordLink module="Requests" id="rq14"/></p><p class="text-muted-foreground">Empty: <RecordLink module="Locations" id=""/> · Missing: <RecordLink module="Locations" id="gone-01"/></p></div>` },
     { name: 'Core module page', ui: 'Details header, DetailsTabs, Overview cards, RecordLink, DeleteDialog', tag: 'Navigation', specs: [['Header', 'breadcrumb · icon tile 44px · title 24px · code + type + status'], ['Buttons', 'Refresh · Edit · primary action · More (⋮); delete lives in More'], ['Tabs', 'Overview first, History last; state in ?tab='], ['Overview', 'icon + label + value grids in cards; Timeline card with created/updated and by whom'], ['Related', 'link opens the target panel in a sheet with View full page'], ['Delete', 'dependency check, then type YES']], variants: 'full page · embedded preview', used: 'Locations (reference), every core module',
-      demo: `<div class="grid gap-3 rounded-xl border bg-background p-3 text-sm"><p class="text-xs text-muted-foreground">Locations › Northern Zone › <span class="text-foreground">Arusha Branch</span></p><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-3"><span class="grid h-11 w-11 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="Store" :size="20"/></span><div><p class="text-lg font-semibold leading-tight">Arusha Branch</p><p class="text-xs text-muted-foreground"><span class="font-mono">ARU-01</span> · Branch · Active</p></div></div><div class="flex gap-1.5"><Button variant="ghost" size="sm"><Icon name="RefreshCw" :size="15"/>Refresh</Button><Button variant="outline" size="sm"><Icon name="Pencil" :size="14"/>Edit</Button><Button variant="outline" size="icon-sm" aria-label="More"><Icon name="EllipsisVertical" :size="15"/></Button></div></div><Tabs model-value="o" :items="[{value:'o',label:'Overview'},{value:'d',label:'Details'},{value:'u',label:'Users',count:2},{value:'h',label:'History'}]"/><div class="flex flex-wrap gap-2"><Button size="sm" variant="outline" @click="G.locId='aru'; G.route='location'">Open the real page</Button><Button size="sm" variant="destructive" @click="s.del=true"><Icon name="Trash2" :size="14"/>Delete gate</Button></div><DeleteDialog v-model:open="s.del" name="Kibaha Shop" :deps="[{icon:'Users',label:'1 person assigned here (assignments are removed)'}]" @confirm="s.del=false; G.toast('Deleted (demo)','','Trash2')"/></div>` },
+      demo: `<div class="grid gap-3 rounded-xl border bg-background p-3 text-sm"><p class="text-xs text-muted-foreground">Locations › Northern Zone › <span class="text-foreground">Arusha Branch</span></p><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-3"><span class="grid h-11 w-11 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="Store" :size="20"/></span><div><p class="text-lg font-semibold leading-tight">Arusha Branch</p><p class="text-xs text-muted-foreground"><span class="font-mono">ARU-01</span> · Branch · Active</p></div></div><div class="flex gap-1.5"><Button variant="ghost" size="sm"><Icon name="RefreshCw" :size="15"/>Refresh</Button><Button variant="outline" size="sm"><Icon name="Pencil" :size="14"/>Edit</Button><Button variant="outline" size="icon-sm" aria-label="More"><Icon name="EllipsisVertical" :size="15"/></Button></div></div><Tabs model-value="o" :items="[{value:'o',label:'Overview'},{value:'d',label:'Details'},{value:'u',label:'Users',count:2},{value:'h',label:'History'}]"/><div class="flex flex-wrap gap-2"><Button size="sm" variant="outline" @click="G.locId='aru'; G.route='location'">Open the real page</Button><Button size="sm" variant="destructive" @click="s.del=true"><Icon name="Trash2" :size="14"/>Delete gate</Button></div><DeleteDialog v-model:open="s.del" name="Kibaha Shop" :deps="[{icon:'Users',label:'1 user assigned here (assignments are removed)'}]" @confirm="s.del=false; G.toast('Deleted (demo)','','Trash2')"/></div>` },
     { name: 'Top-bar search', ui: 'HeaderSearch (Combobox + portal)', tag: 'Navigation', specs: [['Box', 'max 384px, 36px, scope chip on the right (Forms, Users…)'], ['List mode', 'filters the list in place; strip shows the match count + Search everywhere'], ['Parent mode', 'details pages: top matches of the parent module'], ['Global', 'Dashboard: groups of 5 with See all'], ['Phone', 'icon → full-width bar; global results full screen'], ['Keys', '↑ ↓ Enter Esc, Ctrl/⌘K']], variants: 'list · parent · global · phone', used: 'Top bar on every searchable page',
       demo: `<div class="grid max-w-md gap-2 text-sm"><div class="relative"><Icon name="Search" :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><div class="flex h-9 items-center rounded-md border border-input pl-8 pr-2 text-muted-foreground shadow-sm">Search forms<span class="ml-auto rounded border bg-muted px-1.5 text-[10px]">Forms</span></div></div><div class="rounded-lg border p-1.5 shadow-sm"><p class="px-2 py-1 text-xs text-muted-foreground">3 forms match "staff" · shown below</p><div class="-mx-1.5 my-1 h-px bg-border"></div><p class="flex items-center gap-2 rounded-md bg-accent px-2 py-2"><Icon name="Globe" :size="15" class="text-muted-foreground"/>Search everywhere for "staff"</p></div></div>` },
     { name: 'Organization switcher', ui: 'OrgSwitcher (Popover)', tag: 'Navigation', specs: [['Trigger', 'avatar 32px, name 14/600, role · address 12px'], ['Popover', '288px, portalled, opens right of the rail when collapsed'], ['Row', 'avatar, name, role · form count, check or ⌥n shortcut'], ['Footer', 'Create organization']], variants: 'expanded · rail', used: 'Sidebar top',
       demo: `<div class="w-64 rounded-lg border bg-popover p-1.5 shadow-md"><p class="px-2 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Your organizations</p><div class="flex items-center gap-2.5 rounded-md bg-accent p-2"><span class="grid h-8 w-8 place-items-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">K</span><span class="min-w-0 flex-1"><span class="block text-sm font-medium">Kilima Retail</span><span class="block text-xs text-muted-foreground">Owner · 8 forms</span></span><Icon name="Check" :size="15" class="text-primary"/></div></div>` },
     { name: 'Accent picker', ui: 'AccentPicker (P46)', tag: 'Forms', specs: [['Swatches', 'six presets + Custom, 36px round, radiogroup; selected = 2px foreground ring + check'], ['Custom', 'hex field (mono, #RRGGBB) with live chip + 12 suggested colors; no native color picker'], ['Derived', 'dark shade, button text and curtain pair come from the one color'], ['Adjusted', 'warning-tint note with before → after chips when the light color had to darken'], ['Preview', 'light and dark panels: button, link, focus ring, curtain, the six contrast ratios with their minimums']], variants: 'full (Settings) · compact (create organization)', used: 'Settings › Brand color, Create organization',
       demo: `<AccentPicker model-value="#ffd400" id-prefix="ds-acc"/>` },
-    { name: 'View as banner', ui: 'ViewAsBanner, ViewAsDialog', tag: 'Feedback', specs: [['Banner', 'warning tint, 36px, eye icon, who · role · location · read-only, Exit'], ['Header', 'Exit view button stays visible while scrolling'], ['Dialog', 'person list with role and primary location, start location select, audit note']], variants: '—', used: 'Everywhere while viewing as',
+    { name: 'View as banner', ui: 'ViewAsBanner, ViewAsDialog', tag: 'Feedback', specs: [['Banner', 'warning tint, 36px, eye icon, who · role · location · read-only, Exit'], ['Header', 'Exit view button stays visible while scrolling'], ['Dialog', 'user list with role and primary location, start location select, audit note']], variants: '—', used: 'Everywhere while viewing as',
       demo: `<div class="flex flex-wrap items-center gap-3 rounded-md border border-warning/40 bg-warning/15 px-3 py-2 text-sm"><Icon name="Eye" :size="16" class="text-warning"/><p class="min-w-0 flex-1"><span class="font-semibold">Viewing as Hamisi Swai</span><span class="text-muted-foreground"> · Viewer · Branch supervisor at Arusha Branch · read-only</span></p><Button size="sm" variant="outline" class="h-7 bg-background"><Icon name="LogOut" :size="13"/>Exit</Button></div>` },
     { name: 'Approval steps', ui: 'ApprovalSteps, ApproveDialog', tag: 'Data', specs: [['Step', '32px state circle (done teal, waiting amber, rejected red), name 14/500, rule 12px muted'], ['Approvers', 'chips with initials + why (role at which location)'], ['Escalation', 'amber chip when nobody holds the role at the location chain'], ['Decision', 'tinted card: who, decision, delegated-by note, quoted comment'], ['Compact', 'row dots, 20×6px each']], variants: 'full timeline · compact dots', used: 'Approvals inbox and request page',
       demo: `<div class="grid gap-4"><ApprovalSteps :req="s.req" compact/><ApprovalSteps :req="s.req"/></div>` },
@@ -1370,7 +1370,7 @@ const ShellMod = (() => {
         <div class="grid max-w-sm gap-3 text-sm"><p class="font-medium">Sizes the phone pieces use</p><div class="grid gap-2"><div class="flex items-center gap-3"><span class="grid h-12 w-28 place-items-center rounded-md bg-primary text-xs text-primary-foreground">48 button</span><span class="text-xs text-muted-foreground">primary actions</span></div><div class="flex items-center gap-3"><span class="grid h-[52px] w-28 place-items-center rounded-md border text-xs">52 row</span><span class="text-xs text-muted-foreground">sheet actions, list rows</span></div><div class="flex items-center gap-3"><span class="grid h-14 w-14 place-items-center rounded-full border text-xs">56</span><span class="text-xs text-muted-foreground">keypad keys</span></div></div></div></div>` },
     { name: 'Lock screen', ui: 'LockScreen (P65)', tag: 'Phone', specs: [['When', 'the owner turned the lock on and the app was away longer than her setting (default 5 minutes), or it was killed'], ['Look', 'full screen over everything (layer 112): the mark in a 56px tile, "<Product> is locked", one line of help'], ['Fingerprint', 'primary 48px button; "Use PIN instead" below it'], ['PIN', '4 dots and a 3×4 keypad, 48px keys; wrong PIN shakes once and clears; five wrong PINs sign out'], ['Always', 'Sign out as a small link at the bottom; unlocking returns to the same screen with its state'], ['Sign out', 'clears drafts and caches of this phone (P57)']], variants: 'fingerprint · PIN', used: 'The whole app, when the lock is on.',
       demo: `<div class="flex flex-wrap gap-5"><PhoneMock><LockScreen inline/></PhoneMock><PhoneMock><LockScreen inline mode="pin"/></PhoneMock></div>` },
-    { name: 'Session ended', ui: 'SessionExpired (P57)', tag: 'Phone', specs: [['When', 'the server answered 401: the session ended. Never for a lost signal (that is P59)'], ['Look', 'full screen (layer 111): lock icon on a warning tint, "You were signed out", why, one 48px button'], ['Promise', 'what was open (drafts) is kept on the phone for this account and comes back after signing in'], ['After', 'Sign in again opens the sign-in screen; the person lands where they were']], variants: 'one state', used: 'Any screen, when the session ends.',
+    { name: 'Session ended', ui: 'SessionExpired (P57)', tag: 'Phone', specs: [['When', 'the server answered 401: the session ended. Never for a lost signal (that is P59)'], ['Look', 'full screen (layer 111): lock icon on a warning tint, "You were signed out", why, one 48px button'], ['Promise', 'what was open (drafts) is kept on the phone for this account and comes back after signing in'], ['After', 'Sign in again opens the sign-in screen; the user lands where they were']], variants: 'one state', used: 'Any screen, when the session ends.',
       demo: `<PhoneMock><SessionExpired inline/></PhoneMock>` },
     { name: 'Permission ask', ui: 'PermissionCard in Dialog (P63, amends P54)', tag: 'Phone', specs: [['When', 'at the moment of need (Scan asks for the camera), never at start; the reason comes first'], ['Card', '48px icon circle, title, why, a muted line "Without it …" saying what still works, then Allow and Not now (48px)'], ['Asked', 'Allow opens Android’s own prompt; the app never blocks on it and a denial never throws'], ['Denied for good', 'warning icon, "<Thing> is off for <Product>", "Android will not ask again", Open Settings; the feature offers its fallback (type the code, share as text)'], ['Kinds', 'camera · Bluetooth · notifications (and Install unknown apps, with the updater)']], variants: 'ask · denied for good', used: 'Scan, photo, printing, notifications, the updater.',
       demo: `<div class="grid max-w-sm gap-4"><div class="rounded-xl border"><PermissionCard kind="camera"/></div><div class="rounded-xl border"><PermissionCard kind="camera" state="forever"/></div><div class="rounded-xl border"><PermissionCard kind="bluetooth"/></div></div>` },
@@ -1636,7 +1636,7 @@ const ShellMod = (() => {
       function onPhoneUser(it) { if (it.id === '__notifs') nav('notifications'); else if (it.id === '__viewas') G.viewAsPick = true; else if (it.id.startsWith('__theme-')) G.theme = it.id.slice(8); else onUser(it); }
       function onUser(it) { if (it.id === 'jobs') { nav('my-jobs'); return; } if (it.id === 'notifs') { G.myNotifs = true; return; } if (it.id === 'drafts') { G.myDrafts = true; return; } if (it.id === 'out') { G.route = 'login'; G.toast('Signed out', '', 'LogOut'); } else G.toast(it.label, 'Profile screens come later.', 'Info'); }
       function toggleMenu() { if (window.matchMedia('(min-width: 1024px)').matches) G.navCollapsed = !G.navCollapsed; else G.mobileNav = true; }
-      const titles = new Proxy({}, { get: (_, r) => r === 'design' ? 'Design system' : r === 'workspace' ? 'Settings' : r === 'members' ? 'Users' : r === 'location' ? ((locById(G.locId) || {}).name || 'Location') : r === 'request' ? ((reqById(G.reqId) || {}).no || 'Request') : r === 'role' ? ((roleById(G.roleId) || {}).name || 'Role') : r === 'approvals' ? 'Approvals' : r === 'my-jobs' ? 'My exports and reports' : r === 'report' ? ((REPORTS.find(x => x.id === G.reportId) || {}).name || 'Report') : r === 'help' ? 'Help and guides' : r === 'form' ? ((G.formPage && (G.formPage.ctx.title || ((FORM_DEFS || {})[G.formPage.module] || {}).title)) || 'Form') : r === 'help-article' ? ((helpById(G.helpId) || {}).title || 'Help') : r === 'job' ? ((jobById(G.jobId) || {}).no || 'Job') : detailOf(r) ? detailOf(r).title(G) : (findLeaf(r) || {}).label || '' });
+      const titles = new Proxy({}, { get: (_, r) => r === 'design' ? 'Design system' : r === 'workspace' ? 'Settings' : r === 'users' ? 'Users' : r === 'location' ? ((locById(G.locId) || {}).name || 'Location') : r === 'request' ? ((reqById(G.reqId) || {}).no || 'Request') : r === 'role' ? ((roleById(G.roleId) || {}).name || 'Role') : r === 'approvals' ? 'Approvals' : r === 'my-jobs' ? 'My exports and reports' : r === 'report' ? ((REPORTS.find(x => x.id === G.reportId) || {}).name || 'Report') : r === 'help' ? 'Help and guides' : r === 'form' ? ((G.formPage && (G.formPage.ctx.title || ((FORM_DEFS || {})[G.formPage.module] || {}).title)) || 'Form') : r === 'help-article' ? ((helpById(G.helpId) || {}).title || 'Help') : r === 'job' ? ((jobById(G.jobId) || {}).no || 'Job') : detailOf(r) ? detailOf(r).title(G) : (findLeaf(r) || {}).label || '' });
       const onKey = (e) => { if (e.altKey && /^Digit[1-9]$/.test(e.code)) { const o = ORGS[+e.code.slice(5) - 1]; if (o) { e.preventDefault(); switchOrg(o.id); } } };
       onMounted(() => document.addEventListener('keydown', onKey));
       onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
@@ -1668,7 +1668,7 @@ const ShellMod = (() => {
             <HowDoI/>
             <Button v-if="SEARCH_SCOPE[G.view]" variant="ghost" size="icon" class="md:hidden" :aria-label="SEARCH_SCOPE[G.view].ph" @click="G.mSearch = true"><Icon name="Search"/></Button>
             <div class="hidden items-center gap-1 sm:flex">
-            <Tooltip v-if="canViewAs()" content="View as a person or role" side="bottom"><Button variant="ghost" size="icon" aria-label="View as someone" @click="G.viewAsPick = true"><Icon name="Eye"/></Button></Tooltip>
+            <Tooltip v-if="canViewAs()" content="View as a user or role" side="bottom"><Button variant="ghost" size="icon" aria-label="View as someone" @click="G.viewAsPick = true"><Icon name="Eye"/></Button></Tooltip>
             <Button v-if="G.viewAs" variant="outline" size="sm" class="h-8 border-warning/50 text-warning" @click="exitViewAs" :aria-label="'Exit viewing as ' + G.viewAs.name"><Icon name="EyeOff" :size="14"/><span class="hidden sm:inline">Exit view</span></Button>
             <DropdownMenu :items="['light','dark','system'].map(id=>({id,label:id[0].toUpperCase()+id.slice(1),icon:{light:'Sun',dark:'Moon',system:'Laptop'}[id],checked:G.theme===id}))" @select="it=>G.theme=it.id" label="Theme"><template #trigger><Button variant="ghost" size="icon" aria-label="Theme"><Icon :name="G.theme==='dark'?'Moon':G.theme==='light'?'Sun':'Laptop'"/></Button></template></DropdownMenu>
             <DropdownMenu :items="notif" label="Notifications" @select="onNotif"><template #trigger><Button variant="ghost" size="icon" class="relative" :aria-label="'Notifications, ' + unread + ' new'"><Icon name="Bell"/><span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-c1 ring-2 ring-background"></span></Button></template></DropdownMenu>
@@ -1699,7 +1699,7 @@ const ShellMod = (() => {
           <DelegationsPage v-else-if="G.view==='delegations'"/>
           <FormsList v-else-if="G.view==='forms'"/>
           <TemplatesPage v-else-if="G.view==='templates'"/>
-          <MembersPage v-else-if="G.view==='members'"/>
+          <UsersPage v-else-if="G.view==='users'"/>
           <WorkspacePage v-else-if="G.view==='workspace'"/>
           <MenusPage v-else-if="G.view==='menus'"/>
           <DesignPage v-else-if="G.view==='design'"/>
@@ -1750,7 +1750,7 @@ const ShellMod = (() => {
       return { G, N, taken, ok, submit, ACCENTS, slugify };
     },
     template: `<Dialog :open="G.newOrg" @update:open="v => G.newOrg = v">
-      <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Create an organization</h2><p class="text-sm text-muted-foreground">A separate workspace with its own forms, members and settings. You become its owner.</p></div>
+      <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Create an organization</h2><p class="text-sm text-muted-foreground">A separate workspace with its own forms, users and settings. You become its owner.</p></div>
       <form class="grid gap-4" @submit.prevent="submit">
         <div class="grid gap-1.5"><label for="no-n" class="text-sm font-medium">Name</label><Input id="no-n" v-model="N.name" placeholder="Kilima Logistics"/></div>
         <div class="grid gap-1.5"><label for="no-s" class="text-sm font-medium">Address</label>
@@ -1776,7 +1776,7 @@ const ShellMod = (() => {
         sorts: [{ value: 'edited', label: 'Last edited', get: f => relToIso(f.edited) }, { value: 'responses', label: 'Responses', get: f => f.responses }, { value: 'name', label: 'Name', get: f => f.title.toLowerCase() }],
         fields: () => [
           { key: 'status', label: 'Status', type: 'select', options: STATUS_OPTS, get: f => f.status },
-          { key: 'owner', label: 'Owner', type: 'select_paginated', module: 'members', get: f => (MEMBERS.find(m => m.name === f.owner) || {}).email || f.owner },
+          { key: 'owner', label: 'Owner', type: 'select_paginated', module: 'users', get: f => (USERS.find(m => m.name === f.owner) || {}).email || f.owner },
           { key: 'loc', label: 'Location', type: 'select_paginated', module: 'locations', get: f => f.loc || '' },
           { key: 'orgwide', label: 'Organization-wide', type: 'boolean', get: f => f.loc ? 'no' : 'yes' },
           { key: 'audience', label: 'Who can answer', type: 'select', options: [{ value: 'public', label: 'Anyone with the link' }, { value: 'private', label: 'Invited / location only' }], get: f => f.priv ? 'private' : 'public' },
@@ -1911,14 +1911,14 @@ const ShellMod = (() => {
         </article></div></div>`
   };
 
-  const MembersPage = {
+  const UsersPage = {
     setup() {
       const roles = computed(() => ROLES.filter(r => r.system).map(r => ({ value: r.id, label: r.name, disabled: r.locked })));  // D19: main roles only
       const directOf = (m) => DIRECT[m.email + m.phone] || [];
       const M = reactive({ invite: false, who: '', role: 'editor', locs: [] });
-      function invite() { if (!M.who.trim()) return; (M.locs || []).forEach((l, i) => assignsOf().push({ id: ulid('ul'), email: M.who.includes('@') ? M.who : '', loc: l, roles: [], primary: i === 0, granted: [], denied: [], since: 'Today' })); M.locs = []; MEMBERS.push({ name: M.who.split('@')[0], email: M.who.includes('@') ? M.who : '', phone: M.who.includes('@') ? '' : M.who, username: '', role: M.role, twofa: false, active: 'Invited', invited: true }); M.invite = false; M.who = ''; G.toast('Invitation sent', 'They set a password and turn on two-step verification on first sign-in.', 'Send'); }
+      function invite() { if (!M.who.trim()) return; (M.locs || []).forEach((l, i) => assignsOf().push({ id: ulid('ul'), email: M.who.includes('@') ? M.who : '', loc: l, roles: [], primary: i === 0, granted: [], denied: [], since: 'Today' })); M.locs = []; USERS.push({ name: M.who.split('@')[0], email: M.who.includes('@') ? M.who : '', phone: M.who.includes('@') ? '' : M.who, username: '', role: M.role, twofa: false, active: 'Invited', invited: true }); M.invite = false; M.who = ''; G.toast('Invitation sent', 'They set a password and turn on two-step verification on first sign-in.', 'Send'); }
       const RANK = { owner: 0, admin: 1, editor: 2, viewer: 3 };
-      const LS = useList({ noun: 'users', rows: () => MEMBERS, search: (m, q) => (m.name + ' ' + m.email + ' ' + (m.username || '') + ' ' + (m.phone || '')).toLowerCase().includes(q), sort: 'name',
+      const LS = useList({ noun: 'users', rows: () => USERS, search: (m, q) => (m.name + ' ' + m.email + ' ' + (m.username || '') + ' ' + (m.phone || '')).toLowerCase().includes(q), sort: 'name',
         sorts: [{ value: 'name', label: 'Name', get: m => m.name.toLowerCase() }, { value: 'role', label: 'Main role', get: m => RANK[m.role] }, { value: 'active', label: 'Last active', get: m => m.invited ? '0' : relToIso(m.active) }],
         fields: () => [
           { key: 'role', label: 'Main role', type: 'select', options: ['owner', 'admin', 'editor', 'viewer'].map(r => ({ value: r, label: ROLE[r] })), get: m => m.role },
@@ -1927,10 +1927,10 @@ const ShellMod = (() => {
           { key: 'twofa', label: 'Two-step verification', type: 'boolean', get: m => m.twofa ? 'yes' : 'no' },
           { key: 'active', label: 'Last active', type: 'date', get: m => m.invited ? '' : relToIso(m.active) },
         ] });
-      watchEffect(() => { if (G.view === 'members') listCount.value = (G.search || '').trim().length >= 2 ? LS.rows.value.length : null; });
-      // P40 columns: identity = person; main role folds right as status; 2FA folds to a title badge; the rest into the meta line
+      watchEffect(() => { if (G.view === 'users') listCount.value = (G.search || '').trim().length >= 2 ? LS.rows.value.length : null; });
+      // P40 columns: identity = user; main role folds right as status; 2FA folds to a title badge; the rest into the meta line
       const cols = [
-        { key: 'name', label: 'Member', identity: true, priority: 1, min: 220, sort: 'name', text: m => m.name },
+        { key: 'name', label: 'User', identity: true, priority: 1, min: 220, sort: 'name', text: m => m.name },
         { key: 'ids', label: 'Sign-in IDs', priority: 6, min: 150, fold: 'meta', text: m => [m.username, m.phone].filter(Boolean).join(' · ') || 'Email only' },
         { key: 'twofa', label: 'Two-step', priority: 4, min: 90, fold: 'badge', text: m => m.twofa ? '2FA on' : m.invited ? 'Invited' : '2FA off', variant: m => m.twofa ? 'secondary' : m.invited ? 'outline' : 'warning' },
         { key: 'loc', label: 'Primary location', priority: 3, min: 160, fold: 'meta', text: m => (primaryOf(m.email) || {}).name || '' },
@@ -1939,18 +1939,18 @@ const ShellMod = (() => {
       ];
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
       /* P99: batch mode. Each action says which rows it can't apply to, and why; those are skipped and listed. */
-      useBatch(LS, { noun: 'users', key: m => m.email + m.phone, label: m => m.name, sub: m => ROLE[m.role] + (m.email ? ' · ' + m.email : ''), exists: m => MEMBERS.includes(m), usable: () => canManage() && !G.viewAs, actions: [
+      useBatch(LS, { noun: 'users', key: m => m.email + m.phone, label: m => m.name, sub: m => ROLE[m.role] + (m.email ? ' · ' + m.email : ''), exists: m => USERS.includes(m), usable: () => canManage() && !G.viewAs, actions: [
         { key: 'remind', label: 'Remind to turn on two-step', icon: 'ShieldCheck', can: m => m.invited ? 'has not joined yet' : m.twofa ? 'two-step is already on' : true, apply: () => {} },
         { key: 'resend', label: 'Resend the invitation', icon: 'Send', can: m => m.invited ? true : 'already joined', apply: () => {} },
-        { key: 'remove', label: 'Remove from the organization', icon: 'UserMinus', asks: 'Users.removeFromOrganization', danger: true, typeYes: true, can: m => m.role === 'owner' ? "the owner can't be removed" : m.email === ME.email ? "that's you" : true, apply: m => { const i = MEMBERS.indexOf(m); if (i > -1) MEMBERS.splice(i, 1); } },
+        { key: 'remove', label: 'Remove from the organization', icon: 'UserMinus', asks: 'Users.removeFromOrganization', danger: true, typeYes: true, can: m => m.role === 'owner' ? "the owner can't be removed" : m.email === ME.email ? "that's you" : true, apply: m => { const i = USERS.indexOf(m); if (i > -1) USERS.splice(i, 1); } },
       ] });
       /* P152: Export and Import share the columns, so an export can be fixed and imported again */
       const exportUsers = () => exportList(LS, [['Name', m => m.name], ['Email', m => m.email], ['Phone', m => m.phone], ['Main role', m => ROLE[m.role]], ['Location', m => (primaryOf(m.email) || {}).name]], 'users');
       const importSpec = usersImport();
-      return { LS, cols, openLoc, MEMBERS, roles, M, invite, G, canManage, directOf, primaryOf, canViewAs, startViewAs, ME, exportUsers, importSpec };
+      return { LS, cols, openLoc, USERS, roles, M, invite, G, canManage, directOf, primaryOf, canViewAs, startViewAs, ME, exportUsers, importSpec };
     },
     template: `<div class="mx-auto grid max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-4">
-      <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-xl font-semibold tracking-tight">Users</h2><p class="text-sm text-muted-foreground">People who can build forms and see results in {{ G.org.name }}.</p></div></div>
+      <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-xl font-semibold tracking-tight">Users</h2><p class="text-sm text-muted-foreground">Users who can build forms and see results in {{ G.org.name }}.</p></div></div>
       <ListCard :list="LS">
         <template #actions><ListShare :export-fn="exportUsers" export-title="Users" :import-spec="importSpec"/><Button v-if="canManage()" size="sm" @click="M.invite=true"><Icon name="UserPlus" :size="15"/>Invite</Button></template>
         <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="m => m.email + m.phone" :base-meta="m => m.email || m.phone" :clickable="false" empty="No users match.">
@@ -1964,11 +1964,11 @@ const ShellMod = (() => {
         </ListRows>
       </ListCard>
       <Dialog v-model:open="M.invite">
-        <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Invite a member</h2><p class="text-sm text-muted-foreground">Send an invite by email or SMS.</p></div>
+        <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Invite a user</h2><p class="text-sm text-muted-foreground">Send an invite by email or SMS.</p></div>
         <div class="grid gap-3"><div class="grid gap-1.5"><label for="iv" class="text-sm font-medium">Email or phone</label><Input id="iv" v-model="M.who" placeholder="name@kilimaretail.co.tz or +255 7…"/></div>
           <div class="grid gap-1.5"><span class="text-sm font-medium">Main role</span><Select v-model="M.role" :options="roles.filter(r=>!r.disabled)"/></div>
           <ApiSelect v-model="M.locs" module="locations" multiple label="Locations" placeholder="Pick where they work" help="Their custom roles at each location are set from the location's Users tab."/>
-          <p class="text-xs text-muted-foreground">Editors build forms and see results. Viewers see results only. Admins also manage members and settings.</p></div>
+          <p class="text-xs text-muted-foreground">Editors build forms and see results. Viewers see results only. Admins also manage users and settings.</p></div>
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="M.invite=false">Cancel</Button><Button @click="invite" :disabled="!M.who.trim()"><Icon name="Send" :size="14"/>Send invite</Button></div>
       </Dialog></div>`
   };
@@ -2015,7 +2015,7 @@ const ShellMod = (() => {
       const product = computed(() => SETTINGS_TABS.find(t => t.value === S.tab));
       let accT = 0; function accSaved() { clearTimeout(accT); accT = setTimeout(() => G.toast('Brand color saved', 'Everyone in ' + G.org.name + ' sees it from their next page.', 'Palette'), 250); }
       watch(() => G.org.accent, (v, o) => { if (o !== undefined && accIsHex(v)) accSaved(); });
-      const lacking = computed(() => MEMBERS.filter(m => !m.invited && !m.twofa).length);   // P167: users who have joined and have no authenticator app
+      const lacking = computed(() => USERS.filter(m => !m.invited && !m.twofa).length);   // P167: users who have joined and have no authenticator app
       return { HOURS, G, W, S, tabs, product, tz, timeout, ACCENTS, canManage, accSaved, lacking };
     },
     template: `<div :class="['mx-auto grid grid-cols-[minmax(0,1fr)] gap-3', product && product.wide ? 'max-w-[1000px]' : 'max-w-[820px]']">
@@ -2054,5 +2054,5 @@ const ShellMod = (() => {
     </div>`
   };
 
-  return { AuthView, ShellView, comps: { BrandMark, ProductLoader, ExampleSignInArt, StatusPill, StatusesCard, NotifPrefsSheet, ApprovalSteps, RequestRows, NewRequestDialog, RequestChanges, ApprovalsPage, ApproveDialog, RequestPage, RequestTypesPage, DelegationsPage, MediaThumb, FilePicker, MediaLibraryDialog, MediaPage, ApiSelect, RichText, DraftBanner, DraftStatus, MyDraftsSheet, DeleteDialog, RelatedLink, DatePicker, RefreshButton, ListToolbar, FiltersDialog, HeaderSearch, DashboardPage, DesignPage, SideNav, MenusPage, RolesPage, RolePage, NewRoleDialog, GrantDialog, PlaceholderPage, NoAccessPage, FormsList, TemplatesPage, MembersPage, WorkspacePage, ResultChartSettings, Spark, OrgAvatar, AccentPicker, OrgSwitcher, NewOrgDialog } };
+  return { AuthView, ShellView, comps: { BrandMark, ProductLoader, ExampleSignInArt, StatusPill, StatusesCard, NotifPrefsSheet, ApprovalSteps, RequestRows, NewRequestDialog, RequestChanges, ApprovalsPage, ApproveDialog, RequestPage, RequestTypesPage, DelegationsPage, MediaThumb, FilePicker, MediaLibraryDialog, MediaPage, ApiSelect, RichText, DraftBanner, DraftStatus, MyDraftsSheet, DeleteDialog, RelatedLink, DatePicker, RefreshButton, ListToolbar, FiltersDialog, HeaderSearch, DashboardPage, DesignPage, SideNav, MenusPage, RolesPage, RolePage, NewRoleDialog, GrantDialog, PlaceholderPage, NoAccessPage, FormsList, TemplatesPage, UsersPage, WorkspacePage, ResultChartSettings, Spark, OrgAvatar, AccentPicker, OrgSwitcher, NewOrgDialog } };
 })();

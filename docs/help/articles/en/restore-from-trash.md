@@ -3,7 +3,7 @@ id: restore-from-trash
 title: Bring back something you deleted
 module: Trash
 screens: trash
-who: People with "Restore from trash"
+who: Users with "Restore from trash"
 related: find-records-in-a-list
 order: 1
 ---

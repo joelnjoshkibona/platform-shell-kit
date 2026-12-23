@@ -66,7 +66,7 @@ Screens and their screenshot names are in `docs/design/SCREENS.md`. Behavior rul
 - Page-transition curtain on first load and every page change, with the loader after 300ms; skipped under reduced motion (D13).
 - Top bar:
   - contextual search (D29, D30) with `GET /search?q=` grouped results, recent searches and the phone full-screen mode;
-  - View as (eye; person or role, D24/D37) with banner, read-only and audit;
+  - View as (eye; user or role, D24/D37) with banner, read-only and audit;
   - notifications bell; theme toggle; user menu.
 - No access page with Request access (D12).
 - Dashboard: KPI strip, charts, activity.
@@ -77,13 +77,13 @@ Screens and their screenshot names are in `docs/design/SCREENS.md`. Behavior rul
 
 ## Phase 2: Core administration
 
-**Screens:** `members`, `roles`, `role` (+ `roles--zone-manager-overview`, `role--save-bar`, `role--leave-guard`), `locations`, `location` (+ `location--users`, `location--details`), `media`, `workspace`, `menus`, `forms--filters-dialog` (the shared filters dialog).
+**Screens:** `users`, `roles`, `role` (+ `roles--zone-manager-overview`, `role--save-bar`, `role--leave-guard`), `locations`, `location` (+ `location--users`, `location--details`), `media`, `workspace`, `menus`, `forms--filters-dialog` (the shared filters dialog).
 
 **Includes:**
 - Users: invite with main role and locations, direct grants/denies, View as.
 - Roles list + details (D39):
   - permissions by module with Applied/Not applied filter and search; the menu-visibility tri-state tree;
-  - People tab; History tab;
+  - Users tab; History tab;
   - staged edits with a save bar and leave guard; one `PUT /roles/{id}/permissions` (D42);
   - Copy permissions from (staged), Duplicate, Delete custom roles (blocked while held);
   - main role names are fixed.
@@ -154,7 +154,7 @@ Screens and their screenshot names are in `docs/design/SCREENS.md`. Behavior rul
 **Includes:**
 - Inbox tabs; request page with the steps timeline, approve/reject (a reason is required to reject), delegation labels, cancel, and outcome banners.
 - Workflow editor:
-  - steps, approvers (custom role at the location or above, main role, permission, person), Any/All, count;
+  - steps, approvers (custom role at the location or above, main role, permission, user), Any/All, count;
   - a preview at a location;
   - the capacity rule (D40): Save is blocked and the workflow can't be switched on; existing failing workflows show "Can't be met".
 - Runtime: escalation to owners/admins; a short step adds the Owner; "Complete step as Owner" (D40).

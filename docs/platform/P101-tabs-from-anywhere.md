@@ -12,16 +12,16 @@ Status: **decided** (kit 1.18.0). The owner, 2026-11-07, approved in `docs/propo
   - **middle (scrolls)**: the tab exactly as on the details page. A list keeps its own search, filters, quick tabs and actions;
   - **footer (fixed)**: **Close** on the left; **Open full page** on the right. That one closes the dialogs and opens the details page on the same tab, and Back returns to where you were.
 - **Any module can open it**:
-  - `<RecordLink module="Locations" :id tab="users" label="Its people"/>` opens the dialog (without `tab`, ~~RecordLink still opens the preview sheet, P85~~ **amended by P111**: it opens the dialog on Overview);
+  - `<RecordLink module="Locations" :id tab="users" label="Its users"/>` opens the dialog (without `tab`, ~~RecordLink still opens the preview sheet, P85~~ **amended by P111**: it opens the dialog on Overview);
   - actions, menu items and notifications call `openRecordTab(module, id, tab)`;
-  - each module declares, in `defineModule`, its `tabs` (`{ key, label, perm? }`) and its details `page`, which can draw one tab (`embedId`, `embedTab`, emits `tabs`). A wrong tab name fails the type check; a tab the person may not see is not offered.
+  - each module declares, in `defineModule`, its `tabs` (`{ key, label, perm? }`) and its details `page`, which can draw one tab (`embedId`, `embedTab`, emits `tabs`). A wrong tab name fails the type check; a tab the user may not see is not offered.
 
 ### Dialogs (AppDialog)
 
 - **They stack, and close one by one.** Anything opened from inside a dialog opens on top of it. There is no fixed limit.
 - **Each dialog opens at its own size**, from what it holds (`sm` 420 · `md` 560 · `lg` 760 · `xl` 1100), never smaller because it is deeper. The layers below are dimmed. The top dialog's header has a trail of the ones below ("Arusha Branch · Details › Northern Zone · Users"); tapping one closes the dialogs above it, one by one. On a phone, the trail is a back arrow with the name of the one below.
 - **A dialog closes only through its footer**: there is no × and clicking outside does nothing. **Esc** and the phone's **Back** close the top dialog only.
-- **Full screen** (⤢) fills the window, keeping the fixed header and footer. The choice is remembered per kind of dialog for the person. On a phone every dialog is already full screen, so the button is not shown.
+- **Full screen** (⤢) fills the window, keeping the fixed header and footer. The choice is remembered per kind of dialog for the user. On a phone every dialog is already full screen, so the button is not shown.
 - **The open record dialogs are in the link**: `?open=locations/ARU-01/users,locations/NTH/users`. A reload, a copied link, Back and Forward open the same stack; switching a dialog's tab is a history entry.
 - The full settings of `AppDialog` (kinds, actions, `beforeClose`, `confirmText`) are P100's. This decision ships its base: the stack, sizes, full screen, the footer, and the `record`, `confirm` and `info` kinds. Forms with a context come with P100.
 
@@ -31,7 +31,7 @@ Status: **decided** (kit 1.18.0). The owner, 2026-11-07, approved in `docs/propo
 - **Too many to fit**: the strip scrolls sideways with faded edges where tabs are hidden; the open tab always scrolls into view; a **More** button lists every tab with its count.
 - **Counts** sit inside the tab and never move the tabs when they load.
 - **Every tab has its own `?tab=`** (P26, P39).
-- **A link to a tab the person may not see, or that does not exist,** opens the first tab instead, with a toast: "You can't see Costs on this record".
+- **A link to a tab the user may not see, or that does not exist,** opens the first tab instead, with a toast: "You can't see Costs on this record".
 
 ## Extension point
 

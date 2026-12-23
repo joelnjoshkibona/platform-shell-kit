@@ -59,7 +59,7 @@ before fixing it, and reads the chapter and the articles before merging: they ar
 
 ## The user guide: `docs/help/` (P98)
 
-The build guide is for the people who **build** the product. The user guide is for the people who **use** it: one article per task ("Export a list", "Bring back something you deleted"), with pictures where numbered markers ①②③ point at the buttons the text talks about.
+The build guide is for the developers who **build** the product. The user guide is for the users who **use** it: one article per task ("Export a list", "Bring back something you deleted"), with pictures where numbered markers ①②③ point at the buttons the text talks about.
 
 An article is a Markdown file, `docs/help/articles/en/<id>.md`. Its front matter says its title, module, the screens whose **How do I…** button offers it, and who can do it. A picture is not drawn by hand; you describe it:
 
@@ -79,4 +79,4 @@ node tools/help/build.js --check    # what CI runs: fails if a marker no longer 
 
 When you change a screen, change its articles in the same pull request. `tools/guide/check.sh` fails otherwise, unless a commit message has a line `Help: no change` saying why (for example, only colors changed).
 
-> **Watch out**: Give every button a name a person would read (its text, or an `aria-label` for an icon button). The guide's markers, the tests and screen readers all find it by that name.
+> **Watch out**: Give every button a name a user would read (its text, or an `aria-label` for an icon button). The guide's markers, the tests and screen readers all find it by that name.

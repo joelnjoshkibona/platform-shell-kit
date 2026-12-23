@@ -2,8 +2,8 @@
 id: export-a-list
 title: Export a list to Excel, CSV or PDF
 module: Exports
-screens: members, location, locations, my-jobs, job
-who: People allowed to export that list
+screens: users, location, locations, my-jobs, job
+who: Users allowed to export that list
 related: find-records-in-a-list, total-and-group-a-report
 order: 1
 ---

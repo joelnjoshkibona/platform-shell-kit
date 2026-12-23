@@ -2,21 +2,21 @@
 id: act-on-many-rows
 title: Do the same thing to many rows at once
 module: Lists
-screens: members, trash
-who: People allowed to do that action on those records
+screens: users, trash
+who: Users allowed to do that action on those records
 related: find-records-in-a-list
 order: 3
 ---
 Batch mode lets you tick several rows, or everything your filters match, and act on them together.
 
-::: shot route=members
+::: shot route=users
 1 = main [data-testid=batch-toggle]  Turn batch mode on
 :::
 
 1. Filter the list to the rows you want (see [Find what you need in a list](help:find-records-in-a-list)).
 2. Tap **Batch** ①. Tick boxes appear. On a phone you can also press and hold a row.
 
-::: shot route=members phone=no
+::: shot route=users phone=no
 > click main [data-testid=batch-toggle]
 > click main button:has-text("Tick this page")
 1 = [data-testid=batch-count]  How many you are acting on

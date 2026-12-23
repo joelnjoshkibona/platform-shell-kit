@@ -4,7 +4,7 @@ Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Sourc
 
 ## Decision
 
-The app reacts to the phone moving. To the background: pause polls, save the open draft, start the lock timer (P65). To the foreground: refresh what is on screen, recheck the session, the update (P67) and the network (P59), and say "Updated just now". Process killed: reopen where the person was, with any draft back (a document's lines are part of its draft).
+The app reacts to the phone moving. To the background: pause polls, save the open draft, start the lock timer (P65). To the foreground: refresh what is on screen, recheck the session, the update (P67) and the network (P59), and say "Updated just now". Process killed: reopen where the user was, with any draft back (a document's lines are part of its draft).
 
 ## Rules
 

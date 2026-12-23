@@ -13,7 +13,7 @@
                 included: the list shows the price before and after VAT, VAT is taken out of the line total
                 (VAT = total × rate / (100 + rate)), and the totals read subtotal excl. VAT, VAT, total incl. VAT.
                 Off (the default), prices are before VAT and VAT is added on top.
-                lots: true adds lot picking inside the line's form: oldest first (FIFO) fills it, the person may change it.
+                lots: true adds lot picking inside the line's form: oldest first (FIFO) fills it, the user may change it.
                 Read-only shows the same list with View only.
      DocFlow    the document's lifecycle as a stepper: the path it takes, the step it is on, the side exits (cancelled, expired).
      DocTrail   the chain a document belongs to (offer → order → delivery / invoice → payment), each a RecordLink.

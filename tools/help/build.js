@@ -18,7 +18,7 @@
  *   title: Bring back something you deleted
  *   module: Trash                          the group on the Help page
  *   screens: trash                         routes whose "How do I…" button lists this article (comma separated)
- *   who: People with "Restore from trash"  the permission, in words
+ *   who: Users with "Restore from trash"  the permission, in words
  *   related: find-records-in-a-list        other article ids (comma separated)
  *   order: 1                               place within its module (optional)
  *   ---

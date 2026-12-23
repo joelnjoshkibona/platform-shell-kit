@@ -5,11 +5,11 @@ Amends **P16**: its first sentence stays (master-data status uses the `statuses`
 
 ## Why
 
-ENUM columns keep code honest (it can only see known values) but put the words people read in the code: renaming "In review" to "With the manager", adding Swahili, or recolouring a state needs a release. Products disagree on wording (one says "On tour" where the code says `in_delivery`), and the same label drives pills, filter options, quick tabs and lane order in several places, which drift apart. A lookup table keeps the guarantee ENUM gave (code compares a fixed code) and moves the words, colour and order to one place an admin can change.
+ENUM columns keep code honest (it can only see known values) but put the words users read in the code: renaming "In review" to "With the manager", adding Swahili, or recolouring a state needs a release. Products disagree on wording (one says "On tour" where the code says `in_delivery`), and the same label drives pills, filter options, quick tabs and lane order in several places, which drift apart. A lookup table keeps the guarantee ENUM gave (code compares a fixed code) and moves the words, colour and order to one place an admin can change.
 
 ## Decision
 
-Every workflow people **see and filter by** gets its own lookup table, `<workflow>_statuses`, seeded per organisation.
+Every workflow users **see and filter by** gets its own lookup table, `<workflow>_statuses`, seeded per organisation.
 
 | Column | Who changes it | Notes |
 |---|---|---|
@@ -35,7 +35,7 @@ Records hold `<workflow>_status_id` (FK). No denormalised code copy beside it (R
 6. **Reset to defaults** restores labels, Swahili, tones and order from the seed, never codes.
 7. **Unknown code** (a newer server than the client) renders as a muted pill with the raw code; nothing breaks.
 8. **Audited**: every label, tone or order change is logged with old and new values.
-9. **Scope**: pipeline states nobody relabels stay enums: notification deliveries, device tokens, exports, webhook deliveries. If a product shows one of these to people and wants to rename it, it moves to a lookup then.
+9. **Scope**: pipeline states nobody relabels stay enums: notification deliveries, device tokens, exports, webhook deliveries. If a product shows one of these to users and wants to rename it, it moves to a lookup then.
 
 ### Web
 

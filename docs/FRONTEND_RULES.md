@@ -41,7 +41,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 **Settings (P42)**
 
 - One page of tabs, `?tab=` in the link: General first, the product's tabs (`SETTINGS_TABS`) in their order, then Notifications and Security last. A product tab is one component of cards; it can need a permission and can ask for the wide (1000px) layout.
-- One lock banner and one read-only fieldset for people who cannot manage settings. Fields save as they change. The tab strip wraps from 640px and scrolls in its own row on phones.
+- One lock banner and one read-only fieldset for users who cannot manage settings. Fields save as they change. The tab strip wraps from 640px and scrolls in its own row on phones.
 
 **Recent activity (P45)**
 
@@ -92,9 +92,9 @@ Every screen is built against these rules. Where code and the prototype disagree
 
 **View as (D24, D37)**
 
-- Two read-only modes from the top-bar eye: **a person** (their exact main role, location roles and overrides) or **a role** (main role + optional custom role at a location, no real person). The Roles page also offers "Preview this role".
+- Two read-only modes from the top-bar eye: **a user** (their exact main role, location roles and overrides) or **a role** (main role + optional custom role at a location, no real user). The Roles page also offers "Preview this role".
 - A banner shows who or what is being viewed. Everything is read-only, nothing is sent, and every session is written to the audit log.
-- The synthetic role-preview member never appears in lists, counts, pickers or approver lists.
+- The synthetic role-preview user never appears in lists, counts, pickers or approver lists.
 - There is no "Act as" (signing in as someone with write access).
 
 ## Locked: lists
@@ -136,7 +136,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 - Simple mode (default): each field uses its natural operator — text contains, select is any of, number/date/boolean equals.
 - Advanced switch: an operator picker per field (between, greater/less than, begins/ends with, is empty, is not empty).
 - Select filters are multi-select by default. A between with one side empty blocks Apply.
-- Field type decides the control (D38): `select` (pills) only for short fixed sets of 10 or fewer, such as status; anything that grows (locations, people, forms, wards) is `select_paginated` and renders a multi API select for its module. Location filters include the locations under the chosen ones by default, with a switch to turn it off; the chip says "and below".
+- Field type decides the control (D38): `select` (pills) only for short fixed sets of 10 or fewer, such as status; anything that grows (locations, users, forms, wards) is `select_paginated` and renders a multi API select for its module. Location filters include the locations under the chosen ones by default, with a switch to turn it off; the chip says "and below".
 - Apply sends one request and returns to page 1. On phones the dialog is a bottom sheet.
 
 **State and loading**
@@ -156,7 +156,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 
 **Header**
 
-- Breadcrumb, then icon tile (or avatar for a person, or the record's picture), title, code and status badge (a `StatusPill` at the header's text size) on one line, meta under it (a document's total there, P133).
+- Breadcrumb, then icon tile (or avatar for a user, or the record's picture), title, code and status badge (a `StatusPill` at the header's text size) on one line, meta under it (a document's total there, P133).
 - Header buttons, row 1: Refresh, and View full page when shown as a preview. Row 2: the record's actions. Refresh stays a visible button (owner 2026-11-23, P133). Only Edit is promoted to a visible button; delete and rare actions live in the More menu, which hides itself when empty.
 - One exception: a module may promote its single defining action beside Edit (Add child on a location, Preview this role on a role). Everything else stays in More (D39).
 - That defining action is the page's one primary button; Edit is `outline`. A page without one has no primary button in its header (kit 1.59.0).
@@ -174,7 +174,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 
 **Overview**
 
-- Cards of label + value rows, one card per section (Details, Amounts, Links, Dates, Notes, Timeline, or the module's own; six fields or fewer between them merge into one Details card). A row is a faint label and a bright medium-weight value on one line with a hairline under it (P133, amended 2026-11-23); by the card's own width two columns, one, or the label on top on a phone; short values (dates, phones, codes, amounts, links) never wrap; long text and the picture take a full row. On a wide page the Links card stands in a column of its own. Labels carry no icon; the icons by field shape remain for the form and the record's header (`Hash` codes, `CalendarDays` dates, `Banknote` amounts, `MapPin` a location, `UserRound` a person).
+- Cards of label + value rows, one card per section (Details, Amounts, Links, Dates, Notes, Timeline, or the module's own; six fields or fewer between them merge into one Details card). A row is a faint label and a bright medium-weight value on one line with a hairline under it (P133, amended 2026-11-23); by the card's own width two columns, one, or the label on top on a phone; short values (dates, phones, codes, amounts, links) never wrap; long text and the picture take a full row. On a wide page the Links card stands in a column of its own. Labels carry no icon; the icons by field shape remain for the form and the record's header (`Hash` codes, `CalendarDays` dates, `Banknote` amounts, `MapPin` a location, `UserRound` a user).
 - An empty optional field is left out; a required one shows "–"; a section with nothing to show is left out (P133, amends P85).
 - A Timeline card (Created, Created by, Updated, Updated by) and both halves of the audit pair are always shown when the API returns them.
 - A field that points at another record is a related-record link, never plain text or a raw id.
@@ -199,7 +199,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 
 - Roles is a list + details module like every other. Never a master-detail split view.
 - List rows: icon tile (Crown locked, Shield main, ShieldPlus custom), name + description, Main/Custom badge, permission coverage bar with `n/total`, visible menus, holder avatars.
-- Details tabs: Overview, Permissions, Menus, People, History. Permission and menu ticks save on change; read-only users see the same screen with disabled controls and a one-line reason.
+- Details tabs: Overview, Permissions, Menus, Users, History. Permission and menu ticks save on change; read-only users see the same screen with disabled controls and a one-line reason.
 - Main roles: name fixed, never deleted. Custom roles: created from the list (optionally copying another role once), renamed in Edit, deleted only when nobody holds them.
 
 **Staged edits and leaving (D42)**
@@ -283,18 +283,18 @@ Every screen is built against these rules. Where code and the prototype disagree
 ## Locked: approvals (D25, D34)
 
 - Any action can be put behind an approval workflow. The UI checks for an active workflow before doing the action and offers "Request to …" instead.
-- Steps run in order; each step lists who may approve (custom role at the request's location or above, main role, permission or person), Any or All, and how many approvals it needs.
+- Steps run in order; each step lists who may approve (custom role at the request's location or above, main role, permission or user), Any or All, and how many approvals it needs.
 - Approvers are resolved at the request's location chain. If nobody qualifies, the step escalates to owners and admins and says so.
 - The request page always shows, for the current step, who can act and why ("Branch supervisor at Arusha Branch").
 - A requester never approves their own request. A rejection needs a reason; an approval comment is optional.
 - Acting under a delegation is labelled on the decision ("by Hamisi, delegated") and on the request page.
 - Approved, rejected and cancelled requests show a banner explaining the outcome and that the request is read-only.
-- The editor previews who each step would go to at a chosen location and warns when fewer people qualify than the step needs.
-- Capacity rule (D40): a step needing 2+ approvals needs required + 1 people who can approve; the editor shows an inline error, Save stays disabled and the workflow can't be switched on. Existing failing workflows show a "Can't be met" badge; a short step adds the Owner, and an Owner completes a step that already has every approval it can get.
+- The editor previews who each step would go to at a chosen location and warns when fewer users qualify than the step needs.
+- Capacity rule (D40): a step needing 2+ approvals needs required + 1 users who can approve; the editor shows an inline error, Save stays disabled and the workflow can't be switched on. Existing failing workflows show a "Can't be met" badge; a short step adds the Owner, and an Owner completes a step that already has every approval it can get.
 - What an approved or rejected request does belongs to its action (P107): `ACTIONS[action].apply(req)` / `.reject(req)`, set by the module from its own code. The approvals engine never names a product's records; in the app the module's approval handler does the work on the server.
 - The gate is given the record's owning location and an optional note: `approvalGate(action, { kind, id, label, meta?, loc, note? }, run)`, `approvalNeeded(action, loc)` (P108). The route is chosen at that location; the engine never looks the record up in a module's table. New request picks the record from the action's `pick` source.
 - Gated actions (D41): when a workflow applies, the action button opens "This needs approval" (subject, route preview, note) instead of running. Labels change to say so ("Request another attempt"), menus show a disabled "Needs approval first" row, and an open request for the same subject shows its number instead of a second request.
-- Notifications (D43): the workflow editor has a Notifications block (channel chips, in-app locked on; event switches; reminder every N hours up to M). Each step can override channels and mark them required. The request page has a Notifications tab: one row per person and event with a chip per channel, crossed out with the reason when skipped. People manage their own email/SMS/push in Notification settings (user menu); in-app can't be turned off.
+- Notifications (D43): the workflow editor has a Notifications block (channel chips, in-app locked on; event switches; reminder every N hours up to M). Each step can override channels and mark them required. The request page has a Notifications tab: one row per user and event with a chip per channel, crossed out with the reason when skipped. Users manage their own email/SMS/push in Notification settings (user menu); in-app can't be turned off.
 - Email and quiet hours (D44): approval emails link to the request; nobody decides from an email. SMS and push inside the org's quiet hours (Settings, default 20:00–07:00 EAT) show as held (amber chip with the release time); required steps ignore quiet hours.
 
 ## Motion (P116)
@@ -330,7 +330,7 @@ shadcn-vue components and Tailwind with semantic tokens only; never a raw hex or
 
 - **Brand color (P46)**: the organization picks a preset or any hex; everything else is derived and checked (button text ≥ 4.5:1, primary vs page ≥ 3:1, curtain ≥ 6:1, both themes). Nothing but primary, ring, the curtain and the org badge follows it: never status, chart, background or border colors. Components never read the accent value; they use `primary` (or `.acc-chip` + `accChip()` for another organization's color, e.g. the switcher).
 - **Product identity (P48)**: name, mark (`BrandMark`), sign-in headline, points and art come from the product config only; the shell never hard-codes a product's icon, words or picture. The mark is a 24×24 SVG in `currentColor`.
-- **Back (P49)**: every record page starts its breadcrumb with `BackButton`: to the screen the person came from (record, tab and list view kept), else the record's list. Never only the browser's back.
+- **Back (P49)**: every record page starts its breadcrumb with `BackButton`: to the screen the user came from (record, tab and list view kept), else the record's list. Never only the browser's back.
 - **Row actions (P50)**: on tight rows (phones) a row's actions sit where the chevron was, level with the title, while the identity keeps 140px; otherwise (a labelled button, buttons beside a hero) they wait behind one ⋮ in the chevron's place (amended 1.58.0: a line of their own made a phone row about 110px).
 - **No connection (P51)**: a page with no answer shows `ConnectionNotice variant="page"`, never empty lists or zero totals; a loaded page keeps its figures under `variant="banner"`. Recovery is automatic; nothing is queued.
 - **Phone app (P51–P70)**: see "Locked: the phone app" below; its pieces are the Phone section of `COMPONENTS.md`.
@@ -363,7 +363,7 @@ The phone app is the web shell inside a product's Android app (NativePHP web vie
 - **Updates (P53, P67, P79)**: compare the installed integer version code; never read a cached answer; resumable, verified download; the forced screen cannot be left. From a download page (P79): the app's own server reads the feed (`/api/native/update/*`), so the APK address and hash never reach the interface; the offer is one short dialog ("<product> X is ready", summary and size, Later and Update side by side), registered in every data mode, Later kept per version code; the update page is one card (facts, changes, one button per step, the Play Protect hint, a privacy line); the required screen in feed mode never speaks of a server and says "needs build N or newer".
 - **Background health (P119)**: a module whose work runs with the app closed supplies its checks with `defineModule({ health })`; the screen knows no plugin. Each check says what it is now in words and offers the one action that fixes it; it re-reads on return (visibility and window focus). Auto-start is the one shared card (the maker's path, Open settings, I allowed it, Not allowed? Ask again; proven, confirmed, disproven or blocked; the answer kept per build). The reminders' checks appear only when a module has reminders.
 - **Open-source licenses (P162)**: the last row of Profile › This phone; the build makes the list with each package's own license text, and the page opens with no signal.
-- **The account, people and organization (P166)**: the phone does them with its own screens, never a web page: Your details and Password as sheets (a new email or phone confirmed by a 6-digit code), two-step set up on the same phone (Copy, Open in authenticator app; a QR only for another device), Trusted devices, a user's page, Waiting for you with My requests and a request's page, Delegations, Notification rules, Statuses and Locations. What waits for approval says "Request to …" and a toast says who decides.
+- **The account, users and organization (P166)**: the phone does them with its own screens, never a web page: Your details and Password as sheets (a new email or phone confirmed by a 6-digit code), two-step set up on the same phone (Copy, Open in authenticator app; a QR only for another device), Trusted devices, a user's page, Waiting for you with My requests and a request's page, Delegations, Notification rules, Statuses and Locations. What waits for approval says "Request to …" and a toast says who decides.
 - **The colored top (P163)**: only Home, Profile, the menu's head, sign-in and a record's card use `--top`, a deep shade made from the accent; text on it is white, and never a color of its own is written for it.
 - **The first screen and messages (P120)**: a module that says `home: true` owns the first screen (the platform Home steps aside; one module at most). A swipe on a row is a shortcut for an action that is also in the row's long-press menu. A step that can be put back takes Undo on its toast (5 s), not a confirmation. First run asks one thing at a time with its reason, skips what is done, and lets each step wait except the one the app cannot work without. A sent message has one state (Sending, Sent, Delivered, Not sent with Retry); the composer counts characters and SMS parts and offers the SIM only on a two-SIM phone.
 - **A hidden space (P121)**: no menu, setting or notification shows it; search tries every query as its passphrase first at the same cost, and a wrong one is an ordinary search; it locks on leaving its pages, in the background and when idle; setup comes at the first action that needs it and that action runs after; the recovery key is shown once; Android backup is off in a product that has one. A question with one choice is a `ChoiceSheet`; a message's times are `MessageDetails`.
@@ -395,12 +395,12 @@ Guide: `docs/architecture/MODULES.md`.
 
 - Open a form with `openForm(module, ctx)`, never by building a one-off dialog. Prefill, lock, hide and disable come from the context; the server checks the context and rejects a changed locked or hidden field (422). The phone app does the same in its own sheet (P153): the phone's copy checks a lock when there is no server, and in sync the server checks the settings again when the create arrives.
 - A form never draws its own buttons: it gives them to its host with `useDialogFooter`, so it works in a dialog and as a page.
-- Closing a changed form saves its draft at once; if that fails the form stays open. Never close a changed form without a draft or the person's explicit "Close without saving".
+- Closing a changed form saves its draft at once; if that fails the form stays open. Never close a changed form without a draft or the user's explicit "Close without saving".
 - Save as draft (a record with the status Draft) is a workflow button, not the autosaved draft.
 
 ## Locked: batch mode (P99)
 
-- No tick boxes until the person turns batch mode on (Batch, or a long press on a phone). Lists with bulk actions use `useBatch`; never add tick boxes by hand.
+- No tick boxes until the user turns batch mode on (Batch, or a long press on a phone). Lists with bulk actions use `useBatch`; never add tick boxes by hand.
 - "All N that match" sends the filter, not the ids. Changing the filters or search clears the ticks.
 - Up to 100 rows run at once with a done/skipped result; more, or all that match, run as a background job. Destructive actions confirm; deletes need YES.
 
@@ -415,8 +415,8 @@ Guide: `docs/architecture/MODULES.md`.
 
 - **On the phone (P165)**: only articles with a `## On the phone` section, with the phone's steps and pictures, built into the app; Profile › Help and guides and the menu's foot; no "How do I…" on the phone.
 
-- Every task a person does on a screen has an article in `docs/help/articles/`, and the screen is in its `screens:` so How do I… offers it.
-- Pictures are never drawn by hand: write the shot spec and run `tools/help/build.js`. A marker points at a selector a person would recognize (a label, an aria-label), not at a position.
+- Every task a user does on a screen has an article in `docs/help/articles/`, and the screen is in its `screens:` so How do I… offers it.
+- Pictures are never drawn by hand: write the shot spec and run `tools/help/build.js`. A marker points at a selector a user would recognize (a label, an aria-label), not at a position.
 - Changing a screen changes its articles in the same pull request (or the commit says `Help: no change` and why).
 - Give every control a name (text or aria-label): the guide, tests and screen readers all find it by that name.
 
@@ -432,7 +432,7 @@ Guide: `docs/architecture/MODULES.md`.
 
 - Anything that may take more than a few seconds (export, report, import, big bulk action) starts a job: the button says "We'll let you know when it is ready" and never blocks the page.
 - When it ends, a notification opens its job page: what was asked, progress, the result (Download, the first rows, rows, days kept), errors in plain words, Run again, Cancel.
-- My exports and reports (avatar menu) lists the person's runs; Queue lists everyone's.
+- My exports and reports (avatar menu) lists the user's runs; Queue lists everyone's.
 - An import (P152) is a wizard before its job, in one dialog: **Upload** (CSV or Excel, refused over the row limit with its count; a template), **Map** (each column to a field or Don't import; a required field left unmapped blocks Next; the last mapping kept), **Values** (each unresolved value once with its row count; a name matching two records is never guessed), **Check** (a dry run: new, existing, wrong; If it exists, If a row is wrong). Its job page gives back the rows that did not go in, with a Why column.
 
 ## Locked: system screens (P97)
@@ -476,8 +476,8 @@ Guide: `docs/architecture/MODULES.md`.
 
 **Constrained-creative** (pick an existing shape):
 
-- List rows (P40): which columns a list has, their priorities, which column is the identity and which is the hero, the base meta line, the quick tabs and the search placeholder are per module; the fold mechanics and the column look are fixed. Identity leads with what a person recognizes (a name, a document number), never a bare id; the id folds to a mono badge.
-- Details header title: a name, a code or a document number, whichever identifies the record; a person always gets an avatar with initials.
+- List rows (P40): which columns a list has, their priorities, which column is the identity and which is the hero, the base meta line, the quick tabs and the search placeholder are per module; the fold mechanics and the column look are fixed. Identity leads with what a user recognizes (a name, a document number), never a bare id; the id folds to a mono badge.
+- Details header title: a name, a code or a document number, whichever identifies the record; a user always gets an avatar with initials.
 - Overview cards: field grid inside a card; grouping and card names per module (Information, Amounts, Rule, Timeline).
 - KPI strip: 2 columns on phones, 4 on desktop; each tile = label, icon chip, number, one line of context or a sparkline/progress bar.
 - Charts: the views in the chart catalog (bars, donut, columns, rating, stacked, heatmap) with the shared palette.
@@ -501,9 +501,9 @@ Guide: `docs/architecture/MODULES.md`.
 | Media | `POST /media/create`, `GET /media/list`, `/media/{uuid}/info`, `/download` | Download needs the bearer token, so fetch as a blob |
 | Location context | `X-Location-Id` header + `location_filter` param | Header checks permission; param narrows data |
 | Booleans in FormData | `1` / `0` | Never `true` / `false` strings |
-| List filters (P87) | `filters[field] = { operator, value }`; operators `eq neq in nin gt gte lt lte between contains begins ends null not_null`; allowlisted fields and sorts; `per_page` ≤ 100; `paginate=false` | A person's filter on a field replaces that field's default filter |
+| List filters (P87) | `filters[field] = { operator, value }`; operators `eq neq in nin gt gte lt lte between contains begins ends null not_null`; allowlisted fields and sorts; `per_page` ≤ 100; `paginate=false` | A user's filter on a field replaces that field's default filter |
 | Sync (P102) | `GET /sync/changes?since=&modules=` → `{ changes, cursor, has_more }`; `POST /sync/push { changes: [{ key, module, op, id, record, version }] }` → per change `done` · `conflict` (+ the server's record) · `refused` (+ reason) | Keys make a repeat harmless; permissions are checked per change |
-| Form context (P100) | `GET /{module}/create/check?prefill…&lock…&hide…&disable…` → the fields with locked, hidden and disabled flags, or 403 for a context the person may not use; `POST /{module}/create` → 422 when a locked or hidden field differs | The context is checked twice: when the form opens and when it saves |
+| Form context (P100) | `GET /{module}/create/check?prefill…&lock…&hide…&disable…` → the fields with locked, hidden and disabled flags, or 403 for a context the user may not use; `POST /{module}/create` → 422 when a locked or hidden field differs | The context is checked twice: when the form opens and when it saves |
 | Actions (P84, P99) | `POST /{module}/{uuid}/{action}`; `POST /{module}/bulk-action { action, mode: ids, ids[] }` or `{ action, mode: filter, filters }` → `{ done, skipped: [{ uuid, label, reason }] }` or 202 with a job run | Gated by `{Module}.{action}` (and `{Module}.bulkAction`); each row checked, failures skipped with a reason |
 | Child lists (P86) | `GET /{parent}/{uuid}/{child}/list` and the child's create, edit, delete under the same prefix | Scoped by the server, gated by the child's permissions |
 | Related records (P85) | `{ uuid, label, sub, deleted }` | One eager load per list, soft-deleted included |

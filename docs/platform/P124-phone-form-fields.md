@@ -5,7 +5,7 @@ for generated phone screens (D7, P123).
 
 ## Decision
 
-- **A date** is a field-styled button showing the date in the person's locale ("15 Jan 2030") or the field's
+- **A date** is a field-styled button showing the date in the user's locale ("15 Jan 2030") or the field's
   placeholder. Tapping it opens a sheet with a month grid: the month and year with previous and next, the weekday
   initials, the days (today ringed, the chosen one filled), **Today**, and **Clear** when the field may be empty. Picking
   a day closes the sheet. The value is `YYYY-MM-DD`. Never `<input type=date>`.

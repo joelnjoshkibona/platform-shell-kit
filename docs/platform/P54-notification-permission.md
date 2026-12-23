@@ -12,4 +12,4 @@ Status: **decided** (kit 1.7.0). The owner chose "explain first, then ask".
 
 ## Why
 
-People refuse a bare system prompt they do not understand, and Android may not ask twice.
+Users refuse a bare system prompt they do not understand, and Android may not ask twice.

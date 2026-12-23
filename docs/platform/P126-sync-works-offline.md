@@ -15,9 +15,9 @@ A sync module names them in its `module.json`: `"sync": { "reference": ["Locatio
 - The sync feed (`GET /sync/changes`) sends those modules as well, marked `"readonly": true`, **narrowed** to what a
   picker shows: `id`, `uuid`, the label column (its `SELECT_LABEL`, else `name`), `organization_id`/`location_id`/
   `parent_id` where the table has them, `version`. Never e-mails, phone numbers or any other field.
-- **Scoped** as the website's picker is (`/select/{module}`): Locations to the person's reachable locations; any other
+- **Scoped** as the website's picker is (`/select/{module}`): Locations to the user's reachable locations; any other
   module by its record scope and organisation.
-- Sent to a person who may list at least one sync module that names it.
+- Sent to a user who may list at least one sync module that names it.
 - The phone keeps them in its store, never queues a change to one, and refuses to save one; the server refuses a
   pushed change to one ("read-only on the phone").
 - Pickers (P124) then work from the store, offline, from the first sync.

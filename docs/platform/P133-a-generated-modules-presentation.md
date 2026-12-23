@@ -53,7 +53,7 @@ in its order. Columns it does not list fall into the defaults. An empty section 
   the Timeline always shows. Editing still shows every field.
 - **Icons.** The same icon per kind of field (FRONTEND_RULES' list): `Hash` for codes and references, `AlignLeft` for
   notes, `FileText` for descriptions, `CalendarDays` for dates, `Banknote` for amounts, `MapPin` for a location,
-  `UserRound` for a person. Otherwise the linked module's own icon, never one icon for every link.
+  `UserRound` for a user. Otherwise the linked module's own icon, never one icon for every link.
 
 ### 3. The header
 
@@ -88,7 +88,7 @@ in its order. Columns it does not list fall into the defaults. An empty section 
 
 ### 6. Numbers
 
-Every number reads as people read it (`formatAmount`): thousands separated, a decimal column's places kept, a document
+Every number reads as users read it (`formatAmount`): thousands separated, a decimal column's places kept, a document
 line's quantity and VAT rate without trailing zeros ("1", "18").
 
 ### 7. Navigation

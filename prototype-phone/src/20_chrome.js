@@ -73,7 +73,7 @@ const TabBar = { components: { Icon },
 const ROOTS = ['payments', 'products', 'movements', 'deliveries', 'count', 'accounts', 'expenses', 'suppliers', 'users', 'settings', 'alertsettings', 'receiptsettings', 'locations'];
 const MENU = [
   { label: 'Sell', items: [['Till', 'ShoppingCart', 'till'], ['New order', 'ClipboardList', 'neworder'], ['Sales', 'Receipt', 'sales'], ['Payments', 'Wallet', 'payments']] },
-  { label: 'People', items: [['Customers', 'Users', 'customers'], ['Suppliers', 'Truck', 'suppliers', 'owner']] },
+  { label: 'Contacts', items: [['Customers', 'Users', 'customers'], ['Suppliers', 'Truck', 'suppliers', 'owner']] },
   { label: 'Stock', items: [['Products', 'Package', 'products'], ['Stock movements', 'ArrowLeftRight', 'movements'], ['Deliveries', 'PackagePlus', 'deliveries', 'owner'], ['End-of-day count', 'ClipboardCheck', 'count']] },
   { label: 'Money', owner: true, items: [['Accounts', 'Landmark', 'accounts'], ['Expenses', 'Coins', 'expenses']] },
   { label: 'Shop', owner: true, items: [['Waiting for you', 'Hourglass', 'waiting', 'badge'], ['Users', 'UserCog', 'users'], ['Locations', 'MapPin', 'locations'], ['Settings', 'Settings', 'settings'], ['Receipt', 'ReceiptText', 'receiptsettings']] },

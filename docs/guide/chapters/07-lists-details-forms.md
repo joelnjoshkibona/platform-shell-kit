@@ -46,7 +46,7 @@ The server checks the context twice: when the form opens (a lock to something yo
 
 ## Reports (P96)
 
-A report is a list page like any other (the same toolbar, Filters, quick tabs and search), with two more dialogs, Group and Columns. It lets people shape the numbers themselves: which columns (pinned or not), totals for the rows shown or for everything the filters match, grouping with subtotals, and a chart built with Highcharts. A view is saved for yourself or shared. The table exports as Excel, CSV or PDF (made on the server, in the background); the chart downloads as a picture or as data.
+A report is a list page like any other (the same toolbar, Filters, quick tabs and search), with two more dialogs, Group and Columns. It lets users shape the numbers themselves: which columns (pinned or not), totals for the rows shown or for everything the filters match, grouping with subtotals, and a chart built with Highcharts. A view is saved for yourself or shared. The table exports as Excel, CSV or PDF (made on the server, in the background); the chart downloads as a picture or as data.
 
 A report is declared once in the module, and the page is built from it; it names its own quick tabs and sorts (P109):
 
@@ -67,7 +67,7 @@ An import (P152) is a module's choice: its `module.json` declares an `import` bl
 
 ## Batch mode (P99)
 
-A list never shows tick boxes until someone asks for them. The **Batch** button (or a long press on a phone) turns batch mode on; then people tick rows, tick the whole page, or choose **All N that match**, which sends the filter to the server instead of thousands of ids. The module gives its bulk actions to `useBatch`, each saying which rows it can't apply to and why:
+A list never shows tick boxes until someone asks for them. The **Batch** button (or a long press on a phone) turns batch mode on; then users tick rows, tick the whole page, or choose **All N that match**, which sends the filter to the server instead of thousands of ids. The module gives its bulk actions to `useBatch`, each saying which rows it can't apply to and why:
 
 ```js
 useBatch(LS, { noun: 'users', actions: [
@@ -83,7 +83,7 @@ Up to 100 rows are done at once, with a result listing what was skipped and why;
 A details page has tabs, and each tab has its own address (`?tab=users`). You don't have to go to a record to see it or one of its tabs: a link opens **the other record in a dialog**, over the page you are on, on its Overview or on the tab the link names. The dialog's header has the record's name and its tabs; the middle scrolls; the footer has **Close** and **Open full page**.
 
 ```html
-<RecordLink module="Locations" :id="req.loc" tab="users" label="Its people"/>
+<RecordLink module="Locations" :id="req.loc" tab="users" label="Its users"/>
 ```
 
 For that to work, the module tells the kit its tabs and its page, in `defineModule({ tabs: [...], page: LocationPage })`. The page draws only one tab when it is given `embedId`.

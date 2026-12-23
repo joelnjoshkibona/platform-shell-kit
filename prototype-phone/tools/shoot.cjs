@@ -126,7 +126,7 @@ const only = process.argv[3] ? process.argv[3].split(',') : null;
     'update-dark': () => set(() => { S.stack = ['profile']; S.route = 'update'; UPD.step = 'downloading'; UPD.pct = 51; S.dark = true; }),
     health: () => set(() => { S.stack = ['profile']; S.route = 'health'; }), 'health-confirmed': () => set(() => { S.stack = ['profile']; S.route = 'health'; HEALTH.autostart = 'confirmed'; HEALTH.exact = true; }),
     licenses: () => set(() => { S.stack = ['profile']; S.route = 'licenses'; }),
-    /* P166: the account, people and organization screens, light and dark: a state from the picker's P166 group, or a page */
+    /* P166: the account, users and organization screens, light and dark: a state from the picker's P166 group, or a page */
     ...Object.fromEntries([['details', 'details'], ['details-code', 'detailscode'], ['password', 'password'], ['twostep-key', 'twokey'], ['twostep-codes', 'twocodes'], ['twostep-required', 'tworequired'], ['user-remove-ask', 'removeask'], ['delegation-asked', 'waitdeleg'], ['ask-colleague', 'askdeleg'], ['my-requests', 'myrequests'], ['request', 'request'], ['rule', 'rule'], ['status', 'status'], ['location-ask', 'locask'],
       ['twostep', "S.route = 'twostep'"], ['devices', "S.route = 'devices'"], ['user', "S.uid = 'u2'; S.route = 'user'"], ['delegations', "S.route = 'delegations'"], ['notifrules', "S.route = 'notifrules'"], ['statuses', "S.route = 'statuses'"], ['locations', "S.route = 'locations'"], ['location', "S.locId = 'l1'; S.route = 'location'"]]
       .flatMap(([n, how]) => [false, true].map(dark => ['p166-' + n + (dark ? '-dark' : ''), () => set(([how, dark]) => { APPR.remove = false; APPR.location = false; TWO.step = ''; S.stack = ['profile'];

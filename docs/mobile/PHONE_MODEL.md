@@ -36,7 +36,7 @@ Evidence: four phone apps built on the platform, compared (`PROPOSAL.md`).
 | Phone handed on | lock after time away; sign out wipes the phone (P57, P65) |
 | The app fails or the process dies | the log records it; the next start offers to export it (P72) |
 | Recording in the background (location, reminders) | each run leaves a line in the log; the screen shows when it last worked (P72, P73, P74) |
-| Where the person was | the fixes are kept as a trail until deleted, shown on a map one day at a time; positions never leave the phone, only tile pictures come in (P77) |
+| Where the user was | the fixes are kept as a trail until deleted, shown on a map one day at a time; positions never leave the phone, only tile pictures come in (P77) |
 | Two writes at once | one at a time through a lock; a drifted transaction is reset and logged (P78) |
 | A picture is taken outside the page | the plugin keeps it until the page has it; at the next start it goes back into the form that was waiting (P75) |
 

@@ -16,7 +16,7 @@ A new product **starts from this kit and adds only its own modules.** It never r
 | `docs/PLATFORM_DECISIONS.md` | The locked decisions, each with its source; the highest number is `platform_decisions` in `prototype/src/kit.json`. P51–P79 and P119 are the phone app; P80–P90 the code structure; P91–P92 the build guide, plan and tracker; P139–P145 the words, the parts, the tiers and how a product changes the platform |
 | `docs/architecture/MODULES.md` | How a product's code is laid out, found and wired (P80–P90): module folders, manifests, loading, services, actions, links, child tabs |
 | `docs/guide/index.html` | **The build guide**: how a product is built on this kit, from an empty folder, explained for a beginner (P91). Source: `docs/guide/chapters/*.md`, built by `python3 tools/guide/build.py` |
-| `docs/help/index.html` | **The user guide** for the people using a product: how to do each task, with marked pictures (P98). Source: `docs/help/articles/`, built by `node tools/help/build.js`. The kit's core articles; products add theirs. |
+| `docs/help/index.html` | **The user guide** for the users of a product: how to do each task, with marked pictures (P98). Source: `docs/help/articles/`, built by `node tools/help/build.js`. The kit's core articles; products add theirs. |
 | `docs/FRONTEND_RULES.md` | Behavior rules: Locked / Constrained-creative / Free, plus the review checklist |
 | `docs/COMPONENTS.md`, `docs/components_api.json` | The component library: specs, props, emits, slots, do/don't |
 | `docs/SCREENS.core.md` | The core screens, their routes, permissions and screenshots |
@@ -67,7 +67,7 @@ The kit is the design and the decisions; **[Bootbox](https://github.com/joelnjos
 | Phone app states and movements (P51–P79) | `parts_appshell.js` → `appState`, `APP`, the phone components; Screens pill › Phone app and Phone movements | the states and movements with the example's name and mark |
 | Background health checks (P119) | the phone app's `module.ts` → `health: HealthSource` (Bootbox's `phone/ui/src/app/health.ts`); `autostartCheck` for the makers' auto-start lists | `prototype-phone` › Profile › Background health: the example's checks and the auto-start card |
 | Settings tabs (P42) | `parts_shell.js` → `SETTINGS_TABS` | the example's Results tab (chart defaults) |
-| Recent activity (P45) | `parts_loc.js` → `ACTIVITY` per organization + `logActivity` | form, people and location events per demo organization |
+| Recent activity (P45) | `parts_loc.js` → `ACTIVITY` per organization + `logActivity` | form, user and location events per demo organization |
 | Screens pill (prototype-only) | `assemble.py` → `ScreensPill` | lists the product's screens |
 | Modules: links, previews, deep links, Back (P39, P49, P81, P85) | `parts_links.js` → `defineModule({ key, route, path, label, plural, perm, get, set, linkId, find, preview, backParent })`; the preview component next to the module | Roles, Locations, Requests (`RolePreview`, `LocationPreview`, `RequestPreview`); `RecordLink module id` anywhere a related record shows; a plain click opens the record's `page` in the record dialog (P111), the preview sheet only without one. `LINK_DETAIL` and `BACK_PARENT` still accept direct entries from older products |
 | Forms with settings (P100) | `defineForm(module, { title, size, component, labels, splash })`, `openForm(module, ctx)`, `useDialogFooter()` in `parts_dialog.js` | Locations: New location (parent locked from a location, New branch demo on the design page) |

@@ -53,7 +53,7 @@
   const ACTIVITY = reactive({
     k: [
       { icon: 'Send', text: 'Form published', who: 'Baraka Mushi', when: '2h ago', what: 'Customer Feedback: Mwanza Branch', loc: 'mwz' },
-      { icon: 'UserPlus', text: 'Person assigned', who: 'Neema Kimaro', when: 'Yesterday', what: 'Branch auditor, Arusha Branch', loc: 'aru' },
+      { icon: 'UserPlus', text: 'User assigned', who: 'Neema Kimaro', when: 'Yesterday', what: 'Branch auditor, Arusha Branch', loc: 'aru' },
       { icon: 'FileSpreadsheet', text: 'Results exported', who: 'Hamisi Swai', when: '3 days ago', what: 'Solar Home Systems training, xlsx', loc: 'nz' },
       { icon: 'Pencil', text: 'Opening hours changed', who: 'Baraka Mushi', when: 'Last week', what: 'Kariakoo Branch', loc: 'kko' },
       { icon: 'Shield', text: 'Role changed', who: 'Amina Juma', when: 'Last week', what: 'Supervisor', loc: null },
@@ -64,7 +64,7 @@
       { icon: 'Lock', text: 'Form closed', who: 'Amina Juma', when: 'Last week', what: 'Quarterly Stock Count Sign-off', loc: 'wad' },
     ],
     p: [
-      { icon: 'UserPlus', text: 'Person assigned', who: 'Godfrey Laizer', when: '3 days ago', what: 'Shop supervisor, Bagamoyo Shop', loc: 'pbg' },
+      { icon: 'UserPlus', text: 'User assigned', who: 'Godfrey Laizer', when: '3 days ago', what: 'Shop supervisor, Bagamoyo Shop', loc: 'pbg' },
     ],
   });
   /* the organization's feed, narrowed to a location's subtree (location page) and to what the viewer can see (View as, P23) */
@@ -79,21 +79,21 @@
   const descendantsOf = (id) => { const out = []; const walk = (p) => childrenOf(p).forEach(c => { out.push(c); walk(c.id); }); walk(id); return out; };
   const subtreeIds = (id) => [id, ...descendantsOf(id).map(d => d.id)];
   const depthOf = (id) => ancestorsOf(id).length;
-  /* Preview as a role (D37): a synthetic person who holds the chosen main role + custom role at a location, never listed anywhere */
+  /* Preview as a role (D37): a synthetic user who holds the chosen main role + custom role at a location, never listed anywhere */
   const PREVIEW_EMAIL = '__role_preview__';
-  const memberByEmail = (e) => e === PREVIEW_EMAIL ? (G.viewAs && G.viewAs.member) : MEMBERS.find(m => m.email === e);
+  const userByEmail = (e) => e === PREVIEW_EMAIL ? (G.viewAs && G.viewAs.user) : USERS.find(m => m.email === e);
   const initials = (n) => n.split(' ').map(x => x[0]).join('').slice(0, 2);
   const respOf = (id) => subtreeIds(id).reduce((a, i) => a + (locById(i).resp || 0), 0);
   const sparkOf = (id) => { const out = Array(10).fill(0); subtreeIds(id).forEach(i => (locById(i).spark || []).forEach((v, k) => out[k] += v)); return out; };
   const usersAt = (id) => assignsOf().filter(a => a.loc === id && a.email !== PREVIEW_EMAIL);
-  const peopleIn = (id) => new Set(assignsOf().filter(a => subtreeIds(id).includes(a.loc) && a.email !== PREVIEW_EMAIL).map(a => a.email)).size;
+  const usersIn = (id) => new Set(assignsOf().filter(a => subtreeIds(id).includes(a.loc) && a.email !== PREVIEW_EMAIL).map(a => a.email)).size;
   const formsAt = (id, inc = false) => FORMS.filter(f => f.loc && (inc ? subtreeIds(id).includes(f.loc) : f.loc === id));
   const customRoles = computed(() => ROLES.filter(r => !r.system));
   const primaryOf = (email) => { const a = assignsOf().find(x => x.email === email && x.primary) || assignsOf().find(x => x.email === email); return a ? locById(a.loc) : null; };
 
   /* D21: main role ∪ custom roles at the location and its ancestors ∪ granted − denied (deny wins) */
   function effectiveAt(email, locId, draft) {
-    const m = memberByEmail(email); const main = m ? roleById(m.role) : null;
+    const m = userByEmail(email); const main = m ? roleById(m.role) : null;
     const chain = [...ancestorsOf(locId).map(l => l.id), locId];
     const rows = assignsOf().filter(a => a.email === email && chain.includes(a.loc)).map(a => draft && a.id === draft.id ? { ...a, ...draft } : a);
     const src = {}; const add = (p, s) => (src[p] = src[p] || []).push(s);
@@ -104,17 +104,17 @@
   }
   function viewAsPerms(email) {
     const rows = assignsOf().filter(a => a.email === email);
-    if (!rows.length) { const m = memberByEmail(email); return m ? roleById(m.role).perms : []; }
+    if (!rows.length) { const m = userByEmail(email); return m ? roleById(m.role).perms : []; }
     return [...new Set(rows.flatMap(a => effectiveAt(email, a.loc).perms))];
   }
   /* Managers see only their own locations (and everything under them); owners and admins see all */
   function scopeOf(email) {
-    const m = memberByEmail(email); if (!m || ['owner', 'admin'].includes(m.role)) return null;
+    const m = userByEmail(email); if (!m || ['owner', 'admin'].includes(m.role)) return null;
     const ids = new Set(); assignsOf().filter(a => a.email === email).forEach(a => subtreeIds(a.loc).forEach(i => ids.add(i))); return ids;
   }
   const myScope = computed(() => G.viewAs ? scopeOf(G.viewAs.email) : null);
   const inScope = (id) => !myScope.value || myScope.value.has(id);
-  /* D23: org-wide forms for everyone; location forms for people at that location (or below it when include_descendants) */
+  /* D23: org-wide forms for everyone; location forms for users at that location (or below it when include_descendants) */
   function formVisible(f) {
     if (!myScope.value || !f.loc) return true;
     if (myScope.value.has(f.loc)) return true;
@@ -127,7 +127,7 @@
   /* D24: View as (read-only, audited) */
   const canViewAs = () => !G.viewAs && (roleById(G.org.role) || { perms: [] }).perms.includes('Users.impersonate');
   function startViewAs(email, locId) {
-    const m = memberByEmail(email); if (!m) return;
+    const m = userByEmail(email); if (!m) return;
     G.viewAs = { email, name: m.name, role: m.role, loc: locId || (primaryOf(email) || {}).id, back: G.route };
     G.viewAsPick = false;
     nav('forms');
@@ -137,7 +137,7 @@
     const custom = customRole ? roleById(customRole) : null; const loc = locById(locId);
     const label = custom ? custom.name + ' at ' + loc.name : ROLE[mainRole] + (loc && loc.parent ? ' at ' + loc.name : '');
     if (custom) assignsOf().push({ id: 'ul_preview', email: PREVIEW_EMAIL, loc: locId, roles: [customRole], primary: true, granted: [], denied: [], since: 'Preview' });
-    G.viewAs = { kind: 'role', email: PREVIEW_EMAIL, name: label, role: mainRole, loc: locId, back: G.route, member: { name: label, email: PREVIEW_EMAIL, role: mainRole, twofa: true, preview: true } };
+    G.viewAs = { kind: 'role', email: PREVIEW_EMAIL, name: label, role: mainRole, loc: locId, back: G.route, user: { name: label, email: PREVIEW_EMAIL, role: mainRole, twofa: true, preview: true } };
     G.viewAsPick = false; nav('dashboard');
     setTimeout(() => toast('Previewing ' + label, 'What anyone with this role would see. Read-only, nothing is saved.', 'ScanEye'), 500);
   }
@@ -181,7 +181,7 @@
       return { N, types, ok, draft, err, is, why, createParent, locById, LTYPES };
     },
     template: `<form class="grid grid-cols-[minmax(0,1fr)] gap-3" @submit.prevent data-testid="location-form">
-      <p class="text-sm text-muted-foreground">It inherits people and roles from its parent. Add address and contacts after.</p>
+      <p class="text-sm text-muted-foreground">It inherits users and roles from its parent. Add address and contacts after.</p>
       <DraftBanner :draft="draft"/>
       <p v-if="err" class="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert" data-testid="form-error">{{ err }}</p>
       <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
@@ -205,12 +205,12 @@
       locsOf().filter(l => depthOf(l.id) < 1).forEach(l => S.open[l.id] = true);
       watch(() => G.org.id, () => { S.open = {}; locsOf().filter(l => depthOf(l.id) < 1).forEach(l => S.open[l.id] = true); });
       const LS = useList({ noun: 'locations', rows: () => locsOf().filter(l => inScope(l.id)), search: (l, q) => (l.name + ' ' + l.code + ' ' + (l.region || '')).toLowerCase().includes(q), sort: 'tree',
-        sorts: [{ value: 'tree', label: 'Name', get: l => l.name.toLowerCase() }, { value: 'resp', label: 'Responses', get: l => respOf(l.id) }, { value: 'people', label: 'People', get: l => usersAt(l.id).length }, { value: 'code', label: 'Code', get: l => l.code }],
+        sorts: [{ value: 'tree', label: 'Name', get: l => l.name.toLowerCase() }, { value: 'resp', label: 'Responses', get: l => respOf(l.id) }, { value: 'users', label: 'Users', get: l => usersAt(l.id).length }, { value: 'code', label: 'Code', get: l => l.code }],
         fields: () => [
           { key: 'type', label: 'Type', type: 'select', options: Object.entries(LTYPES).map(([value, t]) => ({ value, label: t.label })), get: l => l.type },
           { key: 'status', label: 'Status', type: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }], get: l => l.status },
           { key: 'region', label: 'Region', type: 'select', options: [...new Set(locsOf().map(l => l.region).filter(Boolean))].sort().map(r => ({ value: r, label: r })), get: l => l.region },
-          { key: 'people', label: 'People here', type: 'number', get: l => usersAt(l.id).length },
+          { key: 'users', label: 'Users here', type: 'number', get: l => usersAt(l.id).length },
         ] });
       const statusTabs = computed(() => { const v = locsOf().filter(l => inScope(l.id)); return [{ value: 'all', label: 'All', count: v.length }, { value: 'active', label: 'Active', count: v.filter(l => l.status === 'active').length }, { value: 'inactive', label: 'Inactive', count: v.filter(l => l.status === 'inactive').length }]; });
       const quick = computed({ get: () => { const f = LS.S.filters.status; return !f ? 'all' : (f.op === 'in' && f.value.length === 1) ? f.value[0] : ''; }, set: v => LS.setFilter('status', v === 'all' ? null : { op: 'in', value: [v] }) });
@@ -233,29 +233,29 @@
         return out;
       });
       watchEffect(() => { if (G.view === 'locations') listCount.value = (G.search || '').trim().length >= 2 ? matched.value.size : null; });
-      const kpi = computed(() => { const v = locsOf().filter(l => inScope(l.id)); const ids = new Set(v.map(l => l.id)); return { total: v.length, active: v.filter(l => l.status === 'active').length, branches: v.filter(l => l.type === 'branch').length, people: new Set(assignsOf().filter(a => ids.has(a.loc)).map(a => a.email)).size, forms: FORMS.filter(f => f.loc && ids.has(f.loc)).length, resp: v.reduce((a, l) => a + (l.resp || 0), 0) }; });
+      const kpi = computed(() => { const v = locsOf().filter(l => inScope(l.id)); const ids = new Set(v.map(l => l.id)); return { total: v.length, active: v.filter(l => l.status === 'active').length, branches: v.filter(l => l.type === 'branch').length, users: new Set(assignsOf().filter(a => ids.has(a.loc)).map(a => a.email)).size, forms: FORMS.filter(f => f.loc && ids.has(f.loc)).length, resp: v.reduce((a, l) => a + (l.resp || 0), 0) }; });
       function toggle(id) { S.open[id] = !S.open[id]; }
       function expandAll(v) { locsOf().forEach(l => S.open[l.id] = v); }
       const allOpen = computed(() => locsOf().filter(l => childrenOf(l.id).length).every(l => S.open[l.id]));
       const canManageLoc = () => canManage() && myPerms.value.includes('Locations.manage');
-      const menu = (l) => [{ id: 'open', label: 'Open', icon: 'ArrowUpRight' }, { id: 'users', label: 'People here', icon: 'Users' }, { id: 'forms', label: 'Forms here', icon: 'ClipboardList' },
+      const menu = (l) => [{ id: 'open', label: 'Open', icon: 'ArrowUpRight' }, { id: 'users', label: 'Users here', icon: 'Users' }, { id: 'forms', label: 'Forms here', icon: 'ClipboardList' },
         ...(canManageLoc() ? [{ separator: true }, { id: 'child', label: 'Add child location', icon: 'CirclePlus' }, ...(l.parent ? [{ id: 'status', label: l.status === 'active' ? 'Deactivate' : 'Activate', icon: l.status === 'active' ? 'Ban' : 'CircleCheck', destructive: l.status === 'active' }] : [])] : [])];
       function onMenu(l, it) {
         if (it.id === 'open') openLoc(l.id); if (it.id === 'users') openLoc(l.id, 'users'); if (it.id === 'forms') openLoc(l.id, 'forms');
         if (it.id === 'child') G.newLoc = l.id;
-        if (it.id === 'status') { l.status = l.status === 'active' ? 'inactive' : 'active'; toast(l.name + (l.status === 'active' ? ' activated' : ' deactivated'), l.status === 'inactive' ? 'Its forms stop accepting responses. People keep their roles.' : '', l.status === 'active' ? 'CircleCheck' : 'Ban'); }
+        if (it.id === 'status') { l.status = l.status === 'active' ? 'inactive' : 'active'; toast(l.name + (l.status === 'active' ? ' activated' : ' deactivated'), l.status === 'inactive' ? 'Its forms stop accepting responses. Users keep their roles.' : '', l.status === 'active' ? 'CircleCheck' : 'Ban'); }
       }
       // P40 columns over the tree rows ({ l, d, kids, dim }): identity is indented by depth (P19 tree), status folds right
       const cols = [
         { key: 'name', label: 'Location', identity: true, priority: 1, min: 260, text: r => r.l.name, indent: r => r.d * 18 },
         { key: 'type', label: 'Type', priority: 4, min: 110, fold: 'meta', text: r => LTYPES[r.l.type].label },
-        { key: 'people', label: 'People here', priority: 3, min: 120, fold: 'meta', text: r => usersAt(r.l.id).length + ' people' },
+        { key: 'users', label: 'Users here', priority: 3, min: 120, fold: 'meta', text: r => usersAt(r.l.id).length + ' users' },
         { key: 'forms', label: 'Forms', priority: 5, min: 70, fold: 'meta', right: true, text: r => formsAt(r.l.id).length + ' forms' },
         { key: 'resp', label: 'Responses, 30d', short: '30d', priority: 6, min: 120, fold: 'meta', right: true, text: r => (respOf(r.l.id) || 0) + ' responses, 30d' },
         { key: 'status', label: 'Status', status: true, priority: 2, min: 100, text: r => LSTAT[r.l.status].label },
       ];
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
-      return { LS, cols, quick, G, S, LTYPES, LSTAT, statusTabs, rows, kpi, toggle, expandAll, allOpen, menu, onMenu, openLoc, usersAt, formsAt, respOf, filtering, canManageLoc, memberByEmail, initials };
+      return { LS, cols, quick, G, S, LTYPES, LSTAT, statusTabs, rows, kpi, toggle, expandAll, allOpen, menu, onMenu, openLoc, usersAt, formsAt, respOf, filtering, canManageLoc, userByEmail, initials };
     },
     template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3">
@@ -263,7 +263,7 @@
       </div>
       <div class="grid grid-cols-2 gap-2 lg:grid-cols-4 [&>*]:min-w-0">
         <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Locations</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="MapPin" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.total"/></p><p class="mt-1 text-[11px] text-muted-foreground">{{ kpi.active }} active · {{ kpi.branches }} branches</p></div>
-        <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:60ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">People assigned</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Users" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.people"/></p><p class="mt-1 text-[11px] text-muted-foreground">Across all locations shown</p></div>
+        <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:60ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Users assigned</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Users" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.users"/></p><p class="mt-1 text-[11px] text-muted-foreground">Across all locations shown</p></div>
         <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:120ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Location forms</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="ClipboardList" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.forms"/></p><p class="mt-1 text-[11px] text-muted-foreground">Owned by a location</p></div>
         <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:180ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Responses, 30 days</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Inbox" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.resp"/></p><p class="mt-1 text-[11px] text-muted-foreground">Snapshotted per location</p></div>
       </div>
@@ -273,7 +273,7 @@
         <ListRows v-if="rows.length" :list="LS" :rows="rows" :columns="cols" :row-key="r => r.l.id" :base-meta="r => [r.l.code, r.l.region].filter(Boolean).join(' · ')" :row-class="r => r.dim ? 'opacity-55' : ''" @open="r => openLoc(r.l.id)">
           <template #icon="{ row: r }"><span class="flex items-center gap-1"><button v-if="r.kids" type="button" @click.stop="toggle(r.l.id)" :disabled="filtering" class="grid h-10 w-6 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-60" :aria-expanded="filtering || !!S.open[r.l.id]" :aria-label="(S.open[r.l.id] ? 'Collapse ' : 'Expand ') + r.l.name"><Icon name="ChevronRight" :size="14" :class="['transition-transform duration-200', (filtering || S.open[r.l.id]) ? 'rotate-90' : '']"/></button><span v-else class="w-6"></span>
             <span :class="['grid h-10 w-10 place-items-center rounded-lg', r.l.type==='org' ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary']"><Icon :name="LTYPES[r.l.type].icon" :size="17"/></span></span></template>
-          <template #cell-people="{ row: r }"><div v-if="usersAt(r.l.id).length" class="flex items-center"><span v-for="(a, i) in usersAt(r.l.id).slice(0, 3)" :key="a.id" class="-ml-1.5 grid h-6 w-6 place-items-center rounded-full bg-muted text-[9px] font-semibold uppercase ring-2 ring-card first:ml-0" :title="(memberByEmail(a.email)||{}).name">{{ initials((memberByEmail(a.email)||{name:'?'}).name) }}</span><span v-if="usersAt(r.l.id).length > 3" class="ml-1.5 text-xs text-muted-foreground">+{{ usersAt(r.l.id).length - 3 }}</span></div><span v-else class="text-muted-foreground">–</span></template>
+          <template #cell-users="{ row: r }"><div v-if="usersAt(r.l.id).length" class="flex items-center"><span v-for="(a, i) in usersAt(r.l.id).slice(0, 3)" :key="a.id" class="-ml-1.5 grid h-6 w-6 place-items-center rounded-full bg-muted text-[9px] font-semibold uppercase ring-2 ring-card first:ml-0" :title="(userByEmail(a.email)||{}).name">{{ initials((userByEmail(a.email)||{name:'?'}).name) }}</span><span v-if="usersAt(r.l.id).length > 3" class="ml-1.5 text-xs text-muted-foreground">+{{ usersAt(r.l.id).length - 3 }}</span></div><span v-else class="text-muted-foreground">–</span></template>
           <template #cell-forms="{ row: r }">{{ formsAt(r.l.id).length || '–' }}</template>
           <template #cell-resp="{ row: r }">{{ respOf(r.l.id) || '–' }}</template>
           <template #cell-status="{ row: r }"><span :class="['inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium', LSTAT[r.l.status].cls]"><span :class="['h-1.5 w-1.5 rounded-full', LSTAT[r.l.status].dot]"></span>{{ LSTAT[r.l.status].label }}</span></template>
@@ -291,7 +291,7 @@
       const E = reactive({ roles: [], primary: false, ov: {} });
       const row = computed(() => G.assignEdit && assignsOf().find(a => a.id === G.assignEdit));
       watch(row, (a) => { if (a) { E.roles = [...a.roles]; E.primary = a.primary; E.ov = {}; a.granted.forEach(p => E.ov[p] = 'grant'); a.denied.forEach(p => E.ov[p] = 'deny'); } }, { immediate: true });
-      const person = computed(() => row.value && memberByEmail(row.value.email));
+      const user = computed(() => row.value && userByEmail(row.value.email));
       const loc = computed(() => row.value && locById(row.value.loc));
       const draftEff = computed(() => {
         if (!row.value) return { src: {}, denied: new Set() };
@@ -305,19 +305,19 @@
         if (G.viewAs) return readOnly(); const a = row.value;
         if (E.primary && !a.primary) assignsOf().filter(x => x.email === a.email).forEach(x => x.primary = false);
         a.roles = [...E.roles]; a.primary = E.primary; a.granted = Object.keys(E.ov).filter(k => E.ov[k] === 'grant'); a.denied = Object.keys(E.ov).filter(k => E.ov[k] === 'deny');
-        G.assignEdit = null; toast('Assignment saved', `${person.value.name} at ${loc.value.name}. Logged with before and after.`, 'ShieldCheck');
+        G.assignEdit = null; toast('Assignment saved', `${user.value.name} at ${loc.value.name}. Logged with before and after.`, 'ShieldCheck');
       }
       const toggleRole = (id) => { E.roles = E.roles.includes(id) ? E.roles.filter(x => x !== id) : [...E.roles, id]; };
-      return { G, E, row, person, loc, draftEff, modules, setOv, save, customRoles, toggleRole, changed, ROLE, roleById, initials };
+      return { G, E, row, user, loc, draftEff, modules, setOv, save, customRoles, toggleRole, changed, ROLE, roleById, initials };
     },
     template: `<Sheet :open="!!G.assignEdit" @update:open="v => { if (!v) G.assignEdit = null }">
-      <template v-if="row && person">
-        <div class="border-b p-4 pr-12"><div class="flex items-center gap-3"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold uppercase text-primary">{{ initials(person.name) }}</span><div class="min-w-0"><h2 class="truncate font-semibold">{{ person.name }}</h2><p class="truncate text-xs text-muted-foreground">at {{ loc.name }} · main role {{ ROLE[person.role] }}</p></div></div></div>
+      <template v-if="row && user">
+        <div class="border-b p-4 pr-12"><div class="flex items-center gap-3"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold uppercase text-primary">{{ initials(user.name) }}</span><div class="min-w-0"><h2 class="truncate font-semibold">{{ user.name }}</h2><p class="truncate text-xs text-muted-foreground">at {{ loc.name }} · main role {{ ROLE[user.role] }}</p></div></div></div>
         <div class="flex-1 overflow-y-auto overscroll-contain p-4"><div class="grid gap-5">
           <section class="grid gap-2"><div><h3 class="text-sm font-semibold">Roles here</h3><p class="text-xs text-muted-foreground">Custom roles only. They apply at {{ loc.name }} and every location under it. Owner, Admin, Editor and Viewer are main roles set on the organization.</p></div>
             <div class="grid gap-1.5"><label v-for="r in customRoles" :key="r.id" class="flex cursor-pointer items-start gap-3 rounded-lg border p-2.5 hover:bg-muted/40" :class="E.roles.includes(r.id) ? 'border-primary/50 bg-primary/5' : ''"><Checkbox class="mt-0.5" :model-value="E.roles.includes(r.id)" @update:model-value="toggleRole(r.id)"/><span class="min-w-0"><span class="block text-sm font-medium">{{ r.name }}</span><span class="block text-xs text-muted-foreground">{{ r.desc }} {{ r.perms.length }} permissions.</span></span></label></div></section>
-          <section class="flex items-start justify-between gap-4 rounded-lg border p-3"><div><p class="text-sm font-medium">Primary location</p><p class="text-xs text-muted-foreground">Their default location after sign-in. One per person; turning this on moves it here.</p></div><Switch v-model="E.primary"/></section>
-          <section class="grid gap-2"><div class="flex items-end justify-between gap-2"><div><h3 class="text-sm font-semibold">Permission overrides</h3><p class="text-xs text-muted-foreground">Exceptions for this person here. Deny always wins.</p></div><Badge v-if="changed" variant="warning">{{ changed }} set</Badge></div>
+          <section class="flex items-start justify-between gap-4 rounded-lg border p-3"><div><p class="text-sm font-medium">Primary location</p><p class="text-xs text-muted-foreground">Their default location after sign-in. One per user; turning this on moves it here.</p></div><Switch v-model="E.primary"/></section>
+          <section class="grid gap-2"><div class="flex items-end justify-between gap-2"><div><h3 class="text-sm font-semibold">Permission overrides</h3><p class="text-xs text-muted-foreground">Exceptions for this user here. Deny always wins.</p></div><Badge v-if="changed" variant="warning">{{ changed }} set</Badge></div>
             <div v-for="[mod, list] in modules" :key="mod" class="overflow-hidden rounded-lg border">
               <p class="bg-muted/50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ mod }}</p>
               <div v-for="p in list" :key="p.name" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t px-3 py-2">
@@ -334,35 +334,35 @@
   /* ---------- View as picker (top bar + user rows) */
   const ViewAsDialog = {
     setup() {
-      const V = reactive({ mode: 'person', q: '', email: '', loc: '', main: 'viewer', custom: 'supervisor', rloc: 'aru' });
-      watch(() => G.viewAsPick, (v) => { if (v) { Object.assign(V, { q: '', email: '', loc: '' }); if (typeof v === 'object' && v.role) { V.mode = 'role'; const r = roleById(v.role); if (r && r.system) { V.main = v.role; V.custom = ''; } else { V.custom = v.role; } } else if (typeof v === 'object') { V.mode = 'person'; V.email = v.email || ''; V.loc = v.loc || ''; } else V.mode = 'person'; if (!locById(V.rloc)) V.rloc = (locsOf().find(l => l.parent) || locsOf()[0]).id; } });
-      const people = computed(() => MEMBERS.filter(m => m.email !== ME.email && (!V.q.trim() || (m.name + m.email).toLowerCase().includes(V.q.trim().toLowerCase()))));
+      const V = reactive({ mode: 'user', q: '', email: '', loc: '', main: 'viewer', custom: 'supervisor', rloc: 'aru' });
+      watch(() => G.viewAsPick, (v) => { if (v) { Object.assign(V, { q: '', email: '', loc: '' }); if (typeof v === 'object' && v.role) { V.mode = 'role'; const r = roleById(v.role); if (r && r.system) { V.main = v.role; V.custom = ''; } else { V.custom = v.role; } } else if (typeof v === 'object') { V.mode = 'user'; V.email = v.email || ''; V.loc = v.loc || ''; } else V.mode = 'user'; if (!locById(V.rloc)) V.rloc = (locsOf().find(l => l.parent) || locsOf()[0]).id; } });
+      const users = computed(() => USERS.filter(m => m.email !== ME.email && (!V.q.trim() || (m.name + m.email).toLowerCase().includes(V.q.trim().toLowerCase()))));
       const locOpts = computed(() => assignsOf().filter(a => a.email === V.email).map(a => ({ value: a.loc, label: locById(a.loc).name + (a.primary ? ' (primary)' : '') })));
       watch(() => V.email, (e) => { if (e && !locOpts.value.some(o => o.value === V.loc)) V.loc = (primaryOf(e) || {}).id || ''; });
       const mainOpts = ['viewer', 'editor', 'admin'].map(r => ({ value: r, label: ROLE[r] }));
       const customOpts = computed(() => [{ value: '', label: 'None (main role only)' }, ...ROLES.filter(r => !r.system).map(r => ({ value: r.id, label: r.name }))]);
-      /* what this role would get: same rule as real people (D21) */
+      /* what this role would get: same rule as real users (D21) */
       const previewPerms = computed(() => { const main = (roleById(V.main) || { perms: [] }).perms; const extra = V.custom ? (roleById(V.custom) || { perms: [] }).perms : []; return [...new Set([...main, ...extra])]; });
       const menusShown = computed(() => MENU.filter(m => menuVisibleFor(m, previewPerms.value)).map(m => m.label));
       const scopeText = computed(() => { if (['owner', 'admin'].includes(V.main)) return 'Every location'; if (!V.custom) return 'No locations (main role only)'; const l = locById(V.rloc); const n = subtreeIds(V.rloc).length; return l.name + (n > 1 ? ' and ' + (n - 1) + ' below it' : ''); });
-      const canStart = computed(() => V.mode === 'person' ? !!V.email : !!V.main && (!V.custom || !!V.rloc));
-      function start() { if (V.mode === 'person') startViewAs(V.email, V.loc); else startRolePreview(V.main, V.custom, V.rloc); }
-      return { G, V, people, locOpts, startViewAs, ROLE, primaryOf, initials, mainOpts, customOpts, previewPerms, menusShown, scopeText, canStart, start };
+      const canStart = computed(() => V.mode === 'user' ? !!V.email : !!V.main && (!V.custom || !!V.rloc));
+      function start() { if (V.mode === 'user') startViewAs(V.email, V.loc); else startRolePreview(V.main, V.custom, V.rloc); }
+      return { G, V, users, locOpts, startViewAs, ROLE, primaryOf, initials, mainOpts, customOpts, previewPerms, menusShown, scopeText, canStart, start };
     },
     template: `<Dialog :open="!!G.viewAsPick" @update:open="v => G.viewAsPick = v">
       <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">View as</h2><p class="text-sm text-muted-foreground">See menus, locations and forms as someone else would. Read-only: nothing is saved and no emails or codes are sent.</p></div>
-      <Tabs v-model="V.mode" :items="[{ value: 'person', label: 'A person' }, { value: 'role', label: 'A role' }]" full/>
-      <div v-if="V.mode==='person'" class="grid grid-cols-[minmax(0,1fr)] gap-3">
-        <div class="relative"><Icon name="Search" :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input class="pl-8" v-model="V.q" placeholder="Find a person"/></div>
-        <div class="grid max-h-64 gap-1 overflow-y-auto" role="radiogroup" aria-label="Person">
-          <button v-for="m in people" :key="m.email" type="button" role="radio" :aria-checked="V.email===m.email" @click="V.email=m.email" :class="['flex items-center gap-3 rounded-lg border p-2 text-left', V.email===m.email ? 'border-primary/60 bg-primary/5' : 'border-transparent hover:bg-muted/60']">
+      <Tabs v-model="V.mode" :items="[{ value: 'user', label: 'A user' }, { value: 'role', label: 'A role' }]" full/>
+      <div v-if="V.mode==='user'" class="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <div class="relative"><Icon name="Search" :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input class="pl-8" v-model="V.q" placeholder="Find a user"/></div>
+        <div class="grid max-h-64 gap-1 overflow-y-auto" role="radiogroup" aria-label="User">
+          <button v-for="m in users" :key="m.email" type="button" role="radio" :aria-checked="V.email===m.email" @click="V.email=m.email" :class="['flex items-center gap-3 rounded-lg border p-2 text-left', V.email===m.email ? 'border-primary/60 bg-primary/5' : 'border-transparent hover:bg-muted/60']">
             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{{ initials(m.name) }}</span>
             <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ m.name }}</span><span class="block truncate text-xs text-muted-foreground">{{ ROLE[m.role] }}<template v-if="primaryOf(m.email)"> · {{ primaryOf(m.email).name }}</template></span></span>
             <Icon v-if="V.email===m.email" name="Check" :size="15" class="text-primary"/></button></div>
         <div v-if="locOpts.length > 1" class="grid gap-1.5"><span class="text-sm font-medium">Start at location</span><Select v-model="V.loc" :options="locOpts"/></div>
       </div>
       <div v-else class="grid grid-cols-[minmax(0,1fr)] gap-3">
-        <p class="text-xs text-muted-foreground">Build a role the way you would assign it: a main role for the organization, plus a custom role at a location. No real person is used.</p>
+        <p class="text-xs text-muted-foreground">Build a role the way you would assign it: a main role for the organization, plus a custom role at a location. No real user is used.</p>
         <div class="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0"><div class="grid gap-1.5"><span class="text-sm font-medium">Main role</span><Select v-model="V.main" :options="mainOpts"/></div><div class="grid gap-1.5"><span class="text-sm font-medium">Custom role</span><Select v-model="V.custom" :options="customOpts"/></div></div>
         <ApiSelect v-if="V.custom" v-model="V.rloc" module="locations" label="At location" required help="Their access covers this location and everything under it."/>
         <div class="grid gap-2 rounded-lg border bg-muted/30 p-3 text-sm">
@@ -371,7 +371,7 @@
           <p class="flex items-start gap-2"><Icon name="PanelLeft" :size="14" class="mt-0.5 text-muted-foreground"/><span>Menu: {{ menusShown.join(', ') }}</span></p></div>
       </div>
       <p class="flex items-start gap-2 rounded-md bg-muted/60 p-2.5 text-xs text-muted-foreground"><Icon name="ScrollText" :size="14" class="mt-px shrink-0"/>Each session is written to the audit log with who, what was viewed, location and duration.</p>
-      <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="G.viewAsPick=false">Cancel</Button><Button :disabled="!canStart" @click="start"><Icon :name="V.mode==='person' ? 'Eye' : 'ScanEye'" :size="14"/>{{ V.mode==='person' ? 'Start viewing' : 'Preview role' }}</Button></div>
+      <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="G.viewAsPick=false">Cancel</Button><Button :disabled="!canStart" @click="start"><Icon :name="V.mode==='user' ? 'Eye' : 'ScanEye'" :size="14"/>{{ V.mode==='user' ? 'Start viewing' : 'Preview role' }}</Button></div>
     </Dialog>`
   };
 
@@ -390,11 +390,11 @@
       const crumbs = computed(() => loc.value ? ancestorsOf(loc.value.id) : []);
       const kids = computed(() => loc.value ? childrenOf(loc.value.id).filter(c => inScope(c.id)) : []);
       const direct = computed(() => loc.value ? usersAt(loc.value.id) : []);
-      /* people assigned above this location, one row per person (nearest source first) */
+      /* users assigned above this location, one row per user (nearest source first) */
       const inheritedRows = computed(() => {
         if (!loc.value) return [];
         const by = new Map();
-        [...crumbs.value].reverse().forEach(anc => usersAt(anc.id).filter(x => x.roles.length || ['owner', 'admin'].includes((memberByEmail(x.email) || {}).role)).forEach(x => {
+        [...crumbs.value].reverse().forEach(anc => usersAt(anc.id).filter(x => x.roles.length || ['owner', 'admin'].includes((userByEmail(x.email) || {}).role)).forEach(x => {
           if (direct.value.some(d => d.email === x.email)) return;
           const r = by.get(x.email);
           if (!r) by.set(x.email, { ...x, roles: [...x.roles], granted: [...x.granted], denied: [...x.denied], from: anc, fromAll: [anc.name] });
@@ -402,15 +402,15 @@
         }));
         return [...by.values()];
       });
-      const people = computed(() => [...direct.value, ...(T.inherited ? inheritedRows.value : [])]);
+      const users = computed(() => [...direct.value, ...(T.inherited ? inheritedRows.value : [])]);
       const forms = computed(() => loc.value ? formsAt(loc.value.id, T.incForms).filter(formVisible) : []);
       /* P39: the Users tab is one list card: own search, quick tabs (here / from above), filters, sort, Export, Copy link */
       const QU = reactive({ q: '' });
-      const LSU = useList({ noun: 'people', rows: () => [...direct.value, ...inheritedRows.value], query: () => QU.q, search: (a, q) => { const m = memberByEmail(a.email) || {}; return ((m.name || '') + ' ' + a.email + ' ' + a.roles.map(r => (roleById(r) || {}).name).join(' ')).toLowerCase().includes(q); }, sort: 'name', dir: 'asc',
-        sorts: [{ value: 'name', label: 'Name', get: a => ((memberByEmail(a.email) || {}).name || '').toLowerCase() }, { value: 'since', label: 'Since', get: a => a.since || '' }],
+      const LSU = useList({ noun: 'users', rows: () => [...direct.value, ...inheritedRows.value], query: () => QU.q, search: (a, q) => { const m = userByEmail(a.email) || {}; return ((m.name || '') + ' ' + a.email + ' ' + a.roles.map(r => (roleById(r) || {}).name).join(' ')).toLowerCase().includes(q); }, sort: 'name', dir: 'asc',
+        sorts: [{ value: 'name', label: 'Name', get: a => ((userByEmail(a.email) || {}).name || '').toLowerCase() }, { value: 'since', label: 'Since', get: a => a.since || '' }],
         fields: () => [
           { key: 'from', label: 'Assigned', type: 'select', options: [{ value: 'here', label: 'Here' }, { value: 'above', label: 'At a location above' }], get: a => a.from ? 'above' : 'here' },
-          { key: 'main', label: 'Main role', type: 'select', options: Object.entries(ROLE).map(([value, label]) => ({ value, label })), get: a => (memberByEmail(a.email) || {}).role },
+          { key: 'main', label: 'Main role', type: 'select', options: Object.entries(ROLE).map(([value, label]) => ({ value, label })), get: a => (userByEmail(a.email) || {}).role },
           { key: 'overrides', label: 'Overrides', type: 'select', options: [{ value: 'granted', label: 'Has granted permissions' }, { value: 'denied', label: 'Has denied permissions' }, { value: 'none', label: 'No overrides' }], get: a => a.denied.length ? 'denied' : a.granted.length ? 'granted' : 'none' },
         ] });
       const uTabs = computed(() => { const all = [...direct.value, ...inheritedRows.value]; return [{ value: 'all', label: 'All', count: all.length }, { value: 'here', label: 'Here', count: direct.value.length }, { value: 'above', label: 'From above', count: inheritedRows.value.length }]; });
@@ -419,15 +419,15 @@
       registerUrlList(LSU, { get: () => QU.q, set: v => { QU.q = v; } }, () => !props.embedId && T.tab === 'users');
       // P40 columns for the Users tab: main role folds to a title badge; roles here, overrides and since into the meta line
       const ucols = [
-        { key: 'person', label: 'Person', identity: true, priority: 1, min: 220, text: a => (memberByEmail(a.email) || { name: a.email }).name },
-        { key: 'main', label: 'Main role', priority: 4, min: 100, fold: 'badge', text: a => ROLE[(memberByEmail(a.email) || {}).role] || '', variant: () => 'secondary' },
+        { key: 'user', label: 'User', identity: true, priority: 1, min: 220, text: a => (userByEmail(a.email) || { name: a.email }).name },
+        { key: 'main', label: 'Main role', priority: 4, min: 100, fold: 'badge', text: a => ROLE[(userByEmail(a.email) || {}).role] || '', variant: () => 'secondary' },
         { key: 'roles', label: 'Roles here', priority: 2, min: 180, fold: 'meta', text: a => a.roles.length ? a.roles.map(r => (roleById(r) || {}).name).join(', ') : 'No roles here' },
         { key: 'ov', label: 'Overrides', priority: 3, min: 140, fold: 'meta', text: a => [a.granted.length ? '+' + a.granted.length + ' granted' : '', a.denied.length ? '−' + a.denied.length + ' denied' : ''].filter(Boolean).join(' ') },
         { key: 'since', label: 'Since', priority: 5, min: 100, fold: 'meta', muted: true, text: a => a.since ? 'Since ' + a.since : '' },
       ];
       watch(curId, () => { QU.q = ''; LSU.S.filters = {}; });
       const importHere = computed(() => loc.value ? usersImport(loc.value) : null);   // P152: a scoped list fixes the location; its column is not offered
-      const exportUsers = () => exportList(LSU, [['Person', a => (memberByEmail(a.email) || {}).name], ['Email', a => a.email], ['Main role', a => ROLE[(memberByEmail(a.email) || {}).role]], ['Roles here', a => a.roles.map(r => (roleById(r) || {}).name).join('; ')], ['Assigned at', a => a.from ? a.from.name : loc.value.name], ['Granted', a => a.granted.join('; ')], ['Denied', a => a.denied.join('; ')], ['Since', a => a.since]], 'people', loc.value.name);
+      const exportUsers = () => exportList(LSU, [['User', a => (userByEmail(a.email) || {}).name], ['Email', a => a.email], ['Main role', a => ROLE[(userByEmail(a.email) || {}).role]], ['Roles here', a => a.roles.map(r => (roleById(r) || {}).name).join('; ')], ['Assigned at', a => a.from ? a.from.name : loc.value.name], ['Granted', a => a.granted.join('; ')], ['Denied', a => a.denied.join('; ')], ['Since', a => a.since]], 'users', loc.value.name);
 
       const tabs = computed(() => [{ value: 'overview', label: 'Overview' }, { value: 'details', label: 'Details' }, { value: 'users', label: 'Users', count: direct.value.length }, { value: 'forms', label: 'Forms', count: loc.value ? formsAt(loc.value.id, true).filter(formVisible).length : 0 }, { value: 'history', label: 'History' }]);
       watch(tabs, (t) => { if (props.embedId) emit('tabs', t); }, { immediate: true });
@@ -437,7 +437,7 @@
         const list = kids.value.length ? kids.value.map(k => ({ label: k.name, v: respOf(k.id), id: k.id })) : formsAt(loc.value.id).map(f => ({ label: f.title, v: Math.round(f.responses * 0.4) }));
         const max = Math.max(1, ...list.map(x => x.v)); return list.map((x, i) => ({ ...x, pct: Math.round(x.v / max * 100), color: 'var(--c' + ((i % 5) + 1) + ')' }));
       });
-      const kpi = computed(() => { const id = loc.value.id; const fs = formsAt(id, true); return { resp: respOf(id), spark: sparkOf(id), live: fs.filter(f => f.status === 'live').length, forms: fs.length, people: peopleIn(id), sub: descendantsOf(id).length, completion: respOf(id) ? (91 + (id.length % 6) + 0.4).toFixed(1) : null }; });
+      const kpi = computed(() => { const id = loc.value.id; const fs = formsAt(id, true); return { resp: respOf(id), spark: sparkOf(id), live: fs.filter(f => f.status === 'live').length, forms: fs.length, users: usersIn(id), sub: descendantsOf(id).length, completion: respOf(id) ? (91 + (id.length % 6) + 0.4).toFixed(1) : null }; });
       const canEditLoc = () => canManage() && myPerms.value.includes('Locations.manage');
       const canAssign = () => canManage() || (!G.viewAs && myPerms.value.includes('Locations.assign'));
       /* details editing */
@@ -483,7 +483,7 @@
       ]; });
       function moreHist() { H.loading = true; setTimeout(() => { H.shown += 6; H.loading = false; }, 500); }
       const X = reactive({ del: false });
-      const deps = computed(() => { if (!loc.value) return []; const out = []; const k = descendantsOf(loc.value.id).length; if (k) out.push({ icon: 'GitFork', label: k + ' location' + (k > 1 ? 's' : '') + ' under it' }); const u = usersAt(loc.value.id).length; if (u && !(descendantsOf(loc.value.id).length || formsAt(loc.value.id).length)) out.push({ icon: 'Users', label: u + ' people assigned here (assignments are removed)' }); const f = formsAt(loc.value.id).length; if (f) out.push({ icon: 'ClipboardList', label: f + ' form' + (f > 1 ? 's' : '') + ' owned here' }); return out; });
+      const deps = computed(() => { if (!loc.value) return []; const out = []; const k = descendantsOf(loc.value.id).length; if (k) out.push({ icon: 'GitFork', label: k + ' location' + (k > 1 ? 's' : '') + ' under it' }); const u = usersAt(loc.value.id).length; if (u && !(descendantsOf(loc.value.id).length || formsAt(loc.value.id).length)) out.push({ icon: 'Users', label: u + ' users assigned here (assignments are removed)' }); const f = formsAt(loc.value.id).length; if (f) out.push({ icon: 'ClipboardList', label: f + ' form' + (f > 1 ? 's' : '') + ' owned here' }); return out; });
       const blocking = computed(() => !!(loc.value && (descendantsOf(loc.value.id).length || formsAt(loc.value.id).length)));
       function doDelete() { const p = loc.value.parent; const list = locsOf(); list.splice(list.indexOf(loc.value), 1); X.del = false; toast('Location deleted', 'Kept in Trash for 30 days.', 'Trash2'); nav(p ? 'location' : 'locations'); if (p) G.locId = p; }
       const moreItems = computed(() => [{ id: 'copy', label: 'Copy link', icon: 'Link' }, { id: 'hist', label: 'History', icon: 'History' }, ...(canEditLoc() && loc.value && loc.value.parent ? [{ separator: true }, { id: 'del', label: G.approvalNeeded('Locations.delete', loc.value.id) ? 'Request to delete' : 'Delete location', icon: 'Trash2', destructive: true }] : [])]);
@@ -501,11 +501,11 @@
         const data = Object.fromEntries(Object.keys(EDIT_FIELDS).map(k => [k, D[k]]));
         G.approvalGate('Locations.edit', { kind: 'location', id: loc.value.id, label: loc.value.name, loc: loc.value.id, ver: loc.value.ver || 1, data, changes, onSent: () => { draft.onSuccess(); T.edit = false; } }, saveEdit);
       }
-      function saveEdit() { const n2 = v => (v === undefined || v === null || String(v).trim() === '') ? null : Number(String(v).trim().replace(',', '.')); D.lat = n2(D.lat); D.lng = n2(D.lng); const moved = D.parent !== loc.value.parent; const n = subtreeIds(loc.value.id).length; Object.assign(loc.value, D, { ver: (loc.value.ver || 1) + 1, updatedAt: fmtDay(isoDay(TODAY)), updatedBy: ME.email }); logActivity({ icon: moved ? 'Move' : 'Pencil', text: moved ? 'Location moved' : 'Location changed', what: loc.value.name, loc: loc.value.id }); draft.onSuccess(); T.edit = false; toast('Location saved', moved ? `Moved under ${locById(D.parent).name}. Closure rebuilt for ${n} location${n > 1 ? 's' : ''}; people below keep inherited roles from the new parent.` : 'Change written to the activity log.', 'MapPin'); }
+      function saveEdit() { const n2 = v => (v === undefined || v === null || String(v).trim() === '') ? null : Number(String(v).trim().replace(',', '.')); D.lat = n2(D.lat); D.lng = n2(D.lng); const moved = D.parent !== loc.value.parent; const n = subtreeIds(loc.value.id).length; Object.assign(loc.value, D, { ver: (loc.value.ver || 1) + 1, updatedAt: fmtDay(isoDay(TODAY)), updatedBy: ME.email }); logActivity({ icon: moved ? 'Move' : 'Pencil', text: moved ? 'Location moved' : 'Location changed', what: loc.value.name, loc: loc.value.id }); draft.onSuccess(); T.edit = false; toast('Location saved', moved ? `Moved under ${locById(D.parent).name}. Closure rebuilt for ${n} location${n > 1 ? 's' : ''}; users below keep inherited roles from the new parent.` : 'Change written to the activity log.', 'MapPin'); }
       /* users */
-      const assignable = computed(() => MEMBERS.filter(m => !direct.value.some(a => a.email === m.email)).map(m => ({ value: m.email, label: m.name + ' · ' + ROLE[m.role] })));
+      const assignable = computed(() => USERS.filter(m => !direct.value.some(a => a.email === m.email)).map(m => ({ value: m.email, label: m.name + ' · ' + ROLE[m.role] })));
       function openAssign() { if (G.viewAs) return readOnly(); Object.assign(T, { assign: true, who: (assignable.value[0] || {}).value || '', roles: [], primary: false }); }
-      function doAssign() { const a = A(T.who, loc.value.id, [...T.roles], { since: 'Today' }); if (T.primary) assignsOf().filter(x => x.email === T.who).forEach(x => x.primary = false); a.primary = T.primary || !assignsOf().some(x => x.email === T.who); assignsOf().push(a); T.assign = false; toast('Person assigned', `${memberByEmail(T.who).name} at ${loc.value.name}.`, 'UserPlus'); }
+      function doAssign() { const a = A(T.who, loc.value.id, [...T.roles], { since: 'Today' }); if (T.primary) assignsOf().filter(x => x.email === T.who).forEach(x => x.primary = false); a.primary = T.primary || !assignsOf().some(x => x.email === T.who); assignsOf().push(a); T.assign = false; toast('User assigned', `${userByEmail(T.who).name} at ${loc.value.name}.`, 'UserPlus'); }
       const userMenu = (a) => a.from ? [{ id: 'src', label: 'Open ' + a.from.name, icon: 'ArrowUpRight' }, ...(canViewAs() && a.email !== ME.email ? [{ id: 'as', label: 'View as', icon: 'Eye' }] : [])] : [
         ...(canAssign() ? [{ id: 'edit', label: 'Edit roles and overrides', icon: 'ShieldCheck' }] : [{ id: 'edit', label: 'See permissions', icon: 'ShieldCheck' }]),
         ...(canViewAs() && a.email !== ME.email ? [{ id: 'as', label: 'View as', icon: 'Eye' }] : []),
@@ -514,12 +514,12 @@
         if (it.id === 'src') openLoc(a.from.id, 'users');
         if (it.id === 'edit') G.assignEdit = a.id;
         if (it.id === 'as') startViewAs(a.email, a.loc);
-        if (it.id === 'rm') { if (G.viewAs) return readOnly(); const list = assignsOf(); list.splice(list.indexOf(a), 1); toast('Removed from ' + loc.value.name, (memberByEmail(a.email) || {}).name + ' keeps their main role and other locations.', 'UserMinus'); }
+        if (it.id === 'rm') { if (G.viewAs) return readOnly(); const list = assignsOf(); list.splice(list.indexOf(a), 1); toast('Removed from ' + loc.value.name, (userByEmail(a.email) || {}).name + ' keeps their main role and other locations.', 'UserMinus'); }
       }
       const toggleRole = (id) => { T.roles = T.roles.includes(id) ? T.roles.filter(x => x !== id) : [...T.roles, id]; };
       function refresh() { if (T.loading) return; T.loading = true; setTimeout(() => { T.loading = false; T.updatedAt = Date.now(); }, 700); }
-      function newFormHere() { if (G.viewAs) return readOnly(); nav('builder'); toast('Prototype opens the sample form', 'A real form here starts with location ' + loc.value.code + ' and private to its people.', 'Info'); }
-      return { editAsks, submitEdit, QU, LSU, ucols, uTabs, uQuick, exportUsers, importHere, draft, cancelEdit, coordErr, usePosition, H, HIST, moreHist, X, deps, blocking, doDelete, moreItems, onMore, G, T, D, loc, crumbs, kids, direct, people, forms, tabs, bars, kpi, LTYPES, LSTAT, STAT, ACCENTS, activityOf, ROLE, openLoc, nav, memberByEmail, roleById, initials, canEditLoc, canAssign, canViewAs, startEdit, saveEdit, parentOpts, typeOpts, statusOpts, assignable, openAssign, doAssign, userMenu, onUser, customRoles, toggleRole, usersAt, respOf, audienceOf, locName, openForm, newFormHere, refresh, startViewAs, inScope, ME, myPerms, mediaById, subtreeIds, locById };
+      function newFormHere() { if (G.viewAs) return readOnly(); nav('builder'); toast('Prototype opens the sample form', 'A real form here starts with location ' + loc.value.code + ' and private to its users.', 'Info'); }
+      return { editAsks, submitEdit, QU, LSU, ucols, uTabs, uQuick, exportUsers, importHere, draft, cancelEdit, coordErr, usePosition, H, HIST, moreHist, X, deps, blocking, doDelete, moreItems, onMore, G, T, D, loc, crumbs, kids, direct, users, forms, tabs, bars, kpi, LTYPES, LSTAT, STAT, ACCENTS, activityOf, ROLE, openLoc, nav, userByEmail, roleById, initials, canEditLoc, canAssign, canViewAs, startEdit, saveEdit, parentOpts, typeOpts, statusOpts, assignable, openAssign, doAssign, userMenu, onUser, customRoles, toggleRole, usersAt, respOf, audienceOf, locName, openForm, newFormHere, refresh, startViewAs, inScope, ME, myPerms, mediaById, subtreeIds, locById };
     },
     template: `<div v-if="!loc || !inScope(loc.id)" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><Icon name="MapPinOff" :size="22" class="text-muted-foreground"/></span><h2 class="text-lg font-semibold">{{ loc ? 'Not one of their locations' : 'Location not found' }}</h2><p class="text-sm text-muted-foreground">{{ loc ? G.viewAs.name + ' is not assigned here or above it, so this page returns 403 for them.' : 'It may have been removed or belong to another organization.' }}</p><Button class="mt-2" variant="outline" @click="nav('locations')"><Icon name="ArrowLeft" :size="14"/>All locations</Button></div>
     <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto max-w-[1200px]']">
@@ -537,7 +537,7 @@
         <div class="grid grid-cols-2 gap-2 lg:grid-cols-4 [&>*]:min-w-0">
           <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Responses, 30 days</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Inbox" :size="13"/></span></div><div class="mt-1.5 flex items-end justify-between gap-2"><p class="text-2xl font-semibold tnum">{{ kpi.resp }}</p><Spark v-if="kpi.resp" :data="kpi.spark" class="h-7 w-20"/></div><p class="mt-1 text-[11px] text-muted-foreground">Here and below</p></div>
           <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:60ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Forms</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="ClipboardList" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.forms"/></p><p class="mt-1 text-[11px] text-muted-foreground">{{ kpi.live }} live now</p></div>
-          <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:120ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">People</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Users" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.people"/></p><p class="mt-1 text-[11px] text-muted-foreground">{{ direct.length }} assigned here</p></div>
+          <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:120ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Users</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Users" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.users"/></p><p class="mt-1 text-[11px] text-muted-foreground">{{ direct.length }} assigned here</p></div>
           <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:180ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Completed normally</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="CircleCheck" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.completion ? kpi.completion + '%' : '–'"/></p><div class="mt-2 h-1.5 overflow-hidden rounded-full" style="background:color-mix(in oklab,var(--c1) 18%,hsl(var(--card)))"><Meter :value="kpi.completion || 0" class="rounded-full bg-c1"/></div></div>
         </div>
         <div class="grid grid-cols-1 gap-3 lg:grid-cols-3 [&>*]:min-w-0">
@@ -550,12 +550,12 @@
             <p v-else class="mt-6 pb-4 text-center text-sm text-muted-foreground">No responses here yet.</p></div></Card>
           <Card class="kpi" style="animation-delay:260ms"><div class="p-4">
             <div class="flex items-center justify-between"><h3 class="text-sm font-semibold">Team here</h3><Button variant="ghost" size="sm" class="-mr-2 h-7" @click="T.tab='users'">All<Icon name="ChevronRight" :size="13"/></Button></div>
-            <ul v-if="direct.length" class="mt-2 grid gap-2"><li v-for="a in direct.slice(0,5)" :key="a.id" class="flex items-center gap-2.5"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-[11px] font-semibold uppercase text-primary">{{ initials((memberByEmail(a.email)||{name:'?'}).name) }}</span><div class="min-w-0 flex-1"><p class="truncate text-sm font-medium">{{ (memberByEmail(a.email)||{}).name }}<Icon v-if="a.primary" name="Star" :size="11" class="ml-1 inline text-warning" fill="currentColor" aria-label="Primary"/></p><p class="truncate text-xs text-muted-foreground">{{ a.roles.length ? a.roles.map(r => (roleById(r)||{}).name).join(', ') : ROLE[(memberByEmail(a.email)||{}).role] + ' (main role)' }}</p></div></li></ul>
-            <p v-else class="mt-4 text-sm text-muted-foreground">Nobody assigned directly. People above inherit access here.</p></div></Card>
+            <ul v-if="direct.length" class="mt-2 grid gap-2"><li v-for="a in direct.slice(0,5)" :key="a.id" class="flex items-center gap-2.5"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-[11px] font-semibold uppercase text-primary">{{ initials((userByEmail(a.email)||{name:'?'}).name) }}</span><div class="min-w-0 flex-1"><p class="truncate text-sm font-medium">{{ (userByEmail(a.email)||{}).name }}<Icon v-if="a.primary" name="Star" :size="11" class="ml-1 inline text-warning" fill="currentColor" aria-label="Primary"/></p><p class="truncate text-xs text-muted-foreground">{{ a.roles.length ? a.roles.map(r => (roleById(r)||{}).name).join(', ') : ROLE[(userByEmail(a.email)||{}).role] + ' (main role)' }}</p></div></li></ul>
+            <p v-else class="mt-4 text-sm text-muted-foreground">Nobody assigned directly. Users above inherit access here.</p></div></Card>
         </div>
         <div class="grid grid-cols-1 gap-3 lg:grid-cols-2 [&>*]:min-w-0">
           <Card v-if="kids.length" class="kpi" style="animation-delay:300ms"><div class="p-4"><h3 class="text-sm font-semibold">Under {{ loc.name }}</h3>
-            <ul class="mt-2 divide-y"><li v-for="k in kids" :key="k.id"><button type="button" class="flex w-full items-center gap-2.5 py-2 text-left hover:bg-muted/40" @click="openLoc(k.id)"><span class="grid h-7 w-7 place-items-center rounded-md bg-primary/10 text-primary"><Icon :name="LTYPES[k.type].icon" :size="13"/></span><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ k.name }}</span><span class="block text-xs text-muted-foreground tnum">{{ usersAt(k.id).length }} people · {{ respOf(k.id) }} responses</span></span><span :class="['h-2 w-2 rounded-full', LSTAT[k.status].dot]"></span><Icon name="ChevronRight" :size="14" class="text-muted-foreground"/></button></li></ul></div></Card>
+            <ul class="mt-2 divide-y"><li v-for="k in kids" :key="k.id"><button type="button" class="flex w-full items-center gap-2.5 py-2 text-left hover:bg-muted/40" @click="openLoc(k.id)"><span class="grid h-7 w-7 place-items-center rounded-md bg-primary/10 text-primary"><Icon :name="LTYPES[k.type].icon" :size="13"/></span><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ k.name }}</span><span class="block text-xs text-muted-foreground tnum">{{ usersAt(k.id).length }} users · {{ respOf(k.id) }} responses</span></span><span :class="['h-2 w-2 rounded-full', LSTAT[k.status].dot]"></span><Icon name="ChevronRight" :size="14" class="text-muted-foreground"/></button></li></ul></div></Card>
           <Card class="kpi" style="animation-delay:340ms"><div class="p-4"><h3 class="text-sm font-semibold">Recent activity</h3>
             <ol v-if="activityOf(loc.id).length" class="mt-2 grid gap-3"><li v-for="(e, i) in activityOf(loc.id)" :key="i" class="flex gap-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><Icon :name="e.icon" :size="13"/></span><div class="min-w-0 text-sm"><p><span class="font-medium">{{ e.text }}</span><span v-if="e.what" class="text-muted-foreground"> · {{ e.what }}</span></p><p class="text-xs text-muted-foreground">{{ e.who }} · {{ e.when }}</p></div></li></ol><p v-else class="mt-4 text-sm text-muted-foreground">Nothing has happened here recently.</p></div></Card>
         </div>
@@ -569,7 +569,7 @@
               <dt class="text-muted-foreground">Name</dt><dd class="font-medium">{{ loc.name }}</dd>
               <dt class="text-muted-foreground">Code</dt><dd class="font-mono text-xs leading-5">{{ loc.code }}</dd>
               <dt class="text-muted-foreground">Type</dt><dd>{{ LTYPES[loc.type].label }}</dd>
-              <dt class="text-muted-foreground">Parent</dt><dd class="flex flex-wrap items-center gap-x-3 gap-y-1"><RecordLink v-if="loc.parent" module="Locations" :id="loc.parent"/><RecordLink v-if="loc.parent" module="Locations" :id="loc.parent" tab="users" label="Its people"/><span v-else class="text-muted-foreground">Top level</span></dd>
+              <dt class="text-muted-foreground">Parent</dt><dd class="flex flex-wrap items-center gap-x-3 gap-y-1"><RecordLink v-if="loc.parent" module="Locations" :id="loc.parent"/><RecordLink v-if="loc.parent" module="Locations" :id="loc.parent" tab="users" label="Its users"/><span v-else class="text-muted-foreground">Top level</span></dd>
               <dt class="text-muted-foreground">Status</dt><dd>{{ LSTAT[loc.status].label }}</dd></dl></div></Card>
           <Card class="kpi" style="animation-delay:60ms"><div class="p-4"><h3 class="text-sm font-semibold">Contact</h3>
             <dl class="mt-2 grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
@@ -595,9 +595,9 @@
           <Card class="kpi" style="animation-delay:200ms"><div class="p-4"><h3 class="text-sm font-semibold">Timeline</h3>
             <dl class="mt-2 grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
               <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="CalendarPlus" :size="13"/>Created</dt><dd>{{ loc.createdAt }}</dd>
-              <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="UserPlus" :size="13"/>Created by</dt><dd>{{ (memberByEmail(loc.createdBy) || { name: '–' }).name }}</dd>
+              <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="UserPlus" :size="13"/>Created by</dt><dd>{{ (userByEmail(loc.createdBy) || { name: '–' }).name }}</dd>
               <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="Clock" :size="13"/>Updated</dt><dd>{{ loc.updatedAt }}</dd>
-              <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="UserPen" :size="13"/>Updated by</dt><dd>{{ (memberByEmail(loc.updatedBy) || { name: '–' }).name }}</dd>
+              <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="UserPen" :size="13"/>Updated by</dt><dd>{{ (userByEmail(loc.updatedBy) || { name: '–' }).name }}</dd>
               <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="Hash" :size="13"/>UUID</dt><dd class="truncate font-mono text-xs leading-5" :title="loc.uuid">{{ loc.uuid }}</dd></dl></div></Card>
         </div>
         <Card v-else class="kpi"><form class="grid grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:p-5" @submit.prevent="submitEdit">
@@ -628,20 +628,20 @@
       <!-- USERS -->
       <template v-if="T.tab==='users'">
         <p class="text-sm text-muted-foreground">Main role comes from the organization. Roles here are custom roles for {{ loc.name }} and everything under it.</p>
-        <ListCard :list="LSU" :tabs="uTabs" v-model:quick="uQuick" v-model:search="QU.q" :refresh="false" placeholder="Search people or roles">
-          <template #actions><ListShare :export-fn="exportUsers" :import-spec="importHere"/><Button v-if="canAssign()" size="sm" @click="openAssign"><Icon name="UserPlus" :size="15"/><span class="hidden sm:inline">Assign person</span></Button></template>
+        <ListCard :list="LSU" :tabs="uTabs" v-model:quick="uQuick" v-model:search="QU.q" :refresh="false" placeholder="Search users or roles">
+          <template #actions><ListShare :export-fn="exportUsers" :import-spec="importHere"/><Button v-if="canAssign()" size="sm" @click="openAssign"><Icon name="UserPlus" :size="15"/><span class="hidden sm:inline">Assign user</span></Button></template>
           <ListRows v-if="LSU.rows.value.length" :list="LSU" :rows="LSU.rows.value" :columns="ucols" :row-key="a => a.id + (a.from ? a.from.id : '')" :base-meta="a => a.from ? 'Inherited from ' + a.fromAll.join(', ') : a.email" :row-class="a => a.from ? 'bg-muted/30' : ''" :clickable="false" :actions-width="72">
-            <template #icon="{ row: a }"><span class="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{{ initials((memberByEmail(a.email)||{name:'?'}).name) }}</span></template>
-            <template #cell-person="{ row: a }"><span class="inline-flex items-center gap-1">{{ (memberByEmail(a.email)||{name:a.email}).name }}<Tooltip v-if="a.primary && !a.from" content="Primary location"><Icon name="Star" :size="12" class="text-warning" fill="currentColor"/></Tooltip></span></template>
+            <template #icon="{ row: a }"><span class="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{{ initials((userByEmail(a.email)||{name:'?'}).name) }}</span></template>
+            <template #cell-user="{ row: a }"><span class="inline-flex items-center gap-1">{{ (userByEmail(a.email)||{name:a.email}).name }}<Tooltip v-if="a.primary && !a.from" content="Primary location"><Icon name="Star" :size="12" class="text-warning" fill="currentColor"/></Tooltip></span></template>
             <template #cell-roles="{ row: a }"><div class="flex flex-wrap gap-1"><Badge v-for="r in a.roles" :key="r" variant="outline"><Icon name="ShieldPlus" :size="11"/>{{ (roleById(r)||{}).name }}</Badge><span v-if="!a.roles.length" class="text-xs text-muted-foreground">None</span></div></template>
             <template #cell-ov="{ row: a }"><span v-if="a.granted.length" class="mr-1 inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary" :title="a.granted.join(', ')">+{{ a.granted.length }} granted</span><span v-if="a.denied.length" class="inline-flex items-center gap-1 rounded-md bg-destructive/10 px-1.5 py-0.5 text-[11px] font-medium text-destructive" :title="a.denied.join(', ')">−{{ a.denied.length }} denied</span><span v-if="!a.granted.length && !a.denied.length" class="text-xs text-muted-foreground">–</span></template>
-            <template #actions="{ row: a }"><Tooltip v-if="canViewAs() && a.email !== ME.email" content="View as" side="left"><Button variant="ghost" size="icon-sm" @click="startViewAs(a.email, a.loc)" :aria-label="'View as ' + (memberByEmail(a.email)||{}).name"><Icon name="Eye" :size="15"/></Button></Tooltip><DropdownMenu :items="userMenu(a)" @select="it => onUser(a, it)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + (memberByEmail(a.email)||{}).name"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu></template>
+            <template #actions="{ row: a }"><Tooltip v-if="canViewAs() && a.email !== ME.email" content="View as" side="left"><Button variant="ghost" size="icon-sm" @click="startViewAs(a.email, a.loc)" :aria-label="'View as ' + (userByEmail(a.email)||{}).name"><Icon name="Eye" :size="15"/></Button></Tooltip><DropdownMenu :items="userMenu(a)" @select="it => onUser(a, it)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + (userByEmail(a.email)||{}).name"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu></template>
           </ListRows>
-          <div v-else class="grid place-items-center p-10 text-center"><Icon name="UsersRound" :size="22" class="text-muted-foreground"/><p class="mt-2 font-medium">{{ QU.q || LSU.activeCount.value ? 'Nobody matches' : 'Nobody here yet' }}</p><p class="text-sm text-muted-foreground">Assign people and give them custom roles for this location.</p><Button v-if="QU.q || LSU.activeCount.value" class="mt-3" variant="outline" size="sm" @click="QU.q=''; LSU.clearAll()">Clear search and filters</Button></div>
+          <div v-else class="grid place-items-center p-10 text-center"><Icon name="UsersRound" :size="22" class="text-muted-foreground"/><p class="mt-2 font-medium">{{ QU.q || LSU.activeCount.value ? 'Nobody matches' : 'Nobody here yet' }}</p><p class="text-sm text-muted-foreground">Assign users and give them custom roles for this location.</p><Button v-if="QU.q || LSU.activeCount.value" class="mt-3" variant="outline" size="sm" @click="QU.q=''; LSU.clearAll()">Clear search and filters</Button></div>
         </ListCard>
         <Dialog v-model:open="T.assign">
-          <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Assign to {{ loc.name }}</h2><p class="text-sm text-muted-foreground">Pick a person and the custom roles they hold here.</p></div>
-          <div class="grid gap-3"><div class="grid gap-1.5"><span class="text-sm font-medium">Person</span><Select v-model="T.who" :options="assignable" placeholder="Everyone is already here"/></div>
+          <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Assign to {{ loc.name }}</h2><p class="text-sm text-muted-foreground">Pick a user and the custom roles they hold here.</p></div>
+          <div class="grid gap-3"><div class="grid gap-1.5"><span class="text-sm font-medium">User</span><Select v-model="T.who" :options="assignable" placeholder="Everyone is already here"/></div>
             <div class="grid gap-1.5"><span class="text-sm font-medium">Roles here</span><label v-for="r in customRoles" :key="r.id" class="flex cursor-pointer items-center gap-2.5 rounded-md border px-2.5 py-2 text-sm hover:bg-muted/40"><Checkbox :model-value="T.roles.includes(r.id)" @update:model-value="toggleRole(r.id)"/>{{ r.name }}<span class="ml-auto text-xs text-muted-foreground tnum">{{ r.perms.length }} perms</span></label>
               <p class="text-xs text-muted-foreground">Main roles (Owner, Admin, Editor, Viewer) can't be given per location.</p></div>
             <label class="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm">Make this their primary location<Switch v-model="T.primary"/></label></div>
@@ -652,7 +652,7 @@
       <!-- FORMS -->
       <template v-if="T.tab==='forms'">
         <div class="flex flex-wrap items-center gap-3">
-          <p class="min-w-0 flex-1 basis-full text-sm text-muted-foreground sm:basis-0">Private forms here open only to people at {{ loc.name }} and people you invite. Public forms work for anyone with the link.</p>
+          <p class="min-w-0 flex-1 basis-full text-sm text-muted-foreground sm:basis-0">Private forms here open only to users at {{ loc.name }} and respondents you invite. Public forms work for anyone with the link.</p>
           <label v-if="kids.length" class="flex items-center gap-2 text-sm"><Switch v-model="T.incForms"/>Include locations below</label>
           <Button v-if="!G.viewAs && myPerms.includes('Forms.create')" @click="newFormHere"><Icon name="Plus" :size="14"/>New form here</Button>
         </div>
@@ -664,7 +664,7 @@
               <button type="button" class="mt-2 block w-full text-left after:absolute after:inset-0 after:content-['']" @click="openForm(f)"><h3 class="truncate text-sm font-semibold">{{ f.title }}</h3></button>
               <div class="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground"><span class="flex min-w-0 items-center gap-1.5"><Icon :name="audienceOf(f).icon" :size="12" class="shrink-0"/><span class="truncate">{{ audienceOf(f).label }}</span></span><span class="shrink-0 tnum"><span class="font-semibold text-foreground">{{ f.responses }}</span> responses</span></div>
             </div></article></div>
-        <div v-else class="grid place-items-center rounded-xl border border-dashed p-10 text-center"><Icon name="ClipboardList" :size="22" class="text-muted-foreground"/><p class="mt-2 font-medium">No forms owned here</p><p class="text-sm text-muted-foreground">Organization-wide forms still reach people here.</p></div>
+        <div v-else class="grid place-items-center rounded-xl border border-dashed p-10 text-center"><Icon name="ClipboardList" :size="22" class="text-muted-foreground"/><p class="mt-2 font-medium">No forms owned here</p><p class="text-sm text-muted-foreground">Organization-wide forms still reach users here.</p></div>
       </template>
       </TabPanel>
       <!-- HISTORY -->
@@ -684,7 +684,7 @@
     setup() { const loc = computed(() => G.viewAs && locById(G.viewAs.loc)); const rolesHere = computed(() => { if (!G.viewAs) return ''; const a = assignsOf().find(x => x.email === G.viewAs.email && x.loc === G.viewAs.loc); return a && a.roles.length ? a.roles.map(r => (roleById(r) || {}).name).join(', ') : ''; }); return { G, loc, rolesHere, exitViewAs, ROLE }; },
     template: `<div v-if="G.viewAs" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-warning/40 bg-warning/15 px-3 py-2 text-sm sm:px-5" role="status">
       <Icon :name="G.viewAs.kind==='role' ? 'ScanEye' : 'Eye'" :size="16" class="shrink-0 text-warning"/>
-      <p v-if="G.viewAs.kind==='role'" class="min-w-0 flex-1"><span class="font-semibold">Previewing role: {{ G.viewAs.name }}</span><span class="text-muted-foreground"> · main role {{ ROLE[G.viewAs.role] }} · not a real person · read-only</span></p>
+      <p v-if="G.viewAs.kind==='role'" class="min-w-0 flex-1"><span class="font-semibold">Previewing role: {{ G.viewAs.name }}</span><span class="text-muted-foreground"> · main role {{ ROLE[G.viewAs.role] }} · not a real user · read-only</span></p>
       <p v-else class="min-w-0 flex-1"><span class="font-semibold">Viewing as {{ G.viewAs.name }}</span><span class="text-muted-foreground"> · {{ ROLE[G.viewAs.role] }}<template v-if="rolesHere"> · {{ rolesHere }}</template><template v-if="loc"> at {{ loc.name }}</template> · read-only</span></p>
       <Button size="sm" variant="outline" class="h-7 bg-background" @click="exitViewAs"><Icon name="LogOut" :size="13"/>Exit</Button></div>`
   };

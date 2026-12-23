@@ -13,7 +13,7 @@ Every screen in the prototype, where it lives in the real app, what gates it, an
 | Two-step required (P167) | `/{org}/two-step` | AuthView | `—` | 1 |
 | Choose organization | `/orgs` | AuthView | `—` | 1 |
 | Dashboard | `/{org}` | DashboardPage (parts_list.js) | `— (home)` | 1 |
-| Users | `/{org}/users` | MembersPage | `Users.list` | 2 |
+| Users | `/{org}/users` | UsersPage | `Users.list` | 2 |
 | Roles list | `/{org}/roles` | RolesPage (parts_shell.js) | `Roles.list` | 2 |
 | Role details (Editor) | `/{org}/roles/{id}?tab=` | RolePage | `Roles.list (edit: Roles.manage)` | 2 |
 | Locations list | `/{org}/locations` | LocationsPage (parts_loc.js) | `Locations.list` | 2 |
@@ -64,7 +64,7 @@ KPI strip, charts, recent activity. Top-bar search is GLOBAL here (D30).
 
 Users list, invite dialog (main role + locations), direct grants (amber tags), View as.
 
-- **Users** — [desktop-light](screenshots/members__desktop-light.png), [desktop-dark](screenshots/members__desktop-dark.png), [phone-light](screenshots/members__phone-light.png), [phone-dark](screenshots/members__phone-dark.png)
+- **Users** — [desktop-light](screenshots/users__desktop-light.png), [desktop-dark](screenshots/users__desktop-dark.png), [phone-light](screenshots/users__phone-light.png), [phone-dark](screenshots/users__phone-dark.png)
 
 ### Roles list  ·  `/{org}/roles`
 
@@ -75,7 +75,7 @@ List page (D39): KPIs, All/Main/Custom tabs, toolbar, coverage bar, holders.
 
 ### Role details (Editor)  ·  `/{org}/roles/{id}?tab=`
 
-Overview / Permissions / Menus / People / History; staged edits + save bar + leave guard (D42); Preview this role (D37).
+Overview / Permissions / Menus / Users / History; staged edits + save bar + leave guard (D42); Preview this role (D37).
 
 - **Role details (Editor)** — [desktop-light](screenshots/role__desktop-light.png), [desktop-dark](screenshots/role__desktop-dark.png), [phone-light](screenshots/role__phone-light.png), [phone-dark](screenshots/role__phone-dark.png)
 - **Role details overview** — [desktop-light](screenshots/roles--zone-manager-overview__desktop-light.png), [phone-dark](screenshots/roles--zone-manager-overview__phone-dark.png)
@@ -90,7 +90,7 @@ Tree table with expand/collapse, filters incl. API-select location filter with "
 
 ### Location details (Arusha)  ·  `/{org}/locations/{uuid}?tab=`
 
-Overview / Details / Users / Forms / History; drafts on edit (D33); delete check + YES gate. The Users tab is a scoped list card (P39): own search, All / Here / From above, filters, sort, Export, Copy link, Assign person; its view is in the link (`?tab=users&q=…&f[from][op]=in…`).
+Overview / Details / Users / Forms / History; drafts on edit (D33); delete check + YES gate. The Users tab is a scoped list card (P39): own search, All / Here / From above, filters, sort, Export, Copy link, Assign user; its view is in the link (`?tab=users&q=…&f[from][op]=in…`).
 
 - **Location details (Arusha)** — [desktop-light](screenshots/location__desktop-light.png), [desktop-dark](screenshots/location__desktop-dark.png), [phone-light](screenshots/location__phone-light.png), [phone-dark](screenshots/location__phone-dark.png)
 - **Location users tab** — [desktop-light](screenshots/location--users__desktop-light.png), [phone-dark](screenshots/location--users__phone-dark.png)
@@ -160,13 +160,13 @@ Designed from SYSTEM_SHELL's backend (`app/Project/Logs`, `Queue`, `ScheduledTas
 | Scheduled tasks | `/scheduled-tasks` | Every cron task in words with its command, how often, last run (worked or failed, when, how long), next run; Run now; a sheet with recent runs and pause or resume | `ScheduledTasks.list`, `ScheduledTasks.manage` | `scheduled-tasks__*` |
 | Trash | `/trash` | Deleted records by module, who deleted them, days left (warning under a week), what went with them; Restore; Delete for good and Empty trash behind the YES gate | `Trash.list`, `Trash.restore`, `Trash.purge` | `trash__*` |
 | Notifications | `/notifications?tab=inbox\|settings\|rules\|announcements` | Inbox; my channels per kind and quiet hours; admin rules (who is told about what by which channel); announcements (Broadcasts folded in) with Send an announcement (who by role, channels, now or scheduled) | `Notifications.list`, `Notifications.manage`, `Notifications.announce` | `notifications__*` |
-| Permissions | `/permissions` | Every permission in words with its name and module, how many roles and people have it; a sheet with the roles (RecordLinks) and people | `Permissions.list` | `permissions__*` |
+| Permissions | `/permissions` | Every permission in words with its name and module, how many roles and users have it; a sheet with the roles (RecordLinks) and users | `Permissions.list` | `permissions__*` |
 
 ## Background work (P95)
 
 | Screen | Route | What it shows | Screenshots |
 | --- | --- | --- | --- |
-| My exports and reports | `/my-jobs` (avatar menu) | The person's runs by status (Running, Ready, Failed), with the progress, the rows and the days kept; Download on a ready row | `my-jobs__*` |
+| My exports and reports | `/my-jobs` (avatar menu) | The user's runs by status (Running, Ready, Failed), with the progress, the rows and the days kept; Download on a ready row | `my-jobs__*` |
 | Job page | `/jobs/JOB-0041` | What was asked; progress; the result with Download and the first rows; errors in plain words; expired; Run again, Cancel | `job__*` |
 
 ## Record dialogs (P101)
@@ -187,7 +187,7 @@ Designed from SYSTEM_SHELL's backend (`app/Project/Logs`, `Queue`, `ScheduledTas
 
 | Screen | Route | What it shows | Screenshots |
 | --- | --- | --- | --- |
-| Reports | `/reports` | The reports the person can open, with their module, saved views and rows | `reports__*` |
+| Reports | `/reports` | The reports the user can open, with their module, saved views and rows | `reports__*` |
 | Report | `/reports/{id}` | A list page: saved views and Save view; the chart builder; the list card with Refresh, Filters (simple and advanced), Sort, Group (dialog), Columns (dialog with pins and totals), Export (Excel, CSV, PDF as a job); quick tabs by payment; search; chips; the aggregate strip, Totals row and All rows switches; the chart builder (Highcharts) with Download (PNG, SVG, PDF, data); the table with a fixed header, pinned columns and totals row, paged | `report__*` |
 
 ## Not in the menu

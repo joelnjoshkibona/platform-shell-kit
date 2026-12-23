@@ -98,7 +98,7 @@ erDiagram
         bigint id PK
         bigint organization_id FK
         bigint admin_user_id FK "users.id, who is looking"
-        enum mode "person | role (D37)"
+        enum mode "user | role (D37)"
         bigint viewed_user_id FK "users.id, whose view; NULL for a role preview"
         string viewed_main_role "role preview: owner | admin | editor | viewer"
         bigint viewed_role_id FK "roles.id, custom role previewed; nullable"
@@ -121,10 +121,10 @@ erDiagram
 ```
 
 - **STATUSES**: platform core. Master-data tables (users, organizations, locations, roles, request types) use status_id. Workflow states use one lookup table per workflow (P47, amends P16).
-- **WORKFLOW_STATUSES (pattern)**: P47. Every workflow people see and filter by (requests in the core; forms, attempts, responses, invitations in the example; a product's bookings, invoices, orders) has its own `<workflow>_statuses` table. Code, transitions, guards, posting rules, tests and reports use `code` only; labels, Swahili, tone and order are edited in Settings › Statuses and audited. Adding a code is a migration plus a transition in code, never an admin action. Records hold `<workflow>_status_id`; no denormalized code copy. Technical pipeline states nobody relabels (notification deliveries, device tokens, exports, webhook deliveries) stay enums.
+- **WORKFLOW_STATUSES (pattern)**: P47. Every workflow users see and filter by (requests in the core; forms, attempts, responses, invitations in the example; a product's bookings, invoices, orders) has its own `<workflow>_statuses` table. Code, transitions, guards, posting rules, tests and reports use `code` only; labels, Swahili, tone and order are edited in Settings › Statuses and audited. Adding a code is a migration plus a transition in code, never an admin action. Records hold `<workflow>_status_id`; no denormalized code copy. Technical pipeline states nobody relabels (notification deliveries, device tokens, exports, webhook deliveries) stay enums.
 - **USERS**: Platform users + the kit's 2FA columns. Global: one user can belong to several organizations. Related auth tables kept as-is: otps, user_invitations, force_password_resets, personal_access_tokens, user_device_tokens.
 - **USER_TRUSTED_DEVICES**: Kit addition. Skips the 2FA step on a remembered device.
-- **ROLES**: Platform roles + organization_id. System (main) roles are assigned on the member's primary user_locations row (role_id); custom roles only in user_locations.roles (never as a main role). Multi-valued index on permissions.
+- **ROLES**: Platform roles + organization_id. System (main) roles are assigned on the user's primary user_locations row (role_id); custom roles only in user_locations.roles (never as a main role). Multi-valued index on permissions.
 - **PERMISSIONS**: platform core catalog, seeded by the app (Module.action naming). Global, not editable by tenants.
 - **MENUS**: Platform menus + three display columns. Parent visible when ANY child is visible (OR).
 - **IMPERSONATION_SESSIONS**: Kit addition: audit for 'View as'. Read-only mode; every write is refused while a session is open.
@@ -220,7 +220,7 @@ erDiagram
 - **LOCATION_TYPES**: platform core + organization_id so tenants can add their own types.
 - **LOCATIONS**: The location tree + organization_id and contact/geo columns. **A root location (parent_id NULL) is an organization (P103)**: it carries the slug, its id is the organization_id of every row in its tree (itself included), and its own settings (branding, require_2fa, time zone, quiet hours) live in settings rows scoped to it. The manager is not stored here: it is whoever holds a Manager custom role in user_locations.
 - **LOCATION_CLOSURES**: platform core. Every ancestor/descendant pair, so 'this location and everything under it' is one indexed query. Maintained on create/move.
-- **USER_LOCATIONS**: platform core. Membership (P103): a person is a member of an organization when they have a row anywhere in its tree; their one MAIN role is role_id on their primary row in that organization (is_primary, one per organization). Applies to the location and its descendants. UNIQUE(user_id, location_id). Multi-valued indexes on the three JSON arrays; changes written to the activity log.
+- **USER_LOCATIONS**: platform core. Membership (P103): a user belongs to an organization when they have a row anywhere in its tree; their one MAIN role is role_id on their primary row in that organization (is_primary, one per organization). Applies to the location and its descendants. UNIQUE(user_id, location_id). Multi-valued indexes on the three JSON arrays; changes written to the activity log.
 - **COUNTRIES**: Reference list (global).
 - **WARDS**: Reference list of Tanzanian wards (global).
 
@@ -262,7 +262,7 @@ erDiagram
         string approver_combinator "or | and"
         int required_approvals "default 1; D40: eligible approvers must be >= required + 1 when required > 1"
         json notify_channels "D43: NULL = workflow default; else the step's own channels"
-        boolean notify_required "D43: send even to people who opted out of those channels"
+        boolean notify_required "D43: send even to users who opted out of those channels"
         bigint created_by_id FK "users.id"
         bigint updated_by_id FK "users.id, nullable"
         timestamp deleted_at "soft delete"

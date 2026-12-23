@@ -181,7 +181,7 @@
   const SELECT_SOURCES = {
     /* all(): every row the server knows (incl. archived / out of scope), so the ids[] lookup can describe them */
     locations: { noun: 'locations', perm: 'Locations.create', create: 'New location', paging: 'page', all: () => locsOf().map(l => ({ value: l.id, label: l.name, sub: LTYPES[l.type].label + ' · ' + l.code + (l.parent ? ' · in ' + (locById(l.parent) || {}).name : ''), status: l.status === 'inactive' ? 'archived' : 'active', restricted: !inScope(l.id) })) },
-    members: { noun: 'people', perm: 'Users.create', create: 'Invite someone', paging: 'page', all: () => MEMBERS.map(m => ({ value: m.email, label: m.name, sub: ROLE[m.role] + ' · ' + (m.email || m.phone), status: 'active' })) },
+    users: { noun: 'users', perm: 'Users.create', create: 'Invite someone', paging: 'page', all: () => USERS.map(m => ({ value: m.email, label: m.name, sub: ROLE[m.role] + ' · ' + (m.email || m.phone), status: 'active' })) },
     forms: { noun: 'forms', perm: 'Forms.create', paging: 'page', all: () => FORMS.map(f => ({ value: f.id, label: f.title, sub: (STAT[f.status] || {}).label + ' · ' + f.responses + ' responses', status: f.status === 'archived' ? 'archived' : 'active', restricted: !formVisible(f) })) },
     wards: { noun: 'wards', paging: 'cursor', all: () => WARDS.map(w => ({ ...w, status: 'active' })) },
   };
@@ -513,15 +513,15 @@
     setup(p) { const l = computed(() => locById(p.id)); return { l, LTYPES, LSTAT, usersAt, respOf, formsAt }; },
     template: `<div v-if="l" class="grid gap-3 text-sm">
       <div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary"><Icon :name="LTYPES[l.type].icon" :size="18"/></span><div class="min-w-0"><h2 class="truncate font-semibold">{{ l.name }}</h2><p class="text-xs text-muted-foreground"><span class="font-mono">{{ l.code }}</span> · {{ LTYPES[l.type].label }} · {{ LSTAT[l.status].label }}</p></div></div>
-      <div class="grid grid-cols-3 gap-2"><div class="rounded-lg border p-2.5"><p class="text-xs text-muted-foreground">People</p><p class="text-lg font-semibold tnum">{{ usersAt(l.id).length }}</p></div><div class="rounded-lg border p-2.5"><p class="text-xs text-muted-foreground">Forms</p><p class="text-lg font-semibold tnum">{{ formsAt(l.id, true).length }}</p></div><div class="rounded-lg border p-2.5"><p class="text-xs text-muted-foreground">Resp. 30d</p><p class="text-lg font-semibold tnum">{{ respOf(l.id) }}</p></div></div>
+      <div class="grid grid-cols-3 gap-2"><div class="rounded-lg border p-2.5"><p class="text-xs text-muted-foreground">Users</p><p class="text-lg font-semibold tnum">{{ usersAt(l.id).length }}</p></div><div class="rounded-lg border p-2.5"><p class="text-xs text-muted-foreground">Forms</p><p class="text-lg font-semibold tnum">{{ formsAt(l.id, true).length }}</p></div><div class="rounded-lg border p-2.5"><p class="text-xs text-muted-foreground">Resp. 30d</p><p class="text-lg font-semibold tnum">{{ respOf(l.id) }}</p></div></div>
       <dl class="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2"><dt class="text-muted-foreground">Phone</dt><dd class="tnum">{{ l.phone || '–' }}</dd><dt class="text-muted-foreground">Email</dt><dd class="truncate">{{ l.email || '–' }}</dd><dt class="text-muted-foreground">Address</dt><dd>{{ [l.address, l.ward, l.district, l.region].filter(Boolean).join(', ') || '–' }}</dd><dt class="text-muted-foreground">Hours</dt><dd>{{ l.hours }}</dd></dl></div>`
   };
   const RolePreview = { props: { id: String },
-    setup(p) { const r = computed(() => roleById(p.id)); const people = computed(() => MEMBERS.filter(m => m.role === p.id).length); return { r, people }; },
+    setup(p) { const r = computed(() => roleById(p.id)); const users = computed(() => USERS.filter(m => m.role === p.id).length); return { r, users }; },
     template: `<div v-if="r" class="grid gap-3 text-sm">
       <div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="Shield" :size="18"/></span><div class="min-w-0"><h2 class="truncate font-semibold">{{ r.name }}</h2><p class="text-xs text-muted-foreground">{{ r.system ? 'Built-in role' : 'Custom role' }}</p></div></div>
       <p class="text-muted-foreground">{{ r.desc }}</p>
-      <div class="grid grid-cols-2 gap-2"><div class="rounded-lg border p-2.5"><p class="text-xs text-muted-foreground">People (main role)</p><p class="text-lg font-semibold tnum">{{ people }}</p></div><div class="rounded-lg border p-2.5"><p class="text-xs text-muted-foreground">Permissions</p><p class="text-lg font-semibold tnum">{{ r.perms.length }}</p></div></div></div>`
+      <div class="grid grid-cols-2 gap-2"><div class="rounded-lg border p-2.5"><p class="text-xs text-muted-foreground">Users (main role)</p><p class="text-lg font-semibold tnum">{{ users }}</p></div><div class="rounded-lg border p-2.5"><p class="text-xs text-muted-foreground">Permissions</p><p class="text-lg font-semibold tnum">{{ r.perms.length }}</p></div></div></div>`
   };
   const RecordLink = {
     props: { module: String, id: [String, Number], label: String, deleted: Boolean, tab: String },

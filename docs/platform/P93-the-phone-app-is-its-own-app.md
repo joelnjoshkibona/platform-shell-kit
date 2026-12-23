@@ -32,7 +32,7 @@ packages/shared/                 used by web/ and mobile/: the API client and ty
 
 ## Why
 
-A narrowed web app behaves like a web page on a phone. An app built for the phone from the first line is what people experience as an app: the keyboard never covers what you type, Back does what Android users expect, work survives Android closing the app, it opens with no signal. Sharing only the API client, types and rules keeps the two apps agreeing on data without tying the phone to desktop layouts.
+A narrowed web app behaves like a web page on a phone. An app built for the phone from the first line is what users experience as an app: the keyboard never covers what you type, Back does what Android users expect, work survives Android closing the app, it opens with no signal. Sharing only the API client, types and rules keeps the two apps agreeing on data without tying the phone to desktop layouts.
 
 ## Extension point
 

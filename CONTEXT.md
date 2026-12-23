@@ -35,7 +35,7 @@ A platform decision, numbered P1, P2, …, binding on every product.
 **D decision**:
 A product's own decision, numbered D1, D2, … in that product's log; never cited in the kit or Bootbox.
 
-## People and places
+## Users and places
 
 **Organization**:
 The body that a set of records belongs to, and the top of its own location tree.

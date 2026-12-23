@@ -27,11 +27,11 @@ from one app to the next. Each rediscovered the same bugs; none wrote the rules 
 
 1. **No real connectivity state.** None uses the Network API or online/offline events; no timeouts; manual retry only.
    (One has P51 No connection, driven by failed calls only.)
-2. **Opening with no signal logs the person out.** One app's `initializeAuth` cleared the session on any `/profile`
+2. **Opening with no signal logs the user out.** One app's `initializeAuth` cleared the session on any `/profile`
    failure; two others the same by design or accident.
 3. **Nothing reacts to the phone's movements:** pause/resume are ignored, polling continues in the background,
    nothing refreshes on return, and a killed process loses an unsaved cart (two apps).
-4. **Credentials in plain storage**, `allowBackup=true`, no lock, and logout leaves the cart/drafts of the last person. Two apps kept the sign-in token in `localStorage`. Two sent a shared API key baked into the web bundle (`VITE_API_AUTH_KEY`, hashed hourly) on every request, and kept the user record and `client_id` in `localStorage` (checked 2026-10-18); anyone can read that key out of the APK. `allowBackup="true"` in all of them.
+4. **Credentials in plain storage**, `allowBackup=true`, no lock, and logout leaves the cart/drafts of the last user. Two apps kept the sign-in token in `localStorage`. Two sent a shared API key baked into the web bundle (`VITE_API_AUTH_KEY`, hashed hourly) on every request, and kept the user record and `client_id` in `localStorage` (checked 2026-10-18); anyone can read that key out of the APK. `allowBackup="true"` in all of them.
 5. **The Back key** closes nothing but the page: full-screen pickers, the sidebar and even the "mandatory update" dialog
    can be left with Back (two apps; a third fixed layers, not yet the rest).
 6. **A write that may or may not have happened** (a timed-out sale) can be repeated: no idempotency key anywhere but a
@@ -107,7 +107,7 @@ vibrate); installed version and code; battery saver / low memory (the process ma
 
 ## 5. The owner's direction (18 Oct 2026)
 
-1. **Tolerant, not offline-first:** the app opens with the last data and never logs a person out for lack of signal; a
+1. **Tolerant, not offline-first:** the app opens with the last data and never logs a user out for lack of signal; a
    sale or payment is never lost or doubled. A true offline queue stays for later (it came later as P102's sync mode).
 2. **A lock the organization can switch on** (fingerprint or PIN; off by default; locks after a few minutes away;
    sign-out clears the cart and drafts).

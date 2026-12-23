@@ -50,7 +50,7 @@
         { id: 's2', name: 'Admin sign-off', approvers: [{ kind: 'main', id: 'admin' }, { kind: 'main', id: 'owner' }], combinator: 'or', required: 1 }] },
       { id: 'rt_exp', name: 'Export responses', action: 'Responses.export', active: true, scope: 'all', desc: 'Raw exports contain respondents’ emails, so a zone manager agrees first.', steps: [
         { id: 's1', name: 'Zone manager', approvers: [{ kind: 'role', id: 'zone_manager' }], combinator: 'or', required: 1 }] },
-      { id: 'rt_reset', name: 'Reset a respondent', action: 'Responses.void', active: true, scope: 'all', desc: 'Lets someone answer again. Two people must agree.', steps: [
+      { id: 'rt_reset', name: 'Reset a respondent', action: 'Responses.void', active: true, scope: 'all', desc: 'Lets someone answer again. Two users must agree.', steps: [
         { id: 's1', name: 'Two admins', approvers: [{ kind: 'main', id: 'admin' }, { kind: 'main', id: 'owner' }], combinator: 'or', required: 2 }] },
       { id: 'rt_loc', name: 'Deactivate a location', action: 'Locations.manage', active: false, scope: 'all', desc: 'Not switched on yet.', steps: [
         { id: 's1', name: 'Owner', approvers: [{ kind: 'main', id: 'owner' }], combinator: 'or', required: 1 }] },
@@ -85,13 +85,13 @@
   const prefsOf = (e) => NPREFS[e] || (NPREFS[e] = { email: true, sms: true, push: true });
   const APP_USERS = new Set([E.baraka, E.hamisi, E.amina]);
   const stepChannels = (t, st) => (st && st.notify ? st.notify.channels : t.notify.channels);
-  /* in-app items for the signed-in person feed the bell */
+  /* in-app items for the signed-in user feed the bell */
   G.appNotifs = reactive([]);
   function dispatch(req, event, emails, st, at = Date.now()) {
     const t = rtById(req.type); if (!t || !t.notify || !t.notify.events[event]) return;
     if (!req.log) req.log = reactive([]);
     const chans = stepChannels(t, st); const required = !!(st && st.notify && st.notify.required);
-    [...new Set(emails)].forEach(e => { const m = memberByEmail(e) || {}; chans.forEach(c => {
+    [...new Set(emails)].forEach(e => { const m = userByEmail(e) || {}; chans.forEach(c => {
       let status = 'sent', why = '';
       if (c !== 'inapp' && !required && prefsOf(e)[c] === false) { status = 'skipped'; why = 'turned off by them'; }
       else if (c === 'sms' && !m.phone) { status = 'skipped'; why = 'no phone number'; }
@@ -106,11 +106,11 @@
   /* D44: org quiet hours hold SMS + push (EAT); required steps and in-app/email are not held */
   const quietOf = () => G.org.quiet || (G.org.quiet = reactive({ on: true, from: '20:00', to: '07:00' }));
   const inQuiet = (at) => { const q = quietOf(); if (!q.on) return false; const h = new Date(at).getUTCHours() + 3, hr = h % 24; const f = +q.from.slice(0, 2), t = +q.to.slice(0, 2); return f > t ? (hr >= f || hr < t) : (hr >= f && hr < t); };
-  const ownersOf = (req) => MEMBERS.filter(m => m.role === 'owner' && !m.invited && m.email !== req.requester).map(m => m.email);
+  const ownersOf = (req) => USERS.filter(m => m.role === 'owner' && !m.invited && m.email !== req.requester).map(m => m.email);
   function notifyStep(req, at) {
     const t = rtById(req.type); const st = t && t.steps[req.step]; if (!st) return;
     const res = resolveStep(st, req); const done = req.approvals.filter(a => a.step === req.step).map(a => a.by);
-    dispatch(req, 'waiting', res.people.map(p => p.email).filter(e => !done.includes(e)), st, at);
+    dispatch(req, 'waiting', res.users.map(p => p.email).filter(e => !done.includes(e)), st, at);
     if (res.escalated || res.short) dispatch(req, 'escalate', ownersOf(req), st, at);
   }
   /* seeded requests get the log they would have produced (submit, reminders so far, decisions) */
@@ -119,10 +119,10 @@
     const t = rtById(req.type); if (!t) return; const save = G.appNotifs.length;
     for (let i = 0; i <= Math.min(req.step, t.steps.length - 1); i++) { const st = t.steps[i]; const fake = { ...req, step: i, approvals: req.approvals.filter(a => a.step < i) }; const res = resolveStep(st, fake);
       const start = i === 0 ? req.at : (req.approvals.filter(a => a.step === i - 1).slice(-1)[0] || {}).at || req.at;
-      dispatch(req, 'waiting', res.people.map(p => p.email), st, start);
+      dispatch(req, 'waiting', res.users.map(p => p.email), st, start);
       if (res.escalated || res.short) dispatch(req, 'escalate', ownersOf(req), st, start);
       if (OPEN_RQ.includes(req.status) && i === req.step && t.notify.events.remind) { const n = Math.min(t.notify.remindMax, Math.floor((Date.now() - start) / (t.notify.remindHours * 3600e3))); const done = req.approvals.filter(a => a.step === i).map(a => a.by);
-        for (let k = 1; k <= n; k++) dispatch(req, 'remind', res.people.map(p => p.email).filter(e => !done.includes(e)), st, start + k * t.notify.remindHours * 3600e3); } }
+        for (let k = 1; k <= n; k++) dispatch(req, 'remind', res.users.map(p => p.email).filter(e => !done.includes(e)), st, start + k * t.notify.remindHours * 3600e3); } }
     if (['approved', 'rejected'].includes(req.status)) dispatch(req, 'decision', [req.requester], null, (req.approvals.slice(-1)[0] || {}).at || req.at);
     G.appNotifs.splice(0, G.appNotifs.length - save);
   }
@@ -138,29 +138,29 @@
       <p>{{ r.subject.label }}</p>
       <dl class="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2"><dt class="text-muted-foreground">Requested by</dt><dd>{{ nameOf(r.requester) }}</dd><dt class="text-muted-foreground">Location</dt><dd>{{ (locById(r.loc) || {}).name || '–' }}</dd><dt class="text-muted-foreground">Note</dt><dd>{{ r.note || '–' }}</dd></dl></div>`
   };
-  const nameOf = (e) => (memberByEmail(e) || { name: e }).name;
+  const nameOf = (e) => (userByEmail(e) || { name: e }).name;
   const delegState = (d) => d.end < isoDay(TODAY) ? 'expired' : d.start > isoDay(TODAY) ? 'upcoming' : 'active';
   const approverText = (a) => a.kind === 'role' ? (roleById(a.id) || {}).name : a.kind === 'main' ? ROLE[a.id] + ' (main role)' : a.kind === 'perm' ? 'Anyone with ' + a.id : nameOf(a.id);
-  const ruleText = (st, scopeLoc) => { const who = st.approvers.map(approverText).join(st.combinator === 'or' ? ' or ' : ' and '); const any = st.approvers.some(a => a.kind === 'role'); return (st.required > 1 ? st.required + ' people: ' : 'Any 1: ') + who + (any && scopeLoc ? ' at ' + scopeLoc + ' or above' : ''); };
+  const ruleText = (st, scopeLoc) => { const who = st.approvers.map(approverText).join(st.combinator === 'or' ? ' or ' : ' and '); const any = st.approvers.some(a => a.kind === 'role'); return (st.required > 1 ? st.required + ' users: ' : 'Any 1: ') + who + (any && scopeLoc ? ' at ' + scopeLoc + ' or above' : ''); };
   /* approvers of a step for a request: roles held at the request's location or any ancestor; requester excluded; nobody found → escalate to owners and admins */
   function resolveStep(st, req) {
     const chain = [...ancestorsOf(req.loc).map(l => l.id), req.loc];
     const match = (m, a) => a.kind === 'main' ? m.role === a.id : a.kind === 'user' ? m.email === a.id : a.kind === 'perm' ? effectiveAt(m.email, req.loc).perms.includes(a.id) : assignsOf().some(x => x.email === m.email && chain.includes(x.loc) && x.roles.includes(a.id));
-    let people = MEMBERS.filter(m => !m.invited && m.email !== req.requester && (st.combinator === 'or' ? st.approvers.some(a => match(m, a)) : st.approvers.every(a => match(m, a))));
+    let users = USERS.filter(m => !m.invited && m.email !== req.requester && (st.combinator === 'or' ? st.approvers.some(a => match(m, a)) : st.approvers.every(a => match(m, a))));
     let escalated = false;
-    if (!people.length) { people = MEMBERS.filter(m => ['owner', 'admin'].includes(m.role) && m.email !== req.requester); escalated = true; }
-    /* D40: still fewer people than the step needs → the Owner joins, and the step needs only as many as can approve */
+    if (!users.length) { users = USERS.filter(m => ['owner', 'admin'].includes(m.role) && m.email !== req.requester); escalated = true; }
+    /* D40: still fewer users than the step needs → the Owner joins, and the step needs only as many as can approve */
     let short = false;
-    if (people.length < st.required) { short = true; MEMBERS.filter(m => m.role === 'owner' && !m.invited && m.email !== req.requester && !people.includes(m)).forEach(m => people.push(m)); }
-    const need = Math.min(st.required, Math.max(1, people.length));
+    if (users.length < st.required) { short = true; USERS.filter(m => m.role === 'owner' && !m.invited && m.email !== req.requester && !users.includes(m)).forEach(m => users.push(m)); }
+    const need = Math.min(st.required, Math.max(1, users.length));
     const why = (m) => { const a = st.approvers.find(x => match(m, x)); if (!a) return 'Escalated: ' + ROLE[m.role]; if (a.kind === 'role') { const at = assignsOf().find(x => x.email === m.email && chain.includes(x.loc) && x.roles.includes(a.id)); return (roleById(a.id) || {}).name + ' at ' + (locById(at.loc) || {}).name; } return approverText(a); };
-    return { people: people.map(m => ({ email: m.email, name: m.name, why: why(m) })), escalated, short, need };
+    return { users: users.map(m => ({ email: m.email, name: m.name, why: why(m) })), escalated, short, need };
   }
-  /* D40 setup rule: how many people could ever approve a step (anywhere in the org) and whether the step can be met.
-     The requester never approves their own request, so a step needing 2+ approvals needs at least one spare person. */
+  /* D40 setup rule: how many users could ever approve a step (anywhere in the org) and whether the step can be met.
+     The requester never approves their own request, so a step needing 2+ approvals needs at least one spare user. */
   function stepCapacity(st) {
     const any = (m, a) => a.kind === 'main' ? m.role === a.id : a.kind === 'user' ? m.email === a.id : a.kind === 'perm' ? ((roleById(m.role) || { perms: [] }).perms.includes(a.id) || assignsOf().some(x => x.email === m.email && x.roles.some(r => (roleById(r) || { perms: [] }).perms.includes(a.id)))) : assignsOf().some(x => x.email === m.email && x.roles.includes(a.id));
-    const n = MEMBERS.filter(m => !m.invited && m.email !== PREVIEW_EMAIL && (st.combinator === 'or' ? st.approvers.some(a => any(m, a)) : st.approvers.every(a => any(m, a)))).length;
+    const n = USERS.filter(m => !m.invited && m.email !== PREVIEW_EMAIL && (st.combinator === 'or' ? st.approvers.some(a => any(m, a)) : st.approvers.every(a => any(m, a)))).length;
     const min = st.required > 1 ? st.required + 1 : 1;
     return { n, min, ok: n >= min };
   }
@@ -170,9 +170,9 @@
     if (!OPEN_RQ.includes(req.status) || req.requester === email) return null;
     const t = rtById(req.type); const st = t && t.steps[req.step]; if (!st) return null;
     const done = req.approvals.filter(a => a.step === req.step).map(a => a.by);
-    const { people } = resolveStep(st, req);
-    if (people.some(p => p.email === email) && !done.includes(email)) return { self: true };
-    const dg = delegOf().find(d => d.to === email && delegState(d) === 'active' && (!d.types.length || d.types.includes(req.type)) && people.some(p => p.email === d.from) && !done.includes(d.from));
+    const { users } = resolveStep(st, req);
+    if (users.some(p => p.email === email) && !done.includes(email)) return { self: true };
+    const dg = delegOf().find(d => d.to === email && delegState(d) === 'active' && (!d.types.length || d.types.includes(req.type)) && users.some(p => p.email === d.from) && !done.includes(d.from));
     return dg ? { self: false, for: dg.from, until: dg.end } : null;
   }
   const waitingForMe = computed(() => G.viewAs ? reqsOf().filter(r => actingFor(r, G.viewAs.email)) : reqsOf().filter(r => actingFor(r)));
@@ -193,7 +193,7 @@
   /* a short step that already has enough approvals (it started before the Owner joined) is completed by the Owner */
   const canComplete = (req) => { if (!req || !OPEN_RQ.includes(req.status) || G.viewAs || G.org.role !== 'owner') return false; const t = rtById(req.type); const st = t && t.steps[req.step]; if (!st) return false; const res = resolveStep(st, req); return res.short && req.approvals.filter(a => a.step === req.step && a.decision === 'approved').length >= res.need; };
   function completeStep(req) {
-    const t = rtById(req.type); req.approvals.push({ step: req.step, by: ME.email, decision: 'approved', comment: 'Completed by the Owner: not enough people can approve this step.', at: Date.now(), override: true });
+    const t = rtById(req.type); req.approvals.push({ step: req.step, by: ME.email, decision: 'approved', comment: 'Completed by the Owner: not enough users can approve this step.', at: Date.now(), override: true });
     req.step++;
     if (req.step >= t.steps.length) { req.status = 'approved'; applyEffect(req); dispatch(req, 'decision', [req.requester], null); toast(req.notRun ? 'Approved, but not run' : 'Approved', req.no + ': ' + (req.notRun || ACTIONS[t.action].effect), req.notRun ? 'TriangleAlert' : 'CircleCheck'); }
     else { req.status = 'in_review'; notifyStep(req); toast('Step completed', req.no + ' moved to ' + t.steps[req.step].name, 'CircleCheck'); }
@@ -226,7 +226,7 @@
   }
   const firstWorkflow = (key) => ({ id: ulid('rt'), name: ACTIONS[key].label, action: key, active: true, scope: 'all', desc: '', steps: [{ id: ulid('s'), name: 'The owner', approvers: [{ kind: 'main', id: 'owner' }], combinator: 'or', required: 1, notify: null }], notify: defaultNotify() });
   function switchApprovalOn(key) { const t = rtypesOf().find(x => x.action === key); if (t) t.active = true; else rtypesOf().push(firstWorkflow(key)); }
-  Object.assign(G, { askAgain, switchApprovalOn, requests: () => reqsOf(), members: () => MEMBERS, locations: () => locsOf(), approvalGate, openRequestFor, openReq: (id) => openReq(id), approvalActions: ACTIONS, approvalNeeded: (action, loc) => !!typeNeeded(action, loc) });
+  Object.assign(G, { askAgain, switchApprovalOn, requests: () => reqsOf(), users: () => USERS, locations: () => locsOf(), approvalGate, openRequestFor, openReq: (id) => openReq(id), approvalActions: ACTIONS, approvalNeeded: (action, loc) => !!typeNeeded(action, loc) });
   const typeNeeded = (action, loc) => rtypesOf().find(t => t.active && t.action === action && (t.scope === 'all' || !!loc));   /* scope 'location': records owned by a location */
 
   /* ---------- step timeline (used by the list rows in compact mode and the request page) */
@@ -257,7 +257,7 @@
             <p class="text-xs text-muted-foreground">{{ ruleText(s.st, loc) }}</p>
             <div v-if="s.state==='current' || s.state==='waiting'" class="mt-2 flex flex-wrap items-center gap-1.5">
               <span class="text-xs text-muted-foreground">{{ s.state==='current' ? 'Can approve:' : 'Will go to:' }}</span>
-              <span v-for="pp in s.res.people" :key="pp.email" class="inline-flex items-center gap-1.5 rounded-full border bg-background py-0.5 pl-0.5 pr-2 text-xs" :title="pp.why"><span class="grid h-5 w-5 place-items-center rounded-full bg-primary/10 text-[9px] font-semibold uppercase text-primary">{{ initials(pp.name) }}</span>{{ pp.name }}<span class="hidden text-muted-foreground sm:inline">· {{ pp.why }}</span></span>
+              <span v-for="pp in s.res.users" :key="pp.email" class="inline-flex items-center gap-1.5 rounded-full border bg-background py-0.5 pl-0.5 pr-2 text-xs" :title="pp.why"><span class="grid h-5 w-5 place-items-center rounded-full bg-primary/10 text-[9px] font-semibold uppercase text-primary">{{ initials(pp.name) }}</span>{{ pp.name }}<span class="hidden text-muted-foreground sm:inline">· {{ pp.why }}</span></span>
               <span v-if="s.res.escalated" class="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning"><Icon name="ArrowUp" :size="11"/>Escalated: nobody holds this role here</span>
               <span v-if="s.res.short" class="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive"><Icon name="UserRoundX" :size="11"/>Only {{ s.res.need }} can approve, {{ s.st.required }} set · Owner completes it</span></div>
             <ul v-if="s.acts.length" class="mt-2 grid gap-2">
@@ -294,7 +294,7 @@
         tried.value = true; if (!NR.subject && !picked.value) return;
         const f = picked.value; const no = 'RQ-2026-' + String(Math.max(0, ...reqsOf().map(r => +r.no.slice(-4))) + 1).padStart(4, '0');
         const r = reactive({ id: ulid('rq'), no, type: NR.type, status: 'submitted', step: 0, requester: ME.email, loc: reqLoc.value, subject: NR.subject ? { ...NR.subject } : { kind: pick.value.kind, id: NR.pickId, label: f.label }, note: NR.note.trim(), at: Date.now(), approvals: [] });
-        r.log = reactive([]); reqsOf().unshift(r); notifyStep(r); NR.open = false; if (NR.subject && NR.subject.onSent) NR.subject.onSent(); toast('Request sent', no + ' goes to ' + preview.value[0].people.map(p => p.name).join(', ') + '. You can keep working; we notify you when it is decided.', 'Send');
+        r.log = reactive([]); reqsOf().unshift(r); notifyStep(r); NR.open = false; if (NR.subject && NR.subject.onSent) NR.subject.onSent(); toast('Request sent', no + ' goes to ' + preview.value[0].users.map(p => p.name).join(', ') + '. You can keep working; we notify you when it is decided.', 'Send');
         if (!NR.subject) openReq(r.id);
       }
       return { NR, types, t, pick, preview, submit, tried, ruleText, ACTIONS, locName, reqLoc, locById };
@@ -308,7 +308,7 @@
         <ApiSelect v-if="pick" :key="pick.module" v-model="NR.pickId" :module="pick.module" :label="pick.label" required :placeholder="'Choose a ' + pick.label.toLowerCase()" :error="tried && !NR.pickId ? 'Choose the ' + pick.label.toLowerCase() + ' this is about.' : ''"/></template>
         <div class="grid gap-1.5"><label for="nr-note" class="text-sm font-medium">Note for approvers</label><Textarea id="nr-note" v-model="NR.note" :rows="3" placeholder="Why, and by when"/></div>
         <div v-if="preview.length" class="rounded-lg border bg-muted/30 p-3 text-sm"><p class="font-medium">Route</p><p class="text-xs text-muted-foreground">Location: {{ reqLoc === 'ho' ? 'Head Office (organization-wide)' : (locById(reqLoc) || {}).name }}</p>
-          <ol class="mt-2 grid gap-1.5"><li v-for="(p, i) in preview" :key="i" class="flex gap-2"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-background text-[11px] font-semibold tnum ring-1 ring-border">{{ i + 1 }}</span><span class="min-w-0"><span class="font-medium">{{ p.st.name }}</span> → {{ p.people.map(x => x.name).join(', ') }}<span v-if="p.escalated" class="text-warning"> (escalated)</span><span v-if="p.short" class="text-warning"> (short: Owner joins)</span></span></li></ol>
+          <ol class="mt-2 grid gap-1.5"><li v-for="(p, i) in preview" :key="i" class="flex gap-2"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-background text-[11px] font-semibold tnum ring-1 ring-border">{{ i + 1 }}</span><span class="min-w-0"><span class="font-medium">{{ p.st.name }}</span> → {{ p.users.map(x => x.name).join(', ') }}<span v-if="p.escalated" class="text-warning"> (escalated)</span><span v-if="p.short" class="text-warning"> (short: Owner joins)</span></span></li></ol>
           <p class="mt-2 text-xs text-muted-foreground">When approved: {{ ACTIONS[t.action].effect }}</p></div>
         <RequestChanges v-if="NR.subject && NR.subject.changes" :changes="NR.subject.changes"/>
         <RequestRows v-if="NR.subject && NR.subject.rows" :rows="NR.subject.rows" :noun="NR.subject.noun"/>
@@ -330,7 +330,7 @@
           { key: 'status', label: 'Status', type: 'select', options: Object.entries(RQ_STATUS).filter(([k]) => k !== 'draft').map(([value, s]) => ({ value, label: s.label })), get: r => r.status },
           { key: 'type', label: 'Type', type: 'select', options: rtypesOf().map(t => ({ value: t.id, label: t.name })), get: r => r.type },
           { key: 'loc', label: 'Location', type: 'select_paginated', module: 'locations', get: r => r.loc },
-          { key: 'requester', label: 'Requested by', type: 'select_paginated', module: 'members', get: r => r.requester },
+          { key: 'requester', label: 'Requested by', type: 'select_paginated', module: 'users', get: r => r.requester },
           { key: 'at', label: 'Submitted', type: 'date', get: r => isoDay(new Date(r.at)) },
         ] });
       watchEffect(() => { if (G.view === 'approvals') listCount.value = (G.search || '').trim().length >= 2 ? LS.rows.value.length : null; });
@@ -389,8 +389,8 @@
       watch(req, r => { if (r) seedLog(r); }, { immediate: true });
       const log = computed(() => req.value && req.value.log ? [...req.value.log].sort((a, b) => b.at - a.at) : []);
       const logGroups = computed(() => { const out = []; log.value.forEach(x => { const k = x.at + x.event + x.to; let g = out.find(o => o.k === k); if (!g) { g = { k, at: x.at, event: x.event, to: x.to, step: x.step, items: [] }; out.push(g); } g.items.push(x); }); return out; });
-      const nextReminder = computed(() => { const r = req.value; if (!r || !OPEN_RQ.includes(r.status)) return null; const t = rtById(r.type); if (!t.notify.events.remind) return null; const stp = t.steps[r.step]; const doneBy = r.approvals.filter(a => a.step === r.step).map(a => a.by); if (!stp || !resolveStep(stp, r).people.some(p => !doneBy.includes(p.email))) return null; const sent = (r.log || []).filter(x => x.event === 'remind' && x.step === (t.steps[r.step] || {}).name && x.channel === 'inapp'); const rounds = new Set(sent.map(x => x.at)).size; if (rounds >= t.notify.remindMax) return { done: true, max: t.notify.remindMax }; const last = Math.max(...(r.log || []).filter(x => x.step === (t.steps[r.step] || {}).name).map(x => x.at), r.at); return { inH: Math.max(1, Math.round((last + t.notify.remindHours * 3600e3 - Date.now()) / 3600e3)), n: rounds + 1, max: t.notify.remindMax }; });
-      function nudge() { const r = req.value; const t = rtById(r.type); const st = t.steps[r.step]; const done = r.approvals.filter(a => a.step === r.step).map(a => a.by); dispatch(r, 'remind', resolveStep(st, r).people.map(p => p.email).filter(e => !done.includes(e)), st); toast('Reminder sent', 'On ' + stepChannels(t, st).map(c => CHANNELS[c].label).join(', ') + '.', 'AlarmClock'); T.tab = 'notifications'; }
+      const nextReminder = computed(() => { const r = req.value; if (!r || !OPEN_RQ.includes(r.status)) return null; const t = rtById(r.type); if (!t.notify.events.remind) return null; const stp = t.steps[r.step]; const doneBy = r.approvals.filter(a => a.step === r.step).map(a => a.by); if (!stp || !resolveStep(stp, r).users.some(p => !doneBy.includes(p.email))) return null; const sent = (r.log || []).filter(x => x.event === 'remind' && x.step === (t.steps[r.step] || {}).name && x.channel === 'inapp'); const rounds = new Set(sent.map(x => x.at)).size; if (rounds >= t.notify.remindMax) return { done: true, max: t.notify.remindMax }; const last = Math.max(...(r.log || []).filter(x => x.step === (t.steps[r.step] || {}).name).map(x => x.at), r.at); return { inH: Math.max(1, Math.round((last + t.notify.remindHours * 3600e3 - Date.now()) / 3600e3)), n: rounds + 1, max: t.notify.remindMax }; });
+      function nudge() { const r = req.value; const t = rtById(r.type); const st = t.steps[r.step]; const done = r.approvals.filter(a => a.step === r.step).map(a => a.by); dispatch(r, 'remind', resolveStep(st, r).users.map(p => p.email).filter(e => !done.includes(e)), st); toast('Reminder sent', 'On ' + stepChannels(t, st).map(c => CHANNELS[c].label).join(', ') + '.', 'AlarmClock'); T.tab = 'notifications'; }
       const t = computed(() => req.value && rtById(req.value.type));
       const act = computed(() => req.value && actingFor(req.value));
       const D = reactive({ req: null, mode: 'approve', comment: '' });
@@ -407,7 +407,7 @@
       const hist = computed(() => { const r = req.value; if (!r) return []; return [...r.approvals.map(a => ({ icon: a.decision === 'approved' ? 'Check' : 'X', text: nameOf(a.by) + ' ' + a.decision + ' step ' + (a.step + 1) + (a.actedBy ? ' (by ' + nameOf(a.actedBy) + ', delegated)' : ''), at: a.at })).reverse(), { icon: 'Send', text: nameOf(r.requester) + ' submitted the request', at: r.at }]; });
       const completable = computed(() => canComplete(req.value));
       const opener = computed(() => { const pk = t.value && (ACTIONS[t.value.action] || {}).pick; return pk && pk.open && req.value && pk.kind === req.value.subject.kind ? pk : null; });   /* P108 */
-      return { opener, log, logGroups, nextReminder, CHANNELS, NEVENTS, completable, completeStep, G, req, t, T, act, D, open, confirm, refresh, moreItems, onMore, banner, hist, RQ_STATUS, ACTIONS, nameOf, initials, nav, agoLong, isMine, memberByEmail, ROLE };
+      return { opener, log, logGroups, nextReminder, CHANNELS, NEVENTS, completable, completeStep, G, req, t, T, act, D, open, confirm, refresh, moreItems, onMore, banner, hist, RQ_STATUS, ACTIONS, nameOf, initials, nav, agoLong, isMine, userByEmail, ROLE };
     },
     template: `<div v-if="!req" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><Icon name="SearchX" :size="24" class="text-muted-foreground/60"/><p class="font-medium">Request not found</p><Button variant="outline" @click="nav('approvals')"><Icon name="ArrowLeft" :size="14"/>Approvals</Button></div>
     <div v-else class="mx-auto grid max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-4">
@@ -419,7 +419,7 @@
       </div>
       <div v-if="banner" :class="['flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm', banner.tone==='ok' ? 'border-c1/30 bg-c1/10' : banner.tone==='bad' ? 'border-destructive/30 bg-destructive/5' : 'bg-muted/50']"><Icon :name="banner.icon" :size="16" :class="['mt-0.5 shrink-0', banner.tone==='ok' ? 'text-c1' : banner.tone==='bad' ? 'text-destructive' : 'text-muted-foreground']"/><p>{{ banner.text }} <button v-if="banner.job" type="button" class="font-medium text-primary underline-offset-4 hover:underline" @click="G.jobId = banner.job; nav('job')">See what was done</button></p></div>
       <p v-else-if="act && !act.self" class="flex items-center gap-2 rounded-lg border border-c3/30 bg-c3/10 px-3 py-2 text-sm"><Icon name="Forward" :size="15"/>{{ nameOf(act.for) }} delegated this to you until {{ act.until }}.</p>
-      <p v-if="completable" class="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm"><Icon name="TriangleAlert" :size="15" class="mt-0.5 shrink-0 text-warning"/><span>This step asks for more approvals than people who can give them (the requester can't approve their own request). It has every approval it can get, so as Owner you complete it. The workflow is flagged in Approval workflows until it is fixed.</span></p>
+      <p v-if="completable" class="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm"><Icon name="TriangleAlert" :size="15" class="mt-0.5 shrink-0 text-warning"/><span>This step asks for more approvals than users who can give them (the requester can't approve their own request). It has every approval it can get, so as Owner you complete it. The workflow is flagged in Approval workflows until it is fixed.</span></p>
       <div class="max-w-full overflow-x-auto"><Tabs v-model="T.tab" :items="[{value:'overview',label:'Overview'},{value:'notifications',label:'Notifications',count:logGroups.length},{value:'history',label:'History'}]"/></div>
       <TabPanel :name="T.tab" :cls="'grid grid-cols-1 gap-3 transition-opacity lg:grid-cols-[minmax(0,1fr)_20rem] [&>*]:min-w-0' + (T.loading ? ' pointer-events-none opacity-60' : '')">
         <template v-if="T.tab==='overview'">
@@ -429,7 +429,7 @@
             <Card class="kpi" style="animation-delay:60ms"><div class="p-4"><h3 class="text-sm font-semibold">Request</h3>
               <dl class="mt-2 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
                 <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="UserPlus" :size="13"/>By</dt><dd class="flex items-center gap-1.5"><span class="grid h-5 w-5 place-items-center rounded-full bg-primary/10 text-[9px] font-semibold uppercase text-primary">{{ initials(nameOf(req.requester)) }}</span>{{ nameOf(req.requester) }}</dd>
-                <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="MapPin" :size="13"/>Location</dt><dd class="flex flex-wrap items-center gap-x-3 gap-y-1"><RecordLink module="Locations" :id="req.loc"/><RecordLink module="Locations" :id="req.loc" tab="users" label="Its people"/></dd>
+                <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="MapPin" :size="13"/>Location</dt><dd class="flex flex-wrap items-center gap-x-3 gap-y-1"><RecordLink module="Locations" :id="req.loc"/><RecordLink module="Locations" :id="req.loc" tab="users" label="Its users"/></dd>
                 <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="ClipboardList" :size="13"/>About</dt><dd><button v-if="opener" type="button" class="text-left text-primary underline-offset-4 hover:underline" @click="opener.open(req.subject.id)">{{ req.subject.label }}</button><span v-else>{{ req.subject.label }}</span></dd>
                 <dt class="flex items-center gap-1.5 text-muted-foreground"><Icon name="AlignLeft" :size="13"/>Note</dt><dd>{{ req.note || '–' }}</dd></dl></div></Card>
             <RequestChanges v-if="req.subject.changes" :changes="req.subject.changes" card/>
@@ -446,7 +446,7 @@
               <div class="flex w-full flex-wrap gap-1 pl-11 sm:w-auto sm:pl-0"><span v-for="x in g.items" :key="x.channel" :title="x.why" :class="['inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium', x.status==='sent' ? 'bg-c1/15' : x.status==='held' ? 'bg-warning/15 text-warning' : 'bg-muted text-muted-foreground line-through decoration-muted-foreground/60']"><Icon :name="x.status==='held' ? 'Moon' : CHANNELS[x.channel].icon" :size="11"/>{{ CHANNELS[x.channel].label }}<span v-if="x.why" class="no-underline">· {{ x.why }}</span></span></div>
             </li></ol>
           <p v-else class="mt-4 text-sm text-muted-foreground">Nothing sent yet.</p>
-          <p class="mt-2 text-xs text-muted-foreground">Crossed out = skipped, amber = held for quiet hours. In-app always goes; people can turn off the others unless the step marks them required. Emails link to this page; deciding needs sign-in.</p></div></Card>
+          <p class="mt-2 text-xs text-muted-foreground">Crossed out = skipped, amber = held for quiet hours. In-app always goes; users can turn off the others unless the step marks them required. Emails link to this page; deciding needs sign-in.</p></div></Card>
         <Card v-else class="kpi lg:col-span-2"><div class="p-4"><ol class="grid gap-3"><li v-for="(h, i) in hist" :key="i" class="flex gap-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><Icon :name="h.icon" :size="13"/></span><div class="text-sm"><p>{{ h.text }}</p><p class="text-xs text-muted-foreground">{{ agoLong(h.at) }}</p></div></li></ol></div></Card>
       </TabPanel>
       <ApproveDialog :state="D" @confirm="confirm"/>
@@ -455,7 +455,7 @@
 
   /* ---------- Personal notification settings (D43): opt out of email / SMS / push; in-app stays on */
   const NotifPrefsSheet = {
-    setup() { const p = computed(() => prefsOf(ME.email)); const me = computed(() => MEMBERS.find(m => m.email === ME.email) || ME); return { G, p, CHANNELS, me, APP_USERS, ME }; },
+    setup() { const p = computed(() => prefsOf(ME.email)); const me = computed(() => USERS.find(m => m.email === ME.email) || ME); return { G, p, CHANNELS, me, APP_USERS, ME }; },
     template: `<Sheet :open="!!G.myNotifs" @update:open="v => G.myNotifs = v">
       <div class="border-b p-4 pr-12"><h2 class="font-semibold">Notification settings</h2><p class="text-sm text-muted-foreground">How approval requests reach you. In-app always stays on.</p></div>
       <div class="grid content-start gap-3 overflow-y-auto p-4">
@@ -476,7 +476,7 @@
       function addStep() { ED.t.steps.push({ id: ulid('s'), name: 'Step ' + (ED.t.steps.length + 1), approvers: [{ kind: 'main', id: 'admin' }], combinator: 'or', required: 1, notify: null }); }
       const toggleChan = (arr, k) => { if (k === 'inapp') return; const i = arr.indexOf(k); i > -1 ? arr.splice(i, 1) : arr.push(k); };
       function move(i, d) { const s = ED.t.steps; const [x] = s.splice(i, 1); s.splice(i + d, 0, x); }
-      const addOpts = computed(() => [{ group: 'Custom roles (at the location or above)', value: '__g1' }, ...ROLES.filter(r => !r.system).map(r => ({ value: 'role:' + r.id, label: r.name })), { group: 'Main roles', value: '__g2' }, ...['owner', 'admin', 'editor'].map(r => ({ value: 'main:' + r, label: ROLE[r] })), { group: 'Permission', value: '__g3' }, ...['Responses.export', 'Forms.publish', 'Locations.manage'].map(p => ({ value: 'perm:' + p, label: 'Anyone with ' + p })), { group: 'Person', value: '__g4' }, ...MEMBERS.filter(m => !m.invited).map(m => ({ value: 'user:' + m.email, label: m.name }))]);
+      const addOpts = computed(() => [{ group: 'Custom roles (at the location or above)', value: '__g1' }, ...ROLES.filter(r => !r.system).map(r => ({ value: 'role:' + r.id, label: r.name })), { group: 'Main roles', value: '__g2' }, ...['owner', 'admin', 'editor'].map(r => ({ value: 'main:' + r, label: ROLE[r] })), { group: 'Permission', value: '__g3' }, ...['Responses.export', 'Forms.publish', 'Locations.manage'].map(p => ({ value: 'perm:' + p, label: 'Anyone with ' + p })), { group: 'User', value: '__g4' }, ...USERS.filter(m => !m.invited).map(m => ({ value: 'user:' + m.email, label: m.name }))]);
       function addApprover(st, v) { const [kind, id] = v.split(/:(.+)/); if (!st.approvers.some(a => a.kind === kind && a.id === id)) st.approvers.push({ kind, id }); }
       const locOpts = computed(() => locsOf().filter(l => l.parent).map(l => ({ value: l.id, label: l.name })));
       const previewFor = (st) => resolveStep(st, { loc: ED.preview, requester: '' });
@@ -550,10 +550,10 @@
                 <span v-if="!s.notify" class="text-muted-foreground">{{ ED.t.notify.channels.map(c => CHANNELS[c].label).join(', ') }} (workflow default)</span>
                 <span class="flex-1"></span><Button variant="ghost" size="sm" class="h-7 text-xs" @click="s.notify = s.notify ? null : { channels: [...ED.t.notify.channels], required: false }">{{ s.notify ? 'Use workflow default' : 'Override for this step' }}</Button></div>
               <template v-if="s.notify"><div class="flex flex-wrap gap-1.5" role="group" :aria-label="'Step ' + (i+1) + ' channels'"><button v-for="(c, k) in CHANNELS" :key="k" type="button" :disabled="k==='inapp'" :aria-pressed="s.notify.channels.includes(k)" @click="toggleChan(s.notify.channels, k)" :class="['inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium disabled:cursor-default', s.notify.channels.includes(k) ? 'border-primary bg-primary/10' : 'text-muted-foreground hover:bg-accent']"><Icon :name="s.notify.channels.includes(k) ? 'Check' : c.icon" :size="12"/>{{ c.label }}</button></div>
-                <label class="flex items-center gap-2 text-xs"><Switch v-model="s.notify.required" :aria-label="'Required channels for step ' + (i+1)"/><span>Required: send even to people who turned these channels off</span></label></template>
+                <label class="flex items-center gap-2 text-xs"><Switch v-model="s.notify.required" :aria-label="'Required channels for step ' + (i+1)"/><span>Required: send even to users who turned these channels off</span></label></template>
             </div>
-            <p class="rounded-md bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground"><span class="font-medium text-foreground">Would go to:</span> {{ previewFor(s).people.map(p => p.name).join(', ') || 'nobody' }}<span v-if="previewFor(s).escalated" class="text-warning"> · escalated to owners and admins</span></p>
-            <p v-if="!stepCapacity(s).ok" class="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-2.5 py-1.5 text-xs text-destructive" role="alert"><Icon name="TriangleAlert" :size="13" class="mt-px shrink-0"/><span>{{ stepCapacity(s).n }} {{ stepCapacity(s).n===1 ? 'person' : 'people' }} can approve this step; it needs at least {{ stepCapacity(s).min }}<template v-if="s.required > 1"> ({{ s.required }} approvals + 1, because the requester can't approve their own request)</template>. Add approvers or lower the count.</span></p>
+            <p class="rounded-md bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground"><span class="font-medium text-foreground">Would go to:</span> {{ previewFor(s).users.map(p => p.name).join(', ') || 'nobody' }}<span v-if="previewFor(s).escalated" class="text-warning"> · escalated to owners and admins</span></p>
+            <p v-if="!stepCapacity(s).ok" class="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-2.5 py-1.5 text-xs text-destructive" role="alert"><Icon name="TriangleAlert" :size="13" class="mt-px shrink-0"/><span>{{ stepCapacity(s).n }} {{ stepCapacity(s).n===1 ? 'user' : 'users' }} can approve this step; it needs at least {{ stepCapacity(s).min }}<template v-if="s.required > 1"> ({{ s.required }} approvals + 1, because the requester can't approve their own request)</template>. Add approvers or lower the count.</span></p>
           </div>
           <Button variant="outline" @click="addStep"><Icon name="Plus" :size="14"/>Add step</Button>
         </div></div>
@@ -567,7 +567,7 @@
     setup() {
       const LS = useList({ noun: 'delegations', rows: () => delegOf(), search: (d, q) => (nameOf(d.from) + ' ' + nameOf(d.to) + ' ' + d.reason).toLowerCase().includes(q), sort: 'start', dir: 'desc',
         sorts: [{ value: 'start', label: 'Starts', get: d => d.start }, { value: 'end', label: 'Ends', get: d => d.end }],
-        fields: () => [{ key: 'state', label: 'Status', type: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'upcoming', label: 'Upcoming' }, { value: 'expired', label: 'Expired' }], get: d => delegState(d) }, { key: 'from', label: 'From', type: 'select_paginated', module: 'members', get: d => d.from }, { key: 'start', label: 'Starts', type: 'date', get: d => d.start }] });
+        fields: () => [{ key: 'state', label: 'Status', type: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'upcoming', label: 'Upcoming' }, { value: 'expired', label: 'Expired' }], get: d => delegState(d) }, { key: 'from', label: 'From', type: 'select_paginated', module: 'users', get: d => d.from }, { key: 'start', label: 'Starts', type: 'date', get: d => d.start }] });
       watchEffect(() => { if (G.view === 'delegations') listCount.value = (G.search || '').trim().length >= 2 ? LS.rows.value.length : null; });
       const N = reactive({ open: false, from: '', to: '', types: [], start: '', end: '', reason: '', tried: false });
       const admin = computed(() => !G.viewAs && ['owner', 'admin'].includes(G.org.role));
@@ -580,7 +580,7 @@
       return { G, LS, N, admin, openNew, errs, save, endNow, ST, delegState, nameOf, initials, rtById, rtypesOf, fmtDay, ME };
     },
     template: `<div class="mx-auto grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-4">
-      <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Delegations</h2><p class="text-sm text-muted-foreground">While someone is away, another person approves for them. Every decision shows both names.</p></div>
+      <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Delegations</h2><p class="text-sm text-muted-foreground">While someone is away, another user approves for them. Every decision shows both names.</p></div>
       <ListToolbar :list="LS"><Button size="sm" @click="openNew"><Icon name="Plus" :size="15"/>New delegation</Button></ListToolbar>
       <div v-if="LS.rows.value.length" :class="['grid gap-3 transition-opacity', LS.S.loading && 'pointer-events-none opacity-60']">
         <article v-for="(d, i) in LS.rows.value" :key="d.id" class="kpi flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 shadow-sm" :style="{ animationDelay: (i*50)+'ms' }">
@@ -593,8 +593,8 @@
       <Dialog v-model:open="N.open">
         <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">New delegation</h2><p class="text-sm text-muted-foreground">They approve with their own name, marked as acting for you.</p></div>
         <div class="grid grid-cols-[minmax(0,1fr)] gap-3">
-          <ApiSelect v-if="admin" v-model="N.from" module="members" label="Approvals of" required/>
-          <ApiSelect v-model="N.to" module="members" label="Go to" required :exclude="[N.from]" :error="N.tried ? errs.to : ''"/>
+          <ApiSelect v-if="admin" v-model="N.from" module="users" label="Approvals of" required/>
+          <ApiSelect v-model="N.to" module="users" label="Go to" required :exclude="[N.from]" :error="N.tried ? errs.to : ''"/>
           <div class="grid gap-1.5"><span class="text-sm font-medium">For</span><div class="flex flex-wrap gap-1.5"><button type="button" :aria-pressed="!N.types.length" @click="N.types=[]" :class="['h-8 rounded-full border px-3 text-xs font-medium', !N.types.length ? 'border-primary bg-primary/10' : 'text-muted-foreground hover:bg-accent']">All request types</button><button v-for="t in rtypesOf().filter(x => x.active)" :key="t.id" type="button" :aria-pressed="N.types.includes(t.id)" @click="N.types.includes(t.id) ? N.types.splice(N.types.indexOf(t.id),1) : N.types.push(t.id)" :class="['h-8 rounded-full border px-3 text-xs font-medium', N.types.includes(t.id) ? 'border-primary bg-primary/10' : 'text-muted-foreground hover:bg-accent']">{{ t.name }}</button></div></div>
           <div class="grid grid-cols-2 gap-2"><div class="grid gap-1.5"><span class="text-sm font-medium">From</span><DatePicker v-model="N.start"/></div><div class="grid gap-1.5"><span class="text-sm font-medium after:ml-0.5 after:text-destructive after:content-['*']">Until</span><DatePicker v-model="N.end" align="end"/><p v-if="N.tried && errs.end" class="text-xs text-destructive">{{ errs.end }}</p></div></div>
           <div class="grid gap-1.5"><label for="dg-r" class="text-sm font-medium">Reason</label><Input id="dg-r" v-model="N.reason" placeholder="Annual leave"/></div>

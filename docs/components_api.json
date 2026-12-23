@@ -259,7 +259,7 @@
   "do": [
    "Status pill = dot + word; label and tone from the workflow lookup (P47)",
    "warning token for 'approaching a limit'",
-   "Compare codes in code, show labels to people"
+   "Compare codes in code, show labels to users"
   ],
   "dont": [
    "Color without a word",
@@ -725,7 +725,7 @@
     "filterFields[].type",
     "'text' | 'number' | 'date' | 'boolean' | 'select' | 'select_paginated'",
     "",
-    "select = short fixed sets (≤ 10, e.g. status); select_paginated = anything that grows (locations, people, forms) and renders a multi API select with its module"
+    "select = short fixed sets (≤ 10, e.g. status); select_paginated = anything that grows (locations, users, forms) and renders a multi API select with its module"
    ]
   ],
   "emits": [],
@@ -744,7 +744,7 @@
   "dont": [
    "Per-page hand-rolled filter dialogs",
    "An Export without a backend route, or an Import without an import block",
-   "Pill or static select filters for locations, people or forms",
+   "Pill or static select filters for locations, users or forms",
    "A table/cards toggle: lists that show rows have one mode (P40)"
   ]
  },
@@ -1220,19 +1220,19 @@
   ]
  },
  "View as banner": {
-  "file": "app ViewAsBanner, ViewAsDialog (person | role)",
+  "file": "app ViewAsBanner, ViewAsDialog (user | role)",
   "props": [
    [
     "G.viewAs",
-    "{ kind: 'person' | 'role', email, name, role, loc }",
+    "{ kind: 'user' | 'role', email, name, role, loc }",
     "",
-    "Global state; 'role' uses a synthetic member that is never listed"
+    "Global state; 'role' uses a synthetic user that is never listed"
    ]
   ],
   "emits": [],
   "slots": [],
   "do": [
-   "Two modes: a real person, or a role built from main role + custom role at a location",
+   "Two modes: a real user, or a role built from main role + custom role at a location",
    "Roles page offers 'Preview this role'",
    "Banner above the header + Exit view in the header",
    "canEdit()/canManage() return false while active",
@@ -1240,7 +1240,7 @@
   ],
   "dont": [
    "Any write, email or OTP while viewing",
-   "Show the synthetic preview member in lists, counts, pickers or approvers",
+   "Show the synthetic preview user in lists, counts, pickers or approvers",
    "'Act as' (signing in as someone with write access); not part of the platform (D37)"
   ]
  },
@@ -1307,7 +1307,7 @@
     "affects",
     "string",
     "",
-    "e.g. '3 people'"
+    "e.g. '3 users'"
    ],
    [
     "saving",
@@ -1513,7 +1513,7 @@
   ],
   "dont": [
    "An editable select that happens to be prefilled",
-   "Hiding the parent completely: people must see what the record belongs to"
+   "Hiding the parent completely: users must see what the record belongs to"
   ]
  },
  "Accent picker": {
@@ -1591,7 +1591,7 @@
   "slots": [],
   "do": [
    "Put it first in every record page's breadcrumb (P49)",
-   "Return to the screen the person came from, with its tab and list view"
+   "Return to the screen the user came from, with its tab and list view"
   ],
   "dont": [
    "Leave a record page with only the breadcrumb or the browser's back",
@@ -1715,7 +1715,7 @@
     "mode",
     "'bio' | 'pin'",
     "'bio'",
-    "Which way it opens; the person can switch"
+    "Which way it opens; the user can switch"
    ],
    [
     "inline",
@@ -1828,7 +1828,7 @@
     "title",
     "string",
     "",
-    "The person or thing (the customer’s name)"
+    "The customer, user or thing (the customer’s name)"
    ],
    [
     "sub",
@@ -2105,7 +2105,7 @@
    "Use it for every value that points at another record: list cells, overview fields, child rows, activity lines (P85)",
    "Let a plain click open the record's details page in the record dialog (P111); declare page in defineModule so it can",
    "Let a modifier or middle click open the full page in a new tab",
-   "Show the reason when the person cannot open it",
+   "Show the reason when the user cannot open it",
    "Let it flow as text: an inline link with its icon inline, keeping a 32px tap area (P149)"
   ],
   "dont": [
@@ -2133,7 +2133,7 @@
   "emits": [],
   "slots": [],
   "do": [
-   "Start any export, report, import or big bulk action as a job and tell the person they can keep working (P95)",
+   "Start any export, report, import or big bulk action as a job and tell the user they can keep working (P95)",
    "Show what was asked, the result with Download and the first rows, and errors in plain words",
    "Offer Run again on done, failed and expired runs",
    "For an import: count imported, updated, skipped and wrong, list the rows that did not go in with why, and give them back with Download these rows (P152)"
@@ -2141,7 +2141,7 @@
   "dont": [
    "Block the page with a spinner while a file is built",
    "Download a large export in the request itself",
-   "Show a stack trace to the person who started the job"
+   "Show a stack trace to the user who started the job"
   ]
  },
  "Report table · Chart builder": {
@@ -2175,7 +2175,7 @@
   "emits": [
    [
     "update:view",
-    "the person changed columns, pins, grouping, totals or the chart"
+    "the user changed columns, pins, grouping, totals or the chart"
    ],
    [
     "export",
@@ -2323,7 +2323,7 @@
     "usable",
     "() => boolean",
     "",
-    "Whether this person may use any bulk action here"
+    "Whether this user may use any bulk action here"
    ]
   ],
   "emits": [],
@@ -2376,10 +2376,10 @@
   "emits": [],
   "slots": [],
   "do": [
-   "Show Import only when the module declares an import block and the person holds its import permission (Users.import)",
+   "Show Import only when the module declares an import block and the user holds its import permission (Users.import)",
    "Refuse a file over the row or size limit at Upload, with its count",
-   "Match headers by label (either language) or key, ignoring case and spaces; remember the last mapping per person and module",
-   "List each unresolved value once with its row count; leave the choice to the person",
+   "Match headers by label (either language) or key, ignoring case and spaces; remember the last mapping per user and module",
+   "List each unresolved value once with its row count; leave the choice to the user",
    "Run the check as a dry run, then start the import as a job with the two choices in what was asked",
    "Send each row through the module's own create or edit service"
   ],
@@ -2541,10 +2541,10 @@
    "Give every row View, Edit and Delete; the row itself opens View",
    "Make every change in a modal: Add and Edit share one line form; Delete asks once",
    "Mark a price that differs from the resolved one",
-   "Fill lots oldest first (FIFO) in the line form and let the person change them",
+   "Fill lots oldest first (FIFO) in the line form and let the user change them",
    "Show subtotal, discount, VAT and total under the list; stock kind shows lines and units",
    "Keep header and lines in one form with one draft and one save",
-   "Set pricesIncludeVat when the price people quote is the price the customer pays"
+   "Set pricesIncludeVat when the price users quote is the price the customer pays"
   ],
   "dont": [
    "Put inputs in the list rows",
@@ -3218,7 +3218,7 @@
    ]
   ],
   "do": [
-   "Warn about a short passphrase and let the person choose"
+   "Warn about a short passphrase and let the user choose"
   ],
   "dont": [
    "Refuse a short passphrase outright"
@@ -3321,7 +3321,7 @@
    ]
   ],
   "do": [
-   "Tick the choice most people want"
+   "Tick the choice most users want"
   ],
   "dont": [
    "Use it for a plain yes or no"

@@ -55,7 +55,7 @@ Tabs sit above search (coarse to fine: a tab removes most of the list, a search 
 
 ### 3. Per module (product decisions, not platform)
 
-Which columns a list has, their `priority`, which one is the hero, the base meta line (`per piece`, the customer's name, the job type), the quick tabs and the search placeholder. The platform decides the mechanics; the module decides the content. Rule of thumb from the exploration: identity leads with what a person recognises (a worker's name, an order number), never a bare database id; the id folds to a mono badge.
+Which columns a list has, their `priority`, which one is the hero, the base meta line (`per piece`, the customer's name, the job type), the quick tabs and the search placeholder. The platform decides the mechanics; the module decides the content. Rule of thumb from the exploration: identity leads with what a user recognises (a worker's name, an order number), never a bare database id; the id folds to a mono badge.
 
 ## Reference prototype
 

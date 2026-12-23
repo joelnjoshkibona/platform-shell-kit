@@ -41,7 +41,7 @@ looks and times the same everywhere and can be switched off in one place.
 
 | Piece | What it does |
 | --- | --- |
-| `reducedMotion()`, `motionMs(ms)` | Whether the person asked for reduced motion; a wait that is 0 then |
+| `reducedMotion()`, `motionMs(ms)` | Whether the user asked for reduced motion; a wait that is 0 then |
 | `motionShake(el)`, `motionInvalid(root)` | One 6px shake; after a refused submit, focus the first field showing an error and shake it |
 | `<Num :value :format count>` | A number that tweens to its new value; `count` counts up from 0 on first view |
 | `<Collapse :duration>` | Wraps one `v-if` child: height + fade in and out |

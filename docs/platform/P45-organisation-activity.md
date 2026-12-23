@@ -9,7 +9,7 @@ Builds on P12 (shared core, `organization_id` everywhere), P23 (View as) and the
 - Each entry carries the location it happened at (or none, for organisation-wide changes such as roles and settings).
   - **Dashboard:** the organisation's latest five entries the viewer may see.
   - **Location page:** the latest five entries at that location or below it (its subtree).
-- **View as** (P23) narrows the card to the previewed person's locations, like every other card.
+- **View as** (P23) narrows the card to the previewed user's locations, like every other card.
 - Actions taken in the session appear at the top at once ("Just now"), for example saving or moving a location.
 - An empty feed says so: "Nothing has happened in {organisation} yet." / "Nothing has happened here recently."
 

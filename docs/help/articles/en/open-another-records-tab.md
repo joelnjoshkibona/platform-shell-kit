@@ -10,15 +10,15 @@ order: 2
 A link to another record opens that record in a window over your page, so you can look something up and come straight back. It opens on the record's **Overview**, or on the tab the link names.
 
 ::: shot route=#/requests/RQ-2026-0014
-1 = main a[aria-label="Open Its people"]  Opens the location's people, over this page
+1 = main a[aria-label="Open Its users"]  Opens the location's users, over this page
 :::
 
 ## Steps
 
-1. Tap a link with the window icon ①. **Its people** opens the location's **Users** tab over your page; the location's name opens its **Overview**.
+1. Tap a link with the window icon ①. **Its users** opens the location's **Users** tab over your page; the location's name opens its **Overview**.
 
 ::: shot route=#/requests/RQ-2026-0014
-> click main a[aria-label="Open Its people"]
+> click main a[aria-label="Open Its users"]
 1 = [data-testid=app-dialog] header [role=tablist]  The record's other tabs
 2 = [data-testid=dialog-footer] button:has-text("Close")  Back to your page
 3 = [data-testid=dialog-footer] button:has-text("Open full page")  Go to the record itself, on this tab

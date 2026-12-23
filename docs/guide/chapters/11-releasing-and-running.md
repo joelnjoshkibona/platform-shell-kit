@@ -11,14 +11,14 @@
 A release that changes only the phone app's screens and PHP can go out as a **bundle update** instead of an APK (P138):
 `scripts/release.sh --bundle "What changed"` builds with the version and code of the APK last published (recorded by that
 release), refuses when the native side changed since (plugins, permissions, the PHP runtime, push, the splash: then release
-an APK), and publishes the zip beside that APK; phones offer it on the Updates page, where people download it and finish
+an APK), and publishes the zip beside that APK; phones offer it on the Updates page, where users download it and finish
 with a quick restart.
 `--bundle-rollback` sends phones back to the APK's own files.
 
 ## Running it
 
 - **Secrets** never go in the repository: `.env` files stay on the servers; only `.env.example` is committed.
-- **Logs**: the API's logs and the phone app's log (exported by the person when something goes wrong). Requests, sign-ins and errors move to monthly files after 90 days (P156), and so do finished background jobs and scheduled task runs (P158): back those files up with the rest of the private storage.
+- **Logs**: the API's logs and the phone app's log (exported by the user when something goes wrong). Requests, sign-ins and errors move to monthly files after 90 days (P156), and so do finished background jobs and scheduled task runs (P158): back those files up with the rest of the private storage.
 - **Backups** of the database are the server's job, tested by restoring one.
 
 > **Note**: Each product's guide writes down its own servers, addresses and steps in this chapter. The kit cannot know them.

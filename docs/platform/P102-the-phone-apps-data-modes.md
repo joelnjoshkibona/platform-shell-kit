@@ -27,11 +27,11 @@ All three speak the list contract (P87). Screens and modules never know which mo
 - **IDs are ULIDs made on the phone**, so a record exists before the server hears of it.
 - **The queue** of changes waiting to be sent is a table in the phone's SQLite (`sync_queue`). It survives the app being closed or killed (P58).
 - **Changes go in order**, each with a key the server remembers (`sync_keys`, 30 days), so sending one twice does nothing the second time. **P60 is amended for this mode only**: a queued change *is* sent again, safely. In connected mode P60 stays as it is. A record's attachments go after the record.
-- **From the server**: `GET /sync/changes?since=<cursor>` returns what changed, in pages, deletions included, for the person's organisation and locations.
-- **What is kept on the phone** is set per module ("Sales and payments: your shop, last 90 days"), so the phone holds what the person works with, not the whole database.
-- **Conflicts**: every record carries `version`. If the server's copy changed, `POST /sync/push` answers that change with **409 and the server's copy**. The phone shows **mine and theirs side by side**, with the differing fields in bold. **Keep mine** sends it again on the new version; **Use theirs** drops mine. Until the person chooses, mine waits as a draft. Nothing is overwritten silently.
+- **From the server**: `GET /sync/changes?since=<cursor>` returns what changed, in pages, deletions included, for the user's organisation and locations.
+- **What is kept on the phone** is set per module ("Sales and payments: your shop, last 90 days"), so the phone holds what the user works with, not the whole database.
+- **Conflicts**: every record carries `version`. If the server's copy changed, `POST /sync/push` answers that change with **409 and the server's copy**. The phone shows **mine and theirs side by side**, with the differing fields in bold. **Keep mine** sends it again on the new version; **Use theirs** drops mine. Until the user chooses, mine waits as a draft. Nothing is overwritten silently.
 - **Permissions are checked again** by the server when each change arrives. A refused change appears under **Couldn't be sent**, with why, plus **Send again** or **Throw it away** (which asks first).
-- **People see it**:
+- **Users see it**:
   - Home's sync line: "Last synced 5 min ago · 3 changes waiting · 1 couldn't be sent";
   - the **Sync** page: Sync now, what is waiting, what couldn't be sent, and what is kept;
   - without signal, the bar says "No signal · keep working. Your changes wait and are sent when it is back";
@@ -46,7 +46,7 @@ All three speak the list contract (P87). Screens and modules never know which mo
 
 ### Web
 
-The web app stays connected. People without signal use the phone app.
+The web app stays connected. Users without signal use the phone app.
 
 ## Data
 

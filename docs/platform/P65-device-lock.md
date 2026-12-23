@@ -15,7 +15,7 @@ An organisation setting, off by default, that locks the app after the owner's ti
 
 ## Why
 
-None of the apps locks and all keep the session in plain storage; a shared shop phone shows the last person's data.
+None of the apps locks and all keep the session in plain storage; a shared shop phone shows the last user's data.
 
 ## Where
 

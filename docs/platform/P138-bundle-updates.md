@@ -6,7 +6,7 @@ on an emulator with nobody signed in). Amends P53, P67 and P79; uses the mobile-
 (kit 1.63.0, the owner: the in-app update belongs on the Updates page, "that is the place to restart or install"): items 7,
 8 and 11; mobile-updater 1.3 with device-utils 1.11. **Amended again** 2026-12-01 (kit 1.64.0, the owner: the Updates
 page downloaded at once "without giving the user a button to download as how the apk updates are being delivered"): items
-7 and 8, a bundle is offered and downloaded only on the person's Download.
+7 and 8, a bundle is offered and downloaded only on the user's Download.
 
 ## Why
 
@@ -38,11 +38,11 @@ page downloaded at once "without giving the user a button to download as how the
 5. **The installed APK code is the package's** (P67): never `.env`, which `native:package` raises after writing the APK's
    code. The installed bundle is `bundle.json`'s number (none: 0).
 6. **An APK update comes first.** While one is on offer or required, no bundle is fetched.
-7. **The download is the person's, as for an APK** (P79): a check only finds the bundle (it is *available*); nothing is
-   fetched until the person taps **Download** on the Updates page (or the sign-in card). A download already under way or
+7. **The download is the user's, as for an APK** (P79): a check only finds the bundle (it is *available*); nothing is
+   fetched until the user taps **Download** on the Updates page (or the sign-in card). A download already under way or
    finished in an earlier launch is picked up, not offered again. The plugin's DownloadBundle (DownloadManager, Android's
    own download notification) checks the SHA-256 **before** the zip becomes `pending.zip`, so a cut or wrong file never
-   reaches core. A bundle that failed is not fetched again until the app starts again, unless the person asks (**Try
+   reaches core. A bundle that failed is not fetched again until the app starts again, unless the user asks (**Try
    again** on the Updates page).
 8. **It is downloaded and applied on the Updates page, as an APK is downloaded and installed there.** While a bundle is
    available, downloads, is ready or failed (and no APK update comes first), the page shows it in place of "up to date":

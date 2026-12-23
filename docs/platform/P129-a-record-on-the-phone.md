@@ -17,7 +17,7 @@ it was.
 - The phone module's `module.ts` declares the same action keys as `module.json`, with what the phone needs to draw and
   run them: label (and Swahili), icon, button (`header` or `more`), confirm, danger, approval, the status it moves to,
   and its fields (each with its kind, label and, for a pick, the module or the options). No action needs a file of its own.
-- Header actions are buttons on the page; the others are in a **More** sheet. Each is shown only to a person with
+- Header actions are buttons on the page; the others are in a **More** sheet. Each is shown only to a user with
   `{Module}.{action}`.
 - `confirm` asks first; `danger` asks first, with the button red. An action with fields opens an **action sheet**
   with those fields, drawn with the phone's own fields (P124: DateField, RecordPick, OptionPick, text).

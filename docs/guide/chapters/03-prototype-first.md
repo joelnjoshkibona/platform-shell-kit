@@ -1,6 +1,6 @@
 # Prototype first
 
-Before any server or app code, a product is drawn as a **clickable prototype**: a single `index.html` that looks and behaves like the finished product, with fake data. People click through it, argue about it and agree on it. Changing a prototype costs minutes; changing built code costs days.
+Before any server or app code, a product is drawn as a **clickable prototype**: a single `index.html` that looks and behaves like the finished product, with fake data. The team clicks through it, argue about it and agree on it. Changing a prototype costs minutes; changing built code costs days.
 
 ## Making one
 

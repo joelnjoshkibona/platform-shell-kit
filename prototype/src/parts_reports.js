@@ -1,6 +1,6 @@
 
   /* ================================================================ P96: REPORTS AND THE CHART BUILDER (kit 1.16.0)
-     A report is a definition over a module's data. The viewer: filters, paged or all rows, columns the person shows, hides,
+     A report is a definition over a module's data. The viewer: filters, paged or all rows, columns the user shows, hides,
      orders and pins, a header and pinned columns that stay put while the table scrolls both ways, totals of the rows shown in
      a footer, an aggregate strip over EVERY filtered row (ignoring pages; the server computes it in the app), group by with
      subtotals, saved views (mine or shared), exports as background jobs (P95: Excel, CSV, PDF made by the server), and a chart
