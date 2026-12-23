@@ -1,7 +1,7 @@
-# P41 · The organization's accent recolours primary and the curtain
+# P41 · The organization's accent recolors primary and the curtain
 
 Status: **decided when this note merges**, from a product's build (built and tested there: unit tests for every accent and theme, visual tests in light and dark).
-**Amended by P46:** any colour is allowed, derived and contrast-checked; the six below stay as presets. See `P46-any-accent.md`.
+**Amended by P46:** any color is allowed, derived and contrast-checked; the six below stay as presets. See `P46-any-accent.md`.
 Builds on P8 (page transitions: the curtain) and the organization's branding setting (the accent chosen when the organization is created, today shown only on its badge in the switcher and the picker).
 
 ## Decision
@@ -9,14 +9,14 @@ Builds on P8 (page transitions: the curtain) and the organization's branding set
 - Every organization has one **accent**, one of the six kit accents: teal, blue, violet, rose, amber, slate. The product sets the default (blue, for example).
 - The accent drives three things, in light and dark:
   - `--primary` and `--ring`, plus `--primary-foreground` where the accent needs a different one for contrast;
-  - the page-change **curtain**: `--curtain` and `--curtain-fg`. Each accent has its own curtain pair, so the curtain always matches the primary colour (this settles the P8 curtain colour per product instead of hard-coding teal).
-- Nothing else follows the accent: backgrounds, borders, status colours, chart colours c1–c5 and the radius stay the product's tokens.
+  - the page-change **curtain**: `--curtain` and `--curtain-fg`. Each accent has its own curtain pair, so the curtain always matches the primary color (this settles the P8 curtain color per product instead of hard-coding teal).
+- Nothing else follows the accent: backgrounds, borders, status colors, chart colors c1–c5 and the radius stay the product's tokens.
 - The owner (Settings permission) picks it on the Settings screen; it applies to everyone in the organization from their next page load, and immediately for the user who changed it.
 - The accent is applied on sign-in, on switching organization and on the first app load. The closed curtain in the server HTML uses the last accent this browser saw, so nothing flashes.
 
 ## Why
 
-The accent is already stored per organization, but only a badge uses it, so the app looks the same for every organization, and the curtain is teal in every product. One token swap gives each organization its own colour without letting it break contrast, dark mode or visual parity. A free colour picker or full theme overrides would.
+The accent is already stored per organization, but only a badge uses it, so the app looks the same for every organization, and the curtain is teal in every product. One token swap gives each organization its own color without letting it break contrast, dark mode or visual parity. A free color picker or full theme overrides would.
 
 ## Contract
 
@@ -39,4 +39,4 @@ Primary (`--primary`, `--ring`) and the curtain pair per theme, as HSL triples. 
 
 ## Amends
 
-- **P8 (page transitions):** the curtain colour is the organization's accent pair above, not a fixed teal. The closed curtain in the server HTML reads the last accent this browser applied (a small inline script with the same table), falling back to the product default.
+- **P8 (page transitions):** the curtain color is the organization's accent pair above, not a fixed teal. The closed curtain in the server HTML reads the last accent this browser applied (a small inline script with the same table), falling back to the product default.

@@ -13,7 +13,7 @@ looks and times the same everywhere and can be switched off in one place.
 ## Rules
 
 - Something **arrived, left, moved, changed or was refused**: those are the only reasons to move. Nothing loops (spinners aside), nothing
-  moves on hover beyond colour.
+  moves on hover beyond color.
 - **First view and real changes only.** Data draws in the first time it is in view and again when its value really changes. A changed
   query (filter, sort, search, scope) moves nothing; a re-render moves nothing. Nothing plays behind the page curtain (P8).
 - **Exits animate.** Nothing that leaves the screen vanishes; exits are faster than entrances and ease in.

@@ -66,7 +66,7 @@ phone app with no server of its own (`APP_DATA_MODE=phone`, P102) and lifted int
 **Constrained**
 
 - The page's words come from `.env`: `APP_NAME`, `APP_TAGLINE` (one line under the name), `APP_DATA_KEPT` (what an update keeps, in the product's
-  words). Its colours are the shell's tokens, or `download-page/colours.json`; its icon is the app icon (`public/icon.png`, P55).
+  words). Its colors are the shell's tokens, or `download-page/colors.json`; its icon is the app icon (`public/icon.png`, P55).
 
 ## The release (`scripts/release.sh`, feed mode)
 

@@ -1,14 +1,14 @@
-# P46 · Any brand colour, with contrast enforced
+# P46 · Any brand color, with contrast enforced
 
 Status: **decided when this note merges** (kit, 2026-10-17, from a product's build: its deep green is not one of the six P41 accents).
-Builds on P41 (the organization's accent recolours primary and the curtain) and P8 (the page curtain). **Amends P41:** the accent is no longer limited to six keys.
+Builds on P41 (the organization's accent recolors primary and the curtain) and P8 (the page curtain). **Amends P41:** the accent is no longer limited to six keys.
 
 ## Decision
 
-- **The organization picks it, not each user.** One accent per organization, set by the owner (Settings permission) in Settings › Brand colour. Users still choose Light, Dark or System for themselves; that is the only personal colour choice. One look per organization keeps support, training, screenshots and visual parity (P37) working.
-- **Any colour.** The picker offers the six P41 presets plus **Custom**: a hex field and 12 suggested colours. No native colour input (P26).
-- **One input, everything derived.** The owner picks one colour, which is the **light-theme primary**. The kit works out everything else, in both themes: `--primary`, `--ring`, `--primary-foreground`, `--curtain` and `--curtain-fg`. Nobody types a foreground, a dark shade or a curtain colour.
-- **Contrast is enforced, not trusted.** These rules hold after derivation for every colour:
+- **The organization picks it, not each user.** One accent per organization, set by the owner (Settings permission) in Settings › Brand color. Users still choose Light, Dark or System for themselves; that is the only personal color choice. One look per organization keeps support, training, screenshots and visual parity (P37) working.
+- **Any color.** The picker offers the six P41 presets plus **Custom**: a hex field and 12 suggested colors. No native color input (P26).
+- **One input, everything derived.** The owner picks one color, which is the **light-theme primary**. The kit works out everything else, in both themes: `--primary`, `--ring`, `--primary-foreground`, `--curtain` and `--curtain-fg`. Nobody types a foreground, a dark shade or a curtain color.
+- **Contrast is enforced, not trusted.** These rules hold after derivation for every color:
 
   | Rule | Minimum | Both themes |
   |---|---|---|
@@ -16,17 +16,17 @@ Builds on P41 (the organization's accent recolours primary and the curtain) and 
   | Primary (links, focus ring) against the page | 3:1 | yes |
   | Curtain text on the curtain | 6:1 | yes (P41) |
 
-- **Failing colours are adjusted, not refused.** If the picked colour fails in light mode, its lightness is lowered until it passes, and the picker says so: *Adjusted for readability*, with before → after chips. The dark shade is always derived. A bright yellow `#FFD400` becomes `#877100` in light mode, for example.
-- **What follows the accent:** primary buttons, links, focus rings, active controls, the organization badge, sign-in, and the page curtain. **What never does:** backgrounds, borders, status colours (success, warning, destructive and the product's status tones), chart colours c1–c5 and form accents (the example's). Their meaning can't change with a brand.
+- **Failing colors are adjusted, not refused.** If the picked color fails in light mode, its lightness is lowered until it passes, and the picker says so: *Adjusted for readability*, with before → after chips. The dark shade is always derived. A bright yellow `#FFD400` becomes `#877100` in light mode, for example.
+- **What follows the accent:** primary buttons, links, focus rings, active controls, the organization badge, sign-in, and the page curtain. **What never does:** backgrounds, borders, status colors (success, warning, destructive and the product's status tones), chart colors c1–c5 and form accents (the example's). Their meaning can't change with a brand.
 - **Sign-in and first paint.**
-  - The server HTML carries the product default tokens. A small inline script swaps in the **last accent this browser saw**, before anything paints, so the boot curtain and sign-in are already in the right colour.
-  - Sign-in itself doesn't know the organization yet, so it keeps that last accent. It never shows another organization's colour on purpose.
-  - A product served on a **per-organization domain** (one instance per customer) inlines that organization's tokens in the server HTML, so even a first visit is in its colour.
+  - The server HTML carries the product default tokens. A small inline script swaps in the **last accent this browser saw**, before anything paints, so the boot curtain and sign-in are already in the right color.
+  - Sign-in itself doesn't know the organization yet, so it keeps that last accent. It never shows another organization's color on purpose.
+  - A product served on a **per-organization domain** (one instance per customer) inlines that organization's tokens in the server HTML, so even a first visit is in its color.
 - **When it applies:** on sign-in, on organization switch and on first load. For the owner who changes it, it applies at once (live preview). For everyone else, it applies from their next page.
 
 ## Derivation
 
-Input: a preset key, or `#rrggbb`. Presets return their P41 table values, which all pass the rules. For a custom colour (HSL `h s l0`, hue and saturation rounded):
+Input: a preset key, or `#rrggbb`. Presets return their P41 table values, which all pass the rules. For a custom color (HSL `h s l0`, hue and saturation rounded):
 
 | Token | Start | Then |
 |---|---|---|
@@ -47,28 +47,28 @@ The reference implementation is `deriveAccent` and `accentChecks` in `prototype/
 
 - **API.**
   - `PATCH` the organization's `branding.accent` with a preset key or `#rrggbb`.
-  - Anything else gets **422** with `branding.accent: "Pick a preset or a colour like #166445."`. That is the only refusal; a colour that fails contrast is adjusted, never refused.
+  - Anything else gets **422** with `branding.accent: "Pick a preset or a color like #166445."`. That is the only refusal; a color that fails contrast is adjusted, never refused.
   - The server runs the same derivation (a PHP port) and stores `branding.accent` (what was picked) and `branding.accent_tokens` (the ten derived values plus `adjusted`). The response returns both.
   - The port must reproduce `docs/platform/p46-accent-vectors.json` exactly (a unit test). Server and web therefore never disagree, and the stored tokens are what every client paints.
   - Existing P41 rows (`teal` … `slate`) need no migration.
 - **Web.**
   - `applyAccent(value)` writes one `<style id="org-accent">` with both themes (`:root:root` so it outranks the product tokens wherever it lands). It also stores that CSS under `<storageKey>-accent` for the boot script.
   - The built app applies the server's `accent_tokens` and derives only for the picker's live preview.
-  - `accChip(value)` gives the four variables the `.acc-chip` class uses, for badges and swatches drawn in some organization's colour, not the current one.
+  - `accChip(value)` gives the four variables the `.acc-chip` class uses, for badges and swatches drawn in some organization's color, not the current one.
 - **Component:** `AccentPicker` (see COMPONENTS.md › Accent picker): full in Settings, compact in Create organization.
 - **Product:** `PRODUCT.accent` is the default for new organizations and the server-HTML tokens; it may be a preset key or a hex. The product's tokens in `builder.html` must equal `deriveAccent(PRODUCT.accent)`.
 - **Tests:** `tools/prototype-shots/accent.test.js`.
-  - Unit checks: every preset and 5,000 random colours pass all six rules after derivation, and malformed values are rejected. The vectors file must also be current.
-  - Browser checks: a custom colour sets `--primary`, `--ring` and `--curtain` in both themes. The next load's boot curtain and sign-in use it. Switching organization applies that organization's accent.
+  - Unit checks: every preset and 5,000 random colors pass all six rules after derivation, and malformed values are rejected. The vectors file must also be current.
+  - Browser checks: a custom color sets `--primary`, `--ring` and `--curtain` in both themes. The next load's boot curtain and sign-in use it. Switching organization applies that organization's accent.
   - Screenshot state `settings--custom-accent`.
 
 ## Why
 
-P41 gave each organization its own colour, but only six. Real brands, starting with a deep green, are rarely one of six. Contrast was the reason P41 refused a free picker, and contrast can be computed. With every derived value checked against fixed minimums, a free choice can't produce an unreadable button, an invisible focus ring or a curtain without legible text.
+P41 gave each organization its own color, but only six. Real brands, starting with a deep green, are rarely one of six. Contrast was the reason P41 refused a free picker, and contrast can be computed. With every derived value checked against fixed minimums, a free choice can't produce an unreadable button, an invisible focus ring or a curtain without legible text.
 
 Keeping the choice at the organization level, with personal choice limited to Light, Dark or System, keeps one look per organization for support, docs and visual tests.
 
 ## Amends
 
-- **P41:** "one of the six kit accents" becomes "a preset or any colour, derived and checked". The API accepts `#rrggbb` as well as the six keys. The six stay as the presets.
-- **P8:** unchanged beyond P41. The curtain pair is derived for custom colours, with the same 6:1 rule.
+- **P41:** "one of the six kit accents" becomes "a preset or any color, derived and checked". The API accepts `#rrggbb` as well as the six keys. The six stay as the presets.
+- **P8:** unchanged beyond P41. The curtain pair is derived for custom colors, with the same 6:1 rule.
