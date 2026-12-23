@@ -140,7 +140,7 @@ const ShellMod = (() => {
   function createOrg({ name, slug, accent }) {
     const o = reactive({ logo: '', footer: '', id: ulid('o'), name, slug, initial: name.trim()[0].toUpperCase(), accent, role: 'owner', require2fa: false, viewDefaults: {}, lastUsed: 'Now', forms: [], members: [{ ...ME, role: 'owner' }] });
     ORGS.push(o); switchOrg(o.id);
-    setTimeout(() => toast(`${name} created`, 'You are the owner. Invite your team from Members.', 'Building2'), 500);
+    setTimeout(() => toast(`${name} created`, 'You are the Owner. Invite your team from Users.', 'Building2'), 500);
   }
   G.switchOrg = switchOrg; G.orgs = ORGS;
   G.noApp = false; G.twoReqOrg = 'k';   // P167: the prototype's user signed in with a password and has no authenticator app; the organization whose step is shown
@@ -149,7 +149,7 @@ const ShellMod = (() => {
   const sidebarNav = computed(() => [
     { id: 'forms', label: 'Forms', icon: 'ClipboardList', count: FORMS.filter(f => f.status !== 'archived').length },
     { id: 'templates', label: 'Templates', icon: 'LayoutTemplate' },
-    { id: 'members', label: 'Members', icon: 'Users', count: MEMBERS.length },
+    { id: 'members', label: 'Users', icon: 'Users', count: MEMBERS.length },
     { id: 'workspace', label: 'Workspace settings', icon: 'Settings' },
   ]);
   function openForm(f) {
@@ -1267,7 +1267,7 @@ const ShellMod = (() => {
     ['Sheet slide (in · out 200 ease-exit)', 280, 'cubic-bezier(.2,.8,.2,1)', 'sheet'], ['Dialog in (out 120 ease-exit)', 160, 'cubic-bezier(.2,.8,.2,1)', 'dialog'], ['Dropdown expand', 240, 'cubic-bezier(.2,.8,.2,1)', 'expand'], ['Sidebar panel push', 280, 'cubic-bezier(.2,.8,.2,1)', 'push'],
     ['Card rise-in (stagger 40–60ms)', 420, 'cubic-bezier(.2,.8,.2,1)', 'rise'], ['Bars / meters grow', 700, 'cubic-bezier(.2,.8,.2,1)', 'grow'], ['Curtain close / open', '440 / 600', 'cubic-bezier(.7,0,.3,1)', 'curtain'],
   ];
-  const DS_BP = [['Base', '< 640', 'Phone: one column, bottom action bars, tables become card lists, tabs full width on their own row, menu in a slide-out sheet'], ['sm', '≥ 640', 'Two-column card grids, table/card toggle appears, header shows more icons'], ['md', '≥ 768', 'Tables replace card lists in Responses, Members and Menu Management'], ['lg', '≥ 1024', 'Persistent sidebar (240px, 64px collapsed), builder tool rail, tabs centered in header'], ['xl', '≥ 1280', 'Three-column form cards, 2-column chart grid, 5 KPI tiles']];
+  const DS_BP = [['Base', '< 640', 'Phone: one column, bottom action bars, tables become card lists, tabs full width on their own row, menu in a slide-out sheet'], ['sm', '≥ 640', 'Two-column card grids, table/card toggle appears, header shows more icons'], ['md', '≥ 768', 'Tables replace card lists in Responses, Users and Menu Management'], ['lg', '≥ 1024', 'Persistent sidebar (240px, 64px collapsed), builder tool rail, tabs centered in header'], ['xl', '≥ 1280', 'Three-column form cards, 2-column chart grid, 5 KPI tiles']];
   const DS_Z = [['Sticky page header', 30], ['App header / sidebar', 40], ['Screens pill', 45], ['Dialogs, sheets', 50], ['Toasts', 60], ['Phone frame', 80], ['Chart tooltip', 90], ['Menus, selects (portal)', 95], ['Sidebar flyout', 96], ['Page curtain', 120]];
   const DS_ICON = [[12, 'Inside badges and pills'], [14, 'Small buttons, meta lines'], [16, 'Default: buttons, menu items, inputs'], [18, 'Collapsed sidebar rail, tool rail'], [20, 'Page title tiles, empty states'], [24, 'Hero empty states, status circles']];
 
