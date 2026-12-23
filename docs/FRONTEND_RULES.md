@@ -77,6 +77,13 @@ Every screen is built against these rules. Where code and the prototype disagree
 
 - A reset is by code: "Forgot password?" sends a 6-digit code to the email or, for a phone number, by SMS (the answer is the same whether or not an account matches), then the same screen asks for the code, the new password (its rules shown as they are met) and the password again. "Send a new code" replaces the last one. Success goes back to Sign in with a toast; the code alone never resets anything, and nothing waits for a link.
 
+**A link to set a new password (P168)**
+
+- An administrator with `Users.forceResetPassword` (Owner and Admin by default) sends it from a user's page: **Send a reset link** in More actions, right before Remove from the organization, not red (phone: a button in the page's foot, above Remove). Never on yourself; disabled with its reason under it on a user whose main role is above yours, one who has not joined yet, and one with no email.
+- A dialog says what happens (signed out on every device, no sign-in until the new password is set from the email, the link works once for 7 days, an earlier link stops working) with Cancel and Send the link. Then the toast "Link sent", the status **Waiting for a new password** on the page and beside the name in Users, and **Send the link again**. While the Owner made it wait: **Request to send a reset link**.
+- The link opens **Set a new password**, outside the shell: the new password with its rules met as typed, the same again, Set the new password, then sign in. A used, expired or broken link says which and "Ask your administrator for a new link."
+- This link is the administrator's (and "It wasn't me" in a sign-in email); the user's own Forgot password stays a code.
+
 **An organization that requires two-step verification (P167)**
 
 - A new organization starts with Require two-step verification off; Settings › Security says "Users without it are asked to set it up before they can continue." and "N users still need to." Switching it on signs nobody out.

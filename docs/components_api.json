@@ -360,9 +360,9 @@
   "props": [
    [
     "items",
-    "{ id, label, icon?, destructive?, checked?, separator?, disabled? }[]",
+    "{ id, label, icon?, destructive?, checked?, separator?, disabled?, hint? }[]",
     "",
-    "App wrapper; raw shadcn parts allowed for custom content"
+    "App wrapper; raw shadcn parts allowed for custom content. hint: a muted line under an item that says why it is disabled (P168)"
    ],
    [
     "align",

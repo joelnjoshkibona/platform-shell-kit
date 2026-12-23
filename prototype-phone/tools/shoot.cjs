@@ -134,6 +134,8 @@ const only = process.argv[3] ? process.argv[3].split(',') : null;
     /* P167: an organization that requires two-step, light and dark: the step's three screens, Open another organization, and Settings */
     ...Object.fromEntries(['key', 'code', 'codes', 'orgs', 'settings'].flatMap(n => [false, true].map(dark => ['p167-' + n + (dark ? '-dark' : ''), async () => { await set(([n, dark]) => { document.querySelector('[data-p167="' + n + '"]').click(); S.dark = dark; }, [n, dark]);
       if (n === 'settings') { await p.waitForTimeout(400); await set(() => document.querySelector('.app [data-testid=twostep-lacking]').scrollIntoView({ block: 'center' })); } }]))),
+    /* P168: an Owner or Admin sends a user a link to set a new password: the dialog, the status after, the list, the disabled reasons, the request */
+    ...Object.fromEntries(['confirm', 'sent', 'list', 'owner', 'invited', 'ask'].flatMap(n => [false, true].map(dark => ['p168-' + n + (dark ? '-dark' : ''), () => set(([n, dark]) => { document.querySelector('[data-p168="' + n + '"]').click(); S.dark = dark; }, [n, dark])]))),
   };
   for (const [n, fn] of Object.entries(steps)) { if (only && !only.includes(n)) continue; await reset(); if (await fn() !== 'shot') await shot(n); }
   console.log('errors:', JSON.stringify(errs)); await b.close();

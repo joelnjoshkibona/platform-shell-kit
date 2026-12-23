@@ -9,6 +9,7 @@
     'Locations.edit': { label: 'Change a location', icon: 'Pencil', effect: 'The changes are saved.' },
     'Locations.delete': { label: 'Delete a location', icon: 'Trash2', effect: 'The location is deleted and kept in Trash for 30 days.' },
     'Users.removeFromOrganization': { label: 'Remove a user from the organization', icon: 'UserMinus', effect: 'The user loses their access. Their account stays.' },
+    'Users.forceResetPassword': { label: 'Send a user a link to set a new password', icon: 'KeyRound', effect: 'The user is signed out everywhere and gets an email with a link to set a new password, valid once for 7 days.' },
     'Roles.delete': { label: 'Delete a role', icon: 'Trash2', effect: 'The role is deleted. Nobody can be given it any more.' } };
   /* P161: every action that changes a record can wait for an approval; the organization's Owner switches it on here, no code.
      An action may say approval: false with why (sign-in, a user's own settings, approvals themselves): it is not listed.
@@ -29,6 +30,12 @@
     const d = req.subject.data; if (!locById(d.parent)) return 'the location it belongs under is gone.';
     if (locsOf().some(l => l.code === d.code)) return 'another location has the code ' + d.code + ' now.';
     const id = ulid('loc'); locsOf().push(L(id, d.name, d.code, d.type, d.parent, { ward: '', address: '', phone: '', email: '' })); req.subject.id = id;
+  };
+  /* P168: once approved the link is sent then; a user who left, or who has no email now, is said so */
+  ACTIONS['Users.forceResetPassword'].apply = (req) => {
+    const m = USERS.find(x => x.email + x.phone === req.subject.id); if (!m) return 'the user is no longer in the organization.';
+    if (!m.email) return m.name + ' has no email now.';
+    m.reset = { at: 'Just now', until: '30 Dec' };
   };
   ACTIONS['Roles.delete'].apply = (req) => {
     const x = roleById(req.subject.id); if (!x) return 'the role is already gone.';
@@ -226,7 +233,7 @@
   }
   const firstWorkflow = (key) => ({ id: ulid('rt'), name: ACTIONS[key].label, action: key, active: true, scope: 'all', desc: '', steps: [{ id: ulid('s'), name: 'The owner', approvers: [{ kind: 'main', id: 'owner' }], combinator: 'or', required: 1, notify: null }], notify: defaultNotify() });
   function switchApprovalOn(key) { const t = rtypesOf().find(x => x.action === key); if (t) t.active = true; else rtypesOf().push(firstWorkflow(key)); }
-  Object.assign(G, { askAgain, switchApprovalOn, requests: () => reqsOf(), users: () => USERS, locations: () => locsOf(), approvalGate, openRequestFor, openReq: (id) => openReq(id), approvalActions: ACTIONS, approvalNeeded: (action, loc) => !!typeNeeded(action, loc) });
+  Object.assign(G, { askAgain, switchApprovalOn, requests: () => reqsOf(), requestTypes: () => rtypesOf(), users: () => USERS, locations: () => locsOf(), approvalGate, openRequestFor, openReq: (id) => openReq(id), approvalActions: ACTIONS, approvalNeeded: (action, loc) => !!typeNeeded(action, loc) });
   const typeNeeded = (action, loc) => rtypesOf().find(t => t.active && t.action === action && (t.scope === 'all' || !!loc));   /* scope 'location': records owned by a location */
 
   /* ---------- step timeline (used by the list rows in compact mode and the request page) */

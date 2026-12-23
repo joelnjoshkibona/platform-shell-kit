@@ -32,6 +32,13 @@
     get: () => { const l = locById(G.locId); return l && (l.code || l.id); }, set: (v) => { const l = locsOf().find(x => x.code === v || x.id === v); if (l) G.locId = l.id; return !!l; },
     linkId: (id) => { const l = locById(id); return l ? (l.code || l.id) : id; },
     find: (id) => { const l = locById(id); return l ? { label: l.name, sub: l.code, deleted: l.status === 'deleted' } : null; } });
+  /* A user's page: #/users/<username, or the phone's digits> */
+  const userByLink = (v) => USERS.find(x => x.username === v || (x.phone && x.phone.replace(/\D/g, '') === v) || userKey(x) === v);
+  defineModule({ key: 'Users', route: 'user', path: 'users', label: 'User', plural: 'users', perm: 'Users.list', backParent: 'users', preview: null,
+    get: () => { const m = USERS.find(x => userKey(x) === G.userId); return m && (m.username || m.phone.replace(/\D/g, '')); }, set: (v) => { const m = userByLink(v); if (m) G.userId = userKey(m); return !!m; },
+    linkId: (id) => { const m = USERS.find(x => userKey(x) === id); return m ? (m.username || m.phone.replace(/\D/g, '')) : id; },
+    resolve: (v) => { const m = userByLink(v); return m ? userKey(m) : null; },
+    find: (id) => { const m = USERS.find(x => userKey(x) === id); return m ? { label: m.name, sub: ROLE[m.role] } : null; } });
   defineModule({ key: 'Reports', route: 'report', path: 'reports', label: 'Report', plural: 'reports', perm: 'Reports.list', backParent: 'reports', preview: null,
     get: () => G.reportId, set: (v) => { const r = REPORTS.find(x => x.id === v); if (r) G.reportId = r.id; return !!r; }, find: (id) => { const r = REPORTS.find(x => x.id === id); return r ? { label: r.name } : null; } });
   defineModule({ key: 'Help', route: 'help-article', path: 'help', label: 'Guide', plural: 'guides', backParent: 'help', preview: null,   /* P98: #/help/<article id> */

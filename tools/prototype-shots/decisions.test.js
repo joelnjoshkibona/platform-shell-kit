@@ -428,6 +428,82 @@ const TESTS = {
     ok(!errs.length, 'P167 phone: page errors: ' + errs.join(' | '));
     await ph.close(); console.log('✓ P167');
   },
+  /* P168: an administrator sends a user a link to set a new password, from the user's page; the link's own page */
+  async P168(b) {
+    const { p, done } = await open(b, 'users');
+    const wait = (t = 500) => p.waitForTimeout(t);
+    const more = async () => { await p.keyboard.press('Escape'); await p.locator('[data-testid=user-more]').click(); await wait(250); };
+    const item = (t) => p.locator('[role=menu] [role=menuitem]', { hasText: t });
+    /* a row opens the user's page; it is not offered on yourself */
+    await p.locator('main [role=link]:has-text("Amina Juma")').first().click(); await wait(900);
+    ok(await p.evaluate(() => G.route) === 'user', "P168: a row of Users does not open the user's page");
+    await more();
+    ok(await item('reset link').count() === 0 && await item('Remove from the organization').count() === 0, 'P168: Send a reset link (or Remove) is offered on yourself');
+    /* Rehema: the action sits right before Remove, not red; the confirm says what happens; it sends; the status shows */
+    await go(p, () => G.p168('page')); await more();
+    const labels = await p.locator('[role=menu] [role=menuitem]').allInnerTexts();
+    const iR = labels.findIndex(l => l.includes('Send a reset link')), iX = labels.findIndex(l => l.includes('Remove from the organization'));
+    ok(iR > -1 && iX === iR + 1, 'P168: Send a reset link is not right before Remove from the organization: ' + labels.join(' | '));
+    ok(!(await item('Send a reset link').getAttribute('class')).includes('text-destructive'), 'P168: Send a reset link is red');
+    await item('Send a reset link').click(); await wait(400);
+    const dlg = p.locator('[role=dialog]').last(); let txt = await dlg.innerText();
+    ok(txt.includes('Send Rehema a link to set a new password?') && txt.includes('signed out on every device') && txt.includes("can't sign in") && txt.includes('works once, for 7 days') && txt.includes('rehema.mrema@kilimaretail.co.tz'), 'P168: the confirm does not say what happens: ' + txt);
+    ok(await dlg.locator('button:has-text("Cancel")').count() === 1 && (await dlg.locator('[data-testid=reset-send]').innerText()).trim() === 'Send the link', 'P168: the confirm lacks Cancel or Send the link');
+    await dlg.locator('[data-testid=reset-send]').click(); await wait(400);
+    ok((await p.locator('body').innerText()).includes('Rehema can set a new password from the email.'), 'P168: no toast says the link was sent');
+    ok((await p.locator('[data-testid=user-status]').innerText()).includes('Waiting for a new password') && await p.locator('[data-testid=user-reset-sent]').count() === 1, "P168: the user's page does not say Waiting for a new password");
+    await more(); ok(await item('Send the link again').count() === 1, 'P168: the action does not become Send the link again');
+    await go(p, () => nav('users'));
+    ok(await p.locator('main [role=link]:has-text("Rehema Mrema") [data-testid=user-row-reset]').count() === 1, 'P168: the Users list does not show Waiting for a new password');
+    /* the reasons it is disabled: a main role above yours (an Admin on the Owner), no email, not joined yet */
+    for (const [k, why] of [['owner', 'is above yours'], ['noemail', 'has no email'], ['invited', 'has not joined yet']]) {
+      await go(p, (k) => { if (k === 'invited') { G.p168('page'); const u = G.users().find(x => x.invited); G.userId = u.email + u.phone; } else G.p168(k); }, k); await more();
+      const it = item('Send a reset link');
+      ok(await it.count() === 1 && await it.isDisabled() && (await it.innerText()).includes(why), `P168: ${k}: Send a reset link is not disabled with "${why}"`);
+    }
+    /* while the Owner made it wait: Request to send a reset link, and a request is sent; nothing else changes */
+    await go(p, () => G.p168('ask'));
+    txt = await p.locator('[role=dialog]').last().innerText();
+    ok(txt.includes('Request to send Rehema a reset link?') && txt.includes('waits for approval'), 'P168: the confirm does not ask for approval while it waits: ' + txt);
+    await p.locator('[role=dialog] [data-testid=reset-send]').click(); await wait(400);
+    await p.locator('[role=dialog] button:has-text("Send for approval")').click(); await wait(500);
+    ok(await p.evaluate(() => { const r = G.openRequestFor('Users.forceResetPassword', { kind: 'user', id: G.userId }); const u = G.users().find(x => x.email + x.phone === G.userId); return !!r && !u.reset; }), 'P168: the request was not sent, or the link was sent at once');
+    await more(); ok(await item('Request to send a reset link').count() === 1, 'P168: the action does not say Request to send a reset link while it waits');
+    /* the link's page: the rules as they are met, then sign in; a used, expired or broken link says to ask the administrator */
+    await go(p, () => G.p168('newpw'));
+    const np = p.locator('[data-testid=newpw]');
+    ok((await np.innerText()).includes('Set a new password') && await p.locator('aside nav, [data-testid=sidebar]').count() === 0, 'P168: the link does not open Set a new password outside the shell');
+    await p.fill('#np1', 'kilima'); await wait(100);
+    ok(await np.locator('[data-testid=newpw-rules] li.text-foreground').count() === 0, 'P168: a weak password shows the rules met');
+    await p.fill('#np1', 'Kilima2026!'); await p.fill('#np2', 'Kilima2026!'); await wait(150);
+    ok(await np.locator('[data-testid=newpw-rules] li.text-foreground').count() === 4, 'P168: the rules are not shown met as typed');
+    await np.locator('button:has-text("Set the new password")').click(); await wait(900);
+    ok(await p.evaluate(() => G.route) === 'login', 'P168: Set the new password does not lead to sign in');
+    for (const [k, t] of [['used', 'already used'], ['expired', 'expired'], ['invalid', 'does not work']]) {
+      await go(p, (k) => G.p168('newpw-' + k), k);
+      const tx = await p.locator('[data-testid=newpw]').innerText();
+      ok(tx.includes(t) && tx.includes('Ask your administrator for a new link.') && await p.locator('#np1').count() === 0, `P168: a ${k} link does not say so and who to ask`);
+    }
+    await done('P168');
+    /* the phone: the button above Remove; not on yourself; disabled with why on the Owner for an Admin; the dialog sends; the status shows */
+    const ph = await b.newPage({ viewport: { width: 1100, height: 900 } }); const errs = [];
+    ph.on('pageerror', e => errs.push(e.message));
+    await ph.goto('file://' + path.resolve(__dirname, '../../prototype-phone/index.html')); await ph.waitForTimeout(1500);
+    const app = ph.locator('.app');
+    const user = async (role, uid) => { await ph.evaluate(([r, u]) => { S.stack = ['users']; S.sheet = null; S.dialog = null; S.role = r; APPR.reset = false; S.uid = u; S.route = 'user'; }, [role, uid]); await ph.waitForTimeout(400); };
+    await user('owner', 'u1');
+    ok(await app.locator('[data-testid=user-reset]').count() === 0, 'P168 phone: Send a reset link is offered on yourself');
+    await user('admin', 'u1');
+    ok(await app.locator('[data-testid=user-reset]').isDisabled() && (await app.locator('[data-testid=user-reset-why]').innerText()).includes('is above yours'), 'P168 phone: Send a reset link is not disabled with why on the Owner for an Admin');
+    await user('owner', 'u2');
+    ok(await app.locator('[data-testid=user-reset]').count() === 1 && await app.locator('[data-testid=user-remove]').count() === 1, 'P168 phone: the user page lacks Send a reset link or Remove');
+    await app.locator('[data-testid=user-reset]').click(); await ph.waitForTimeout(250);
+    ok((await app.locator('[role=alertdialog]').innerText()).includes('signed out on every phone and browser'), 'P168 phone: the dialog does not say what happens');
+    await app.locator('[role=alertdialog] button:has-text("Send the link")').click(); await ph.waitForTimeout(300);
+    ok((await app.locator('[data-testid=user-status]').innerText()).includes('Waiting for a new password') && (await app.locator('[data-testid=user-reset]').innerText()).includes('Send the link again'), 'P168 phone: the status or Send the link again is missing after sending');
+    ok(!errs.length, 'P168 phone: page errors: ' + errs.join(' | '));
+    await ph.close(); console.log('✓ P168');
+  },
 };
 
 (async () => {
