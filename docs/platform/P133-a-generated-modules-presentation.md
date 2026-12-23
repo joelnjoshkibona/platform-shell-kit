@@ -110,8 +110,8 @@ line's quantity and VAT rate without trailing zeros ("1", "18").
 
 ## How it is checked
 
-The golden modules are rewritten to this by hand first. The generator is made to equal them, and the release check's
-generated-vs-golden comparison keeps it so. A product's screens are reviewed against this decision as a checklist (the
+The example modules are rewritten to this by hand first. The generator is made to equal them, and the release check's
+generated-vs-example comparison keeps it so. A product's screens are reviewed against this decision as a checklist (the
 review checklist in FRONTEND_RULES), by the builder and by a second reviewer who has not seen the first's conclusions.
 
 ## Amended 2026-11-23 (the owner): fields on a quarter grid, label on top

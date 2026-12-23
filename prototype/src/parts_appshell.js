@@ -104,7 +104,7 @@
 
   /* ================================================================ THE PHONE KIT (P56–P70): what a phone is and how it moves
      Pieces the phone app needs that the web shell does not. In the app they sit over the page (fixed); in the Design system
-     page `inline` draws them inside a phone mock. Each answers one movement of the phone (docs/mobile/PHONE_MODEL.md). */
+     page `inline` draws them inside a phone mock. Each answers one movement of the phone (docs/phone/PHONE_MODEL.md). */
   const PhoneMock = {   /* prototype-only: a phone outline for the Design system demos */
     template: `<div class="relative mx-auto h-[520px] w-[262px] shrink-0 overflow-hidden rounded-[28px] border-[5px] border-foreground/80 bg-background text-foreground shadow-lg">
       <div class="pointer-events-none absolute inset-x-0 top-0 z-[2] flex h-6 items-center justify-between px-4 text-[10px] font-medium tnum"><span>9:41</span><span class="flex items-center gap-1"><Icon name="Wifi" :size="10"/><Icon name="BatteryFull" :size="11"/></span></div>
@@ -245,7 +245,7 @@
     else if (k === 'notifs-settings') { home(); G.myNotifs = true; }
     else if (k === 'back') { nav('dashboard'); setTimeout(() => { TRAIL.length = 0; backAt = 0; phoneBack(); }, 50); }
     else if (k === 'splash') { APP.splash = true; }
-    /* the Phone movements (docs/mobile/PHONE_MODEL.md): each one is what the phone does, and what the app does about it */
+    /* the Phone movements (docs/phone/PHONE_MODEL.md): each one is what the phone does, and what the app does about it */
     else if (k === 'sig-lost') { home(); APP.conn = 'banner'; APP.stale = 'offline'; }
     else if (k === 'sig-back') { home(); G.toast('Back online', 'What is on screen was refreshed', 'Wifi'); APP.stale = 'fresh'; }
     else if (k === 'resume') { home(); APP.stale = 'fresh'; G.toast('Welcome back', 'Refreshed what was on screen · session checked', 'RotateCw'); }

@@ -1,6 +1,6 @@
 # P67 · Updates
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: Amends P53; four phone apps compared.
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: Amends P53; four phone apps compared.
 
 ## Decision
 
@@ -20,7 +20,7 @@ Every copy of the updater was rebuilt by hand; one app at 1.0.1 never saw 1.0.2 
 
 ## Where
 
-Prototype: P53 states. Product (P93): `mobile/resources/spa/src/app/` → updates.
+Prototype: P53 states. Product (P93): `phone/ui/src/app/` → updates.
 
 ## Amended (1.61.0, 2026-11-26): bundles are counted per version code (P138)
 

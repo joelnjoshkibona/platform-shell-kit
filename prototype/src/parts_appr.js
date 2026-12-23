@@ -95,7 +95,7 @@
       let status = 'sent', why = '';
       if (c !== 'inapp' && !required && prefsOf(e)[c] === false) { status = 'skipped'; why = 'turned off by them'; }
       else if (c === 'sms' && !m.phone) { status = 'skipped'; why = 'no phone number'; }
-      else if (c === 'push' && !APP_USERS.has(e)) { status = 'skipped'; why = 'no mobile app'; }
+      else if (c === 'push' && !APP_USERS.has(e)) { status = 'skipped'; why = 'no phone app'; }
       else if (c === 'email' && !m.email) { status = 'skipped'; why = 'no email'; }
       else if ((c === 'sms' || c === 'push') && !required && inQuiet(at) && at > Date.now() - 12 * 3600e3) { status = 'held'; why = 'quiet hours, sends at ' + quietOf().to; }
       else if ((c === 'sms' || c === 'push') && !required && inQuiet(at)) { why = 'held for quiet hours, sent at ' + quietOf().to; }
@@ -533,7 +533,7 @@
                 <label class="flex items-center gap-3"><Icon :name="e.icon" :size="15" class="text-muted-foreground"/><span class="min-w-0 flex-1"><span class="block text-sm">{{ e.label }}</span><span class="block text-[11px] text-muted-foreground">To {{ e.who.toLowerCase() }}</span></span><Switch v-model="ED.t.notify.events[k]" :aria-label="e.label"/></label>
                 <div v-if="k==='remind' && ED.t.notify.events.remind" class="flex flex-wrap items-center gap-2 pl-7 text-xs text-muted-foreground">Every<Select size="sm" class="w-28" :model-value="String(ED.t.notify.remindHours)" @update:model-value="v => ED.t.notify.remindHours = +v" :options="[4,8,12,24,48].map(h => ({ value: String(h), label: h + ' hours' }))"/>up to<Select size="sm" class="w-24" :model-value="String(ED.t.notify.remindMax)" @update:model-value="v => ED.t.notify.remindMax = +v" :options="[1,2,3,5].map(n => ({ value: String(n), label: n + (n===1 ? ' time' : ' times') }))"/></div>
               </li></ul>
-            <p class="flex items-start gap-1.5 text-xs text-muted-foreground"><Icon name="Moon" :size="13" class="mt-px shrink-0"/><span>SMS and push wait for quiet hours ({{ quiet().on ? quiet().from + '–' + quiet().to + ' EAT' : 'off' }}) unless the step is required. <button type="button" class="text-primary underline-offset-4 hover:underline" @click="ED.open=false; nav('workspace')">Change in Settings</button></span></p>
+            <p class="flex items-start gap-1.5 text-xs text-muted-foreground"><Icon name="Moon" :size="13" class="mt-px shrink-0"/><span>SMS and push wait for quiet hours ({{ quiet().on ? quiet().from + '–' + quiet().to + ' EAT' : 'off' }}) unless the step is required. <button type="button" class="text-primary underline-offset-4 hover:underline" @click="ED.open=false; nav('settings')">Change in Settings</button></span></p>
           </div>
           <div class="flex items-center justify-between gap-3"><h3 class="text-sm font-semibold">Steps</h3><div class="flex items-center gap-2 text-xs text-muted-foreground"><span class="hidden sm:inline">Preview at</span><Select size="sm" class="w-40" v-model="ED.preview" :options="locOpts" align="end"/></div></div>
           <div v-for="(s, i) in ED.t.steps" :key="s.id" class="grid gap-3 rounded-lg border p-3">

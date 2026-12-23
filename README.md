@@ -22,7 +22,7 @@ A new product **starts from this kit and adds only its own modules.** It never r
 | `docs/SCREENS.core.md` | The core screens, their routes, permissions and screenshots |
 | `docs/architecture/CORE_ERD.md` | Core tables (identity, locations, approvals, notifications), constraints, lifecycles, jobs |
 | `screenshots/` | Baseline screenshots of every core screen: desktop/phone × light/dark, plus key states |
-| `docs/mobile/` | The mobile kit: `PHONE_MODEL.md` (what a phone is, how it moves), `DEVICE_TESTING.md`, `PLUGINS.md` (the shared Android plugins on v4), `PROPOSAL.md` (the evidence from four apps) |
+| `docs/phone/` | The phone kit: `PHONE_MODEL.md` (what a phone is, how it moves), `DEVICE_TESTING.md`, `PLUGINS.md` (the shared Android plugins on v4), `PROPOSAL.md` (the evidence from four apps) |
 | `templates/` | CLAUDE.md, BUILD_PLAN.md, IMPLEMENTATION_PLAN.md, PROGRESS.md, HANDOFF_PROMPT.md, PRODUCT.md, SCREENS.md and `guide/` (the product's build guide chapters) for a product's repo, with `{{PRODUCT_NAME}}` placeholders |
 | `skills/platform-prototype/SKILL.md` | The Claude skill that starts, extends and hands off products on the kit. Upload it to the claude.ai skills when it changes |
 | `tools/prototype-shots/` | Regenerates screenshots; builds a side-by-side compare page against a real app; `theme-check.js` opens a prototype as a user does and fails when a theme cannot be read |
@@ -31,7 +31,7 @@ The prototype carries **example modules (Forms, Templates, Builder, Results, Res
 
 The phone prototype is **an example product's phone app: a small shop**. Take the shell from it, not the shop: a product's phone app does not inherit a till, a cart, stock or receipts because the example sells things.
 
-## The starter: Bootbox
+## Bootbox
 
 The kit is the design and the decisions; **[Bootbox](https://github.com/joelnjoshkibona/bootbox)** is them built (P94): the API (Laravel 13, every Kernel and Core module), the web app (Vue 3.5, strict TypeScript) and the phone app (NativePHP 4, its own app, P93), each a complete project of its own (P140). The kit holds no code; Bootbox holds no copy of the kit (P141). Every module registers itself from its own folder (`module.json` on the API, `module.ts` on the web and the phone; P80–P82). A product starts from it with `python3 tools/new-product/new_product.py` and adds modules with `php artisan bootbox:module` and `npm run make:module`; its guide is `docs/guide/` in Bootbox. Bootbox's `kit.json` names the kit version it follows.
 

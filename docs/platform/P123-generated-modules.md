@@ -5,8 +5,8 @@
 ## Why
 
 A code generator can write most of a module from its definition: the columns, the rules, the list's columns and
-filters, the form's fields, the tests and the words. The starter's scaffolders already write a module that follows the
-kit: its folder, manifest, registration, permissions, menu entry, organisation scope and phone sync. If a generator
+filters, the form's fields, the tests and the words. Bootbox's scaffolders already write a module that follows the
+kit: its folder, manifest, registration, permissions, menu entry, organization scope and phone sync. If a generator
 wrote the whole module itself, it would carry its own copy of those rules and drift from the kit with every release.
 If it rewrote whole files, it would destroy what a developer added by hand.
 
@@ -28,17 +28,17 @@ scaffolder again with `--force` on a module that exists: `--force` deletes the f
 
 | `--scope` | Rows belong to | Model | Columns | Rules | Isolation test |
 |---|---|---|---|---|---|
-| `organisation` (default) | one organisation (P103) | `BelongsToOrganization` | `organization_id` | `unique_in_org`, `exists_in_org` | another organisation sees nothing |
-| `location` | one location inside an organisation (P12, P13) | as above, plus location-bearing | plus `location_id` | plus the location must be one the user can reach | a user sees only rows at locations they reach |
-| `global` | nobody: shared reference data every organisation reads | no organisation scope | no `organization_id` | `unique`, `exists` | every organisation sees the same rows |
+| `organization` (default) | one organization (P103) | `BelongsToOrganization` | `organization_id` | `unique_in_org`, `exists_in_org` | another organization sees nothing |
+| `location` | one location inside an organization (P12, P13) | as above, plus location-bearing | plus `location_id` | plus the location must be one the user can reach | a user sees only rows at locations they reach |
+| `global` | nobody: shared reference data every organization reads | no organization scope | no `organization_id` | `unique`, `exists` | every organization sees the same rows |
 
-The manifest records the choice: `"scope": "organisation" | "location" | "global"`.
+The manifest records the choice: `"scope": "organization" | "location" | "global"`.
 
 The record's name is a column of its own choosing: `--label-column` (default `name`) on both scaffolders makes every
 skeleton use of it (the list's main column, the details title, the delete dialog, the tests) that column.
 
 **Open:** who may write a `global` module's rows. Today a global core module (Countries) can be edited by any
-organisation's owner. Until this is decided, a global module keeps the ordinary permissions.
+organization's owner. Until this is decided, a global module keeps the ordinary permissions.
 
 ### 3. Slots
 
@@ -94,7 +94,7 @@ The slots, by file:
 | phone `app/Local/Modules/{Module}.php` | `rules` (the API's, for the phone's store, P104) |
 
 **PHP imports have no slot.** A formatter that orders imports (Pint) moves them across any marker. A generator adds the
-imports its body needs and runs the starter's formatter on the files it wrote, which orders them and removes the ones
+imports its body needs and runs Bootbox's formatter on the files it wrote, which orders them and removes the ones
 nothing uses any more. The formatter may also change blank lines next to a slot; that is the only change it makes
 outside one. **The web side's imports have a slot:** nothing reorders them there, and an unused import fails the
 typecheck, so the generator owns its import lines whole.
@@ -111,9 +111,9 @@ again, and says so ("kept"). In the locale files it writes only the keys under t
 
 ### 4. The generator contract
 
-The starter's `kit.json` carries `"generator_contract": 9` (8 on 2026-11-22: an action's `from`, P84; 9 on 2026-11-23: sections, `fill`, menus and the phone's tabs, P133; 2 since 2026-11-20: the web slots added with P84, P86 and P115, and the phone's; 3 the same day: the sync test's `fields`; 4 on 2026-11-21: the list's CSV; 5 the same day: the phone's record page and actions, P129; 6 the same day: the phone's tabs and lines, P130; 7 the same day: media columns, P131. It goes up by one whenever a slot is added, removed,
+Bootbox's `kit.json` carries `"generator_contract": 9` (8 on 2026-11-22: an action's `from`, P84; 9 on 2026-11-23: sections, `fill`, menus and the phone's tabs, P133; 2 since 2026-11-20: the web slots added with P84, P86 and P115, and the phone's; 3 the same day: the sync test's `fields`; 4 on 2026-11-21: the list's CSV; 5 the same day: the phone's record page and actions, P129; 6 the same day: the phone's tabs and lines, P130; 7 the same day: media columns, P131. It goes up by one whenever a slot is added, removed,
 renamed or moved, or a component or composable that generated code calls changes its props or its shape. A generator
-declares the contracts it can write for and refuses any other, naming the starter's contract and its own.
+declares the contracts it can write for and refuses any other, naming Bootbox's contract and its own.
 
 ### 5. The skeleton is complete
 
@@ -140,7 +140,7 @@ Every scaffolded module, generated or not, has:
 
 ### The phone (amended 2026-11-20, kit 1.42.0)
 
-The phone scaffolder (`mobile/resources/spa`: `npm run make:module -- tasks --generated --scope=… --label-column=…`)
+The phone scaffolder (`phone/ui`: `npm run make:module -- tasks --generated --scope=… --label-column=…`)
 writes the phone skeleton with the slots above; a generator fills them only for a module that asks for phone screens.
 Its fields are the phone's own (P124: DateField, RecordPick, ChoiceSheet, Toggle), never a native picker. The slots
 are part of the contract: `generator_contract` **2** (a generator that knows only 1 refuses an app at 2, by name).
@@ -182,7 +182,7 @@ The phone's record page gains `tabs` and `lines` slots, its form a `lines` slot,
 
 - **Media columns (P131):** a `type: media` column fills the existing slots (the migration, the model's constants, the
   rules, the web and phone fields); what it uses is the platform's (`HasMediaColumns`, the web's `MediaValue`, the phone's
-  `MediaField` and `MediaView`, the sync push's `attach`), so `generator_contract` is **7**: a starter before it has
+  `MediaField` and `MediaView`, the sync push's `attach`), so `generator_contract` is **7**: a copy of Bootbox from before it has
   none of them.
 - **A record is still named by a typed column**, never by its P115 number: a record made on a phone has no number until
   it syncs, and with no server never (owner, 2026-11-21: an expense's description, a payment's reference).
@@ -193,12 +193,12 @@ The phone's record page gains `tabs` and `lines` slots, its form a `lines` slot,
 
 ### A generated page imports only what it draws (amended 2026-11-26, kit 1.62.0)
 
-- The phone's record page imported `Card` and `Row` outside the generator's slot, for the starter's placeholder facts.
+- The phone's record page imported `Card` and `Row` outside the generator's slot, for Bootbox's placeholder facts.
   A module of a name and long text draws no row, so its generated page kept an unused import and failed the product's
   phone typecheck (found by building a point of sale end to end). Both now sit in the generator's imports slot, and the
   generator writes each only when the page draws it: `generator_contract` **14**.
 - `--catch-up` moves them into the slot on a page made before, and knows a generated module by its slot markers, so
   running it without `--generated`, or twice, adds nothing that is there.
-- A product made from the starter carries the starter's checks unchanged; the one that makes a product skips itself
-  there, since a product has no `tools/new-product` (a product's copy of a starter file is never edited, so the
-  starter's later changes still apply).
+- A product made from Bootbox carries Bootbox's checks unchanged; the one that makes a product skips itself
+  there, since a product has no `tools/new-product` (a product's copy of a Bootbox file is never edited, so the
+  later changes to Bootbox still apply).

@@ -51,7 +51,7 @@ page downloaded at once "without giving the user a button to download as how the
    so with **See the update** (it opens the page; it never downloads) or **Later**; meanwhile the dot on the profile
    picture and the Updates row in the profile say "Update N is available", then "Update N is ready". Restart relaunches
    the app in a new process (a live process skips `pending.zip`); left alone, it applies the next time the app is opened.
-   On the sign-in screens (P137) the card at the top keeps its own Download and restart (the Updates page needs an organisation).
+   On the sign-in screens (P137) the card at the top keeps its own Download and restart (the Updates page needs an organization).
 9. **A way back.** The feed can withdraw bundles for a code (`rollback: true`): the app drops a queued one, marks its files
    as not the APK's (core then re-extracts the APK's own files; deleting `.version` is not enough, because core falls back to
    `.env`) and asks the same Restart question. About shows "update N" beside the version, what changed in it, and "Return to

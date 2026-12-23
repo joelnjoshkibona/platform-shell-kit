@@ -1,6 +1,6 @@
 # P64 · Phone actions
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: four phone apps compared (none has call, share, WhatsApp).
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: four phone apps compared (none has call, share, WhatsApp).
 
 ## Decision
 
@@ -19,4 +19,4 @@ None of the three apps has call, SMS, WhatsApp or share; one app's printer took 
 
 ## Where
 
-Prototype: app--call-sheet, app--scan, app--scan-several, app--printer*. Product (P93): `mobile/resources/spa/src/app/` → actions.
+Prototype: app--call-sheet, app--scan, app--scan-several, app--printer*. Product (P93): `phone/ui/src/app/` → actions.

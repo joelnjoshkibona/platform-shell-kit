@@ -1,7 +1,7 @@
 # P79 · Updates from a static page
 
 Status: **decided** (kit 1.12.0), **built** in kit 1.33.0. Decided on a phone app on device (Telpo M1K, Android 12); built in a product's
-phone app with no server of its own (`APP_DATA_MODE=phone`, P102) and lifted into `templates/mobile/`. Amends P53 and P67.
+phone app with no server of its own (`APP_DATA_MODE=phone`, P102) and lifted into the phone template. Amends P53 and P67.
 
 ## Why
 
@@ -66,11 +66,11 @@ phone app with no server of its own (`APP_DATA_MODE=phone`, P102) and lifted int
 **Constrained**
 
 - The page's words come from `.env`: `APP_NAME`, `APP_TAGLINE` (one line under the name), `APP_DATA_KEPT` (what an update keeps, in the product's
-  words). Its colours are the shell's tokens, or `download-page/colours.json`; its icon is the app icon (`public/icon.png`, P55).
+  words). Its colors are the shell's tokens, or `download-page/colors.json`; its icon is the app icon (`public/icon.png`, P55).
 
 ## The release (`scripts/release.sh`, feed mode)
 
-With `APP_UPDATE_FEED` and `APP_DOWNLOAD_REPO` (`owner/<product>-download`, Pages on) in `mobile/.env`, and `gh` signed in:
+With `APP_UPDATE_FEED` and `APP_DOWNLOAD_REPO` (`owner/<product>-download`, Pages on) in `phone/.env`, and `gh` signed in:
 
 1. Clones the page repo and **refuses a version code that is not newer** than the published one.
 2. Builds as a release: `APP_ENV=production`, `APP_DEBUG=false` in the `.env` bundled into the APK (debug-only screens stay out, the feed must be

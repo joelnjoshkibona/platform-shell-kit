@@ -16,8 +16,8 @@ cashier believes it.
 - **A page that never loaded** (no answer since it opened; a new path starts a page, a filter change does not) shows
   **No connection** in place of its content: WifiOff in a muted circle, "No connection", "Check the phone's data or
   Wi-Fi. This page opens by itself when the connection is back.", and Try again (outline). The empty-state card's
-  size (EmptyState `lg`), so it reads as a state of the page, not an error in it. The workspace that could not load
-  its menus shows the same instead of "Could not load your workspace".
+  size (EmptyState `lg`), so it reads as a state of the page, not an error in it. When the shell cannot load
+  its menus it shows the same, instead of an error of its own.
 - **A page that had loaded** keeps what it shows, because it was true when it came, under a one-line banner at the top
   of the content: WifiOff, "No connection. What you see may be out of date, and nothing can be saved until it is
   back.", Try again (text button).

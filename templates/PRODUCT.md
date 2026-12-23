@@ -6,7 +6,7 @@
 
 ## What it is
 
-{{PRODUCT_NAME}} is a multi-tenant SaaS form builder in the spirit of Google Forms, built for organizations with many locations, such as a Tanzanian retail group with zones, branches and warehouses. Organizations use it to:
+{{PRODUCT_NAME}} is a SaaS form builder in the spirit of Google Forms, for many organizations, each with many locations, such as a Tanzanian retail group with zones, branches and warehouses. Organizations use it to:
 - build forms;
 - share them publicly or privately;
 - collect responses under strict integrity rules;
@@ -24,9 +24,9 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
 | Location roles (custom) | e.g. Branch supervisor, Zone manager. Given at a location and everything below it, added on top of the main role (D19, D21) |
 | Respondent | Anyone with the link (public) or an invited email (private). Verifies their email by OTP. Never has an account |
 
-## Tenancy and URLs
+## Organizations and URLs
 
-- **Path-based tenants:** `/{org}/…` for the admin app, `/{org}/f/{formSlug}` for respondents.
+- **The organization in the path:** `/{org}/…` for the admin app, `/{org}/f/{formSlug}` for respondents.
 - **Membership:** one user can belong to several organizations, with a role in each. They choose at sign-in and switch from the sidebar; switching plays the page curtain and reloads every list.
 - **Locations:** each organization has a location tree (organization → zones → branches → warehouses). Forms can be owned by a location (D23); a private form is shared only with that location's users or with invited respondents.
 
@@ -41,7 +41,7 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
   - integrity: single tab, fullscreen, block copy/paste, and the violation policy (warn and log, auto-submit after N, or void);
   - sharing: anyone with the link, or invited emails; bot protection;
   - schedule: opens/closes;
-  - presentation: the form's accent color (tenant-overridable).
+  - presentation: the form's accent color (an organization may override it).
 - **Templates:** new forms can start from a template.
 
 ## Respondent flow

@@ -1,6 +1,6 @@
 # P66 · Notifications and links
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: four phone apps compared (registration only, none for taps).
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: four phone apps compared (registration only, none for taps).
 
 ## Decision
 
@@ -19,4 +19,4 @@ One app registered tokens but a tap only launched the app; two had stubs.
 
 ## Where
 
-Product (P93): `mobile/resources/spa/src/app/` → links; needs the Firebase project.
+Product (P93): `phone/ui/src/app/` → links; needs the Firebase project.

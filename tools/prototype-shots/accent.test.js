@@ -55,8 +55,8 @@ const prop = (p, n) => p.evaluate(n => getComputedStyle(document.documentElement
   const b = await chromium.launch();
   for (const scheme of ['light', 'dark']) {
     const ctx = await b.newContext({ colorScheme: scheme, viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
-    const { p, errs } = await page(ctx, 'workspace');
-    await p.goto('http://proto/#workspace'); await p.waitForTimeout(900);
+    const { p, errs } = await page(ctx, 'settings');
+    await p.goto('http://proto/#settings'); await p.waitForTimeout(900);
     await p.click('main [aria-label="Custom color"]'); await p.fill('#w-acc-hex', '#ffd400'); await p.waitForTimeout(300);
     const t = A.deriveAccent('#ffd400'), want = scheme === 'light' ? [t.l, t.cl] : [t.d, t.cd];
     const got = [await prop(p, '--primary'), await prop(p, '--curtain')];

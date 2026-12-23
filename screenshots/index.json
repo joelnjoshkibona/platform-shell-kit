@@ -448,32 +448,32 @@
     "file": "media__phone-dark.png"
   },
   {
-    "name": "workspace",
-    "route": "workspace",
+    "name": "settings",
+    "route": "settings",
     "title": "Settings",
     "combo": "desktop-light",
-    "file": "workspace__desktop-light.png"
+    "file": "settings__desktop-light.png"
   },
   {
-    "name": "workspace",
-    "route": "workspace",
+    "name": "settings",
+    "route": "settings",
     "title": "Settings",
     "combo": "desktop-dark",
-    "file": "workspace__desktop-dark.png"
+    "file": "settings__desktop-dark.png"
   },
   {
-    "name": "workspace",
-    "route": "workspace",
+    "name": "settings",
+    "route": "settings",
     "title": "Settings",
     "combo": "phone-light",
-    "file": "workspace__phone-light.png"
+    "file": "settings__phone-light.png"
   },
   {
-    "name": "workspace",
-    "route": "workspace",
+    "name": "settings",
+    "route": "settings",
     "title": "Settings",
     "combo": "phone-dark",
-    "file": "workspace__phone-dark.png"
+    "file": "settings__phone-dark.png"
   },
   {
     "name": "logs",
@@ -1022,39 +1022,39 @@
     "file": "role--leave-guard__phone-dark.png"
   },
   {
-    "name": "workspace--statuses",
-    "route": "workspace",
+    "name": "settings--statuses",
+    "route": "settings",
     "title": "Settings › Statuses: rename, translate, recolor and reorder a workflow's statuses (P47)",
     "combo": "desktop-light",
-    "file": "workspace--statuses__desktop-light.png"
+    "file": "settings--statuses__desktop-light.png"
   },
   {
-    "name": "workspace--statuses",
-    "route": "workspace",
+    "name": "settings--statuses",
+    "route": "settings",
     "title": "Settings › Statuses: rename, translate, recolor and reorder a workflow's statuses (P47)",
     "combo": "phone-dark",
-    "file": "workspace--statuses__phone-dark.png"
+    "file": "settings--statuses__phone-dark.png"
   },
   {
-    "name": "workspace--custom-accent",
-    "route": "workspace",
+    "name": "settings--custom-accent",
+    "route": "settings",
     "title": "Brand color: a custom color, adjusted for readability, with the light and dark preview (P46)",
     "combo": "desktop-light",
-    "file": "workspace--custom-accent__desktop-light.png"
+    "file": "settings--custom-accent__desktop-light.png"
   },
   {
-    "name": "workspace--custom-accent",
-    "route": "workspace",
+    "name": "settings--custom-accent",
+    "route": "settings",
     "title": "Brand color: a custom color, adjusted for readability, with the light and dark preview (P46)",
     "combo": "desktop-dark",
-    "file": "workspace--custom-accent__desktop-dark.png"
+    "file": "settings--custom-accent__desktop-dark.png"
   },
   {
-    "name": "workspace--custom-accent",
-    "route": "workspace",
+    "name": "settings--custom-accent",
+    "route": "settings",
     "title": "Brand color: a custom color, adjusted for readability, with the light and dark preview (P46)",
     "combo": "phone-light",
-    "file": "workspace--custom-accent__phone-light.png"
+    "file": "settings--custom-accent__phone-light.png"
   },
   {
     "name": "tworeq--codes",
@@ -1071,18 +1071,18 @@
     "file": "tworeq--codes__phone-dark.png"
   },
   {
-    "name": "workspace--security",
-    "route": "workspace",
+    "name": "settings--security",
+    "route": "settings",
     "title": "Settings › Security: Require two-step verification, and how many users still need to (P167)",
     "combo": "desktop-light",
-    "file": "workspace--security__desktop-light.png"
+    "file": "settings--security__desktop-light.png"
   },
   {
-    "name": "workspace--security",
-    "route": "workspace",
+    "name": "settings--security",
+    "route": "settings",
     "title": "Settings › Security: Require two-step verification, and how many users still need to (P167)",
     "combo": "phone-dark",
-    "file": "workspace--security__phone-dark.png"
+    "file": "settings--security__phone-dark.png"
   },
   {
     "name": "location--users",

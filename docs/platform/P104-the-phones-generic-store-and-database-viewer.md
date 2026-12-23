@@ -17,7 +17,7 @@ A module made by the generators therefore works on the phone in all three data m
 
 ### The way out, per module
 
-A module that needs more on the phone adds one class under the module's key (Bootbox: `mobile/app/Local/Modules/{Key}.php`):
+A module that needs more on the phone adds one class under the module's key (Bootbox: `phone/app/Local/Modules/{Key}.php`):
 
 - **rules** (`LocalModule`): validation of a save, and a `saving()` hook (a default, a total). The phone generator writes it with the API's starting rules. In sync mode the server checks every change again when it arrives.
 - **its own table** (`LocalModuleStore`): the module keeps its own table, with its own migration, and the store hands it list, view, save and delete. This is for phone-only logic or heavy relational queries offline.
@@ -32,8 +32,8 @@ A module that needs more on the phone adds one class under the module's key (Boo
 - A change from the server never overwrites a record that still has the user's changes waiting. A record with a change in conflict or refused holds its later changes until the user decides.
 - **Throw it away** takes the record back to the server's last copy, which the phone keeps beside the record (`synced`), or removes it if the server never had it.
 - The sync run is carried by the app's interface, which has the user's sign-in. The phone's store decides what happens to each record.
-- The shell's own answers (organisations, profile and permissions, menus) are remembered on the phone, so a sync-mode app opens without signal.
-- On-the-phone mode: no sign-in; the app is "this phone" (one organisation, every permission). Modules that need the server (Approvals, Users) declare the modes they work in and are left out.
+- The shell's own answers (organizations, profile and permissions, menus) are remembered on the phone, so a sync-mode app opens without signal.
+- On-the-phone mode: no sign-in; the app is "this phone" (one organization, every permission). Modules that need the server (Approvals, Users) declare the modes they work in and are left out.
 
 ### A database viewer, debug builds only
 
@@ -64,7 +64,7 @@ On the server: `sync_keys` (user_id + key unique, result, created_at; kept 30 da
 
 ## Built
 
-In the kit (1.35.0), `templates/mobile`:
+In the kit (1.35.0), the phone template held:
 
 - `app/Local` (`LocalStore`, `LocalModule`, `LocalModuleStore`, `SyncQueue`, `Backups`, `Drafts`, `AppLock`, `Writes` for P78, `Http/*`);
 - the `/api/local` routes in `routes/api.php`, `config/local.php`, the `local_records` migration and `config/database.php` with `busy_timeout`;
@@ -75,8 +75,8 @@ The database viewer is not in the template: it needs its own native plugin, whic
 First built in Bootbox:
 
 - `api/app/Modules/Kernel/System/Sync`;
-- `mobile/app/Local`;
-- `mobile/resources/spa/src/app/{data,sync}` and `src/modules/sync`;
-- `mobile/packages/devserver`.
+- `phone/app/Local`;
+- `phone/ui/src/app/{data,sync}` and `src/modules/sync`;
+- `phone/packages/devserver`.
 
 The guide is `docs/guide/10-phone-app.md`. End to end, every mode is exercised in CI.

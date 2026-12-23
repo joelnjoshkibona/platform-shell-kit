@@ -1,6 +1,6 @@
 # P69 · Debugging
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: four phone apps compared.
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: four phone apps compared.
 
 ## Decision
 
@@ -19,4 +19,4 @@ Three apps wrote the same runbook; all ship release builds that can be inspected
 
 ## Where
 
-Docs: docs/mobile/DEVICE_TESTING.md.
+Docs: docs/phone/DEVICE_TESTING.md.

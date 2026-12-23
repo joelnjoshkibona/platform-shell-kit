@@ -1,7 +1,7 @@
 # P48 · The sign-in panel and the brand mark are product content
 
 Status: **decided when this note merges** (kit, 2026-10-17, from a product whose sign-in page still showed the example's headline, quiz illustration and clipboard icon).
-Builds on P1 (sign-in), P8 (page curtain) and P46 (brand colour).
+Builds on P1 (sign-in), P8 (page curtain) and P46 (brand color).
 
 ## Decision
 
@@ -10,12 +10,12 @@ Builds on P1 (sign-in), P8 (page curtain) and P46 (brand colour).
   - `points`: exactly three `[lucideIcon, text]` lines, each a concrete job, not an adjective.
   - `art`: the name of a registered component drawn on the panel (a small, non-interactive picture of the product's real work), or `null` for none.
 
-  The kit owns the layout (mark and name top-left, art, headline, points, footer), the colours (the organisation's primary, P46) and the motion. The product owns only the words and the picture.
+  The kit owns the layout (mark and name top-left, art, headline, points, footer), the colors (the organization's primary, P46) and the motion. The product owns only the words and the picture.
 - **The brand mark.** `PRODUCT.logo` is an optional inline SVG:
-  - 24 × 24 `viewBox`, strokes or fills in `currentColor`, no fixed colours, no text, no width or height.
+  - 24 × 24 `viewBox`, strokes or fills in `currentColor`, no fixed colors, no text, no width or height.
   - Without one, the kit uses `PRODUCT.icon` (Lucide). In the boot curtain and the favicon, it falls back to the product's initial.
 - `BrandMark :size` draws the mark (or the icon fallback) wherever the product identifies itself: the sidebar header (desktop and phone), the sign-in panel and phone header, the page curtain, the boot curtain in the server HTML, and the favicon.
-- **The favicon** is the mark on a rounded tile in the organisation's light primary, redrawn by `applyAccent` (P46), so it follows the brand colour.
+- **The favicon** is the mark on a rounded tile in the organization's light primary, redrawn by `applyAccent` (P46), so it follows the brand color.
 - Nothing else in the shell carries product identity. The example's content moves to `product.js` (`signin`) and `ExampleSignInArt`.
 
 ## Why

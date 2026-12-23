@@ -27,7 +27,7 @@ Status: **decided** (kit 1.16.0); quick tabs and sorts amended by **P109** (kit 
   - a live preview on the report's filters;
   - saved with the view.
 
-  Highcharts is loaded only on report pages, uses the kit's chart colours (`--c1`…`--c5`) and text colours in light and dark, and has its accessibility module on.
+  Highcharts is loaded only on report pages, uses the kit's chart colors (`--c1`…`--c5`) and text colors in light and dark, and has its accessibility module on.
 - **On a phone** the chart's controls stack above the chart, and the table scrolls inside its card with the header, pins and totals still fixed.
 
 > **Watch out**: Highcharts is free only for non-commercial use. A product run for a customer needs a Highcharts licence (per developer or per product), recorded in the product's decision log before Phase 0.

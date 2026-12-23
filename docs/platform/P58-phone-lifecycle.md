@@ -1,6 +1,6 @@
 # P58 · Phone lifecycle
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: four phone apps compared (none handles it).
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: four phone apps compared (none handles it).
 
 ## Decision
 
@@ -19,4 +19,4 @@ All three apps ignore pause and resume (the log shows "No listeners for event" d
 
 ## Where
 
-Prototype: app--resumed, app--reopened, Freshness stamp. Product (P93): `mobile/resources/spa/src/app/` → lifecycle.
+Prototype: app--resumed, app--reopened, Freshness stamp. Product (P93): `phone/ui/src/app/` → lifecycle.

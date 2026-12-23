@@ -5,20 +5,20 @@ Amends **P16**: its first sentence stays (master-data status uses the `statuses`
 
 ## Why
 
-ENUM columns keep code honest (it can only see known values) but put the words users read in the code: renaming "In review" to "With the manager", adding Swahili, or recolouring a state needs a release. Products disagree on wording (one says "On tour" where the code says `in_delivery`), and the same label drives pills, filter options, quick tabs and lane order in several places, which drift apart. A lookup table keeps the guarantee ENUM gave (code compares a fixed code) and moves the words, colour and order to one place an admin can change.
+ENUM columns keep code honest (it can only see known values) but put the words users read in the code: renaming "In review" to "With the manager", adding Swahili, or recoloring a state needs a release. Products disagree on wording (one says "On tour" where the code says `in_delivery`), and the same label drives pills, filter options, quick tabs and lane order in several places, which drift apart. A lookup table keeps the guarantee ENUM gave (code compares a fixed code) and moves the words, color and order to one place an admin can change.
 
 ## Decision
 
-Every workflow users **see and filter by** gets its own lookup table, `<workflow>_statuses`, seeded per organisation.
+Every workflow users **see and filter by** gets its own lookup table, `<workflow>_statuses`, seeded per organization.
 
 | Column | Who changes it | Notes |
 |---|---|---|
 | `id` | – | PK, never shown |
-| `organization_id` | – | Seeded per organisation from the kit seeder |
+| `organization_id` | – | Seeded per organization from the kit seeder |
 | `code` | **Nobody after seeding** | `snake_case`, `UNIQUE(organization_id, code)`. Transitions, guards, posting rules, tests and reports use the code only. |
 | `label` | Admin (Settings › Statuses) | |
 | `label_sw` | Admin | Second locale (Swahili); falls back to `label` |
-| `tone` | Admin, from a fixed set | `muted · info · wait · warn · live · ok · bad · off`; the theme maps tone to tokens, never a raw colour |
+| `tone` | Admin, from a fixed set | `muted · info · wait · warn · live · ok · bad · off`; the theme maps tone to tokens, never a raw color |
 | `sort_order` | Admin | Order of filter options, quick tabs and lane boards |
 | `is_terminal` | **Seed only** | No further transitions |
 | timestamps | – | |
@@ -30,7 +30,7 @@ Records hold `<workflow>_status_id` (FK). No denormalised code copy beside it (R
 1. **Codes are a contract.** Adding a code is a migration plus a transition in code. Admins cannot add, delete or rename codes; the Settings card shows them read-only and monospace.
 2. **Transitions live in code**, keyed by code (`TRANSITIONS.request = { submitted: ['in_review', 'cancelled'], … }`). The table never stores allowed moves.
 3. **Labels are display only.** Comparing a label in code fails review (FRONTEND_RULES review checklist).
-4. **Tone, not colour.** `ok` = `--success`, `wait` and `warn` = `--warning` (`wait` pulses), `bad` = `--destructive`, `live` = c1 pulsing, `info` = c3, `muted` and `off` = muted. Light and dark both pass because the tokens do.
+4. **Tone, not color.** `ok` = `--success`, `wait` and `warn` = `--warning` (`wait` pulses), `bad` = `--destructive`, `live` = c1 pulsing, `info` = c3, `muted` and `off` = muted. Light and dark both pass because the tokens do.
 5. **Cached** once per request (web: once per load) and busted when Settings saves.
 6. **Reset to defaults** restores labels, Swahili, tones and order from the seed, never codes.
 7. **Unknown code** (a newer server than the client) renders as a muted pill with the raw code; nothing breaks.
@@ -63,5 +63,5 @@ Records hold `<workflow>_status_id` (FK). No denormalised code copy beside it (R
 ## Review checklist additions
 
 - [ ] Rename a status in Settings › Statuses: the pill, filter option and quick tab change together; the record's behaviour does not.
-- [ ] Reset to defaults restores words, colours and order; codes never change.
+- [ ] Reset to defaults restores words, colors and order; codes never change.
 - [ ] No code compares a label.

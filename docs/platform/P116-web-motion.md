@@ -13,7 +13,7 @@ looks and times the same everywhere and can be switched off in one place.
 ## Rules
 
 - Something **arrived, left, moved, changed or was refused**: those are the only reasons to move. Nothing loops (spinners aside), nothing
-  moves on hover beyond colour.
+  moves on hover beyond color.
 - **First view and real changes only.** Data draws in the first time it is in view and again when its value really changes. A changed
   query (filter, sort, search, scope) moves nothing; a re-render moves nothing. Nothing plays behind the page curtain (P8).
 - **Exits animate.** Nothing that leaves the screen vanishes; exits are faster than entrances and ease in.
@@ -33,7 +33,7 @@ looks and times the same everywhere and can be switched off in one place.
 | 4 | **Save bar** | Staged changes appear / are saved or discarded (D42) | Slides up 280ms; Save shows "Saved" 900ms, then slides away 200ms | The staged-edit save bar |
 | 5 | **Refused submit** | A submit that returns field errors | The first field with an error shakes once (6px, 300ms) and gets focus; error text slides down 180ms | `motionInvalid(root)` from AppDialog footers, full-page forms, DocLines' line form, sign-in, 2FA and recovery |
 | 6 | **Numbers** | A value changes | Tween 400ms ease-out, tabular figures; KPI tiles count up from 0 on first view (700ms) | `Num` on KPI tiles, tab counts, document totals |
-| 7 | **Skeleton and collapse** | Loading → content; opening a collapsible part | Skeleton out 100ms, content in 180ms. Collapse opens 180ms, closes 135ms | Organisation switch, ApiSelect options, `Collapse` (e.g. a row's "+n more", advanced filters) |
+| 7 | **Skeleton and collapse** | Loading → content; opening a collapsible part | Skeleton out 100ms, content in 180ms. Collapse opens 180ms, closes 135ms | Organization switch, ApiSelect options, `Collapse` (e.g. a row's "+n more", advanced filters) |
 | 8 | **Press** | Pressing a button or a clickable row | 80ms; buttons to 98%, rows to 99.5% (a full-width row moving 2% reads as a jump) | Every `Button`; clickable `ListRows` rows |
 | 9 | **Data draws in** | First view; a real change of value | Bars fill 600ms (old → new on change), stagger 40ms capped at 12; charts: series draw 700ms, updates 500ms (columns grow from the baseline, lines reveal, pies sweep); sparks draw 700ms; a dashboard settles in under about a second | `Meter` for every percentage bar; `chartMotion()` applied to every Highcharts chart by `loadHighcharts` (P96); `.spark` lines; `useDrawIn` for a module's own drawing |
 

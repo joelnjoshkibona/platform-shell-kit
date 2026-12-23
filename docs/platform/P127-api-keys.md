@@ -5,10 +5,10 @@ program (a script, a CI job, another system) calls a product's API without a use
 
 ## Decision
 
-### 1. A key is a user's, in one organisation
+### 1. A key is a user's, in one organization
 
-- A user makes a key for themselves, in the organisation they are working in. The key acts as that user, and
-  only in that organisation: the `X-Organization` header is ignored for a key; its organisation is the key's.
+- A user makes a key for themselves, in the organization they are working in. The key acts as that user, and
+  only in that organization: the `X-Organization` header is ignored for a key; its organization is the key's.
 - What a key may do is the **scopes** chosen when it is made: permission names (`Projects.list`, `Projects.build`)
   the user holds. A call needs both: the key's scope and the user's permission, checked on every call. A user
   who loses a permission, or is deactivated, loses it for their keys too (deactivation deletes their keys).
@@ -38,7 +38,7 @@ routes opened to keys that the user holds.
 - **New key**: name, scopes grouped by module (only those described in 2), requests a minute, expiry (optional). On
   save the key is shown once with Copy and a warning that it will not be shown again. The form keeps no draft of
   the key itself.
-- A user with `ApiKeys.manageAll` (owners by default) sees every key in the organisation, with its user, and may
+- A user with `ApiKeys.manageAll` (owners by default) sees every key in the organization, with its user, and may
   revoke any; others see their own.
 - Permissions: `ApiKeys.list`, `ApiKeys.create`, `ApiKeys.delete`, `ApiKeys.manageAll`.
 
@@ -56,6 +56,6 @@ is calling, as whom, where.
 
 - A key works on a route opened to it within its scopes; is refused on any other route (`403`), outside its scopes
   (`403`), when its user lost the permission (`403`), when expired or revoked (`401`), and over its limit (`429`).
-- A key's organisation is its own, whatever header is sent.
+- A key's organization is its own, whatever header is sent.
 - A key is never shown after it is made; only its hash is kept.
 - Each use is recorded with the status the caller received.
