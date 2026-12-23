@@ -106,6 +106,7 @@ const ShellMod = (() => {
         { ...ME, email: 'amina.juma@kilimaretail.co.tz', role: 'admin' },
         { name: 'Saidi Ngowi', email: 'saidi@kilimawholesale.co.tz', phone: '', username: 'saidi', role: 'editor', twofa: false, active: '2 days ago' },
         { name: 'Asha Temba', email: 'asha@kilimawholesale.co.tz', phone: '+255 655 210 004', username: '', role: 'viewer', twofa: true, active: 'Last week' },
+        { name: 'Zawadi Kileo', email: '', phone: '+255 744 610 205', username: 'zawadi', role: 'viewer', twofa: true, active: 'Yesterday' },   // P168: no email, so no reset link
       ] },
     { id: 'p', name: 'Pwani Agro Dealers', slug: 'pwani-agro', initial: 'P', accent: 'blue', role: 'viewer', require2fa: true, viewDefaults: {}, lastUsed: '3 weeks ago',
       forms: [
@@ -124,6 +125,29 @@ const ShellMod = (() => {
   const ROLE = { owner: 'Owner', admin: 'Admin', editor: 'Editor', viewer: 'Viewer' };
   const canEdit = () => !G.viewAs && G.org.role !== 'viewer';
   const canManage = () => !G.viewAs && ['owner', 'admin'].includes(G.org.role);
+  /* P168: a user's status on their page and in the list; why a reset link cannot be sent to them ('' when it can) */
+  const MAIN_RANK = { owner: 0, admin: 1, editor: 2, viewer: 3 };
+  const userStatus = (m) => m.invited ? { code: 'invited', label: 'Invited', variant: 'outline' } : m.reset ? { code: 'waiting', label: 'Waiting for a new password', variant: 'warning' } : { code: 'active', label: 'Active', variant: 'secondary' };
+  const resetWhy = (m) => { const f = m.name.split(' ')[0];
+    return MAIN_RANK[m.role] < MAIN_RANK[G.org.role] ? f + "'s main role, " + ROLE[m.role] + ', is above yours.'
+      : m.invited ? f + ' has not joined yet. Resend the invitation instead.'
+      : !m.email ? f + ' has no email to send the link to.' : ''; };
+  const userKey = (m) => m.email + m.phone;
+  function openUser(m) { G.userId = userKey(m); nav('user'); }
+  if (!G.userId) G.userId = userKey(USERS[3]);   // the prototype opens Rehema's page
+  /* P168 in the Screens list: each state of sending a reset link, and the page the link opens */
+  G.p168 = (k) => {
+    if (k.startsWith('newpw')) { G.newPw = k.split('-')[1] || 'ready'; nav('newpw'); return; }
+    switchOrg(['owner', 'noemail'].includes(k) ? 'w' : 'k', { instant: true });
+    const who = { owner: 'juma@kilimawholesale.co.tz', noemail: '' }[k], rehema = USERS.find(x => x.username === 'rehema.m');
+    if (rehema) rehema.reset = ['sent', 'list'].includes(k) ? { at: 'Today, 10:42', until: '30 Dec' } : null;
+    if (k === 'ask') G.switchApprovalOn('Users.forceResetPassword');
+    else { const t = (G.requestTypes ? G.requestTypes() : []).find(x => x.action === 'Users.forceResetPassword'); if (t) t.active = false; }
+    const m = who === undefined ? rehema : USERS.find(x => x.email === who && (who || x.username === 'zawadi'));
+    if (k === 'list') { nav('users'); return; }
+    G.userId = userKey(m); nav('user');
+    if (['confirm', 'ask'].includes(k)) G.userAct = 'reset';
+  };
   const formCount = (o) => (o === G.org ? FORMS : o.forms).filter(f => f.status !== 'archived').length;
   function loadOrg(o) { FORMS.splice(0, FORMS.length, ...o.forms); USERS.splice(0, USERS.length, ...o.users); G.org = o; G.search = ''; }
   function switchOrg(id, opts = {}) {
@@ -145,7 +169,7 @@ const ShellMod = (() => {
   G.switchOrg = switchOrg; G.orgs = ORGS;
   G.noApp = false; G.twoReqOrg = 'k';   // P167: the prototype's user signed in with a password and has no authenticator app; the organization whose step is shown
   G.locId = 'aru'; G.viewAs = null; G.viewAsPick = false; G.assignEdit = null; G.newLoc = false;
-  watchEffect(() => { G.navRoute = G.route === 'location' ? 'locations' : G.route === 'request' ? 'approvals' : G.route === 'role' ? 'roles' : (detailOf(G.route) || {}).parent || G.route; });
+  watchEffect(() => { G.navRoute = G.route === 'location' ? 'locations' : G.route === 'request' ? 'approvals' : G.route === 'role' ? 'roles' : G.route === 'user' ? 'users' : (detailOf(G.route) || {}).parent || G.route; });
   const sidebarNav = computed(() => [
     { id: 'forms', label: 'Forms', icon: 'ClipboardList', count: FORMS.filter(f => f.status !== 'archived').length },
     { id: 'templates', label: 'Templates', icon: 'LayoutTemplate' },
@@ -173,7 +197,7 @@ const ShellMod = (() => {
   /* ---------- Auth */
   const AuthView = {
     setup() {
-      const A = reactive({ rememberOrg: true, id: '', pw: '', show: false, remember: true, err: '', busy: false, caps: false, code: ['', '', '', '', '', ''], codeErr: '', recovery: false, rec: '', trust: true, sent: false, fid: '', fcode: '', fpw: '', fpw2: '', ferr: '', google: false, tw: { step: 'key', code: ['', '', '', '', '', ''], err: '' } });
+      const A = reactive({ rememberOrg: true, id: '', pw: '', show: false, remember: true, err: '', busy: false, caps: false, code: ['', '', '', '', '', ''], codeErr: '', recovery: false, rec: '', trust: true, sent: false, fid: '', fcode: '', fpw: '', fpw2: '', ferr: '', google: false, tw: { step: 'key', code: ['', '', '', '', '', ''], err: '' }, np: { pw: '', pw2: '', err: '', busy: false } });
       const idIcon = computed(() => A.id.includes('@') ? 'Mail' : /^[+\d][\d\s]*$/.test(A.id.trim()) && A.id.trim() ? 'Phone' : 'User');
       const idKind = computed(() => ({ Mail: 'email', Phone: 'phone number', User: 'username' })[idIcon.value]);
       function signIn() {
@@ -207,7 +231,19 @@ const ShellMod = (() => {
       function pickOrg(o) { if (o.require2fa && G.noApp && !A.google) { G.twoReqOrg = o.id; G.route = 'tworeq'; return; } enterOrg(o); }
       function enterOrg(o) { switchOrg(o.id, { instant: true }); o.lastUsed = 'Now'; nav('dashboard'); G.toast('Welcome back, Amina', `Signed in to ${o.name}${A.trust ? '. This device is remembered for 30 days.' : '.'}`, 'LogIn'); }
       // Reset by code: the API sends a 6-digit code (email or SMS) and takes it back with the new password, which follows the password rules
-      const pwRules = computed(() => [['8 characters or more', A.fpw.length >= 8], ['Upper and lower case', /[a-z]/.test(A.fpw) && /[A-Z]/.test(A.fpw)], ['A number', /\d/.test(A.fpw)], ['A symbol', /[^A-Za-z0-9]/.test(A.fpw)]]);
+      const rulesOf = (pw) => [['8 characters or more', pw.length >= 8], ['Upper and lower case', /[a-z]/.test(pw) && /[A-Z]/.test(pw)], ['A number', /\d/.test(pw)], ['A symbol', /[^A-Za-z0-9]/.test(pw)]];
+      const pwRules = computed(() => rulesOf(A.fpw));
+      /* P168: the page a link from an administrator opens (/new-password?token=…): the new password with the live rules, then
+         sign in. A link works once, for 7 days, and a newer one cancels it; the page says which, and who to ask. */
+      const npRules = computed(() => rulesOf(A.np.pw));
+      const NP_GONE = { used: ['Link2Off', 'This link was already used', 'Each link sets a password once.'], expired: ['Clock', 'This link has expired', 'A link works for 7 days after it is sent.'], invalid: ['CircleAlert', 'This link does not work', 'It may be incomplete, or a newer link replaced it.'] };
+      function setNewPw() {
+        if (!npRules.value.every(r => r[1])) { A.np.err = 'The new password does not meet the rules below.'; return; }
+        if (A.np.pw !== A.np.pw2) { A.np.err = 'The two passwords are not the same.'; return; }
+        A.np.busy = true;
+        setTimeout(() => { Object.assign(A.np, { pw: '', pw2: '', err: '', busy: false }); G.newPw = 'used'; A.id = 'rehema.mrema@kilimaretail.co.tz'; G.route = 'login'; G.toast('Password set', 'Sign in with your new password.', 'Check'); }, 600);
+      }
+      watch(() => G.route, (r) => { if (r === 'newpw') Object.assign(A.np, { pw: '', pw2: '', err: '', busy: false }); });
       function resetPw() {
         if (A.fcode !== '123456') { A.ferr = 'That code is not right, or it has expired. Send a new one.'; return; }
         if (!pwRules.value.every(r => r[1])) { A.ferr = 'The new password does not meet the rules below.'; return; }
@@ -232,7 +268,7 @@ const ShellMod = (() => {
       function twSaved() { G.noApp = false; ME.twofa = true; const o = twoOrg.value; enterOrg(o); setTimeout(() => G.toast('Two-step verification is on', 'Sign-in now asks for the code from your authenticator app.', 'ShieldCheck'), 400); }
       function twCopy(what) { G.toast(what === 'key' ? 'Key copied' : 'Recovery codes copied', '', 'Copy'); }
       watch(() => G.route, (r) => { if (r === 'tworeq') { A.tw.step = 'key'; A.tw.code = ['', '', '', '', '', '']; A.tw.err = ''; G.noApp = true; } });
-      return { G, A, idIcon, signIn, google, refs, onInput, onKey, verify, capsCheck, mask, ORGS, ROLE, formCount, pickOrg, pwRules, resetPw, twoOrg, TWO_KEY, TWO_CODES, qr, trefs, twInput, twKey, twTurnOn, twSaved, twCopy };
+      return { G, A, idIcon, signIn, google, refs, onInput, onKey, verify, capsCheck, mask, ORGS, ROLE, formCount, pickOrg, pwRules, resetPw, npRules, NP_GONE, setNewPw, twoOrg, TWO_KEY, TWO_CODES, qr, trefs, twInput, twKey, twTurnOn, twSaved, twCopy };
     },
     template: `
     <div class="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -321,6 +357,26 @@ const ShellMod = (() => {
               <button type="button" class="text-muted-foreground hover:text-foreground" data-testid="tworeq-signout" @click="G.route='login'; G.toast('Signed out', '', 'LogOut')"><Icon name="LogOut" :size="14" class="mr-1 inline"/>Sign out</button>
               <button v-if="ORGS.length > 1" type="button" class="font-medium text-primary underline-offset-4 hover:underline" data-testid="tworeq-other" @click="G.route='orgpick'">Open another organization</button></div>
             <p v-if="A.tw.step==='key'" class="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">Prototype: code <span class="font-mono font-medium text-foreground">123456</span>.</p>
+          </div>
+
+          <!-- P168: SET A NEW PASSWORD, from the link an administrator sent: ready, or a link that was used, has expired or does not work -->
+          <div v-else-if="G.view==='newpw'" key="n" class="grid gap-5" data-testid="newpw" :data-state="G.newPw || 'ready'">
+            <form v-if="!G.newPw || G.newPw==='ready'" class="grid gap-4" novalidate @submit.prevent="setNewPw">
+              <div><span class="grid h-11 w-11 place-items-center rounded-full bg-primary/10 text-primary"><Icon name="KeyRound" :size="20"/></span>
+                <h1 class="mt-4 text-2xl font-semibold tracking-tight">Set a new password</h1>
+                <p class="mt-1 text-sm text-muted-foreground">For <span class="font-medium text-foreground">rehema.mrema@kilimaretail.co.tz</span>. Your administrator asked for it; until it is set, you can't sign in.</p></div>
+              <div class="grid gap-1.5"><label for="np1" class="text-sm font-medium">New password</label><Input id="np1" type="password" class="!h-10" v-model="A.np.pw" autocomplete="new-password" @input="A.np.err = ''"/>
+                <ul class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs" data-testid="newpw-rules"><li v-for="r in npRules" :key="r[0]" :class="['flex items-center gap-1.5', r[1] ? 'text-foreground' : 'text-muted-foreground']"><Icon :name="r[1] ? 'Check' : 'Circle'" :size="12"/>{{ r[0] }}</li></ul></div>
+              <div class="grid gap-1.5"><label for="np2" class="text-sm font-medium">New password again</label><Input id="np2" type="password" class="!h-10" v-model="A.np.pw2" autocomplete="new-password" @input="A.np.err = ''"/></div>
+              <p v-if="A.np.err" class="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive" role="alert"><Icon name="CircleAlert" :size="15" class="mt-0.5"/>{{ A.np.err }}</p>
+              <Button type="submit" class="!h-10" :disabled="A.np.busy || !A.np.pw || !A.np.pw2"><Icon v-if="A.np.busy" name="LoaderCircle" class="animate-spin"/>{{ A.np.busy ? 'Setting…' : 'Set the new password' }}</Button>
+            </form>
+            <template v-else>
+              <div><span class="grid h-11 w-11 place-items-center rounded-full border bg-card text-muted-foreground"><Icon :name="NP_GONE[G.newPw][0]" :size="20"/></span>
+                <h1 class="mt-4 text-2xl font-semibold tracking-tight">{{ NP_GONE[G.newPw][1] }}</h1>
+                <p class="mt-1 text-sm text-muted-foreground">{{ NP_GONE[G.newPw][2] }} <span class="font-medium text-foreground">Ask your administrator for a new link.</span></p></div>
+              <Button variant="outline" class="!h-10" @click="G.route='login'"><Icon name="LogIn" :size="15"/>Go to sign in</Button>
+            </template>
           </div>
 
           <!-- ORG PICKER -->
@@ -513,13 +569,13 @@ const ShellMod = (() => {
   const ALL_LEAVES = computed(() => MENU.flatMap(leaves));
   const findLeaf = (route) => ALL_LEAVES.value.find(l => l.route === route);
   const parentOf = (route) => MENU.find(m => m.groups && leaves(m).some(l => l.route === route));
-  const isShell = (r) => r === 'design' || r === 'location' || r === 'request' || r === 'role' || r === 'job' || r === 'my-jobs' || r === 'report' || r === 'help' || r === 'help-article' || r === 'form' || !!detailOf(r) || ALL_LEAVES.value.some(l => l.route === r);   // 'form': P100's form as a page
+  const isShell = (r) => r === 'design' || r === 'user' || r === 'location' || r === 'request' || r === 'role' || r === 'job' || r === 'my-jobs' || r === 'report' || r === 'help' || r === 'help-article' || r === 'form' || !!detailOf(r) || ALL_LEAVES.value.some(l => l.route === r);   // 'form': P100's form as a page
   G.isShell = isShell;
 
   /* ---------- Access: permission catalog, roles, OR rule (spatie-style) */
   const PERMS = [
     ...REG.permissions,   /* P110: the product's catalog first, from its registry */
-    { name: 'Users.list', label: 'See users', module: 'Users and access' }, { name: 'Users.invite', label: 'Invite and remove users', module: 'Users and access' }, { name: 'Users.import', label: 'Import users from a file', module: 'Users and access' }, { name: 'Roles.list', label: 'See roles', module: 'Users and access' }, { name: 'Roles.manage', label: 'Create and edit roles', module: 'Users and access' }, { name: 'Permissions.list', label: 'See permission catalog', module: 'Users and access' }, { name: 'Users.impersonate', label: 'View as another user', module: 'Users and access' },
+    { name: 'Users.list', label: 'See users', module: 'Users and access' }, { name: 'Users.invite', label: 'Invite and remove users', module: 'Users and access' }, { name: 'Users.import', label: 'Import users from a file', module: 'Users and access' }, { name: 'Users.forceResetPassword', label: 'Send a user a link to set a new password', module: 'Users and access' }, { name: 'Roles.list', label: 'See roles', module: 'Users and access' }, { name: 'Roles.manage', label: 'Create and edit roles', module: 'Users and access' }, { name: 'Permissions.list', label: 'See permission catalog', module: 'Users and access' }, { name: 'Users.impersonate', label: 'View as another user', module: 'Users and access' },
     { name: 'Locations.list', label: 'See locations', module: 'Locations' }, { name: 'Locations.manage', label: 'Create and edit locations', module: 'Locations' }, { name: 'Locations.assign', label: 'Assign users and location roles', module: 'Locations' }, { name: 'Countries.list', label: 'See countries', module: 'Locations' },
     { name: 'PhoneReleases.list', label: 'See phone releases', module: 'Phone and reports' }, { name: 'PhoneReleases.create', label: 'Publish phone releases', module: 'Phone and reports' }, { name: 'Reports.list', label: 'See reports', module: 'Phone and reports' },
     { name: 'Logs.list', label: 'See logs', module: 'System' }, { name: 'Queue.list', label: 'See queue', module: 'System' }, { name: 'Queue.retry', label: 'Retry, cancel and delete jobs', module: 'System' }, { name: 'ScheduledTasks.manage', label: 'Run, pause and resume scheduled tasks', module: 'System' }, { name: 'Trash.list', label: 'See deleted records', module: 'System' }, { name: 'Trash.restore', label: 'Restore deleted records', module: 'System' }, { name: 'Trash.purge', label: 'Delete records for good and empty the trash', module: 'System' }, { name: 'ScheduledTasks.list', label: 'See scheduled tasks', module: 'System' },
@@ -1636,11 +1692,11 @@ const ShellMod = (() => {
       function onPhoneUser(it) { if (it.id === '__notifs') nav('notifications'); else if (it.id === '__viewas') G.viewAsPick = true; else if (it.id.startsWith('__theme-')) G.theme = it.id.slice(8); else onUser(it); }
       function onUser(it) { if (it.id === 'jobs') { nav('my-jobs'); return; } if (it.id === 'notifs') { G.myNotifs = true; return; } if (it.id === 'drafts') { G.myDrafts = true; return; } if (it.id === 'out') { G.route = 'login'; G.toast('Signed out', '', 'LogOut'); } else G.toast(it.label, 'Profile screens come later.', 'Info'); }
       function toggleMenu() { if (window.matchMedia('(min-width: 1024px)').matches) G.navCollapsed = !G.navCollapsed; else G.mobileNav = true; }
-      const titles = new Proxy({}, { get: (_, r) => r === 'design' ? 'Design system' : r === 'settings' ? 'Settings' : r === 'users' ? 'Users' : r === 'location' ? ((locById(G.locId) || {}).name || 'Location') : r === 'request' ? ((reqById(G.reqId) || {}).no || 'Request') : r === 'role' ? ((roleById(G.roleId) || {}).name || 'Role') : r === 'approvals' ? 'Approvals' : r === 'my-jobs' ? 'My exports and reports' : r === 'report' ? ((REPORTS.find(x => x.id === G.reportId) || {}).name || 'Report') : r === 'help' ? 'Help and guides' : r === 'form' ? ((G.formPage && (G.formPage.ctx.title || ((FORM_DEFS || {})[G.formPage.module] || {}).title)) || 'Form') : r === 'help-article' ? ((helpById(G.helpId) || {}).title || 'Help') : r === 'job' ? ((jobById(G.jobId) || {}).no || 'Job') : detailOf(r) ? detailOf(r).title(G) : (findLeaf(r) || {}).label || '' });
+      const titles = new Proxy({}, { get: (_, r) => r === 'design' ? 'Design system' : r === 'settings' ? 'Settings' : r === 'users' ? 'Users' : r === 'location' ? ((locById(G.locId) || {}).name || 'Location') : r === 'request' ? ((reqById(G.reqId) || {}).no || 'Request') : r === 'role' ? ((roleById(G.roleId) || {}).name || 'Role') : r === 'user' ? ((USERS.find(x => userKey(x) === G.userId) || {}).name || 'User') : r === 'approvals' ? 'Approvals' : r === 'my-jobs' ? 'My exports and reports' : r === 'report' ? ((REPORTS.find(x => x.id === G.reportId) || {}).name || 'Report') : r === 'help' ? 'Help and guides' : r === 'form' ? ((G.formPage && (G.formPage.ctx.title || ((FORM_DEFS || {})[G.formPage.module] || {}).title)) || 'Form') : r === 'help-article' ? ((helpById(G.helpId) || {}).title || 'Help') : r === 'job' ? ((jobById(G.jobId) || {}).no || 'Job') : detailOf(r) ? detailOf(r).title(G) : (findLeaf(r) || {}).label || '' });
       const onKey = (e) => { if (e.altKey && /^Digit[1-9]$/.test(e.code)) { const o = ORGS[+e.code.slice(5) - 1]; if (o) { e.preventDefault(); switchOrg(o.id); } } };
       onMounted(() => document.addEventListener('keydown', onKey));
       onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
-      const allowed = computed(() => { const l = findLeaf(G.view === 'location' ? 'locations' : G.view === 'request' ? 'approvals' : G.view === 'role' ? 'roles' : G.view === 'report' ? 'reports' : (detailOf(G.view) || {}).parent || G.view); return !l || !l.perm || myPerms.value.includes(l.perm); });
+      const allowed = computed(() => { const l = findLeaf(G.view === 'location' ? 'locations' : G.view === 'request' ? 'approvals' : G.view === 'role' ? 'roles' : G.view === 'user' ? 'users' : G.view === 'report' ? 'reports' : (detailOf(G.view) || {}).parent || G.view); return !l || !l.perm || myPerms.value.includes(l.perm); });
       return { allowed, G, T, notif, onNotif, unread, userItems, onUser, phoneItems, onPhoneUser, toggleMenu, titles, canViewAs, exitViewAs, SEARCH_SCOPE };
     },
     template: `
@@ -1700,6 +1756,7 @@ const ShellMod = (() => {
           <FormsList v-else-if="G.view==='forms'"/>
           <TemplatesPage v-else-if="G.view==='templates'"/>
           <UsersPage v-else-if="G.view==='users'"/>
+          <UserPage v-else-if="G.view==='user'" :key="G.userId"/>
           <SettingsPage v-else-if="G.view==='settings'"/>
           <MenusPage v-else-if="G.view==='menus'"/>
           <DesignPage v-else-if="G.view==='design'"/>
@@ -1922,7 +1979,7 @@ const ShellMod = (() => {
         sorts: [{ value: 'name', label: 'Name', get: m => m.name.toLowerCase() }, { value: 'role', label: 'Main role', get: m => RANK[m.role] }, { value: 'active', label: 'Last active', get: m => m.invited ? '0' : relToIso(m.active) }],
         fields: () => [
           { key: 'role', label: 'Main role', type: 'select', options: ['owner', 'admin', 'editor', 'viewer'].map(r => ({ value: r, label: ROLE[r] })), get: m => m.role },
-          { key: 'state', label: 'Status', type: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'invited', label: 'Invited' }], get: m => m.invited ? 'invited' : 'active' },
+          { key: 'state', label: 'Status', type: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'invited', label: 'Invited' }, { value: 'waiting', label: 'Waiting for a new password' }], get: m => userStatus(m).code },
           { key: 'loc', label: 'Primary location', type: 'select_paginated', module: 'locations', get: m => (primaryOf(m.email) || {}).id || '' },
           { key: 'twofa', label: 'Two-step verification', type: 'boolean', get: m => m.twofa ? 'yes' : 'no' },
           { key: 'active', label: 'Last active', type: 'date', get: m => m.invited ? '' : relToIso(m.active) },
@@ -1935,6 +1992,7 @@ const ShellMod = (() => {
         { key: 'twofa', label: 'Two-step', priority: 4, min: 90, fold: 'badge', text: m => m.twofa ? '2FA on' : m.invited ? 'Invited' : '2FA off', variant: m => m.twofa ? 'secondary' : m.invited ? 'outline' : 'warning' },
         { key: 'loc', label: 'Primary location', priority: 3, min: 160, fold: 'meta', text: m => (primaryOf(m.email) || {}).name || '' },
         { key: 'active', label: 'Last active', priority: 5, min: 120, fold: 'meta', sort: 'active', text: m => m.invited ? '' : 'Active ' + m.active.toLowerCase() },
+        { key: 'reset', label: 'Status', priority: 7, min: 220, fold: 'badge', foldSlot: true, text: m => m.reset ? 'Waiting for a new password' : '' },   // P168: beside the name, where the list shows statuses
         { key: 'role', label: 'Main role', status: true, priority: 2, min: 130, sort: 'role', text: m => ROLE[m.role], variant: () => 'secondary' },
       ];
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
@@ -1947,17 +2005,18 @@ const ShellMod = (() => {
       /* P152: Export and Import share the columns, so an export can be fixed and imported again */
       const exportUsers = () => exportList(LS, [['Name', m => m.name], ['Email', m => m.email], ['Phone', m => m.phone], ['Main role', m => ROLE[m.role]], ['Location', m => (primaryOf(m.email) || {}).name]], 'users');
       const importSpec = usersImport();
-      return { LS, cols, openLoc, USERS, roles, M, invite, G, canManage, directOf, primaryOf, canViewAs, startViewAs, ME, exportUsers, importSpec };
+      return { LS, cols, openLoc, USERS, roles, M, invite, G, canManage, directOf, primaryOf, canViewAs, startViewAs, ME, exportUsers, importSpec, openUser };
     },
     template: `<div class="mx-auto grid max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-xl font-semibold tracking-tight">Users</h2><p class="text-sm text-muted-foreground">Users who can build forms and see results in {{ G.org.name }}.</p></div></div>
       <ListCard :list="LS">
         <template #actions><ListShare :export-fn="exportUsers" export-title="Users" :import-spec="importSpec"/><Button v-if="canManage()" size="sm" @click="M.invite=true"><Icon name="UserPlus" :size="15"/>Invite</Button></template>
-        <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="m => m.email + m.phone" :base-meta="m => m.email || m.phone" :clickable="false" empty="No users match.">
+        <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="m => m.email + m.phone" :base-meta="m => m.email || m.phone" empty="No users match." @open="openUser">
           <template #icon="{ row: m }"><span class="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{{ m.name.split(' ').map(x=>x[0]).join('').slice(0,2) }}</span></template>
           <template #cell-ids="{ row: m }"><div class="text-xs text-muted-foreground"><p v-if="m.username" class="flex items-center gap-1"><Icon name="User" :size="11"/>{{ m.username }}</p><p v-if="m.phone" class="flex items-center gap-1 tnum"><Icon name="Phone" :size="11"/>{{ m.phone }}</p><p v-if="!m.username && !m.phone">Email only</p></div></template>
           <template #cell-twofa="{ row: m }"><Badge v-if="m.twofa" variant="secondary"><Icon name="ShieldCheck" :size="11"/>On</Badge><Badge v-else-if="m.invited" variant="outline">Pending</Badge><Badge v-else variant="warning"><Icon name="ShieldAlert" :size="11"/>Off</Badge></template>
           <template #cell-loc="{ row: m }"><button v-if="primaryOf(m.email)" type="button" class="inline-flex max-w-full items-center gap-1 truncate text-primary underline-offset-4 hover:underline" @click="openLoc(primaryOf(m.email).id, 'users')"><Icon name="MapPin" :size="12"/>{{ primaryOf(m.email).name }}</button><span v-else class="text-muted-foreground">–</span></template>
+          <template #cell-reset="{ row: m }"><Badge v-if="m.reset" variant="warning" data-testid="user-row-reset"><Icon name="KeyRound" :size="11"/>Waiting for a new password</Badge></template>
           <template #cell-active="{ row: m }"><span class="text-muted-foreground">{{ m.active }}</span><span v-if="directOf(m).length" class="ml-2 inline-flex items-center gap-1 rounded-md bg-warning/15 px-1.5 py-0.5 text-[11px] font-medium text-warning" :title="directOf(m).join(', ')"><Icon name="UserRound" :size="11"/>+{{ directOf(m).length }}</span></template>
           <template #cell-role="{ row: m }"><Select size="sm" class="w-28" v-model="m.role" :options="roles.filter(r => ['owner','admin','editor','viewer'].includes(r.value))" :disabled="m.role==='owner' || !canManage()" align="end"/></template>
           <template #actions="{ row: m }"><Tooltip v-if="canViewAs() && m.email !== ME.email && !m.invited" content="View as" side="left"><Button variant="ghost" size="icon-sm" @click="startViewAs(m.email)" :aria-label="'View as ' + m.name"><Icon name="Eye" :size="15"/></Button></Tooltip><span v-else class="inline-block w-8"></span></template>
@@ -1971,6 +2030,85 @@ const ShellMod = (() => {
           <p class="text-xs text-muted-foreground">Editors build forms and see results. Viewers see results only. Admins also manage users and settings.</p></div>
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="M.invite=false">Cancel</Button><Button @click="invite" :disabled="!M.who.trim()"><Icon name="Send" :size="14"/>Send invite</Button></div>
       </Dialog></div>`
+  };
+
+  /* A user's page (from a row of Users): who they are, their access, and the actions on them: View as, Send a reset link
+     (P168) and Remove from the organization, each asking first and asking for approval while the Owner made it wait (P161) */
+  const UserPage = {
+    setup() {
+      const m = computed(() => USERS.find(x => userKey(x) === G.userId));
+      const U = reactive({ reset: false, remove: false });
+      watch(() => G.userAct, (v) => { if (v && m.value) { U[v] = true; G.userAct = null; } }, { immediate: true });   // a state from the Screens list
+      const me = computed(() => !!m.value && !!m.value.email && m.value.email === ME.email);
+      const first = computed(() => m.value ? m.value.name.split(' ')[0] : '');
+      const st = computed(() => m.value ? userStatus(m.value) : {});
+      const subject = computed(() => m.value && { kind: 'user', id: userKey(m.value), label: m.value.name, meta: '', loc: (primaryOf(m.value.email) || {}).id || 'ho' });
+      const resetAsks = computed(() => !!m.value && G.approvalNeeded('Users.forceResetPassword', subject.value.loc));
+      const removeAsks = computed(() => !!m.value && G.approvalNeeded('Users.removeFromOrganization', subject.value.loc));
+      /* P168: for whoever holds Users.forceResetPassword (Owner and Admin by default); never on yourself, shown disabled with why */
+      const canReset = computed(() => !!m.value && !G.viewAs && myPerms.value.includes('Users.forceResetPassword') && !me.value);
+      const resetNo = computed(() => m.value ? resetWhy(m.value) : '');
+      const resetOpen = computed(() => m.value && G.openRequestFor('Users.forceResetPassword', subject.value));
+      const canRemove = computed(() => !!m.value && canManage() && !me.value);
+      const moreItems = computed(() => !m.value ? [] : [{ id: 'link', label: 'Copy link', icon: 'Link' },
+        ...(canViewAs() && !me.value && !m.value.invited ? [{ id: 'as', label: 'View as', icon: 'Eye' }] : []),
+        ...(canReset.value || canRemove.value ? [{ separator: true }] : []),
+        ...(canReset.value ? [{ id: 'reset', label: resetAsks.value ? 'Request to send a reset link' : m.value.reset ? 'Send the link again' : 'Send a reset link', icon: resetAsks.value ? 'Stamp' : 'KeyRound', disabled: !!resetNo.value, hint: resetNo.value }] : []),
+        ...(canRemove.value ? [{ id: 'remove', label: removeAsks.value ? 'Request to remove' : 'Remove from the organization', icon: removeAsks.value ? 'Stamp' : 'UserMinus', destructive: !removeAsks.value, disabled: m.value.role === 'owner', hint: m.value.role === 'owner' ? "The Owner can't be removed." : '' }] : [])]);
+      function onMore(it) {
+        if (it.id === 'link') G.toast('Link copied', PRODUCT.domain + '/' + G.org.slug + '/users/' + (m.value.username || m.value.phone.replace(/\D/g, '')), 'Link');
+        if (it.id === 'as') startViewAs(m.value.email);
+        if (it.id === 'reset') U.reset = true;
+        if (it.id === 'remove') U.remove = true;
+      }
+      /* P168: the user waits for a new password: the old one stops working, every session ends, the email carries a link that works
+         once, for 7 days; a newer link cancels the older one. While the Owner made it wait, the request is sent instead. */
+      function sendReset() {
+        U.reset = false; const x = m.value;
+        const run = () => { x.reset = { at: 'Just now', until: '30 Dec' }; G.toast('Link sent', x.name.split(' ')[0] + ' can set a new password from the email.', 'MailCheck'); };
+        if (resetAsks.value) G.approvalGate('Users.forceResetPassword', subject.value, run); else run();
+      }
+      function doRemove() {
+        U.remove = false; const x = m.value;
+        const run = () => { USERS.splice(USERS.indexOf(x), 1); nav('users'); G.toast(x.name + ' was removed', 'What they did stays in the history, under their name.', 'UserMinus'); };
+        if (removeAsks.value) G.approvalGate('Users.removeFromOrganization', subject.value, run); else run();
+      }
+      return { G, m, U, me, first, st, ROLE, resetAsks, removeAsks, resetOpen, moreItems, onMore, sendReset, doRemove, primaryOf, openLoc, canViewAs, startViewAs, nav };
+    },
+    template: `<div v-if="!m" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><Icon name="UserX" :size="22" class="text-muted-foreground"/></span><h2 class="text-lg font-semibold">User not found</h2><p class="text-sm text-muted-foreground">They may have been removed from the organization.</p><Button class="mt-2" variant="outline" @click="nav('users')"><Icon name="ArrowLeft" :size="14"/>All users</Button></div>
+    <div v-else class="mx-auto grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-4" data-testid="user-page">
+      <nav class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><button type="button" class="hover:text-foreground" @click="nav('users')">Users</button><Icon name="ChevronRight" :size="12"/><span class="font-medium text-foreground">{{ m.name }}</span></nav>
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-3"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold uppercase text-primary">{{ m.name.split(' ').map(x => x[0]).join('').slice(0, 2) }}</span>
+          <div class="min-w-0"><h2 class="truncate text-xl font-semibold tracking-tight sm:text-2xl">{{ m.name }}</h2><p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"><Badge variant="secondary">{{ ROLE[m.role] }}</Badge><Badge :variant="st.variant" data-testid="user-status"><Icon v-if="m.reset" name="KeyRound" :size="11"/>{{ st.label }}</Badge><span class="truncate">{{ m.email || m.phone }}</span></p></div></div>
+        <div class="flex gap-1.5"><Button v-if="canViewAs() && !me && !m.invited" variant="outline" @click="startViewAs(m.email)"><Icon name="Eye" :size="14"/>View as</Button>
+          <DropdownMenu :items="moreItems" @select="onMore"><template #trigger><Button variant="outline" size="icon" aria-label="More actions" data-testid="user-more"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu></div>
+      </div>
+      <div v-if="m.reset" class="kpi flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm" data-testid="user-reset-sent"><Icon name="KeyRound" :size="16" class="mt-0.5 shrink-0 text-warning"/><p><span class="font-semibold">Waiting for a new password.</span> A link went to {{ m.email }} {{ m.reset.at.toLowerCase() }}. It works once, until {{ m.reset.until }}; until then {{ first }} can't sign in.</p></div>
+      <div v-if="resetOpen" class="kpi flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm"><Icon name="Hourglass" :size="16" class="mt-0.5 shrink-0 text-warning"/><p>Sending {{ first }} a reset link waits for approval ({{ resetOpen.no }}).</p></div>
+      <div class="grid grid-cols-1 gap-3 lg:grid-cols-2 [&>*]:min-w-0">
+        <Card class="kpi"><div class="p-4"><h3 class="text-sm font-semibold">Profile</h3>
+          <dl class="mt-2 grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm"><dt class="text-muted-foreground">Email</dt><dd class="truncate">{{ m.email || '–' }}</dd><dt class="text-muted-foreground">Phone</dt><dd class="tnum">{{ m.phone || '–' }}</dd><dt class="text-muted-foreground">Username</dt><dd>{{ m.username || '–' }}</dd><dt class="text-muted-foreground">Last active</dt><dd>{{ m.invited ? 'Not joined yet' : m.active }}</dd></dl></div></Card>
+        <Card class="kpi" style="animation-delay:60ms"><div class="p-4"><h3 class="text-sm font-semibold">Access</h3>
+          <dl class="mt-2 grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm"><dt class="text-muted-foreground">Main role</dt><dd><Badge variant="secondary">{{ ROLE[m.role] }}</Badge></dd>
+            <dt class="text-muted-foreground">Primary location</dt><dd><button v-if="primaryOf(m.email)" type="button" class="inline-flex max-w-full items-center gap-1 truncate text-primary underline-offset-4 hover:underline" @click="openLoc(primaryOf(m.email).id, 'users')"><Icon name="MapPin" :size="12"/>{{ primaryOf(m.email).name }}</button><span v-else class="text-muted-foreground">–</span></dd>
+            <dt class="text-muted-foreground">Two-step</dt><dd>{{ m.twofa ? 'On' : m.invited ? 'Not set up yet' : 'Off' }}</dd><dt class="text-muted-foreground">Status</dt><dd>{{ st.label }}</dd></dl></div></Card>
+      </div>
+      <Dialog v-model:open="U.reset">
+        <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-snug">{{ resetAsks ? 'Request to send ' + first + ' a reset link?' : 'Send ' + first + ' a link to set a new password?' }}</h2></div>
+        <p v-if="resetAsks" class="text-sm text-muted-foreground">Sending a reset link waits for approval. Nothing changes until it is approved; until then {{ first }} signs in as now.</p>
+        <ul v-else class="grid gap-2.5 text-sm" data-testid="reset-what">
+          <li class="flex gap-2.5"><Icon name="LogOut" :size="15" class="mt-0.5 shrink-0 text-muted-foreground"/><span>{{ first }} is signed out on every device, and can't sign in until a new password is set from the email.</span></li>
+          <li class="flex gap-2.5"><Icon name="Mail" :size="15" class="mt-0.5 shrink-0 text-muted-foreground"/><span>The email goes to <span class="font-medium">{{ m.email }}</span>. The link works once, for 7 days.</span></li>
+          <li v-if="m.reset" class="flex gap-2.5"><Icon name="Link2Off" :size="15" class="mt-0.5 shrink-0 text-muted-foreground"/><span>The link sent {{ m.reset.at.toLowerCase() }} stops working.</span></li></ul>
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="U.reset=false">Cancel</Button><Button data-testid="reset-send" @click="sendReset"><Icon :name="resetAsks ? 'Stamp' : 'Send'" :size="14"/>{{ resetAsks ? 'Request to send the link' : 'Send the link' }}</Button></div>
+      </Dialog>
+      <Dialog v-model:open="U.remove">
+        <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-snug">{{ removeAsks ? 'Request to remove ' + first + '?' : 'Remove ' + first + ' from ' + G.org.name + '?' }}</h2>
+          <p class="text-sm text-muted-foreground">{{ removeAsks ? 'Removing a user waits for approval. Nothing changes until it is approved.' : first + ' can no longer sign in to ' + G.org.name + ', and their locations and roles here go. What they did stays in the history, under their name.' }}</p></div>
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="U.remove=false">Cancel</Button><Button :variant="removeAsks ? 'default' : 'destructive'" @click="doRemove"><Icon :name="removeAsks ? 'Stamp' : 'UserMinus'" :size="14"/>{{ removeAsks ? 'Request to remove' : 'Remove' }}</Button></div>
+      </Dialog>
+    </div>`
   };
 
   /* P42: Settings is one page of tabs, ?tab= in the link. General first, then the product's tabs (SETTINGS_TABS, in the
@@ -2054,5 +2192,5 @@ const ShellMod = (() => {
     </div>`
   };
 
-  return { AuthView, ShellView, comps: { BrandMark, ProductLoader, ExampleSignInArt, StatusPill, StatusesCard, NotifPrefsSheet, ApprovalSteps, RequestRows, NewRequestDialog, RequestChanges, ApprovalsPage, ApproveDialog, RequestPage, RequestTypesPage, DelegationsPage, MediaThumb, FilePicker, MediaLibraryDialog, MediaPage, ApiSelect, RichText, DraftBanner, DraftStatus, MyDraftsSheet, DeleteDialog, RelatedLink, DatePicker, RefreshButton, ListToolbar, FiltersDialog, HeaderSearch, DashboardPage, DesignPage, SideNav, MenusPage, RolesPage, RolePage, NewRoleDialog, GrantDialog, PlaceholderPage, NoAccessPage, FormsList, TemplatesPage, UsersPage, SettingsPage, ResultChartSettings, Spark, OrgAvatar, AccentPicker, OrgSwitcher, NewOrgDialog } };
+  return { AuthView, ShellView, comps: { BrandMark, ProductLoader, ExampleSignInArt, StatusPill, StatusesCard, NotifPrefsSheet, ApprovalSteps, RequestRows, NewRequestDialog, RequestChanges, ApprovalsPage, ApproveDialog, RequestPage, RequestTypesPage, DelegationsPage, MediaThumb, FilePicker, MediaLibraryDialog, MediaPage, ApiSelect, RichText, DraftBanner, DraftStatus, MyDraftsSheet, DeleteDialog, RelatedLink, DatePicker, RefreshButton, ListToolbar, FiltersDialog, HeaderSearch, DashboardPage, DesignPage, SideNav, MenusPage, RolesPage, RolePage, NewRoleDialog, GrantDialog, PlaceholderPage, NoAccessPage, FormsList, TemplatesPage, UsersPage, UserPage, SettingsPage, ResultChartSettings, Spark, OrgAvatar, AccentPicker, OrgSwitcher, NewOrgDialog } };
 })();

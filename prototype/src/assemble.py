@@ -249,7 +249,7 @@ const G = reactive({ isShell: () => false, route: window.__INIT_ROUTE || 'login'
   org: { name: 'Kilima Retail', accent: 'teal', require2fa: true, viewDefaults: {} }, toast: () => {} });
 function nav(route, sub) { if (G.leaveGuard && G.leaveGuard(route, sub)) return; G.pendingTab = sub || null; G.route = route; G.mobileNav = false; }
 /* page transition: two halves close, loader, halves open, then page animations run */
-const AREA = (r) => ['login', 'twofa', 'tworeq', 'orgpick', 'forgot'].includes(r) ? 'auth' : r; // D13 (revised): every page change outside sign-in plays the curtain, sidebar included
+const AREA = (r) => ['login', 'twofa', 'tworeq', 'orgpick', 'forgot', 'newpw'].includes(r) ? 'auth' : r; // D13 (revised): every page change outside sign-in plays the curtain, sidebar included
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 let curtainBusy = false;
 async function runCurtain() {
@@ -321,14 +321,15 @@ const ScreensPill = {
   setup() {
     const open = ref(false), root = ref(null);
     const groups = [
-      { label: 'Admin', items: [['login', 'Sign in', 'LogIn'], ['twofa', 'Two-step verification', 'ShieldCheck'], ['tworeq', 'Two-step required (P167)', 'ShieldAlert'], ['orgpick', 'Choose organization', 'Building2'], ['dashboard', 'Dashboard', 'LayoutDashboard'], ['forms', 'Forms list', 'ClipboardList'], ['templates', 'Templates', 'LayoutTemplate'], ['users', 'Users', 'Users'], ['locations', 'Locations', 'MapPin'], ['approvals', 'Approvals inbox', 'Stamp'], ['request-types', 'Approval workflows', 'Workflow'], ['location', 'Location detail', 'Store'], ['roles', 'Roles', 'Shield'], ['role', 'Role detail', 'ShieldCheck'], ['settings', 'Settings', 'Settings'], ['menus', 'Menu Management', 'ListTree'], ['design', 'Design system', 'Palette']] },
+      { label: 'Admin', items: [['login', 'Sign in', 'LogIn'], ['twofa', 'Two-step verification', 'ShieldCheck'], ['tworeq', 'Two-step required (P167)', 'ShieldAlert'], ['orgpick', 'Choose organization', 'Building2'], ['dashboard', 'Dashboard', 'LayoutDashboard'], ['forms', 'Forms list', 'ClipboardList'], ['templates', 'Templates', 'LayoutTemplate'], ['users', 'Users', 'Users'], ['user', 'User page', 'UserRound'], ['locations', 'Locations', 'MapPin'], ['approvals', 'Approvals inbox', 'Stamp'], ['request-types', 'Approval workflows', 'Workflow'], ['location', 'Location detail', 'Store'], ['roles', 'Roles', 'Shield'], ['role', 'Role detail', 'ShieldCheck'], ['settings', 'Settings', 'Settings'], ['menus', 'Menu Management', 'ListTree'], ['design', 'Design system', 'Palette']] },
+      { label: 'Send a reset link (P168)', items: [['user', 'Send a reset link: the confirm', 'KeyRound', 'confirm'], ['user', 'Waiting for a new password', 'Hourglass', 'sent'], ['users', 'Users: the status', 'Users', 'list'], ['user', 'The Owner, as an Admin: disabled', 'ShieldOff', 'owner'], ['user', 'No email: disabled', 'MailX', 'noemail'], ['user', 'Request to send (approval on)', 'Stamp', 'ask'], ['newpw', 'Set a new password', 'KeyRound', 'newpw'], ['newpw', 'Set a new password: link used', 'Link2Off', 'newpw-used'], ['newpw', 'Set a new password: link expired', 'Clock', 'newpw-expired'], ['newpw', 'Set a new password: link does not work', 'CircleAlert', 'newpw-invalid']] },
       { label: 'Inside a form', items: [['builder', 'Builder: questions and settings', 'PencilRuler'], ['responses', 'Results and responses', 'ChartBarBig']] },
       { label: 'Respondent', items: [['respondent', 'Live form (respondent flow)', 'Smartphone']] },
     ];
     const onDoc = (e) => { if (open.value && root.value && !root.value.contains(e.target)) open.value = false; };
     onMounted(() => document.addEventListener('pointerdown', onDoc));
     onBeforeUnmount(() => document.removeEventListener('pointerdown', onDoc));
-    function go(r) { open.value = false; nav(r); }
+    function go(r, k) { open.value = false; if (k) G.p168(k); else nav(r); }   // k: a P168 state
     const appItems = [['conn-page', 'No connection: a page', 'WifiOff'], ['conn-banner', 'No connection: a loaded page', 'WifiOff'], ['update', 'Update available', 'Download'], ['update-required', 'Update required', 'CircleArrowUp'], ['notifs', 'Turn on notifications?', 'BellRing'], ['notifs-settings', 'Notifications on this phone', 'Smartphone'], ['back', 'Back on the first screen', 'Undo2'], ['splash', 'Splash screen', 'Sparkles']];
     const moveItems = [['sig-lost', 'Signal lost', 'WifiOff'], ['sig-back', 'Signal back', 'Wifi'], ['resume', 'Back from the background', 'RotateCw'], ['kill', 'Killed, reopened', 'History'], ['expired', 'Session ended by the server', 'LockKeyhole'], ['lock', 'Locked after time away', 'Lock'], ['perm-camera', 'Camera asked', 'Camera'], ['perm-denied', 'Camera denied for good', 'ShieldOff'], ['scan', 'Scan a barcode', 'ScanBarcode'], ['scan-multi', 'Scan several', 'ScanBarcode'], ['printers', 'Choose a printer', 'Printer'], ['printers-none', 'No printer paired', 'Printer'], ['printers-off', 'Bluetooth off', 'BluetoothOff'], ['actions', 'Call · WhatsApp · SMS', 'Phone'], ['keyboard', 'Keyboard open', 'Keyboard']];
     function app(k) { open.value = false; G.appState && G.appState(k); }
@@ -343,7 +344,7 @@ const ScreensPill = {
       <label class="mx-1 mt-1 flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-accent"><span class="flex items-center gap-2"><Icon name="Columns2" :size="15" class="text-muted-foreground"/>Page transition</span><Switch v-model="G.curtainOn"/></label>
       <p class="px-2 pb-1 pt-1.5 text-xs text-muted-foreground">Jump to any screen in the prototype.</p>
       <template v-for="g in groups" :key="g.label"><p class="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ g.label }}</p>
-        <button v-for="it in g.items" :key="it[0]" type="button" role="menuitem" @click="go(it[0])" :class="['flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent', G.route===it[0] ? 'bg-accent font-medium' : '']"><Icon :name="it[2]" :size="15" class="text-muted-foreground"/>{{ it[1] }}</button></template>
+        <button v-for="it in g.items" :key="it[0]" type="button" role="menuitem" @click="go(it[0], it[3])" :data-p168="it[3]" :class="['flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent', G.route===it[0] && !it[3] ? 'bg-accent font-medium' : '']"><Icon :name="it[2]" :size="15" class="text-muted-foreground"/>{{ it[1] }}</button></template>
       <p class="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Phone app</p>
       <button v-for="it in appItems" :key="it[0]" type="button" role="menuitem" @click="app(it[0])" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"><Icon :name="it[2]" :size="15" class="text-muted-foreground"/>{{ it[1] }}</button>
       <p class="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Phone movements</p>
@@ -352,7 +353,7 @@ const ScreensPill = {
     <button type="button" @click="open=!open" :aria-expanded="open" class="inline-flex items-center gap-2 rounded-full border bg-popover px-3 py-2 text-xs font-medium text-popover-foreground shadow-lg hover:bg-accent"><Icon name="Map" :size="14"/>Screens</button>
   </div>`
 };
-const ROUTE_LABEL = new Proxy({ login: 'Sign in', twofa: 'Sign in', tworeq: 'Sign in', orgpick: 'Organizations', forgot: 'Sign in', forms: 'Forms', templates: 'Templates', users: 'Users', settings: 'Settings', menus: 'Menu Management', design: 'Design system', builder: 'Builder', responses: 'Results', respondent: 'Live form' }, { get: (t, k) => t[k] || (typeof k === 'string' ? k.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : undefined) });
+const ROUTE_LABEL = new Proxy({ login: 'Sign in', twofa: 'Sign in', tworeq: 'Sign in', newpw: 'Sign in', orgpick: 'Organizations', forgot: 'Sign in', forms: 'Forms', templates: 'Templates', users: 'Users', settings: 'Settings', menus: 'Menu Management', design: 'Design system', builder: 'Builder', responses: 'Results', respondent: 'Live form' }, { get: (t, k) => t[k] || (typeof k === 'string' ? k.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : undefined) });
 const Curtain = {
   setup() { return { G, ROUTE_LABEL, PRODUCT }; },
   template: `<div class="curtain pointer-events-none fixed inset-0 z-[120]" :data-state="G.curtain" aria-hidden="true" :class="G.curtain!=='idle' && 'pointer-events-auto'">
@@ -411,7 +412,7 @@ const RootApp = {
   },
   template: `<PhoneFrame v-if="G.phone"/>
     <div v-else :class="(G.curtain==='closing' || G.curtain==='closed') ? 'anim-paused' : ''">
-    <AuthView v-if="['login','twofa','tworeq','orgpick','forgot'].includes(G.view)"/>
+    <AuthView v-if="['login','twofa','tworeq','orgpick','forgot','newpw'].includes(G.view)"/>
     <ShellView v-else-if="G.isShell(G.view)"/>
     <BuilderView v-else-if="G.view==='builder'"/>
     <ResponsesView v-else-if="G.view==='responses'"/>

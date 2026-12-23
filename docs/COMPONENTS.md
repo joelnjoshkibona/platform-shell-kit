@@ -772,7 +772,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `items` | `{ id, label, icon?, destructive?, checked?, separator?, disabled? }[]` | – | App wrapper; raw shadcn parts allowed for custom content |
+| `items` | `{ id, label, icon?, destructive?, checked?, separator?, disabled?, hint? }[]` | – | App wrapper; raw shadcn parts allowed for custom content. hint: a muted line under an item that says why it is disabled (P168) |
 | `align` | `'start' \| 'end'` | `'end'` |  |
 | `label` | `string` | – | Optional heading |
 

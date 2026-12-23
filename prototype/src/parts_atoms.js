@@ -144,7 +144,7 @@ const DropdownMenu = {
         <div v-if="it.separator" class="-mx-1 my-1 h-px bg-border"></div>
         <button v-else type="button" role="menuitem" :disabled="it.disabled" @click="open=false; $emit('select', it)"
           :class="['relative flex w-full cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent disabled:pointer-events-none disabled:opacity-50', it.destructive ? 'text-destructive' : '']">
-          <Icon v-if="it.icon" :name="it.icon" class="opacity-70"/><span class="flex-1">{{ it.label }}</span>
+          <Icon v-if="it.icon" :name="it.icon" :class="['opacity-70', it.hint && 'self-start mt-0.5']"/><span class="flex-1">{{ it.label }}<span v-if="it.hint" class="block max-w-[16rem] text-xs text-muted-foreground">{{ it.hint }}</span></span>
           <Icon v-if="it.checked" name="Check" :size="14"/>
           <span v-if="it.shortcut" class="ml-auto text-xs tracking-widest opacity-60">{{ it.shortcut }}</span>
         </button>

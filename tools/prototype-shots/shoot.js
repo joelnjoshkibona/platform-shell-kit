@@ -35,9 +35,9 @@ const tab = (p, label) => p.locator(`main [role=tab]:has-text("${label}")`).firs
 
 /* Every screen in the prototype (ScreensPill). `full` = full-page capture. */
 const SCREENS = [
-  ['login', 'Sign in'], ['twofa', 'Two-step verification'], ['tworeq', 'Two-step required: set up before going on (P167)'], ['orgpick', 'Choose organization'],
+  ['login', 'Sign in'], ['twofa', 'Two-step verification'], ['tworeq', 'Two-step required: set up before going on (P167)'], ['newpw', 'Set a new password, from the link an administrator sent (P168)'], ['orgpick', 'Choose organization'],
   ['dashboard', 'Dashboard', { full: true }], ['forms', 'Forms list', { full: true }], ['templates', 'Templates', { full: true }],
-  ['users', 'Users', { full: true }], ['roles', 'Roles list', { full: true }], ['role', 'Role details (Editor)', { full: true }],
+  ['users', 'Users', { full: true }], ['user', 'User page (Rehema)', { full: true }], ['roles', 'Roles list', { full: true }], ['role', 'Role details (Editor)', { full: true }],
   ['locations', 'Locations list', { full: true }], ['location', 'Location details (Arusha)', { full: true }],
   ['approvals', 'Approvals inbox', { full: true }], ['request-types', 'Approval workflows', { full: true }],
   ['delegations', 'Delegations', { full: true }], ['media', 'Media library', { full: true }], ['settings', 'Settings', { full: true }],
@@ -60,6 +60,18 @@ const STATES = [
   { name: 'settings--statuses', route: 'settings', title: 'Settings › Statuses: rename, translate, recolor and reorder a workflow\'s statuses (P47)', combos: ['desktop-light', 'phone-dark'], run: async p => { await p.locator('[role=tab]:visible:has-text("Statuses")').first().click(); } },
   { name: 'settings--custom-accent', route: 'settings', title: 'Brand color: a custom color, adjusted for readability, with the light and dark preview (P46)', combos: ['desktop-light', 'desktop-dark', 'phone-light'], run: async p => { await p.click('main [aria-label="Custom color"]'); await p.fill('#w-acc-hex', '#ffd400'); await p.locator('main h3:has-text("Brand color")').scrollIntoViewIfNeeded(); } },
   { name: 'tworeq--codes', route: 'tworeq', title: 'Two-step required: the recovery codes, then on into the organization (P167)', combos: ['desktop-light', 'phone-dark'], run: async p => { for (const [i, d] of [...'123456'].entries()) await p.locator('[data-testid=tworeq] input').nth(i).fill(d); await p.click('button:has-text("Turn on")'); await p.waitForTimeout(800); } },
+  /* P168: an administrator sends a user a link to set a new password; the link's page */
+  ...[['users--reset-waiting', 'users', 'list', 'Users: a user waiting for a new password (P168)', KEY],
+    ['user--more', 'user', 'page', 'More actions: Send a reset link before Remove from the organization (P168)', ['desktop-light', 'desktop-dark'], true],
+    ['user--reset-confirm', 'user', 'confirm', 'Send a reset link: the confirm (P168)', ALL],
+    ['user--reset-sent', 'user', 'sent', 'Waiting for a new password, Send the link again (P168)', ['desktop-light', 'desktop-dark', 'phone-dark'], true],
+    ['user--reset-owner', 'user', 'owner', 'The Owner, as an Admin: Send a reset link disabled with why (P168)', ['desktop-light', 'desktop-dark'], true],
+    ['user--reset-noemail', 'user', 'noemail', 'No email: Send a reset link disabled with why (P168)', ['desktop-light'], true],
+    ['user--reset-ask', 'user', 'ask', 'Request to send a reset link, approval on (P168, P161)', KEY],
+    ['newpw--used', 'newpw', 'newpw-used', 'Set a new password: the link was already used (P168)', KEY],
+    ['newpw--expired', 'newpw', 'newpw-expired', 'Set a new password: the link has expired (P168)', KEY],
+    ['newpw--invalid', 'newpw', 'newpw-invalid', 'Set a new password: the link does not work (P168)', KEY]]
+    .map(([name, route, k, title, combos, menu]) => ({ name, route, title, combos, run: async p => { await p.evaluate(k => { G.curtainOn = false; G.p168(k); }, k); await p.waitForTimeout(1200); if (menu) { await p.click('[data-testid=user-more]'); await p.waitForTimeout(300); } } })),
   { name: 'settings--security', route: 'settings', title: 'Settings › Security: Require two-step verification, and how many users still need to (P167)', combos: ['desktop-light', 'phone-dark'], run: async p => { await p.locator('[role=tab]:visible:has-text("Security")').first().click(); } },
   { name: 'location--users', route: 'location', title: 'Location users tab', run: async p => { await tab(p, 'Users'); } },
   { name: 'location--users-scoped', route: 'location', title: 'Location users tab as a scoped list card: own search + quick tab in the link (P39)', run: async p => { await tab(p, 'Users'); await p.waitForTimeout(500); await p.locator('main section[data-list-card] [role=tab]:has-text("Here")').click(); await p.fill('main input[aria-label="Search users or roles"]', 'a'); } },

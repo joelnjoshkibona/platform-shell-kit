@@ -12,11 +12,13 @@ Every screen in the prototype, where it lives in the real app, what gates it, an
 | --- | --- | --- | --- | --- |
 | Sign in | `/login` | AuthView (parts_shell.js) | `—` | 1 |
 | Two-step verification | `/login/2fa` | AuthView | `—` | 1 |
+| Set a new password (P168) | `/new-password?token=` | AuthView | `—` | 1 |
 | Choose organization | `/orgs` | AuthView | `—` | 1 |
 | Dashboard | `/{org}` | DashboardPage (parts_list.js) | `— (home)` | 1 |
 | Forms list | `/{org}/forms` | FormsList (parts_shell.js) | `Forms.list` | 3 |
 | Templates | `/{org}/templates` | TemplatesPage | `Templates.list` | 3 |
 | Users | `/{org}/users` | UsersPage | `Users.list` | 2 |
+| User page | `/{org}/users/{uuid}` | UserPage | `Users.list (Send a reset link: Users.forceResetPassword, P168)` | 2 |
 | Roles list | `/{org}/roles` | RolesPage (parts_shell.js) | `Roles.list` | 2 |
 | Role details (Editor) | `/{org}/roles/{id}?tab=` | RolePage | `Roles.list (edit: Roles.manage)` | 2 |
 | Locations list | `/{org}/locations` | LocationsPage (parts_loc.js) | `Locations.list` | 2 |

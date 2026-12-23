@@ -84,6 +84,34 @@
     "file": "tworeq__phone-dark.png"
   },
   {
+    "name": "newpw",
+    "route": "newpw",
+    "title": "Set a new password, from the link an administrator sent (P168)",
+    "combo": "desktop-light",
+    "file": "newpw__desktop-light.png"
+  },
+  {
+    "name": "newpw",
+    "route": "newpw",
+    "title": "Set a new password, from the link an administrator sent (P168)",
+    "combo": "desktop-dark",
+    "file": "newpw__desktop-dark.png"
+  },
+  {
+    "name": "newpw",
+    "route": "newpw",
+    "title": "Set a new password, from the link an administrator sent (P168)",
+    "combo": "phone-light",
+    "file": "newpw__phone-light.png"
+  },
+  {
+    "name": "newpw",
+    "route": "newpw",
+    "title": "Set a new password, from the link an administrator sent (P168)",
+    "combo": "phone-dark",
+    "file": "newpw__phone-dark.png"
+  },
+  {
     "name": "orgpick",
     "route": "orgpick",
     "title": "Choose organization",
@@ -222,6 +250,34 @@
     "title": "Users",
     "combo": "phone-dark",
     "file": "users__phone-dark.png"
+  },
+  {
+    "name": "user",
+    "route": "user",
+    "title": "User page (Rehema)",
+    "combo": "desktop-light",
+    "file": "user__desktop-light.png"
+  },
+  {
+    "name": "user",
+    "route": "user",
+    "title": "User page (Rehema)",
+    "combo": "desktop-dark",
+    "file": "user__desktop-dark.png"
+  },
+  {
+    "name": "user",
+    "route": "user",
+    "title": "User page (Rehema)",
+    "combo": "phone-light",
+    "file": "user__phone-light.png"
+  },
+  {
+    "name": "user",
+    "route": "user",
+    "title": "User page (Rehema)",
+    "combo": "phone-dark",
+    "file": "user__phone-dark.png"
   },
   {
     "name": "roles",
@@ -1069,6 +1125,160 @@
     "title": "Two-step required: the recovery codes, then on into the organization (P167)",
     "combo": "phone-dark",
     "file": "tworeq--codes__phone-dark.png"
+  },
+  {
+    "name": "users--reset-waiting",
+    "route": "users",
+    "title": "Users: a user waiting for a new password (P168)",
+    "combo": "desktop-light",
+    "file": "users--reset-waiting__desktop-light.png"
+  },
+  {
+    "name": "users--reset-waiting",
+    "route": "users",
+    "title": "Users: a user waiting for a new password (P168)",
+    "combo": "phone-dark",
+    "file": "users--reset-waiting__phone-dark.png"
+  },
+  {
+    "name": "user--more",
+    "route": "user",
+    "title": "More actions: Send a reset link before Remove from the organization (P168)",
+    "combo": "desktop-light",
+    "file": "user--more__desktop-light.png"
+  },
+  {
+    "name": "user--more",
+    "route": "user",
+    "title": "More actions: Send a reset link before Remove from the organization (P168)",
+    "combo": "desktop-dark",
+    "file": "user--more__desktop-dark.png"
+  },
+  {
+    "name": "user--reset-confirm",
+    "route": "user",
+    "title": "Send a reset link: the confirm (P168)",
+    "combo": "desktop-light",
+    "file": "user--reset-confirm__desktop-light.png"
+  },
+  {
+    "name": "user--reset-confirm",
+    "route": "user",
+    "title": "Send a reset link: the confirm (P168)",
+    "combo": "desktop-dark",
+    "file": "user--reset-confirm__desktop-dark.png"
+  },
+  {
+    "name": "user--reset-confirm",
+    "route": "user",
+    "title": "Send a reset link: the confirm (P168)",
+    "combo": "phone-light",
+    "file": "user--reset-confirm__phone-light.png"
+  },
+  {
+    "name": "user--reset-confirm",
+    "route": "user",
+    "title": "Send a reset link: the confirm (P168)",
+    "combo": "phone-dark",
+    "file": "user--reset-confirm__phone-dark.png"
+  },
+  {
+    "name": "user--reset-sent",
+    "route": "user",
+    "title": "Waiting for a new password, Send the link again (P168)",
+    "combo": "desktop-light",
+    "file": "user--reset-sent__desktop-light.png"
+  },
+  {
+    "name": "user--reset-sent",
+    "route": "user",
+    "title": "Waiting for a new password, Send the link again (P168)",
+    "combo": "desktop-dark",
+    "file": "user--reset-sent__desktop-dark.png"
+  },
+  {
+    "name": "user--reset-sent",
+    "route": "user",
+    "title": "Waiting for a new password, Send the link again (P168)",
+    "combo": "phone-dark",
+    "file": "user--reset-sent__phone-dark.png"
+  },
+  {
+    "name": "user--reset-owner",
+    "route": "user",
+    "title": "The Owner, as an Admin: Send a reset link disabled with why (P168)",
+    "combo": "desktop-light",
+    "file": "user--reset-owner__desktop-light.png"
+  },
+  {
+    "name": "user--reset-owner",
+    "route": "user",
+    "title": "The Owner, as an Admin: Send a reset link disabled with why (P168)",
+    "combo": "desktop-dark",
+    "file": "user--reset-owner__desktop-dark.png"
+  },
+  {
+    "name": "user--reset-noemail",
+    "route": "user",
+    "title": "No email: Send a reset link disabled with why (P168)",
+    "combo": "desktop-light",
+    "file": "user--reset-noemail__desktop-light.png"
+  },
+  {
+    "name": "user--reset-ask",
+    "route": "user",
+    "title": "Request to send a reset link, approval on (P168, P161)",
+    "combo": "desktop-light",
+    "file": "user--reset-ask__desktop-light.png"
+  },
+  {
+    "name": "user--reset-ask",
+    "route": "user",
+    "title": "Request to send a reset link, approval on (P168, P161)",
+    "combo": "phone-dark",
+    "file": "user--reset-ask__phone-dark.png"
+  },
+  {
+    "name": "newpw--used",
+    "route": "newpw",
+    "title": "Set a new password: the link was already used (P168)",
+    "combo": "desktop-light",
+    "file": "newpw--used__desktop-light.png"
+  },
+  {
+    "name": "newpw--used",
+    "route": "newpw",
+    "title": "Set a new password: the link was already used (P168)",
+    "combo": "phone-dark",
+    "file": "newpw--used__phone-dark.png"
+  },
+  {
+    "name": "newpw--expired",
+    "route": "newpw",
+    "title": "Set a new password: the link has expired (P168)",
+    "combo": "desktop-light",
+    "file": "newpw--expired__desktop-light.png"
+  },
+  {
+    "name": "newpw--expired",
+    "route": "newpw",
+    "title": "Set a new password: the link has expired (P168)",
+    "combo": "phone-dark",
+    "file": "newpw--expired__phone-dark.png"
+  },
+  {
+    "name": "newpw--invalid",
+    "route": "newpw",
+    "title": "Set a new password: the link does not work (P168)",
+    "combo": "desktop-light",
+    "file": "newpw--invalid__desktop-light.png"
+  },
+  {
+    "name": "newpw--invalid",
+    "route": "newpw",
+    "title": "Set a new password: the link does not work (P168)",
+    "combo": "phone-dark",
+    "file": "newpw--invalid__phone-dark.png"
   },
   {
     "name": "settings--security",

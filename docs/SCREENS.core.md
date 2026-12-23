@@ -11,9 +11,11 @@ Every screen in the prototype, where it lives in the real app, what gates it, an
 | Sign in | `/login` | AuthView (parts_shell.js) | `—` | 1 |
 | Two-step verification | `/login/2fa` | AuthView | `—` | 1 |
 | Two-step required (P167) | `/{org}/two-step` | AuthView | `—` | 1 |
+| Set a new password (P168) | `/new-password?token=` | AuthView | `—` | 1 |
 | Choose organization | `/orgs` | AuthView | `—` | 1 |
 | Dashboard | `/{org}` | DashboardPage (parts_list.js) | `— (home)` | 1 |
 | Users | `/{org}/users` | UsersPage | `Users.list` | 2 |
+| User page | `/{org}/users/{uuid}` | UserPage | `Users.list (Send a reset link: Users.forceResetPassword, P168)` | 2 |
 | Roles list | `/{org}/roles` | RolesPage (parts_shell.js) | `Roles.list` | 2 |
 | Role details (Editor) | `/{org}/roles/{id}?tab=` | RolePage | `Roles.list (edit: Roles.manage)` | 2 |
 | Locations list | `/{org}/locations` | LocationsPage (parts_loc.js) | `Locations.list` | 2 |
@@ -47,6 +49,15 @@ P167: an organization that requires two-step verification stops a user who signe
 - **Two-step required: set up before going on (P167)** — [desktop-light](screenshots/tworeq__desktop-light.png), [desktop-dark](screenshots/tworeq__desktop-dark.png), [phone-light](screenshots/tworeq__phone-light.png), [phone-dark](screenshots/tworeq__phone-dark.png)
 - **Two-step required: the recovery codes (P167)** — [desktop-light](screenshots/tworeq--codes__desktop-light.png), [phone-dark](screenshots/tworeq--codes__phone-dark.png)
 
+### Set a new password  ·  `/new-password?token=`
+
+P168: the page the link an administrator sent opens, public and outside the shell: the new password with its rules met as typed, the same again, Set the new password, then sign in. A used, expired or broken link says which and "Ask your administrator for a new link."
+
+- **Set a new password (P168)** — [desktop-light](screenshots/newpw__desktop-light.png), [desktop-dark](screenshots/newpw__desktop-dark.png), [phone-light](screenshots/newpw__phone-light.png), [phone-dark](screenshots/newpw__phone-dark.png)
+- **Set a new password: the link was already used (P168)** — [desktop-light](screenshots/newpw--used__desktop-light.png), [phone-dark](screenshots/newpw--used__phone-dark.png)
+- **Set a new password: the link has expired (P168)** — [desktop-light](screenshots/newpw--expired__desktop-light.png), [phone-dark](screenshots/newpw--expired__phone-dark.png)
+- **Set a new password: the link does not work (P168)** — [desktop-light](screenshots/newpw--invalid__desktop-light.png), [phone-dark](screenshots/newpw--invalid__phone-dark.png)
+
 ### Choose organization  ·  `/orgs`
 
 Choose organization after sign-in; shows role per org; create organization.
@@ -62,9 +73,22 @@ KPI strip, charts, recent activity. Top-bar search is GLOBAL here (D30).
 
 ### Users  ·  `/{org}/users`
 
-Users list, invite dialog (main role + locations), direct grants (amber tags), View as.
+Users list, invite dialog (main role + locations), direct grants (amber tags), View as. A row opens the user's page; a user waiting for a new password has the status beside the name (P168).
 
 - **Users** — [desktop-light](screenshots/users__desktop-light.png), [desktop-dark](screenshots/users__desktop-dark.png), [phone-light](screenshots/users__phone-light.png), [phone-dark](screenshots/users__phone-dark.png)
+- **Users: a user waiting for a new password (P168)** — [desktop-light](screenshots/users--reset-waiting__desktop-light.png), [phone-dark](screenshots/users--reset-waiting__phone-dark.png)
+
+### User page  ·  `/{org}/users/{uuid}`
+
+Name, main role and status; Profile and Access; View as; More actions with Send a reset link (P168) right before Remove from the organization, each asking first, and Request to … while the Owner made it wait (P161).
+
+- **User page** — [desktop-light](screenshots/user__desktop-light.png), [desktop-dark](screenshots/user__desktop-dark.png), [phone-light](screenshots/user__phone-light.png), [phone-dark](screenshots/user__phone-dark.png)
+- **More actions: Send a reset link before Remove (P168)** — [desktop-light](screenshots/user--more__desktop-light.png), [desktop-dark](screenshots/user--more__desktop-dark.png)
+- **Send a reset link: the confirm (P168)** — [desktop-light](screenshots/user--reset-confirm__desktop-light.png), [desktop-dark](screenshots/user--reset-confirm__desktop-dark.png), [phone-light](screenshots/user--reset-confirm__phone-light.png), [phone-dark](screenshots/user--reset-confirm__phone-dark.png)
+- **Waiting for a new password, Send the link again (P168)** — [desktop-light](screenshots/user--reset-sent__desktop-light.png), [desktop-dark](screenshots/user--reset-sent__desktop-dark.png), [phone-dark](screenshots/user--reset-sent__phone-dark.png)
+- **The Owner, as an Admin: disabled with why (P168)** — [desktop-light](screenshots/user--reset-owner__desktop-light.png), [desktop-dark](screenshots/user--reset-owner__desktop-dark.png)
+- **No email: disabled with why (P168)** — [desktop-light](screenshots/user--reset-noemail__desktop-light.png)
+- **Request to send a reset link, approval on (P168, P161)** — [desktop-light](screenshots/user--reset-ask__desktop-light.png), [phone-dark](screenshots/user--reset-ask__phone-dark.png)
 
 ### Roles list  ·  `/{org}/roles`
 

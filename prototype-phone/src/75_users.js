@@ -2,7 +2,7 @@
    a request's page, and delegations (someone approves for you, P135)
    What the Owner made wait for approval (P161) says "Request to …" here too, and a request is sent with a toast. The
    Owner's own actions never wait. Asking needs a connection, as deciding does. */
-const APPR = reactive({ remove: false, location: false });   /* which actions the Owner made wait (Approval workflows, on the web) */
+const APPR = reactive({ remove: false, location: false, reset: false });   /* which actions the Owner made wait (Approval workflows, on the web) */
 const waits = (k) => APPR[k] && S.role !== 'owner';
 const APPROVER = 'Amina Mushi';   /* a workflow's first step is the Owner (P161) */
 const userOf = (id) => USERS.find(u => u.id === id);
@@ -95,7 +95,16 @@ const RequestPage = { components: { Header, Icon, Pill, Btn, Card, Row, RecordTo
     <FooterBar v-if="mine"><div class="grid grid-cols-2 gap-2"><Btn v="outline" @click="remind"><Icon name="AlarmClock" :size="16"/>Send a reminder now</Btn><Btn v="destructive-outline" @click="cancel">Cancel request</Btn></div></FooterBar></div>` };
 
 /* a user's page, from the Users list: who they are, how they sign in, their locations, main role, history; resend an
-   invitation; remove them from the organization (or ask to, when the Owner made it wait) */
+   invitation; send a link to set a new password (P168); remove them from the organization (or ask to, when the Owner
+   made it wait) */
+const RANK = { Owner: 0, Admin: 1, Cashier: 2 };
+/* P168: why the reset link cannot be sent to this user, or '' when it can (never offered on yourself) */
+const resetWhy = (u) => { const f = u.name.split(' ')[0];
+  return RANK[u.role] < RANK[ME.value.role] ? f + '’s main role, ' + u.role + ', is above yours.'
+    : u.st === 'invited' ? f + ' has not joined yet: resend the invitation instead.'
+    : !u.email ? f + ' has no email to send the link to.' : ''; };
+/* P168: what sending it does: the user waits for a new password, signed out everywhere; a newer link cancels the older one */
+const sendReset = (u) => { u.reset = { at: 'Just now', until: '30 Dec' }; toast('Link sent: ' + u.name.split(' ')[0] + ' can set a new password from the email'); };
 const ROLE_SAYS = { Admin: 'Manages users, locations and settings. What the Owner made wait, waits for her.', Cashier: 'Sells, takes payments and counts. Her changes wait for the Owner.' };
 const UserPage = { components: { Header, Icon, Av, Pill, Btn, Card, Row, RecordTop, FooterBar, SetRow, Sheet },
   setup() {
@@ -104,25 +113,38 @@ const UserPage = { components: { Header, Icon, Av, Pill, Btn, Card, Row, RecordT
     const twofa = computed(() => ({ app: 'Authenticator app', email: 'Code by email', '': 'Not set up yet' })[u.value.twofa]);
     const locs = computed(() => u.value.locs.map(([id, role]) => [LOCATIONS.find(l => l.id === id) || { id, name: id }, role]));
     const asks = computed(() => waits('remove'));
-    const pending = computed(() => MYREQS.find(r => r.about === u.value.id && r.st === 'waiting'));
+    const pending = computed(() => MYREQS.find(r => r.about === u.value.id && r.kind === 'Remove from the organization' && r.st === 'waiting'));
+    /* P168: Send a reset link, for Owners and Admins (Users.forceResetPassword); shown disabled with why, never on yourself */
+    const canReset = computed(() => manager() && !me.value);
+    const resetNo = computed(() => resetWhy(u.value));
+    const resetAsks = computed(() => waits('reset'));
+    const resetPending = computed(() => MYREQS.find(r => r.about === u.value.id && r.kind === 'Send a reset link' && r.st === 'waiting'));
+    const resetLabel = computed(() => resetPending.value ? 'Waiting for approval' : resetAsks.value ? 'Request to send a reset link' : u.value.reset ? 'Send the link again' : 'Send a reset link');
+    const reset = () => { const x = u.value, f = x.name.split(' ')[0];
+      S.dialog = resetAsks.value
+        ? { title: 'Ask to send ' + f + ' a reset link?', text: 'Sending a reset link waits for approval. ' + APPROVER + ' decides; until then ' + f + ' signs in as now.', action: 'Request to send', cancel: 'Cancel', ok: () => sendRequest({ icon: 'KeyRound', what: 'Send ' + x.name + ' a reset link', kind: 'Send a reset link', about: x.id, effect: x.name + ' is signed out everywhere and gets an email with a link to set a new password.' }) }
+        : { title: 'Send ' + f + ' a link to set a new password?', text: f + ' is signed out on every phone and browser, and can’t sign in until a new password is set from the email to ' + x.email + '. The link works once, for 7 days.' + (x.reset ? ' The link sent earlier stops working.' : ''), action: 'Send the link', cancel: 'Cancel', ok: () => sendReset(x) }; };
     const role = ref('Cashier'); watch(() => S.sheet, (v) => { if (v === 'mainrole') role.value = u.value.role; });
     const setRole = () => { S.sheet = null; if (role.value === u.value.role) return; u.value.role = role.value; toast(u.value.name + ' is now ' + (role.value === 'Admin' ? 'an Admin' : 'a ' + role.value)); };
     const remove = () => { const x = u.value;
       S.dialog = asks.value
         ? { title: 'Ask to remove ' + x.name + '?', text: 'Removing a user waits for approval. ' + APPROVER + ' decides; until then ' + x.name + ' signs in as now.', action: 'Request to remove', cancel: 'Keep', ok: () => sendRequest({ icon: 'UserMinus', what: 'Remove ' + x.name, kind: 'Remove from the organization', about: x.id, effect: x.name + ' can no longer sign in to ' + ORG + '. What they did stays in the history, under their name.' }) }
         : { title: 'Remove ' + x.name + ' from ' + ORG + '?', text: x.name + ' can no longer sign in to ' + ORG + ', and their locations and roles here go. What they did stays in the history, under their name.', action: 'Remove', tone: 'destructive', cancel: 'Keep', ok: () => { USERS.splice(USERS.indexOf(x), 1); back(); toast(x.name + ' was removed'); } }; };
-    return { S, u, me, twofa, locs, asks, pending, role, setRole, remove, ROLE_SAYS, toast, go, ORG };
+    return { S, u, me, twofa, locs, asks, pending, role, setRole, remove, ROLE_SAYS, toast, go, ORG, canReset, resetNo, resetAsks, resetPending, resetLabel, reset };
   },
   template: `<div class="flex min-h-0 flex-1 flex-col"><Header :title="u.name" pushed hide-search/>
     <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="space-y-3 p-3 pb-6" data-testid="user-page">
-      <RecordTop :title="u.name" :sub="u.email" :chips="[['UserCog', u.role], ['ShieldCheck', twofa], ['Clock', u.seen]]" :actions="u.phone ? [['Phone', 'Call', () => toast('Calling ' + u.phone)], ['Mail', 'Email', () => toast('Opening email')]] : []"><template #lead><Av :c="u" :size="48"/></template><template #status><Pill :tone="u.st === 'invited' ? 'warning' : 'success'" class="!bg-white !text-neutral-900">{{ u.st === 'invited' ? 'Invited' : 'Active' }}</Pill></template></RecordTop>
+      <RecordTop :title="u.name" :sub="u.email" :chips="[['UserCog', u.role], ['ShieldCheck', twofa], ['Clock', u.seen]]" :actions="u.phone ? [['Phone', 'Call', () => toast('Calling ' + u.phone)], ['Mail', 'Email', () => toast('Opening email')]] : []"><template #lead><Av :c="u" :size="48"/></template><template #status><Pill :tone="u.st === 'invited' || u.reset ? 'warning' : 'success'" class="!bg-white !text-neutral-900" data-testid="user-status">{{ u.st === 'invited' ? 'Invited' : u.reset ? 'Waiting for a new password' : 'Active' }}</Pill></template></RecordTop>
+      <p v-if="u.reset" class="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm" data-testid="user-reset-sent"><Icon name="KeyRound" :size="16" class="mt-0.5 shrink-0 text-warning"/><span><b class="font-semibold">Waiting for a new password.</b> A link went to {{ u.email }} {{ u.reset.at.toLowerCase() }}; it works once, until {{ u.reset.until }}. Until then {{ u.name.split(' ')[0] }} can’t sign in.</span></p>
+      <p v-if="resetPending" class="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm"><Icon name="Hourglass" :size="16" class="mt-0.5 shrink-0 text-warning"/>Sending {{ u.name }} a reset link waits for {{ resetPending.steps[0].who }}.</p>
       <p v-if="pending" class="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm"><Icon name="Hourglass" :size="16" class="mt-0.5 shrink-0 text-warning"/>Removing {{ u.name }} waits for {{ pending.steps[0].who }}.</p>
       <div v-if="u.st === 'invited'" class="rounded-xl border bg-card p-4"><p class="text-sm font-semibold">Not joined yet</p><p class="mt-0.5 text-sm text-muted-foreground">The invitation went to {{ u.email }} {{ u.seen.replace('Invited ', '') }}.</p><Btn v="outline" full class="mt-3" @click="toast('Invitation sent again to ' + u.email)"><Icon name="Send" :size="16"/>Resend invitation</Btn></div>
       <div class="overflow-hidden rounded-xl border bg-card"><SetRow icon="UserCog" title="Main role" :sub="u.role === 'Owner' ? 'The Owner can do everything' : ROLE_SAYS[u.role]" :value="u.role" :no-chev="u.role === 'Owner'" data-row="mainrole" @click="u.role !== 'Owner' && !me && (S.sheet = 'mainrole')"/></div>
       <Card title="Sign-in" icon="KeyRound"><Row k="Email" :v="u.email"/><Row k="Phone" :v="u.phone || 'Not set'"/><Row k="Username" :v="u.username || 'Not set'"/><Row k="Two-step" :v="twofa"/><Row k="Last active" :v="u.st === 'invited' ? 'Not yet' : u.seen.replace('Active ', '')"/></Card>
       <Card title="Locations" icon="MapPin"><button v-for="l in locs" :key="l[0].id" type="button" class="press flex w-full items-center gap-3 border-b py-2.5 text-left last:border-0" @click="S.locId = l[0].id; go('location')"><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ l[0].name }}</span><span class="block text-xs text-muted-foreground">{{ l[1] }} here and in the locations below</span></span><Icon name="ChevronRight" :size="16" class="text-muted-foreground/60"/></button></Card>
       <Card title="Recent activity" icon="History"><ol class="py-2"><li v-for="(h, i) in u.hist" :key="i" class="flex items-start gap-3 py-1.5"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-muted"><Icon :name="h[0]" :size="13" class="text-muted-foreground"/></span><span class="min-w-0"><span class="block text-sm">{{ h[1] }}</span><span class="block text-xs text-muted-foreground">{{ h[2] }}</span></span></li></ol></Card></div></div>
-    <FooterBar><p v-if="u.role === 'Owner'" class="py-2 text-center text-sm text-muted-foreground">The Owner can’t be removed.</p><p v-else-if="me" class="py-2 text-center text-sm text-muted-foreground">This is you.</p>
+    <FooterBar><div v-if="canReset" class="pb-2"><Btn full v="outline" :disabled="!!resetNo || !!resetPending" data-testid="user-reset" @click="reset"><Icon name="KeyRound" :size="16"/>{{ resetLabel }}</Btn><p v-if="resetNo" class="pt-1.5 text-center text-xs text-muted-foreground" data-testid="user-reset-why">{{ resetNo }}</p></div>
+      <p v-if="u.role === 'Owner'" class="py-2 text-center text-sm text-muted-foreground">The Owner can’t be removed.</p><p v-else-if="me" class="py-2 text-center text-sm text-muted-foreground">This is you. Change your password in Profile › Password.</p>
       <Btn v-else full :v="asks ? 'outline' : 'destructive-outline'" :disabled="!!pending" data-testid="user-remove" @click="remove"><Icon name="UserMinus" :size="16"/>{{ pending ? 'Waiting for approval' : asks ? 'Request to remove' : 'Remove from the organization' }}</Btn></FooterBar>
     <Sheet :open="S.sheet === 'mainrole'" title="Main role" :sub="u.name" @close="S.sheet = null"><div class="space-y-2 px-4 pb-4"><button v-for="r in ['Cashier', 'Admin']" :key="r" type="button" :aria-pressed="role === r" :class="['press flex w-full items-start gap-3 rounded-xl border p-3.5 text-left', role === r ? 'border-primary bg-primary/10' : '']" @click="role = r"><Icon :name="role === r ? 'CircleCheck' : 'Circle'" :size="20" :class="role === r ? 'text-primary' : 'text-muted-foreground'"/><span class="min-w-0"><span class="block text-sm font-semibold">{{ r }}</span><span class="block text-xs text-muted-foreground">{{ ROLE_SAYS[r] }}</span></span></button></div>
       <template #footer><Btn full @click="setRole">Save</Btn></template></Sheet></div>` };
