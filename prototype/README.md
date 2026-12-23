@@ -24,7 +24,7 @@
 | `parts_resp.js` | Results: summary charts, individual responses, filters, export, void/reset |
 | `parts_app.js` | Respondent: OTP, rules, timer, violations, gates, Prototype states panel |
 | `builder.html` | The builder (Questions + Settings), plus the base page: theme tokens, Tailwind config, fonts. The assembly starts from it |
-| `assemble.py` | Stitches everything into `index.html`, and holds the glue: the global store `G` (route, theme, org), `nav()`, the curtain, the Screens pill and app mounting. Its paths point to the original workspace |
+| `assemble.py` | Stitches everything into `index.html`, and holds the glue: the global store `G` (route, theme, org), `nav()`, the curtain, the Screens pill and app mounting. Its paths point to the original project folder |
 
 When you port a component, copy its Tailwind classes and its states (hover, focus, disabled, loading, empty, error) from these files. Don't re-imagine them.
 

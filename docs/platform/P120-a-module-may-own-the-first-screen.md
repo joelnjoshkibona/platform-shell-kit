@@ -1,7 +1,7 @@
 # P120 · A module may own the first screen; the messaging pieces
 
 Status: **decided** (kit 1.37.0). Amends P93 (the phone app's Home) and P82 (what a module declares). Built in a product's phone
-app (an SMS app whose first screen is its conversations), tested on an emulator and lifted into `templates/mobile/`.
+app (an SMS app whose first screen is its conversations), tested on an emulator and lifted into the phone template.
 
 ## Why
 
@@ -36,8 +36,8 @@ app (an SMS app whose first screen is its conversations), tested on an emulator 
 
 ## Built
 
-- `templates/mobile/resources/spa/src/app/modules.ts` (`home`, menu `badge` and `count`), `src/app/textParts.ts`.
-- `templates/mobile/resources/spa/src/components/` `SwipeRow.vue`, `FirstRun.vue`, `MessageBubble.vue`, `Composer.vue`;
+- the phone template's `src/app/modules.ts` (`home`, menu `badge` and `count`), `src/app/textParts.ts`.
+- the phone template's `src/components/` `SwipeRow.vue`, `FirstRun.vue`, `MessageBubble.vue`, `Composer.vue`;
   the Undo toast in the product's `toast` (the template does not carry the toast; the option is specified above).
 - `prototype-phone`: Messages (P120) in the picker: conversations (swipe, Undo, the long-press menu), a conversation
   (states, Retry, the counter and the SIM chip) and first run.

@@ -1,6 +1,6 @@
 # P62 · Safe areas and keyboard
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: four phone apps compared (all four hit it).
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: four phone apps compared (all four hit it).
 
 ## Decision
 

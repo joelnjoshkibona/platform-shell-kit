@@ -34,13 +34,13 @@ sit, the shared code, part-specific files at the root).
 ## Existing products
 
 P139–P145 rename and move files products build against, so they arrive together in one major version of Bootbox.
-A migration script in the starter carries a product across in one step: it moves the folders, rewrites namespaces,
+A migration script in Bootbox carries a product across in one step: it moves the folders, rewrites namespaces,
 imports and paths in the product's own modules, and reports what it could not do. After it, a product takes Bootbox's
 changes as ordinary patches again.
 
 ## Why
 
-P136 let a product choose its parts, but a part was still made complete only by the starter rearranging Bootbox's
+P136 let a product choose its parts, but a part was still made complete only by Bootbox's tool rearranging Bootbox's
 files: a part taken by hand from Bootbox needed files from the root and from `packages/shared`, found through a lookup
 in two places. Twenty-five scripts sat in eight places and ran six different ways, so a team found how to release or
 deploy by reading the source. A shared package of 177 lines tied two apps together for little: the web app used three

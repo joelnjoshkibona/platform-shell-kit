@@ -43,7 +43,7 @@ Deleted records wait in the trash for 30 days …
   - each article has an address: `#/help/<id>`.
 - **Kept true by checks**:
   - `node tools/help/build.js --check` fails when a marker's element is missing, the markers do not fit on one screen, a picture is missing or an output is out of date. `tools/help/test/run.sh` proves it fails, naming the marker.
-  - P92's `tools/guide/check.sh` now also fails a pull request that changes a screen (`web/src/modules/*/pages/`, `mobile/resources/spa/src/modules/*/screens|sheets/`) without changing `docs/help/`, unless a commit says `Help: no change` and why. It runs the `--check` whenever articles, the help tool or the prototype change.
+  - P92's `tools/guide/check.sh` now also fails a pull request that changes a screen (`web/src/modules/*/pages/`, `phone/ui/src/modules/*/screens|sheets/`) without changing `docs/help/`, unless a commit says `Help: no change` and why. It runs the `--check` whenever articles, the help tool or the prototype change.
 - **Languages**: English first. Another language is another folder (`docs/help/articles/sw/`), and the app shows the user's language.
 - **In a product**: `docs/help/` holds the kit's core articles (copied with the kit) plus the product's own, and the product's implementation plan gives each screen step its article. Once the real app runs, the same specs take the pictures from the app (Playwright against the running app), so they show real screens.
 
@@ -65,4 +65,4 @@ Deleted records wait in the trash for 30 days …
   in the app's theme (the theme menu, else the system's), and the shared page the one in the system's. A dark picture in
   a light article, or a light one glaring in a dark article, was the review's complaint.
 - A picture whose top would fall in the screen's top third starts at the top of the screen, so its edge never cuts
-  through the header, the breadcrumb or the sidebar's organisation.
+  through the header, the breadcrumb or the sidebar's organization.

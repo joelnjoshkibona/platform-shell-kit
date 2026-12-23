@@ -1,6 +1,6 @@
 # P57 · Boot and session
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: four phone apps compared.
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: four phone apps compared.
 
 ## Decision
 
@@ -21,4 +21,4 @@ One app's initializeAuth cleared the session on any /profile failure, so opening
 
 ## Where
 
-Prototype: Session ended (app--session-ended). Product (P93): `mobile/resources/spa/src/app/` → session, secureStore.
+Prototype: Session ended (app--session-ended). Product (P93): `phone/ui/src/app/` → session, secureStore.

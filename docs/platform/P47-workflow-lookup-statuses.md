@@ -9,12 +9,12 @@ ENUM columns keep code honest (it can only see known values) but put the words u
 
 ## Decision
 
-Every workflow users **see and filter by** gets its own lookup table, `<workflow>_statuses`, seeded per organisation.
+Every workflow users **see and filter by** gets its own lookup table, `<workflow>_statuses`, seeded per organization.
 
 | Column | Who changes it | Notes |
 |---|---|---|
 | `id` | – | PK, never shown |
-| `organization_id` | – | Seeded per organisation from the kit seeder |
+| `organization_id` | – | Seeded per organization from the kit seeder |
 | `code` | **Nobody after seeding** | `snake_case`, `UNIQUE(organization_id, code)`. Transitions, guards, posting rules, tests and reports use the code only. |
 | `label` | Admin (Settings › Statuses) | |
 | `label_sw` | Admin | Second locale (Swahili); falls back to `label` |

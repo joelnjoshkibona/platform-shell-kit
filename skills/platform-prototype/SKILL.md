@@ -5,7 +5,7 @@ description: "Use when starting, extending or handing off any admin product on t
 
 # Platform prototype
 
-Every admin product on the platform (Laravel API + Vue 3 + shadcn-vue + strict TypeScript, multi-tenant, locations, roles, approvals, an optional NativePHP phone app) inherits the **platform shell kit**: https://github.com/joelnjoshkibona/platform-shell-kit (public). The shell, the code structure and the deliverables are already decided. Its worked example is Bootbox: the example modules in the kit's prototype, and the Bootbox starter (joelnjoshkibona/bootbox).
+Every admin product on the platform (Laravel API + Vue 3 + shadcn-vue + strict TypeScript, many organizations, locations, roles, approvals, an optional NativePHP phone app) inherits the **platform shell kit**: https://github.com/joelnjoshkibona/platform-shell-kit (public). The shell, the code structure and the deliverables are already decided. Its worked example is Bootbox: the example modules in the kit's prototype, and Bootbox (joelnjoshkibona/bootbox).
 
 > This file lives in the kit at `skills/platform-prototype/SKILL.md`. When the kit changes, update it there and upload it to the claude.ai skills.
 
@@ -22,7 +22,7 @@ Fetch these raw files first (base: `https://raw.githubusercontent.com/joelnjoshk
 7. `docs/SCREENS.core.md` (core screens, routes, permissions)
 8. `docs/architecture/MODULES.md` (how a product's code is laid out, found and wired: P80–P90) and `docs/architecture/CORE_ERD.md` (core tables)
 9. `docs/guide/index.html` (the kit's build guide: how a product is built, for a beginner)
-10. For a phone app: `docs/mobile/PHONE_MODEL.md` and `prototype-phone/README.md`
+10. For a phone app: `docs/phone/PHONE_MODEL.md` and `prototype-phone/README.md`
 
 The P ranges named in this file are a map, not the limit: the kit's log is the truth, and a P newer than this file is just as locked.
 

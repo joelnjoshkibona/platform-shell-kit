@@ -4,7 +4,7 @@ Status: **decided** (kit 1.21.0); the phone's store amended by **P104** (kit 1.2
 
 ## Decision
 
-**One phone app with the same frame (P93), three data modes.** A product picks one when it is made (`APP_DATA_MODE=connected|phone|sync` in `mobile/.env`, asked by `tools/new-product`). A module may override it in its `module.ts`: for example, a connected product with a sync-mode field log.
+**One phone app with the same frame (P93), three data modes.** A product picks one when it is made (`APP_DATA_MODE=connected|phone|sync` in `phone/.env`, asked by `tools/new-product`). A module may override it in its `module.ts`: for example, a connected product with a sync-mode field log.
 
 | Mode | Where the truth is | Without signal | Example |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ All three speak the list contract (P87). Screens and modules never know which mo
 - **IDs are ULIDs made on the phone**, so a record exists before the server hears of it.
 - **The queue** of changes waiting to be sent is a table in the phone's SQLite (`sync_queue`). It survives the app being closed or killed (P58).
 - **Changes go in order**, each with a key the server remembers (`sync_keys`, 30 days), so sending one twice does nothing the second time. **P60 is amended for this mode only**: a queued change *is* sent again, safely. In connected mode P60 stays as it is. A record's attachments go after the record.
-- **From the server**: `GET /sync/changes?since=<cursor>` returns what changed, in pages, deletions included, for the user's organisation and locations.
+- **From the server**: `GET /sync/changes?since=<cursor>` returns what changed, in pages, deletions included, for the user's organization and locations.
 - **What is kept on the phone** is set per module ("Sales and payments: your shop, last 90 days"), so the phone holds what the user works with, not the whole database.
 - **Conflicts**: every record carries `version`. If the server's copy changed, `POST /sync/push` answers that change with **409 and the server's copy**. The phone shows **mine and theirs side by side**, with the differing fields in bold. **Keep mine** sends it again on the new version; **Use theirs** drops mine. Until the user chooses, mine waits as a draft. Nothing is overwritten silently.
 - **Permissions are checked again** by the server when each change arrives. A refused change appears under **Couldn't be sent**, with why, plus **Send again** or **Throw it away** (which asks first).

@@ -271,7 +271,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Value | media ids; uploads land in Media at once |
 | Library | searchable grid, type chips, single or multi select |
 | Variants | single · multiple · image only · PDF only · local · file endings |
-| Used in | Location photo, workspace logo, Media page, imports |
+| Used in | Location photo, organization logo, Media page, imports |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
@@ -795,7 +795,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Sheet | right: full width → 512px; left (nav): 300px; 220ms slide |
 | Footer | buttons right-aligned; stacked reversed on phones |
 | Variants | confirm, form, destructive confirm; sheet right/left |
-| Used in | Publish, grant access, gear popup, response detail, mobile nav. |
+| Used in | Publish, grant access, gear popup, response detail, the sidebar on a phone. |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |

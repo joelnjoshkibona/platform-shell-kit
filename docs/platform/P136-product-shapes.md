@@ -2,7 +2,7 @@
 
 Status: decided 2026-11-24 (the owner), from what a product did by hand (its phone repository's commit `8205288`: "Keep
 only the phone app, at the repository root"). Amended the same day: first two shapes (full, and a phone app for
-another server), then any set of parts ("User can need api only or web only or phone only"). Amends the product starter
+another server), then any set of parts ("User can need api only or web only or phone only"). Amends how Bootbox makes a product
 (`tools/new-product`), the generator engine and a build in the Project Generator; builds on the backend adapter (P117).
 
 ## Decision
@@ -13,7 +13,7 @@ another server), then any set of parts ("User can need api only or web only or p
 2. **Where they sit.**
    - **One part** sits at the **repository root** (a phone app's Laravel at the root; the api's Laravel at the root; the
      web app's `package.json` at the root), with the shared code (`@bootbox/shared`) in `shared/`.
-   - **Two or more parts** keep Bootbox's folders: `api/`, `web/`, `mobile/`, `packages/shared`.
+   - **Two or more parts** keep Bootbox's folders: `api/`, `web/`, `phone/`, `packages/shared`.
 3. **A part is self-contained in Bootbox.** Its own dependencies and lock, its own tests, the shared code found where it
    sits (`packages/shared` or `shared/`), and every file it needs at run time inside it (the api's help guide is in
    `api/resources/help`). A check that spans two parts (the default accent is the same in the web and the phone; the
@@ -36,7 +36,7 @@ another server), then any set of parts ("User can need api only or web only or p
    answers 404), and `deploy.sh` deploys the api alone.
 8. **A phone app at the root** leaves out of its app bundle what only the repository needs (`docs`, `brand`, `tools`,
    `shared`, `.github`, `kit.json`, `product.json`, `CLAUDE.md`), since NativePHP bundles the whole app folder.
-9. **Made by the starter and by a build.** `new_product.py --parts api,web,phone` lays a product out (`--shape full` and
+9. **Made by Bootbox's tool and by a build.** `new_product.py --parts api,web,phone` lays a product out (`--shape full` and
    `--shape phone` still work). The Project Generator offers the parts on a project, refuses module specs without the
    api and builds what the parts allow. A release check makes each single part (and api with phone) and runs that
    part's own checks.

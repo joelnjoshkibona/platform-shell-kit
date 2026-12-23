@@ -6,7 +6,7 @@ Paste this into Claude Code (GitHub / web) for each phase. Change only the phase
 
 ---
 
-You are building **{{PRODUCT_NAME}}**, a multi-tenant, Google Forms-like form builder, in this repository. Everything has already been designed and decided. Your job is to build it **exactly as designed**. Do not redesign, simplify, or substitute your own UI judgement.
+You are building **{{PRODUCT_NAME}}**, a Google Forms-like form builder for many organizations, in this repository. Everything has already been designed and decided. Your job is to build it **exactly as designed**. Do not redesign, simplify, or substitute your own UI judgement.
 
 **Before writing any code, read these files in full:**
 1. `CLAUDE.md`
@@ -31,7 +31,7 @@ Rules you must follow:
 - **Build only from the component library.** If a screen needs a component that isn't there, add it to `COMPONENTS.md` / `components_api.json` first, in the same PR, with a reason.
 - **Backend:**
   - build on Bootbox's `api/` and follow its module architecture and its list/select/drafts/media/approvals contracts;
-  - every tenant table has `organization_id` and every query is scoped by it;
+  - every table of an organization's records has `organization_id` and every query is scoped by it;
   - permissions follow `Module.action`, and the menu, route, endpoint and buttons all agree;
   - write Pest tests.
 - **Strings** go through `t()`, with English and Swahili keys together.

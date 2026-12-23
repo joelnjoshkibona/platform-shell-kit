@@ -1,6 +1,6 @@
 # P63 · Permissions
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: Amends P54; four phone apps compared.
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: Amends P54; four phone apps compared.
 
 ## Decision
 
@@ -19,4 +19,4 @@ Two apps requested at start and raced the bridge; a third app's printer permissi
 
 ## Where
 
-Prototype: app--permission, app--permission-denied. Product (P93): `mobile/resources/spa/src/app/` → permissions.
+Prototype: app--permission, app--permission-denied. Product (P93): `phone/ui/src/app/` → permissions.

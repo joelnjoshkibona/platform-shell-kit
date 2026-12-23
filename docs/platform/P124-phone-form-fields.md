@@ -18,7 +18,7 @@ for generated phone screens (D7, P123).
 - **A choice from a fixed list** (an enum, a workflow status) is a field-styled button showing the chosen option, and
   a sheet listing the options (the chosen one ticked; Clear when the field may be empty). Never `<select>`.
 - **Workflow statuses on the phone (P47).** The phone reads a workflow's statuses as the website does, from
-  `GET /workflow-statuses?workflow=…`, and keeps the last answer per organisation, so pills, quick tabs and the status
+  `GET /workflow-statuses?workflow=…`, and keeps the last answer per organization, so pills, quick tabs and the status
   choice work offline after one read (connected and sync modes). With no server at all (phone mode) it uses the
   defaults the module declares, which the phone module carries. Labels and tones come from there, never from the code
   (P47); `useWorkflow` on the phone has the website's shape (`rows`, `byId`, `byCode`, `label`, `TONES`).
@@ -31,4 +31,4 @@ of every related record cannot hold a module of thousands, and never works offli
 ## Extension point
 
 `components/ui/DateField.vue`, `components/ui/RecordPick.vue`, `components/ui/OptionPick.vue` and
-`app/lib/workflowStatuses.ts` in the phone app (`mobile/resources/spa`). The design page shows the pickers.
+`app/lib/workflowStatuses.ts` in the phone app (`phone/ui`). The design page shows the pickers.

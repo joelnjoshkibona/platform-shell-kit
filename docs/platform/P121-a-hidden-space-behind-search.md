@@ -2,7 +2,7 @@
 
 Status: **decided** (kit 1.38.0). Amends P120 (the messaging pieces) and P63 (permissions at the moment of need: the same
 rule for a space's setup). Built in a product's phone app (an SMS app's vault: blocked texts, hidden messages, private
-conversations), tested on an emulator with the real libsodium, and lifted into `templates/mobile/`.
+conversations), tested on an emulator with the real libsodium, and lifted into the phone template.
 
 ## Why
 
@@ -50,7 +50,7 @@ The space's own screen is built from existing pieces: the header with **Locks wh
 
 ## Built
 
-- `templates/mobile/resources/spa/src/components/` `PassphraseFields.vue`, `RecoveryKey.vue`, `ChoiceSheet.vue`,
+- the phone template's `src/components/` `PassphraseFields.vue`, `RecoveryKey.vue`, `ChoiceSheet.vue`,
   `MessageDetails.vue`; `src/app/hiddenSpace.ts`; words in `src/app/locales/{en,sw}/phone-space.json` and
   `phone-messages.json` (`messages.details`, `sendAsNew`, `askSim`, `common.cancel`).
 - `prototype-phone`: Hidden space (P121) in the picker: setup, search that opens it ("open sesame"), Hidden

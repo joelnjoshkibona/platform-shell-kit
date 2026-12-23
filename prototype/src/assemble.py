@@ -321,7 +321,7 @@ const ScreensPill = {
   setup() {
     const open = ref(false), root = ref(null);
     const groups = [
-      { label: 'Admin', items: [['login', 'Sign in', 'LogIn'], ['twofa', 'Two-step verification', 'ShieldCheck'], ['tworeq', 'Two-step required (P167)', 'ShieldAlert'], ['orgpick', 'Choose organization', 'Building2'], ['dashboard', 'Dashboard', 'LayoutDashboard'], ['forms', 'Forms list', 'ClipboardList'], ['templates', 'Templates', 'LayoutTemplate'], ['users', 'Users', 'Users'], ['locations', 'Locations', 'MapPin'], ['approvals', 'Approvals inbox', 'Stamp'], ['request-types', 'Approval workflows', 'Workflow'], ['location', 'Location detail', 'Store'], ['roles', 'Roles', 'Shield'], ['role', 'Role detail', 'ShieldCheck'], ['workspace', 'Settings', 'Settings'], ['menus', 'Menu Management', 'ListTree'], ['design', 'Design system', 'Palette']] },
+      { label: 'Admin', items: [['login', 'Sign in', 'LogIn'], ['twofa', 'Two-step verification', 'ShieldCheck'], ['tworeq', 'Two-step required (P167)', 'ShieldAlert'], ['orgpick', 'Choose organization', 'Building2'], ['dashboard', 'Dashboard', 'LayoutDashboard'], ['forms', 'Forms list', 'ClipboardList'], ['templates', 'Templates', 'LayoutTemplate'], ['users', 'Users', 'Users'], ['locations', 'Locations', 'MapPin'], ['approvals', 'Approvals inbox', 'Stamp'], ['request-types', 'Approval workflows', 'Workflow'], ['location', 'Location detail', 'Store'], ['roles', 'Roles', 'Shield'], ['role', 'Role detail', 'ShieldCheck'], ['settings', 'Settings', 'Settings'], ['menus', 'Menu Management', 'ListTree'], ['design', 'Design system', 'Palette']] },
       { label: 'Inside a form', items: [['builder', 'Builder: questions and settings', 'PencilRuler'], ['responses', 'Results and responses', 'ChartBarBig']] },
       { label: 'Respondent', items: [['respondent', 'Live form (respondent flow)', 'Smartphone']] },
     ];
@@ -352,7 +352,7 @@ const ScreensPill = {
     <button type="button" @click="open=!open" :aria-expanded="open" class="inline-flex items-center gap-2 rounded-full border bg-popover px-3 py-2 text-xs font-medium text-popover-foreground shadow-lg hover:bg-accent"><Icon name="Map" :size="14"/>Screens</button>
   </div>`
 };
-const ROUTE_LABEL = new Proxy({ login: 'Sign in', twofa: 'Sign in', tworeq: 'Sign in', orgpick: 'Organizations', forgot: 'Sign in', forms: 'Forms', templates: 'Templates', users: 'Users', workspace: 'Settings', menus: 'Menu Management', design: 'Design system', builder: 'Builder', responses: 'Results', respondent: 'Live form' }, { get: (t, k) => t[k] || (typeof k === 'string' ? k.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : undefined) });
+const ROUTE_LABEL = new Proxy({ login: 'Sign in', twofa: 'Sign in', tworeq: 'Sign in', orgpick: 'Organizations', forgot: 'Sign in', forms: 'Forms', templates: 'Templates', users: 'Users', settings: 'Settings', menus: 'Menu Management', design: 'Design system', builder: 'Builder', responses: 'Results', respondent: 'Live form' }, { get: (t, k) => t[k] || (typeof k === 'string' ? k.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : undefined) });
 const Curtain = {
   setup() { return { G, ROUTE_LABEL, PRODUCT }; },
   template: `<div class="curtain pointer-events-none fixed inset-0 z-[120]" :data-state="G.curtain" aria-hidden="true" :class="G.curtain!=='idle' && 'pointer-events-auto'">

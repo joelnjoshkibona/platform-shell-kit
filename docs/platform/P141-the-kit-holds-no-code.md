@@ -1,14 +1,14 @@
 # P141 — The kit holds no code; Bootbox holds no copy of the kit
 
 Status: decided 2026-12-06 (the owner), from an audit that found the phone app's code in two places (the kit's
-`templates/mobile`, 103 files, 23 of them identical to Bootbox's) and the kit's frontend rules and component library
+phone template, 103 files, 23 of them identical to Bootbox's) and the kit's frontend rules and component library
 copied into Bootbox and drifted (376, 290 and 76 lines apart). Amends P93 and P94.
 
 ## Decision
 
 1. **The kit says what the platform is and why; Bootbox is the code.** The kit holds the glossary, the decisions, the
    prototypes and screenshots, the frontend rules, the component specs, the build guide, the user guide and the
-   planning templates for a product's repository. It holds no product code: `templates/mobile` and `templates/shared`
+   planning templates for a product's repository. It holds no product code: the phone template and `templates/shared`
    are removed, and Bootbox's phone app is the only source of the phone app's code.
 2. **Bootbox, and every product, holds no copy of a kit document.** They link to the kit at the version their
    `kit.json` pins. Where Bootbox must differ from the kit, the kit changes first (a new P), or the difference is

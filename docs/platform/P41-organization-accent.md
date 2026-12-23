@@ -1,26 +1,26 @@
-# P41 · The organisation's accent recolours primary and the curtain
+# P41 · The organization's accent recolours primary and the curtain
 
 Status: **decided when this note merges**, from a product's build (built and tested there: unit tests for every accent and theme, visual tests in light and dark).
 **Amended by P46:** any colour is allowed, derived and contrast-checked; the six below stay as presets. See `P46-any-accent.md`.
-Builds on P8 (page transitions: the curtain) and the organisation's branding setting (the accent chosen when the organisation is created, today shown only on its badge in the switcher and the picker).
+Builds on P8 (page transitions: the curtain) and the organization's branding setting (the accent chosen when the organization is created, today shown only on its badge in the switcher and the picker).
 
 ## Decision
 
-- Every organisation has one **accent**, one of the six kit accents: teal, blue, violet, rose, amber, slate. The product sets the default (blue, for example).
+- Every organization has one **accent**, one of the six kit accents: teal, blue, violet, rose, amber, slate. The product sets the default (blue, for example).
 - The accent drives three things, in light and dark:
   - `--primary` and `--ring`, plus `--primary-foreground` where the accent needs a different one for contrast;
   - the page-change **curtain**: `--curtain` and `--curtain-fg`. Each accent has its own curtain pair, so the curtain always matches the primary colour (this settles the P8 curtain colour per product instead of hard-coding teal).
 - Nothing else follows the accent: backgrounds, borders, status colours, chart colours c1–c5 and the radius stay the product's tokens.
-- The owner (Settings permission) picks it on the workspace settings screen; it applies to everyone in the organisation from their next page load, and immediately for the user who changed it.
-- The accent is applied on sign-in, on switching organisation and on the first app load. The closed curtain in the server HTML uses the last accent this browser saw, so nothing flashes.
+- The owner (Settings permission) picks it on the Settings screen; it applies to everyone in the organization from their next page load, and immediately for the user who changed it.
+- The accent is applied on sign-in, on switching organization and on the first app load. The closed curtain in the server HTML uses the last accent this browser saw, so nothing flashes.
 
 ## Why
 
-The accent is already stored per organisation, but only a badge uses it, so the app looks the same for every organisation, and the curtain is teal in every product. One token swap gives each organisation its own colour without letting it break contrast, dark mode or visual parity. A free colour picker or full theme overrides would.
+The accent is already stored per organization, but only a badge uses it, so the app looks the same for every organization, and the curtain is teal in every product. One token swap gives each organization its own colour without letting it break contrast, dark mode or visual parity. A free colour picker or full theme overrides would.
 
 ## Contract
 
-- **API:** the organisation's `branding.accent` setting (existing). Allowed values are the six keys; anything else is refused with 422.
+- **API:** the organization's `branding.accent` setting (existing). Allowed values are the six keys; anything else is refused with 422.
 - **Web:** one `applyAccent(key)` that sets the five custom properties on `:root` for both themes, from a single accents table that has, per key, `l`/`d` for primary and ring, optional foregrounds, and a `curtain` pair for light and dark.
 - **Tests:** a unit test for the token swap (every key, both themes, unknown key falls back to the product default). Visual tests shoot the product default; one extra check shoots another accent.
 
@@ -39,4 +39,4 @@ Primary (`--primary`, `--ring`) and the curtain pair per theme, as HSL triples. 
 
 ## Amends
 
-- **P8 (page transitions):** the curtain colour is the organisation's accent pair above, not a fixed teal. The closed curtain in the server HTML reads the last accent this browser applied (a small inline script with the same table), falling back to the product default.
+- **P8 (page transitions):** the curtain colour is the organization's accent pair above, not a fixed teal. The closed curtain in the server HTML reads the last accent this browser applied (a small inline script with the same table), falling back to the product default.

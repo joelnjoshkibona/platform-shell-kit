@@ -18,7 +18,7 @@ const fail = (m) => { failed++; console.log('FAIL', m); };
 const ok = (cond, m) => cond ? passed++ : fail(m);
 
 async function open(b, route, o = {}) {
-  const ctx = await b.newContext({ viewport: { width: o.w || 1280, height: o.h || 900 }, colorScheme: o.dark ? 'dark' : 'light', isMobile: !!o.mobile, hasTouch: !!o.mobile, reducedMotion: 'reduce' });
+  const ctx = await b.newContext({ viewport: { width: o.w || 1280, height: o.h || 900 }, colorScheme: o.dark ? 'dark' : 'light', isMobile: !!o.phone, hasTouch: !!o.phone, reducedMotion: 'reduce' });
   await ctx.addInitScript(() => { window.__SLOW_PAGE = false; });
   await routeProto(ctx, route);
   if (o.html) {   // the prototype with a change (P110: another product registry); same page shell as serve.js
@@ -156,7 +156,7 @@ const TESTS = {
   /* P112: on a narrow list whose titles would not fit beside the status / hero, they sit under the title */
   async P112(b) {
     for (const w of [360, 390, 430, 1280]) {
-      const { p, done } = await open(b, 'scheduled-tasks', { w, h: 844, mobile: w < 500 });
+      const { p, done } = await open(b, 'scheduled-tasks', { w, h: 844, phone: w < 500 });
       const stacked = await p.locator('main [data-testid=lr-stack]').count(), rows = await p.locator('main [role=link]').count();
       if (w <= 390) {
         ok(rows > 0 && stacked === rows, `P112 ${w}px: Scheduled tasks stacked ${stacked} of ${rows} rows (want all)`);
@@ -397,7 +397,7 @@ const TESTS = {
     await step.locator('[data-testid=tworeq-other]').click(); await p.waitForTimeout(500);
     ok(await p.evaluate(() => G.route) === 'orgpick', 'P167: Open another organization does not open the organization picker');
     /* Settings › Security: the two lines; a new organization starts with the switch off */
-    await go(p, () => { G.switchOrg('k', { instant: true }); G.pendingTab = 'security'; G.route = 'workspace'; });
+    await go(p, () => { G.switchOrg('k', { instant: true }); G.pendingTab = 'security'; G.route = 'settings'; });
     txt = await p.locator('main').innerText();
     ok(txt.includes('Users without it are asked to set it up before they can continue.') && /2 users still need to\./.test(txt), 'P167: Settings › Security does not say who still needs to');
     ok(!/member/i.test(txt), 'P167: Settings › Security says member');

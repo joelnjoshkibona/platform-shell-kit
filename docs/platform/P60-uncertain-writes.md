@@ -1,6 +1,6 @@
 # P60 · Uncertain writes
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: four phone apps compared (one had the rule, two a gap).
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: four phone apps compared (one had the rule, two a gap).
 
 ## Decision
 
@@ -19,4 +19,4 @@ One app wrote the right rule; two had only a submitting flag and no timeout, so 
 
 ## Where
 
-Product (P93): `mobile/resources/spa/src/app/` → writes, API middleware for the key. Test: stop the server mid-save, retry, one record.
+Product (P93): `phone/ui/src/app/` → writes, API middleware for the key. Test: stop the server mid-save, retry, one record.

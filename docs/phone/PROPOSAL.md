@@ -1,4 +1,4 @@
-# Mobile kit: proposal
+# Phone kit: proposal
 
 Status: **approved in direction** by the owner (18 Oct 2026, the direction is in section 5). Built since as P56–P70.
 Evidence: one product's phone app (a spike and its first real-phone test) and an investigation of three other NativePHP
@@ -92,13 +92,13 @@ vibrate); installed version and code; battery saver / low memory (the process ma
 
 ## 4. What goes in the kit (platform-shell-kit, one minor bump, 1.8.0)
 
-- `docs/mobile/`: this proposal becomes `PHONE_MODEL.md` (the two tables), the P56–P70 specs under `docs/platform/`,
+- `docs/phone/`: this proposal becomes `PHONE_MODEL.md` (the two tables), the P56–P70 specs under `docs/platform/`,
   `MOBILE_RULES.md` (Locked / Constrained / Free, with the review checklist), `DEVICE_TESTING.md` (the CDP runbook).
 - `prototype/src/parts_phone.js` (extends `parts_appshell.js`): the phone states as screens (offline cold start, session
   expired, permission rationale and denied, lock, forced update, update ready, printer pairing) **and a "Phone
   movements" panel** in the prototype that triggers each movement (airplane mode, background/foreground, kill, deny a
   permission, slow network, keyboard) so a product sees its screens in each state. Screenshots for each.
-- `templates/mobile/`: the app skeleton one app's `mobile/` already was (catch-all route, `build-web.sh`,
+- the phone template: the app skeleton one app's phone folder already was (catch-all route, `build-web.sh`,
   `make-images.mjs`, `release.sh`, `.env.example`, a host-contract test) plus the web-side module `src/phone/`:
   `bridge` (native calls with the listener registered first, timeouts), `lifecycle`, `network`, `backstack`,
   `secureStore`, `lock`, `actions`, `permissions`, each small, plain TypeScript, unit tested.

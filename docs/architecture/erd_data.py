@@ -2,7 +2,7 @@
 # Generates system_erd.md (Mermaid) and erd.html (review page).
 
 SECTIONS = [
-    ("01", "Platform core: identity & access", "The shared kernel (the same table and column names in every product) plus organization_id for tenancy. Users, statuses, organizations, roles with JSON permissions, menus. Builder URLs are path-based: /{org.slug}/forms."),
+    ("01", "Platform core: identity & access", "The shared kernel (the same table and column names in every product) plus organization_id, which keeps organizations apart. Users, statuses, organizations, roles with JSON permissions, menus. Builder URLs are path-based: /{org.slug}/forms."),
     ("01B", "Platform core: locations", "The location tree (parent_id + closure table, typed by location_types) scoped per organization. user_locations carries several custom roles per location plus JSON grants and denials. Reference lists: countries, wards."),
     ("01C", "Platform core: approvals", "The approval workflow: request types with ordered steps (roles, permissions or users, OR/AND), requests per location, approval turns and delegations."),
     ("02", "Forms & Versions", "The form record holds settings and the autosaved draft. Publishing freezes the draft into an immutable version. A form can belong to a location."),
@@ -28,7 +28,7 @@ ent("01", "STATUSES", [
 ], "Platform core. Master-data tables (users, organizations, locations, roles, request types) use status_id. Workflow states use one lookup table per workflow (P47, amends P16).")
 ent("01", "WORKFLOW_STATUSES (pattern)", [
     ("bigint", "id", "PK", "one table per workflow, e.g. request_statuses (P47)"),
-    ("bigint", "organization_id", "FK", "tenant; seeded per organization"),
+    ("bigint", "organization_id", "FK", "seeded per organization"),
     ("string", "code", "UK", "UNIQUE(organization_id, code); fixed after seeding"),
     ("string", "label", "", "editable"),
     ("string", "label_sw", "", "second locale, editable"),
@@ -79,7 +79,7 @@ ent("01", "PERMISSIONS", [
     ("string", "title", "", "human name shown in Roles"),
     ("string", "module", "", "grouping in the Roles checklist"),
     ("text", "description", "", ""),
-] + STD, "Platform core catalog, seeded by the app (Module.action naming). Global, not editable by tenants.")
+] + STD, "Platform core catalog, seeded by the app (Module.action naming). Global, not editable by an organization.")
 
 ent("01", "MENUS", [
     ("bigint", "id", "PK", ""),
@@ -118,11 +118,11 @@ ent("01B", "LOCATION_TYPES", [
     ("string", "name", "", "organization, company, zone, cluster, branch, shop, warehouse"),
     ("string", "code", "", "UNIQUE(organization_id, code)"),
     ("string", "color", "", "badge color"),
-] + STD, "Platform core + organization_id so tenants can add their own types.")
+] + STD, "Platform core + organization_id so each organization can add its own types.")
 
 ent("01B", "LOCATIONS", [
     ("bigint", "id", "PK", ""),
-    ("bigint", "organization_id", "FK", "tenant"),
+    ("bigint", "organization_id", "FK", "the organization"),
     ("string", "name", "", "UNIQUE(organization_id, name)"),
     ("string", "code", "", "UNIQUE(organization_id, code), e.g. ARU-01"),
     ("bigint", "location_type_id", "FK", ""),
@@ -177,7 +177,7 @@ ent("01B", "WARDS", [
 # ---------- 01C Platform core: approvals (the shared kernel)
 ent("01C", "REQUEST_TYPES", [
     ("bigint", "id", "PK", ""),
-    ("bigint", "organization_id", "FK", "tenant"),
+    ("bigint", "organization_id", "FK", "the organization"),
     ("string", "name", "", "e.g. Publish form, Export results, Reset respondent"),
     ("string", "code", "", "UNIQUE(organization_id, code)"),
     ("text", "description", "", ""),
@@ -202,7 +202,7 @@ ent("01C", "REQUEST_TYPE_STEPS", [
 
 ent("01C", "REQUESTS", [
     ("bigint", "id", "PK", ""),
-    ("bigint", "organization_id", "FK", "tenant"),
+    ("bigint", "organization_id", "FK", "the organization"),
     ("string", "number", "", "UNIQUE(organization_id, number), e.g. REQ-0042"),
     ("bigint", "request_type_id", "FK", ""),
     ("bigint", "requester_id", "FK", "users.id"),
@@ -231,7 +231,7 @@ ent("01C", "REQUEST_APPROVALS", [
 
 ent("01C", "NOTIFICATION_DELIVERIES", [
     ("bigint", "id", "PK", ""),
-    ("bigint", "organization_id", "FK", "tenant"),
+    ("bigint", "organization_id", "FK", "the organization"),
     ("bigint", "user_id", "FK", "recipient"),
     ("string", "notifiable_type", "", "polymorphic, e.g. Request"),
     ("bigint", "notifiable_id", "", ""),
@@ -249,7 +249,7 @@ ent("01C", "NOTIFICATION_DELIVERIES", [
 
 ent("01C", "USER_NOTIFICATION_PREFERENCES", [
     ("bigint", "id", "PK", ""),
-    ("bigint", "organization_id", "FK", "tenant"),
+    ("bigint", "organization_id", "FK", "the organization"),
     ("bigint", "user_id", "FK", ""),
     ("string", "category", "", "approvals (more later)"),
     ("enum", "channel", "", "email | sms | push (in_app can't be turned off)"),
@@ -258,7 +258,7 @@ ent("01C", "USER_NOTIFICATION_PREFERENCES", [
 
 ent("01C", "APPROVAL_DELEGATIONS", [
     ("bigint", "id", "PK", ""),
-    ("bigint", "organization_id", "FK", "tenant"),
+    ("bigint", "organization_id", "FK", "the organization"),
     ("bigint", "delegator_user_id", "FK", "users.id"),
     ("bigint", "delegate_user_id", "FK", "users.id"),
     ("bigint", "request_type_id", "FK", "NULL = all types"),
@@ -271,7 +271,7 @@ ent("01C", "APPROVAL_DELEGATIONS", [
 # ---------- 02 Forms & Versions
 ent("02", "FORMS", [
     ("ulid", "id", "PK", ""),
-    ("bigint", "organization_id", "FK", "tenant"),
+    ("bigint", "organization_id", "FK", "the organization"),
     ("bigint", "created_by", "FK", "users.id"),
     ("bigint", "location_id", "FK", "owning location, NULL = organization-wide"),
     ("boolean", "include_descendants", "", "share with child locations too"),
@@ -360,7 +360,7 @@ ent("03", "RESPONDENTS", [
     ("timestamp", "email_verified_at", "", "first successful OTP"),
     ("timestamp", "last_seen_at", "", ""),
     ("timestamp", "created_at", "", ""),
-], "Global (not tenant-scoped). Holds no tenant data, only a verified email identity.")
+], "Global (not scoped to an organization). Holds no organization's data, only a verified email identity.")
 
 ent("03", "RESPONDENT_OTPS", [
     ("bigint", "id", "PK", ""),
@@ -377,7 +377,7 @@ ent("03", "RESPONDENT_OTPS", [
 # ---------- 04 Attempts & Integrity
 ent("04", "FORM_ATTEMPTS", [
     ("ulid", "id", "PK", ""),
-    ("bigint", "organization_id", "FK", "tenant"),
+    ("bigint", "organization_id", "FK", "the organization"),
     ("ulid", "form_id", "FK", ""),
     ("bigint", "form_version_id", "FK", "version rendered to this respondent"),
     ("bigint", "respondent_id", "FK", ""),
@@ -399,7 +399,7 @@ ent("04", "FORM_ATTEMPTS", [
     ("int", "violation_count", "", ""),
     ("string", "ip", "", "kept for life of response (D3)"),
     ("string", "user_agent", "", ""),
-    ("enum", "device_class", "", "desktop | tablet | mobile"),
+    ("enum", "device_class", "", "desktop | tablet | phone"),
     ("boolean", "fullscreen_supported", "", "false on iOS Safari"),
 ], "UNIQUE(form_id, active_key) allows only one in-progress attempt per respondent per form; MySQL permits many NULLs.")
 
@@ -427,7 +427,7 @@ ent("04", "FORM_ATTEMPT_EVENTS", [
 # ---------- 05 Responses & Answers
 ent("05", "FORM_RESPONSES", [
     ("ulid", "id", "PK", ""),
-    ("bigint", "organization_id", "FK", "tenant"),
+    ("bigint", "organization_id", "FK", "the organization"),
     ("ulid", "form_id", "FK", ""),
     ("bigint", "respondent_id", "FK", ""),
     ("string", "email", "", "snapshot for exports"),
@@ -662,7 +662,7 @@ CONSTRAINTS = [
     ("user_locations", "INDEX((CAST(roles AS UNSIGNED ARRAY)))", "Multi-valued index for 'who holds role X here' (D20); same for granted/denied_permissions as CHAR(80) ARRAY."),
     ("location_closures", "PRIMARY(ancestor_id, descendant_id), INDEX(descendant_id, depth)", "Subtree and ancestor lookups in one indexed query (D21, D23)."),
     ("forms", "INDEX(organization_id, location_id, status)", "Location-scoped form lists for managers."),
-    ("all tenant tables", "INDEX(organization_id, ...)", "Leading organization_id on list indexes; global scope adds it to every builder query."),
+    ("every table of an organization's rows", "INDEX(organization_id, ...)", "Leading organization_id on list indexes; global scope adds it to every builder query."),
 ]
 
 LIFECYCLES = [
@@ -705,7 +705,7 @@ OPEN_DECISIONS = [
     ("D15", "Product name", "The example is named 'Bootbox'; a product keeps its name in one config value (APP_NAME) so it can change everywhere at once."),
     ("D16", "Menu Management layout", "The page is information only: parent/child rows (drag to reorder, drag a child onto another parent to move it) showing type, permission, who sees it and status. All editing happens in a gear popup: name, icon, parent, position, group heading, display mode, animation, permission and visibility. Parents stay top level."),
     ("D17", "Design system reference", "The prototype's Design system page is the source of truth for tokens (color, type, spacing, radius, shadow, motion, z-index, breakpoints), the component inventory with sizes and variants, and layout rules. The build copies its values into tailwind.config and the shadcn-vue theme CSS; any change is made there first."),
-    ("D18", "Shared platform core", "Identity, organizations, roles, permissions, menus, statuses, locations, wards and approvals reuse the platform core (Bootbox). Every tenant-owned core table gets organization_id; system rows (roles, location types, statuses) keep it NULL and are shared."),
+    ("D18", "Shared platform core", "Identity, organizations, roles, permissions, menus, statuses, locations, wards and approvals reuse the platform core (Bootbox). Every core table that holds an organization's rows gets organization_id; system rows (roles, location types, statuses) keep it NULL and are shared."),
     ("D19", "Main role vs location roles", "One MAIN role per organization user (user_locations.role_id on the user's primary row in the organization, role_type = system: owner, admin, editor, viewer; P103). Several CUSTOM roles per location in user_locations.roles (JSON array of role ids, role_type = custom). A main role can never be stored as a location role; validated on save."),
     ("D20", "Overrides stay JSON", "granted_permissions / denied_permissions / roles stay JSON on user_locations. Mitigations: MySQL 8 multi-valued indexes (CAST(... AS CHAR(80) ARRAY)) for 'who has X' queries, a FormRequest rule that every value exists in permissions.name, every change written to the activity log with before/after, and a migration that renames values when a permission is renamed."),
     ("D21", "Effective permission rule", "At a location: main role permissions UNION custom-role permissions at that location and every ancestor (via location_closures) UNION granted_permissions, MINUS denied_permissions. Deny always wins. Result cached per user + location, busted when any input changes."),

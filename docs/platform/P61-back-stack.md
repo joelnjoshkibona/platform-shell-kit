@@ -1,6 +1,6 @@
 # P61 · Back stack
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: Amends P52; four phone apps compared.
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: Amends P52; four phone apps compared.
 
 ## Decision
 
@@ -19,4 +19,4 @@ In two of the apps full-screen pickers, the sidebar and even the mandatory updat
 
 ## Where
 
-Prototype: app--back-twice. Product (P93): `mobile/resources/spa/src/app/` → backstack (replaces phoneBack).
+Prototype: app--back-twice. Product (P93): `phone/ui/src/app/` → backstack (replaces phoneBack).

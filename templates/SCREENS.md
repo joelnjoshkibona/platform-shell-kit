@@ -4,7 +4,7 @@
 
 Every screen in the prototype, where it lives in the real app, what gates it, and which phase builds it. Screenshots are in `docs/design/screenshots/` (`{name}__{desktop|phone}-{light|dark}.png`); the full list with titles is `index.json`. Open `docs/design/prototype/index.html` in a browser to click through everything (the bottom-left **Screens** pill jumps between screens; it is prototype-only).
 
-> App paths are the agreed shape: path-based tenant (`/{org}`), tabs in `?tab=`, never nested routes for tabs (FRONTEND_RULES → Details pages). Filters, sort, page and tab live in the URL.
+> App paths are the agreed shape: the organization in the path (`/{org}`), tabs in `?tab=`, never nested routes for tabs (FRONTEND_RULES → Details pages). Filters, sort, page and tab live in the URL.
 
 ## Screen map
 
@@ -25,7 +25,7 @@ Every screen in the prototype, where it lives in the real app, what gates it, an
 | Approval workflows | `/{org}/approval-workflows` | RequestTypesPage | `RequestTypes.list` | 6 |
 | Delegations | `/{org}/delegations` | DelegationsPage | `Delegations.list` | 6 |
 | Media library | `/{org}/media` | MediaPage (parts_comp.js) | `Media.list` | 2 |
-| Settings | `/{org}/settings` | WorkspacePage (parts_shell.js) | `Settings.manage` | 2 |
+| Settings | `/{org}/settings` | SettingsPage (parts_shell.js) | `Settings.manage` | 2 |
 | Menu management | `/{org}/menus` | MenusPage (parts_shell.js) | `Menus.manage` | 2 |
 | Design system (tokens, components, rules) | `/design (dev builds only)` | DesignPage (parts_shell.js) | `—` | 0 |
 | Form builder | `/{org}/forms/{uuid}/edit?tab=questions|settings` | BuilderView (src/builder.html → assembled) | `Forms.create / Forms.edit` | 3 |
@@ -140,7 +140,7 @@ Media library; the same library opens from the FilePicker.
 
 Org identity, security (2FA, timeout), quiet hours (D44), chart view defaults.
 
-- **Settings** — [desktop-light](screenshots/workspace__desktop-light.png), [desktop-dark](screenshots/workspace__desktop-dark.png), [phone-light](screenshots/workspace__phone-light.png), [phone-dark](screenshots/workspace__phone-dark.png)
+- **Settings** — [desktop-light](screenshots/settings__desktop-light.png), [desktop-dark](screenshots/settings__desktop-dark.png), [phone-light](screenshots/settings__phone-light.png), [phone-dark](screenshots/settings__phone-dark.png)
 
 ### Menu management  ·  `/{org}/menus`
 

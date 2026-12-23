@@ -47,7 +47,7 @@ Screens and their screenshot names are in `docs/design/SCREENS.md`. Behavior rul
   - a script that runs `tools/prototype-shots/compare.js`.
 
 **Accept when**
-- `api` boots, migrates and seeds; the removed modules are gone; the tenancy tests pass.
+- `api` boots, migrates and seeds; the removed modules are gone; the organization-scoping tests pass.
 - The `/design` page matches `design__*.png` in all four viewport/theme combinations.
 
 ---
@@ -77,7 +77,7 @@ Screens and their screenshot names are in `docs/design/SCREENS.md`. Behavior rul
 
 ## Phase 2: Core administration
 
-**Screens:** `users`, `roles`, `role` (+ `roles--zone-manager-overview`, `role--save-bar`, `role--leave-guard`), `locations`, `location` (+ `location--users`, `location--details`), `media`, `workspace`, `menus`, `forms--filters-dialog` (the shared filters dialog).
+**Screens:** `users`, `roles`, `role` (+ `roles--zone-manager-overview`, `role--save-bar`, `role--leave-guard`), `locations`, `location` (+ `location--users`, `location--details`), `media`, `settings`, `menus`, `forms--filters-dialog` (the shared filters dialog).
 
 **Includes:**
 - Users: invite with main role and locations, direct grants/denies, View as.
@@ -192,7 +192,7 @@ Screens and their screenshot names are in `docs/design/SCREENS.md`. Behavior rul
 - [ ] The `FRONTEND_RULES.md` review checklist (bottom of that file) is ticked for every screen.
 - [ ] Zero console errors or warnings; no horizontal scroll at 360px; tap targets at least 40px on phones.
 - [ ] Permissions: the menu, route, endpoint and buttons all agree (D12).
-- [ ] Pest tests for services, permissions and tenant scoping; web unit tests for composables.
+- [ ] Pest tests for services, permissions and organization scoping; web unit tests for composables.
 - [ ] English and Swahili strings.
 - [ ] Any new behavior is recorded as a new decision in `docs/architecture/erd_data.py` (then run `python3 build.py`). Any new component is added to `COMPONENTS.md` / `components_api.json`.
 - [ ] The module rules hold (P80–P90): each module in its own folder with its manifest, nothing added to a central file, services take only validated data, related records are `RecordLink`s; the convention tests and `vue-tsc --noEmit` pass.

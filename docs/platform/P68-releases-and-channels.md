@@ -1,6 +1,6 @@
 # P68 · Releases and channels
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: four phone apps compared.
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: four phone apps compared.
 
 ## Decision
 
@@ -20,4 +20,4 @@ One app's dead StatusBar plugin entry broke every login until a contract test wa
 
 ## Where
 
-Template: templates/mobile (release.sh, build-web.sh, make-images.mjs, tests).
+Template: the phone template (release.sh, build-web.sh, make-images.mjs, tests).

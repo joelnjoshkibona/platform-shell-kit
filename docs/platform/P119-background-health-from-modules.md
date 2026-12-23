@@ -1,7 +1,7 @@
 # P119 · Background health from the modules
 
 Status: **decided** (kit 1.33.0; numbered P119 after P116 on main and P117, P118 on the phone-backend branch, kit 1.34.0). Built in a product's phone app on device (an Infinix on Android 10, Transsion's own task killer), tested
-there and lifted into `templates/mobile/`. Amends P74 (its auto-start note) and P93.
+there and lifted into the phone template. Amends P74 (its auto-start note) and P93.
 
 ## Why
 
@@ -67,7 +67,7 @@ judgement (`confirmationDisproven(status, confirmedAt, now)`) lives in the modul
 
 ## Files
 
-`templates/mobile/resources/spa/src/app/health.ts`, `healthSources.ts`, `modules.ts` (`health?: HealthSource`), `reminders.ts` (`remindersHealth`),
+the phone template's `src/app/health.ts`, `healthSources.ts`, `modules.ts` (`health?: HealthSource`), `reminders.ts` (`remindersHealth`),
 `RemindersRuns.vue`, `locales/{en,sw}/phone-health.json`; `src/modules/health/`; `tests/unit/health.spec.ts`. Prototype: `prototype-phone`,
 Profile > Background health (`src/78_system.js`).
 

@@ -8,7 +8,7 @@ offer shows) and P48 (what the phone's sign-in screen carries).
 
 - The check waited 8 seconds after launch so the screens' own reads went first, and the offer (P79) was registered by the
   signed-in shell only. Someone on the sign-in screen saw nothing unless the version was below the minimum, and the update
-  page needs a signed-in organisation. An older app could not be updated without signing in first.
+  page needs a signed-in organization. An older app could not be updated without signing in first.
 - A user stuck at sign-in (a password reset, a lock, a session that ended) is often the one who most needs the update.
 
 ## Decision
@@ -24,7 +24,7 @@ offer shows) and P48 (what the phone's sign-in screen carries).
    the installed version beside it. A tap asks the update source now; the line then says Checking…, "You have the latest
    version", "Could not check: no connection", or the download's progress. What it finds shows in the card (2). The form
    stays centred in the space above it; with the card, the page scrolls.
-4. **Signing in asks again**, so the shell's offer opens as the organisation does.
+4. **Signing in asks again**, so the shell's offer opens as the organization does.
 5. **The phone's sign-in carries no reassurance line** ("Protected by rate limits and two-step verification"): the foot
    belongs to Check for updates. The web sign-in is unchanged.
 

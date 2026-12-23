@@ -9,7 +9,7 @@ A change is finished when it is **proven**, not when it is written.
 | Web units (composables, helpers) | `web/src/modules/*/tests/*.spec.ts` | `npm test` |
 | Types | the whole web and phone code | `npm run typecheck` (`vue-tsc --noEmit`) |
 | Looks like the prototype | `web/tests/visual/` | `npm run test:visual`, then `tools/prototype-shots/compare.js` |
-| Phone movements | the phone test harness | the checklist in `docs/mobile/DEVICE_TESTING.md` |
+| Phone movements | the phone test harness | the checklist in `docs/phone/DEVICE_TESTING.md` |
 
 ## The convention tests
 

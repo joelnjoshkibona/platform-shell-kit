@@ -326,7 +326,7 @@ shadcn-vue components and Tailwind with semantic tokens only; never a raw hex or
 | `--warning` / `--destructive` | semantic | semantic | Approaching a limit / errors and danger |
 | Chart c1–c5 | #14937f #d06d0a #2f6fe0 #d6456a #7c5ad8 | #1f9e89 #c97514 #4c82e8 #dc5577 #8f73e3 | Charts only, max 5 series then Other (#94a3b8 / #64748b) |
 | `--curtain`, `--curtain-fg` | derived from the accent (teal: `170 62% 46%`, dark text) | derived (teal: `166 58% 13%`, light text) | Page transition only; at least 6:1 |
-| Form accent | per form | per form | A form's own brand color, tenant-overridable |
+| Form accent | per form | per form | A form's own brand color, which an organization may override |
 
 - **Brand color (P46)**: the organization picks a preset or any hex; everything else is derived and checked (button text ≥ 4.5:1, primary vs page ≥ 3:1, curtain ≥ 6:1, both themes). Nothing but primary, ring, the curtain and the org badge follows it: never status, chart, background or border colors. Components never read the accent value; they use `primary` (or `.acc-chip` + `accChip()` for another organization's color, e.g. the switcher).
 - **Product identity (P48)**: name, mark (`BrandMark`), sign-in headline, points and art come from the product config only; the shell never hard-codes a product's icon, words or picture. The mark is a 24×24 SVG in `currentColor`.
@@ -347,7 +347,7 @@ shadcn-vue components and Tailwind with semantic tokens only; never a raw hex or
 
 ## Locked: the phone app (P51–P70)
 
-The phone app is the web shell inside a product's Android app (NativePHP web view). A phone is a device that moves; every movement has one rule (`docs/mobile/PHONE_MODEL.md`). Components: the **Phone** section of `COMPONENTS.md`.
+The phone app is the web shell inside a product's Android app (NativePHP web view). A phone is a device that moves; every movement has one rule (`docs/phone/PHONE_MODEL.md`). Components: the **Phone** section of `COMPONENTS.md`.
 
 - **Header (P56)**: below 640px only the menu, the title, search and the avatar. Notifications, View as and the theme are in the avatar menu; a dot on the avatar means unread.
 - **Boot and session (P57)**: keep the stored session; validate it only with a network; no network opens read-only on the last data. A 401 shows Session ended; a lost signal never does. The token is in secure storage and no secret ships in the web bundle. Sign out wipes drafts and caches of that phone.

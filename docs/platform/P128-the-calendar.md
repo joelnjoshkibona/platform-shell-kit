@@ -11,7 +11,7 @@ In its `module.json`: `"calendar": { "start": "<column>", "end": "<column>" }` (
 datetime columns of the module's table. A record with an end shows as a bar from start to end; without one, on its start
 day. A record without a start date is not shown.
 
-### 2. One calendar per organisation
+### 2. One calendar per organization
 
 `/:org/calendar`, with a sidebar entry, behind `Calendar.list` (every main role holds it); each module on it still
 needs its own `{Module}.list`, and with none the page says there is nothing to show.
@@ -19,7 +19,7 @@ needs its own `{Module}.list`, and with none the page says there is nothing to s
 - Each module on the calendar is a **source** with its name and a colour; a legend shows them, and each can be hidden
   (remembered per user on this device).
 - A user sees a module's records only with its `{Module}.list` permission, and only those they could reach in its
-  list: the organisation, and the locations they reach for a location-scoped module (the same narrowing as the
+  list: the organization, and the locations they reach for a location-scoped module (the same narrowing as the
   website's pickers).
 - A record shows its name (the module's label column) and opens its own page (the record dialog, P111).
 

@@ -4,7 +4,7 @@
 
 ## 01. Platform core: identity & access
 
-The shared kernel (the same table and column names in every product) plus organization_id for tenancy. Users, statuses, roles with JSON permissions, menus. An organization is the root of its location tree (P103). Builder URLs are path-based: /{org.slug}/forms.
+The shared kernel (the same table and column names in every product) plus organization_id, which keeps organizations apart. Users, statuses, roles with JSON permissions, menus. An organization is the root of its location tree (P103). Builder URLs are path-based: /{org.slug}/forms.
 
 ```mermaid
 erDiagram
@@ -16,7 +16,7 @@ erDiagram
     }
     WORKFLOW_STATUSES {
         bigint id PK "pattern (P47): one table per workflow, e.g. request_statuses"
-        bigint organization_id FK "tenant; seeded per organization"
+        bigint organization_id FK "seeded per organization"
         string code UK "UNIQUE(organization_id, code); fixed after seeding, the only value code compares"
         string label "editable by admins"
         string label_sw "second locale, editable"
@@ -125,7 +125,7 @@ erDiagram
 - **USERS**: Platform users + the kit's 2FA columns. Global: one user can belong to several organizations. Related auth tables kept as-is: otps, user_invitations, force_password_resets, personal_access_tokens, user_device_tokens.
 - **USER_TRUSTED_DEVICES**: Kit addition. Skips the 2FA step on a remembered device.
 - **ROLES**: Platform roles + organization_id. System (main) roles are assigned on the user's primary user_locations row (role_id); custom roles only in user_locations.roles (never as a main role). Multi-valued index on permissions.
-- **PERMISSIONS**: platform core catalog, seeded by the app (Module.action naming). Global, not editable by tenants.
+- **PERMISSIONS**: platform core catalog, seeded by the app (Module.action naming). Global, not editable by an organization.
 - **MENUS**: Platform menus + three display columns. Parent visible when ANY child is visible (OR).
 - **IMPERSONATION_SESSIONS**: Kit addition: audit for 'View as'. Read-only mode; every write is refused while a session is open.
 
@@ -149,7 +149,7 @@ erDiagram
     }
     LOCATIONS {
         bigint id PK
-        bigint organization_id FK "tenant"
+        bigint organization_id FK "the organization"
         string name "UNIQUE(organization_id, name)"
         string code "UNIQUE(organization_id, code), e.g. ARU-01"
         bigint location_type_id FK
@@ -217,7 +217,7 @@ erDiagram
     LOCATIONS ||--o{ USER_LOCATIONS : "staffed by"
 ```
 
-- **LOCATION_TYPES**: platform core + organization_id so tenants can add their own types.
+- **LOCATION_TYPES**: platform core + organization_id so each organization can add its own types.
 - **LOCATIONS**: The location tree + organization_id and contact/geo columns. **A root location (parent_id NULL) is an organization (P103)**: it carries the slug, its id is the organization_id of every row in its tree (itself included), and its own settings (branding, require_2fa, time zone, quiet hours) live in settings rows scoped to it. The manager is not stored here: it is whoever holds a Manager custom role in user_locations.
 - **LOCATION_CLOSURES**: platform core. Every ancestor/descendant pair, so 'this location and everything under it' is one indexed query. Maintained on create/move.
 - **USER_LOCATIONS**: platform core. Membership (P103): a user belongs to an organization when they have a row anywhere in its tree; their one MAIN role is role_id on their primary row in that organization (is_primary, one per organization). Applies to the location and its descendants. UNIQUE(user_id, location_id). Multi-valued indexes on the three JSON arrays; changes written to the activity log.
@@ -239,7 +239,7 @@ erDiagram
     }
     REQUEST_TYPES {
         bigint id PK
-        bigint organization_id FK "tenant"
+        bigint organization_id FK "the organization"
         string name "e.g. Publish form, Export results, Reset respondent"
         string code "UNIQUE(organization_id, code)"
         text description
@@ -270,7 +270,7 @@ erDiagram
     }
     REQUESTS {
         bigint id PK
-        bigint organization_id FK "tenant"
+        bigint organization_id FK "the organization"
         string number "UNIQUE(organization_id, number), e.g. REQ-0042"
         bigint request_type_id FK
         bigint requester_id FK "users.id"
@@ -305,7 +305,7 @@ erDiagram
     }
     NOTIFICATION_DELIVERIES {
         bigint id PK
-        bigint organization_id FK "tenant"
+        bigint organization_id FK "the organization"
         bigint user_id FK "recipient"
         string notifiable_type "polymorphic, e.g. Request"
         bigint notifiable_id
@@ -326,7 +326,7 @@ erDiagram
     }
     USER_NOTIFICATION_PREFERENCES {
         bigint id PK
-        bigint organization_id FK "tenant"
+        bigint organization_id FK "the organization"
         bigint user_id FK
         string category "approvals (more later)"
         enum channel "email | sms | push (in_app can't be turned off)"
@@ -338,7 +338,7 @@ erDiagram
     }
     APPROVAL_DELEGATIONS {
         bigint id PK
-        bigint organization_id FK "tenant"
+        bigint organization_id FK "the organization"
         bigint delegator_user_id FK "users.id"
         bigint delegate_user_id FK "users.id"
         bigint request_type_id FK "NULL = all types"
@@ -393,7 +393,7 @@ erDiagram
 | `user_locations` | `INDEX((CAST(roles AS UNSIGNED ARRAY)))` | Multi-valued index for 'who holds role X here' (D20); same for granted/denied_permissions as CHAR(80) ARRAY. |
 | `location_closures` | `PRIMARY(ancestor_id, descendant_id), INDEX(descendant_id, depth)` | Subtree and ancestor lookups in one indexed query (D21, D23). |
 | `forms` | `INDEX(organization_id, location_id, status)` | Location-scoped form lists for managers. |
-| `all tenant tables` | `INDEX(organization_id, ...)` | Leading organization_id on list indexes; global scope adds it to every builder query. |
+| `every table of an organization's rows` | `INDEX(organization_id, ...)` | Leading organization_id on list indexes; global scope adds it to every builder query. |
 
 
 ## 09. Status lifecycles

@@ -1,6 +1,6 @@
 # P59 · Connectivity
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: Amends P51; four phone apps compared (none has it).
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: Amends P51; four phone apps compared (none has it).
 
 ## Decision
 
@@ -19,4 +19,4 @@ No app uses the Network API; axios had no timeout in two of the apps; retry is m
 
 ## Where
 
-Prototype: app--signal-lost, app--back-online. Product (P93): `mobile/resources/spa/src/app/` → network, lib/connection.
+Prototype: app--signal-lost, app--back-online. Product (P93): `phone/ui/src/app/` → network, lib/connection.

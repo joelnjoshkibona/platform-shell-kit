@@ -2,7 +2,7 @@
 
 # {{PRODUCT_NAME}}: agent guide
 
-{{PRODUCT_NAME}} (placeholder name) is a multi-tenant, Google Forms-like form builder: organizations build choice-only forms, share them publicly or privately, run timed attempts with integrity rules, verify respondents by email OTP, and read results. It runs on the platform core from Bootbox (users, locations, roles, menus, approvals), scoped per organization.
+{{PRODUCT_NAME}} (placeholder name) is a Google Forms-like form builder for many organizations: organizations build choice-only forms, share them publicly or privately, run timed attempts with integrity rules, verify respondents by email OTP, and read results. It runs on the platform core from Bootbox (users, locations, roles, menus, approvals), scoped per organization.
 
 Everything here was designed and agreed before code. **Your job is to build it exactly as designed, not to redesign it.**
 
@@ -91,7 +91,7 @@ tools/help/              build.js (articles → marked pictures, help.json, inde
   - runs `tools/guide/check.sh` (CI runs it too).
 - **Backend:**
   - its list/select/drafts/media/approvals contracts, and the endpoint shapes in `FRONTEND_RULES.md` → "Backend contract";
-  - every tenant table carries `organization_id` and every query is scoped by it;
+  - every table of an organization's records carries `organization_id` and every query is scoped by it;
   - Pest tests for services, permissions and scoping.
 - **Strings:**
   - every user-facing string goes through `t()`, with English and Swahili keys added together;

@@ -1,6 +1,6 @@
 # P70 · Phone tests
 
-Status: **proposed** (kit 1.8.0, the mobile kit; docs/mobile/PROPOSAL.md). Source: New; an existing host-contract test and test harness.
+Status: **proposed** (kit 1.8.0, the phone kit; docs/phone/PROPOSAL.md). Source: New; an existing host-contract test and test harness.
 
 ## Decision
 
@@ -15,8 +15,8 @@ Every phone movement has a check, and the checks run on a real web view. A check
 
 ## Why
 
-No app has a mobile test run; only one had a host-contract test, born from two real bugs.
+No app has a phone test run; only one had a host-contract test, born from two real bugs.
 
 ## Where
 
-Docs: docs/mobile/DEVICE_TESTING.md; tools/phone-test (later).
+Docs: docs/phone/DEVICE_TESTING.md; tools/phone-test (later).

@@ -1008,7 +1008,7 @@ const App = {
       ...themeItems.value.map(t => ({ ...t, label: 'Theme: ' + t.label })),
     ]);
     const device = ref('desktop');
-    const devices = [{ value: 'desktop', icon: 'Monitor', label: 'Desktop', w: '100%' }, { value: 'tablet', icon: 'Tablet', label: 'Tablet', w: '768px' }, { value: 'mobile', icon: 'Smartphone', label: 'Phone', w: '390px' }];
+    const devices = [{ value: 'desktop', icon: 'Monitor', label: 'Desktop', w: '100%' }, { value: 'tablet', icon: 'Tablet', label: 'Tablet', w: '768px' }, { value: 'phone', icon: 'Smartphone', label: 'Phone', w: '390px' }];
     const frameW = computed(() => devices.find(d => d.value === device.value).w);
     const previewKey = ref(0);
     function openPreview() { previewKey.value++; S.preview = true; }
