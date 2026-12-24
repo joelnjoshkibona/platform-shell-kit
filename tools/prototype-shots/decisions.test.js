@@ -504,6 +504,59 @@ const TESTS = {
     ok(!errs.length, 'P168 phone: page errors: ' + errs.join(' | '));
     await ph.close(); console.log('✓ P168');
   },
+  /* P97 (2.31.0): a notification reaches one user, about what they may see; one list for the bell and the Inbox, counted */
+  async P97(b) {
+    const { p, done } = await open(b, 'notifications');
+    const bell = async () => +(await p.locator('button[aria-label^="Notifications,"]').getAttribute('aria-label')).match(/\d+/)[0];
+    const inbox = p.locator('[data-testid=inbox]'), dots = () => inbox.locator('[aria-label=Unread]').count();
+    const n0 = await bell();
+    ok(n0 > 0 && n0 === await dots(), `P97: the bell says ${n0} new, the Inbox shows ${await dots()} unread`);
+    ok((await inbox.innerText()).includes('Rehema has not turned on two-step') && (await inbox.innerText()).includes('daily digest failed'), "P97: the owner's Inbox lacks a line about a user or the queue");
+    await inbox.locator('button:has-text("two-step verification")').click(); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => G.route) === 'user' && await bell() === n0 - 1, "P97: a line does not open its record, or the count did not go down");
+    await go(p, () => { G.org.role = 'editor'; nav('dashboard'); }); await go(p, () => nav('notifications'));
+    const t = await inbox.innerText();
+    ok(!t.includes('daily digest failed') && await bell() === await dots(), 'P97: a role without Queue.list sees the line about the queue, or the count is not the list\'s');
+    await go(p, () => { G.org.role = 'owner'; });
+    const own = await bell();
+    await go(p, () => { G.viewAs = { email: 'rehema.mrema@kilimaretail.example', name: 'Rehema Mrema', role: 'editor', back: 'dashboard' }; nav('notifications'); });
+    const v = await p.locator('main').innerText();
+    ok(!v.includes('Your export is ready') && !v.includes('Rehema has not turned on'), "P97: viewing as a user shows the administrator's lines");
+    if (await inbox.count()) await inbox.locator('button').first().click(); await p.waitForTimeout(500);
+    await go(p, () => { G.viewAs = null; }); ok(await bell() === own, 'P97: viewing as a user changed the unread count');
+    await done('P97'); console.log('✓ P97');
+  },
+  /* P100, P101 (2.31.0): the permission is asked before a form or a record opens, from a call or a link */
+  async P101(b) {
+    const { p, done } = await open(b, 'dashboard');
+    const dlg = p.locator('[data-testid=app-dialog]');
+    const says = async (fn, arg) => { await p.evaluate(fn, arg); await p.waitForTimeout(900); return await p.locator('body').innerText(); };
+    const LOST = "We couldn't find that record";
+    await says(() => G.openRecordTab('Roles', 'editor', 'perms')); ok(await dlg.count() === 1, 'P101: the owner cannot open a role in a dialog'); await go(p, () => G.closeTopDialog());
+    await says(() => G.openForm('Locations', {})); ok(await dlg.count() === 1, 'P100: the owner cannot open the location form'); await go(p, () => G.closeTopDialog());
+    ok((await says(() => G.openRecordTab('Roles', 'no-such-role'))).includes(LOST), 'P101: a record that does not exist is not said to be missing');
+    /* a page being left does not judge the next page's tab; an invented tab is still told */
+    await says(() => { location.hash = '/roles/editor?tab=perms'; }); await p.waitForTimeout(700);
+    let seen = false; await p.evaluate(() => { location.hash = '/requests/RQ-2026-0013?tab=notifications'; });
+    for (let i = 0; i < 12; i++) { await p.waitForTimeout(120); seen = seen || (await p.locator('body').innerText()).includes("You can't see"); }
+    ok(!seen && await p.evaluate(() => G.route) === 'request', "P101: the page being left judged the next page's tab");
+    ok((await says(() => { location.hash = '/roles/editor?tab=costs'; })).includes("You can't see costs"), 'P101: a tab that does not exist is not told');
+    /* no permission: no dialog, and the same words whether or not the record exists */
+    await go(p, () => { G.org.role = 'auditor'; nav('dashboard'); }); await p.waitForTimeout(4500);
+    const real = await says(() => G.openRecordTab('Roles', 'editor', 'perms')), made = await says(() => G.openRecordTab('Roles', 'no-such-role'));
+    ok(await dlg.count() === 0 && real.includes("You can't open roles") && !made.includes(LOST), 'P101: without the permission a record opens, or the words tell whether it exists');
+    await says(() => G.openForm('Locations', {})); ok(await dlg.count() === 0, 'P100: the form opens without its permission');
+    await says(() => { location.hash = '/reports?form=locations.create'; }); await p.waitForTimeout(700); ok(await dlg.count() === 0, 'P100: a link opens the form without its permission');
+    await says(() => { location.hash = '/reports?open=roles/editor/perms'; }); await p.waitForTimeout(700); ok(await dlg.count() === 0, 'P101: a link opens the record dialog without the permission');
+    /* outside the viewed user's locations = does not exist; and no form opens while viewing as someone */
+    await go(p, () => { G.org.role = 'owner'; nav('dashboard'); }); await p.waitForTimeout(4500);
+    await go(p, () => { G.viewAs = { email: 'rehema.mrema@kilimaretail.example', name: 'Rehema Mrema', role: 'editor', back: 'dashboard' }; });
+    const far = await says(() => G.openRecordTab('Locations', 'aru')), none = await says(() => G.openRecordTab('Locations', 'no-such-location'));
+    ok(await dlg.count() === 0 && far.includes(LOST) && none.includes(LOST), "P101: a location outside the viewed user's reach opens, or is not said like one that does not exist");
+    await says(() => G.openRecordTab('Locations', 'mwz')); ok(await dlg.count() === 1, "P101: the viewed user's own location does not open"); await go(p, () => G.closeTopDialog());
+    await says(() => G.openForm('Locations', {})); ok(await dlg.count() === 0, 'P100: a form opens while viewing as someone');
+    await done('P101'); console.log('✓ P100, P101');
+  },
 };
 
 (async () => {

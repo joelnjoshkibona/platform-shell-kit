@@ -42,6 +42,8 @@ openForm('Locations', { title: 'New branch in Arusha', lock: { parent: 'aru' }, 
   prefill: { code: 'ARU-02' }, disable: { code: 'Codes are given by head office' }, after: 'open' })
 ```
 
+The form also names the permission that opens it (`perm: 'Locations.manage'` in `defineForm`): without it the form does not open, from a button or from a pasted link.
+
 The server checks the context twice: when the form opens (a lock to something you can't see is refused) and when it saves (a locked or hidden field that changed is a 422). The form gives its buttons to its host with `useDialogFooter`, so the same form works in a dialog and, after **Open full page**, as a page. Closing a form you changed saves your draft at once ("Kept as a draft"); if that can't happen, the form stays open.
 
 ## Reports (P96)
@@ -61,7 +63,7 @@ A report is declared once in the module, and the page is built from it; it names
 
 ## Exports, reports and imports (P95)
 
-Anything that takes more than a few seconds runs in the background. The button says so and you keep working. When it ends, a notification opens its **job page**: what you asked for, the result with Download and its first rows, or what went wrong in plain words, and Run again. Everything you started is under **My exports and reports** in the avatar menu.
+Anything that takes more than a few seconds runs in the background. The button says so and you keep working. When it ends, a notification to the user who started it opens its **job page**: what you asked for, the result with Download and its first rows, or what went wrong in plain words, and Run again. Everything you started is under **My exports and reports** in the avatar menu.
 
 An import (P152) is a module's choice: its `module.json` declares an `import` block, its fields and how a cell names a related record, and the list's toolbar gets **Import**. The wizard takes a CSV or Excel file (the template has the right headers), maps its columns to the fields, asks once what each unknown value means, and checks every row before anything is written: what to do with a row that exists (skip or update) and with a wrong one (import nothing or skip it). The import then runs as a job, whose page gives back the rows that did not go in, with why, as a file to fix and import again.
 

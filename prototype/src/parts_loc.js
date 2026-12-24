@@ -194,7 +194,7 @@
       <ApiSelect v-else-if="!is('parent', 'hide')" v-model="N.parent" module="locations" label="Parent" required placeholder="Choose a parent" :error="N.tried && !N.parent ? 'Choose where it sits.' : ''" @create="createParent"/>
     </form>`
   };
-  defineForm('Locations', { title: 'New location', size: 'md', component: LocationForm, labels: { name: 'Name', code: 'Code', type: 'Type', parent: 'Parent' },
+  defineForm('Locations', { title: 'New location', perm: 'Locations.manage', size: 'md', component: LocationForm, labels: { name: 'Name', code: 'Code', type: 'Type', parent: 'Parent' },
     check: (ctx) => { const pid = (ctx.lock || {}).parent || (ctx.hide || {}).parent; if (pid && (!locById(pid) || !inScope(pid))) return { refused: "You can't add locations under that one." }; return null; } });
   const NewLocationDialog = { template: `` };   /* kept so pages that mount it still build; G.newLoc now opens the form (P100) */
 

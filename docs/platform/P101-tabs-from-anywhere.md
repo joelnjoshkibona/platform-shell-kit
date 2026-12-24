@@ -48,3 +48,13 @@ Status: **decided** (kit 1.18.0). The owner, 2026-11-07, approved in `docs/propo
 - Full screen works and is remembered, and is hidden on a phone.
 - `?open=roles/editor/perms` opens the dialog on Permissions.
 - Browser Back closes the dialog and stays on the page.
+
+## Amended (2.31.0, 2026-12-24): the permission before the record
+
+`openRecordTab()` and a link's `?open=` drew a record without asking the module's permission; only the page did.
+
+- **The permission is asked first.** Without the module's `perm` the dialog does not open and a toast says "You can't open roles", for a record that exists and for one that does not, so the answer tells nothing about the record. A page opened by its address shows No access, in both cases too.
+- **A record outside the user's reach** (`sees(id)` in `defineModule`: their locations, their own records) gets the same words as one that does not exist: "We couldn't find that record".
+- **A page being left does not judge the next page's tab.** It stays on show for a moment while the next page opens, and it said "You can't see notifications on this record" about a tab of the page being opened.
+
+Tests: a role without the permission gets no dialog for a real or an invented record, with the same words; a location outside the viewed user's reach and an invented one get the same words; going from a role to a request's Notifications tab shows no toast, and `?tab=costs` still does.

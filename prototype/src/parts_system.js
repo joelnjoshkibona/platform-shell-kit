@@ -56,11 +56,13 @@
       { id: 'x4', label: 'logo-old.png', module: 'Media', by: 'Amina Juma', when: '28 days ago', left: 2, deps: [] },
       { id: 'x5', label: 'Product Training: Solar (draft)', module: 'Forms', by: 'Hamisi Swai', when: 'Yesterday', left: 29, deps: [] },
     ],
+    /* a line: to = the user it was sent to (left out: everyone), module + record = what it is about, perm = what it takes to read it, route = where it leads when it is about no record */
     inbox: [
-      { id: 'n1', unread: true, icon: 'Stamp', title: 'RQ-2026-0013 needs your approval', body: 'Export: Staff Satisfaction Survey 2026, requested by Rehema Mrema.', when: '26 min ago' },
-      { id: 'n2', unread: true, icon: 'FileDown', title: 'Your export is ready', body: 'Customer Feedback: Mwanza responses · 2,340 rows. Open it to download it.', when: '1 h ago', job: 'jr41' },
+      { id: 'n1', to: ME.email, module: 'Requests', record: 'rq13', unread: true, icon: 'Stamp', title: 'RQ-2026-0013 needs your approval', body: 'Export: Staff Satisfaction Survey 2026, requested by Rehema Mrema.', when: '26 min ago' },
+      { id: 'n2', to: ME.email, module: 'Jobs', record: 'jr41', unread: true, icon: 'FileDown', title: 'Your export is ready', body: 'Customer Feedback: Mwanza responses · 2,340 rows. Open it to download it.', when: '1 h ago' },
+      { id: 'n5', to: ME.email, perm: 'Users.list', module: 'Users', record: userKey(USERS.find(u => u.username === 'rehema.m')), unread: true, icon: 'ShieldAlert', title: 'Rehema has not turned on two-step verification', body: 'Rehema Mrema signs in with a password only.', when: '3 h ago' },
       { id: 'n3', unread: false, icon: 'Megaphone', title: 'System update on Saturday', body: 'The system is read-only on Saturday from 22:00 to 23:00.', when: 'Yesterday' },
-      { id: 'n4', unread: false, icon: 'TriangleAlert', title: 'The daily digest failed', body: 'Mail could not be sent. Queue › failed jobs has the details.', when: 'Today 07:01' },
+      { id: 'n4', perm: 'Queue.list', route: 'queue', unread: false, icon: 'TriangleAlert', title: 'The daily digest failed', body: 'Mail could not be sent. Queue › failed jobs has the details.', when: 'Today 07:01' },
     ],
     kinds: [
       { key: 'approvals', label: 'Approvals waiting for me', app: true, email: true, sms: false, push: true },
@@ -85,6 +87,13 @@
   const SYS_JOB = { waiting: ['Waiting', 'secondary'], running: ['Running', 'default'], done: ['Done', 'success'], failed: ['Failed', 'destructive'] };
   const SYS_SIGNIN = { ok: ['Signed in', 'success'], '2fa': ['Two-step passed', 'secondary'], failed: ['Failed', 'destructive'] };
   const sysCan = (p) => myPerms.value.includes(p);
+  /* P97: one list for the bell and the Inbox: the lines sent to this user (or to everyone) about what they may still see. The count is counted from it.
+     While viewing as someone it is theirs, and reading marks nothing */
+  const myNotifs = computed(() => { const me = G.viewAs ? G.viewAs.email : ME.email;
+    return [...G.appNotifs, ...SYS.inbox].filter(n => (!n.to || n.to === me) && (!n.perm || sysCan(n.perm)) && (!n.module || seesRecord(n.module, n.record))); });
+  const unreadNotifs = computed(() => myNotifs.value.filter(n => n.unread).length);
+  const notifWhen = (n) => n.when || agoLong(n.at);
+  function openNotif(n) { if (!G.viewAs) n.unread = false; if (n.module) MODULES[n.module].open(n.record); else if (n.route) nav(n.route); }
 
   /* a page-level tab strip with the tab in ?tab= (P26, P39) */
   function useSysTab(first) {
@@ -263,8 +272,8 @@
   const NotificationsPage = {
     setup() {
       const tab = useSysTab('inbox');
-      const tabs = computed(() => [{ value: 'inbox', label: 'Inbox', count: SYS.inbox.filter(n => n.unread).length || undefined }, { value: 'settings', label: 'My settings' }, ...(sysCan('Notifications.manage') ? [{ value: 'rules', label: 'Rules' }] : []), ...(sysCan('Announcements.send') ? [{ value: 'announcements', label: 'Announcements' }] : [])]);
-      const readAll = () => { SYS.inbox.forEach(n => n.unread = false); toast('All marked as read', '', 'CheckCheck'); };
+      const tabs = computed(() => [{ value: 'inbox', label: 'Inbox', count: unreadNotifs.value || undefined }, { value: 'settings', label: 'My settings' }, ...(sysCan('Notifications.manage') ? [{ value: 'rules', label: 'Rules' }] : []), ...(sysCan('Announcements.send') ? [{ value: 'announcements', label: 'Announcements' }] : [])]);
+      const readAll = () => { if (G.viewAs) { readOnly(); return; } myNotifs.value.forEach(n => n.unread = false); toast('All marked as read', '', 'CheckCheck'); };
       const A = reactive({ open: false, title: '', body: '', to: 'everyone', roles: [], when: 'now', at: '', email: true, sms: false, push: false });
       const audience = computed(() => A.to === 'everyone' ? USERS.length : USERS.filter(m => A.roles.includes(m.role)).length);
       const send = () => { if (!A.title.trim() || !A.body.trim()) return; const ch = ['In app', ...(A.email ? ['Email'] : []), ...(A.sms ? ['SMS'] : []), ...(A.push ? ['Push'] : [])];
@@ -272,15 +281,16 @@
         A.open = false; toast(A.when === 'now' ? 'Announcement sent' : 'Announcement scheduled', audience.value + ' users · ' + ch.join(', '), 'Megaphone'); Object.assign(A, { title: '', body: '', roles: [], when: 'now' }); };
       const roleOpts = computed(() => ROLES.map(r => ({ id: r.id, name: r.name })));
       const toggleRole = (id) => { const i = A.roles.indexOf(id); if (i >= 0) A.roles.splice(i, 1); else A.roles.push(id); };
-      return { G, SYS, tab, tabs, readAll, A, audience, send, roleOpts, toggleRole, openJob };
+      return { G, SYS, tab, tabs, readAll, A, audience, send, roleOpts, toggleRole, myNotifs, notifWhen, openNotif };
     },
     template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Notifications" sub="What reaches you and how; for admins, who is told about what, and announcements to many users."/>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="tab" :items="tabs"/></div>
       <Card v-if="tab==='inbox'"><div class="flex items-center justify-between border-b px-4 py-2.5"><p class="text-sm font-medium">Inbox</p><Button variant="ghost" size="sm" @click="readAll"><Icon name="CheckCheck" :size="15"/>Mark all read</Button></div>
-        <ul class="divide-y"><li v-for="n in SYS.inbox" :key="n.id"><button type="button" :class="['flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-accent/60', n.unread ? 'bg-primary/[.04]' : '']" @click="n.unread = false; if (n.job) openJob(n.job)">
+        <p v-if="!myNotifs.length" class="px-4 py-10 text-center text-sm text-muted-foreground">Nothing new. What needs you, and what you asked for, shows here.</p>
+        <ul v-else class="divide-y" data-testid="inbox"><li v-for="n in myNotifs" :key="n.id"><button type="button" :class="['flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-accent/60', n.unread ? 'bg-primary/[.04]' : '']" @click="openNotif(n)">
           <span :class="['grid h-9 w-9 shrink-0 place-items-center rounded-lg', n.icon==='TriangleAlert' ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary']"><Icon :name="n.icon" :size="16"/></span>
-          <span class="min-w-0 flex-1"><span class="block text-sm font-medium">{{ n.title }}</span><span class="block text-sm text-muted-foreground">{{ n.body }}</span><span class="mt-0.5 block text-xs text-muted-foreground">{{ n.when }}</span></span><span v-if="n.unread" class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="Unread"></span></button></li></ul></Card>
+          <span class="min-w-0 flex-1"><span class="block text-sm font-medium">{{ n.title }}</span><span class="block text-sm text-muted-foreground">{{ n.body }}</span><span class="mt-0.5 block text-xs text-muted-foreground">{{ notifWhen(n) }}</span></span><span v-if="n.unread" class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="Unread"></span></button></li></ul></Card>
       <Card v-else-if="tab==='settings'">
         <ul class="divide-y sm:hidden" aria-label="Notification channels"><li v-for="k in SYS.kinds" :key="'m' + k.key" class="px-4 py-3"><p class="text-sm font-medium">{{ k.label }}</p>
           <div class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"><label class="flex items-center gap-2"><Switch v-model="k.email" :aria-label="k.label + ': email'"/>Email</label><label class="flex items-center gap-2"><Switch v-model="k.sms" :aria-label="k.label + ': SMS'"/>SMS</label><label class="flex items-center gap-2"><Switch v-model="k.push" :aria-label="k.label + ': push'"/>Push</label></div></li></ul>

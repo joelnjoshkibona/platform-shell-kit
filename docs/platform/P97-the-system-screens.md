@@ -18,9 +18,27 @@ Status: **decided** (kit 1.14.0). From the owner's review of the system modules,
 - Routes: `logs`, `queue`, `scheduled-tasks` (not `tasks`, which products use for their own modules), `trash`, `notifications`, `permissions`.
 - The System menu: Monitoring (Logs, Queue, Scheduled tasks), Messaging (Notifications), Content (Media, Trash). The Broadcasts and Notification settings items are gone, folded into Notifications.
 
+## Amended (2.31.0, 2026-12-24): a notification reaches one user
+
+The bell showed every role the same lines and a fixed count, and the Inbox showed others.
+
+- A line carries **who it was sent to** (a user, or everyone), **what it is about** (module and record, or a page) and, when needed, **the permission it takes to read it**.
+- The bell (the newest five, then All notifications) and the Inbox show **one list**: the lines sent to this user about what they may still see. A user who loses access to a record no longer sees its lines.
+- **The unread count is counted from that list**; with nothing unread the bell has no dot.
+- A line opens its record (or its page) and is then read.
+- While viewing as a user the list is that user's, and nothing is marked as read.
+
+A product names the record, and the permission when it is not the record's own, wherever it sends a notification.
+
 ## Why
 
 These screens were placeholders, yet every running product needs them: to see what happened, to recover from a failed job or a deleted record, and to control who is told about what.
+
+## Tests (kit check)
+
+- The bell's count and dot, and the Inbox's, are the unread lines of the user's own list; one read in the Inbox lowers both.
+- A role without `Users.list` or `Queue.list` does not see the lines about users and jobs.
+- Viewing as a user shows none of the administrator's lines and marks nothing as read.
 
 ## Extension point
 
