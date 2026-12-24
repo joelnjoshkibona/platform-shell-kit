@@ -15,7 +15,7 @@ Screens and their screenshot names are in `docs/design/SCREENS.md`. Behavior rul
   - Keep `laravel/framework ^13` (D45).
   - Switch off the optional modules {{PRODUCT_NAME}} does not use (approvals, reports, announcements, phone releases) with the tool's switches. Never edit or delete a Kernel or Core module: Bootbox's later changes must keep applying (Bootbox guide, chapter 9).
   - If you are unsure about one, ask in the PR before switching it off.
-- Organizations, membership and `organization_id` scoping come with Bootbox (P103), with tests that prove one organization can't read another's rows. Keep them green.
+- Organizations, who belongs to each, and `organization_id` scoping come with Bootbox (P103), with tests that prove one organization can't read another's rows. Keep them green.
 - Seeders reproduce the prototype's demo data, so local screens match the screenshots:
   - organizations Kilima Retail, Kilima Wholesale and Pwani Agro Dealers;
   - their users and roles, the location tree, and the approval requests.
@@ -71,7 +71,7 @@ Screens and their screenshot names are in `docs/design/SCREENS.md`. Behavior rul
 - No access page with Request access (D12).
 - Dashboard: KPI strip, charts, activity.
 
-**API:** auth, 2FA, trusted devices, orgs and membership, menus for the user, global search, view-as sessions (`impersonation_sessions`, D37).
+**API:** auth, 2FA, trusted devices, organizations and who belongs to each, menus for the user, global search, view-as sessions (`impersonation_sessions`, D37).
 
 ---
 
