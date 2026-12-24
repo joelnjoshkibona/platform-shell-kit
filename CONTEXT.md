@@ -43,7 +43,7 @@ _Avoid_: Organisation, tenant, workspace
 
 **User**:
 A human who signs in and belongs to one or more organizations.
-_Avoid_: Person, people
+_Avoid_: Person, people, member, membership
 
 **Location**:
 A place in an organization's tree; a user assigned to one reaches its records and those of every location below it.

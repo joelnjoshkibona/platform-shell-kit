@@ -220,7 +220,7 @@ erDiagram
 - **LOCATION_TYPES**: platform core + organization_id so each organization can add its own types.
 - **LOCATIONS**: The location tree + organization_id and contact/geo columns. **A root location (parent_id NULL) is an organization (P103)**: it carries the slug, its id is the organization_id of every row in its tree (itself included), and its own settings (branding, require_2fa, time zone, quiet hours) live in settings rows scoped to it. The manager is not stored here: it is whoever holds a Manager custom role in user_locations.
 - **LOCATION_CLOSURES**: platform core. Every ancestor/descendant pair, so 'this location and everything under it' is one indexed query. Maintained on create/move.
-- **USER_LOCATIONS**: platform core. Membership (P103): a user belongs to an organization when they have a row anywhere in its tree; their one MAIN role is role_id on their primary row in that organization (is_primary, one per organization). Applies to the location and its descendants. UNIQUE(user_id, location_id). Multi-valued indexes on the three JSON arrays; changes written to the activity log.
+- **USER_LOCATIONS**: platform core. Who belongs to an organization (P103): a user belongs to an organization when they have a row anywhere in its tree; their one MAIN role is role_id on their primary row in that organization (is_primary, one per organization). Applies to the location and its descendants. UNIQUE(user_id, location_id). Multi-valued indexes on the three JSON arrays; changes written to the activity log.
 - **COUNTRIES**: Reference list (global).
 - **WARDS**: Reference list of Tanzanian wards (global).
 

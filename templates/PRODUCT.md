@@ -27,7 +27,7 @@ It runs on the **platform core from Bootbox** (D18): users, locations, roles, me
 ## Organizations and URLs
 
 - **The organization in the path:** `/{org}/…` for the admin app, `/{org}/f/{formSlug}` for respondents.
-- **Membership:** one user can belong to several organizations, with a role in each. They choose at sign-in and switch from the sidebar; switching plays the page curtain and reloads every list.
+- **Users in several organizations:** one user can belong to several organizations, with a role in each. They choose at sign-in and switch from the sidebar; switching plays the page curtain and reloads every list.
 - **Locations:** each organization has a location tree (organization → zones → branches → warehouses). Forms can be owned by a location (D23); a private form is shared only with that location's users or with invited respondents.
 
 ## Forms (v1)

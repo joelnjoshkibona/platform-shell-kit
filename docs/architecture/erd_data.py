@@ -154,7 +154,7 @@ ent("01B", "USER_LOCATIONS", [
     ("json", "roles", "", "several CUSTOM role ids (role_type = custom)"),
     ("json", "granted_permissions", "", "extra permission names at this location"),
     ("json", "denied_permissions", "", "removed here; deny always wins"),
-] + STD, "Platform core. Membership (P103): a row anywhere in the organization's tree; the main role is role_id on the primary row. Applies to the location and its descendants. UNIQUE(user_id, location_id). Multi-valued indexes on the three JSON arrays; changes written to the activity log.")
+] + STD, "Platform core. Who belongs to an organization (P103): a row anywhere in the organization's tree; the main role is role_id on the primary row. Applies to the location and its descendants. UNIQUE(user_id, location_id). Multi-valued indexes on the three JSON arrays; changes written to the activity log.")
 
 ent("01B", "COUNTRIES", [
     ("bigint", "id", "PK", ""),
