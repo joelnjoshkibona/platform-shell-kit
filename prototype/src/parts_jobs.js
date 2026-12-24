@@ -54,7 +54,7 @@
         else { if (run.apply) run.apply(); run.status = 'done'; q.status = 'done'; run.expires = 7; run.size = run.size || '18 KB'; }
         run.finished = 'Just now'; run.took = '3 s'; q.when = 'Finished just now';
         const ok = run.status === 'done';
-        if (typeof SYS !== 'undefined') SYS.inbox.unshift({ id: ulid('n'), unread: true, icon: ok ? JOB_KIND[run.kind][1] : 'TriangleAlert', title: ok ? (run.kind === 'import' ? 'Your import is done' : 'Your ' + JOB_KIND[run.kind][0].toLowerCase() + ' is ready') : 'Your ' + JOB_KIND[run.kind][0].toLowerCase() + ' failed', body: run.title + (ok && run.imp ? ' · ' + importLine(run) : ok && run.rows ? ' · ' + run.rows + ' rows' : '') + '. Open it to ' + (ok ? (run.imp ? 'see what went in.' : 'download it.') : 'see why.'), when: 'Just now', job: run.id });
+        if (typeof SYS !== 'undefined') SYS.inbox.unshift({ id: ulid('n'), to: ME.email, unread: true, icon: ok ? JOB_KIND[run.kind][1] : 'TriangleAlert', title: ok ? (run.kind === 'import' ? 'Your import is done' : 'Your ' + JOB_KIND[run.kind][0].toLowerCase() + ' is ready') : 'Your ' + JOB_KIND[run.kind][0].toLowerCase() + ' failed', body: run.title + (ok && run.imp ? ' · ' + importLine(run) : ok && run.rows ? ' · ' + run.rows + ' rows' : '') + '. Open it to ' + (ok ? (run.imp ? 'see what went in.' : 'download it.') : 'see why.'), when: 'Just now', module: 'Jobs', record: run.id });
         toast(ok ? 'Ready: ' + run.title : 'Failed: ' + run.title, ok ? 'Open it from the notification, or My exports and reports.' : 'Open it to see why.', ok ? 'CircleCheck' : 'TriangleAlert');
       }, 600);
     }, 500);

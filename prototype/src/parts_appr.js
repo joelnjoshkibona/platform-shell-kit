@@ -107,7 +107,7 @@
       else if ((c === 'sms' || c === 'push') && !required && inQuiet(at) && at > Date.now() - 12 * 3600e3) { status = 'held'; why = 'quiet hours, sends at ' + quietOf().to; }
       else if ((c === 'sms' || c === 'push') && !required && inQuiet(at)) { why = 'held for quiet hours, sent at ' + quietOf().to; }
       req.log.push({ at, event, to: e, channel: c, status, why, step: st ? st.name : '' });
-      if (c === 'inapp' && e === ME.email) G.appNotifs.unshift({ id: ulid('n'), req: req.id, label: req.no + ': ' + NEVENTS[event].label.toLowerCase() + ' · ' + req.subject.label, icon: NEVENTS[event].icon, at });
+      if (c === 'inapp') G.appNotifs.unshift({ id: ulid('n'), to: e, module: 'Requests', record: req.id, unread: true, title: req.no + ': ' + NEVENTS[event].label.toLowerCase() + ' · ' + req.subject.label, icon: NEVENTS[event].icon, at });
     }); });
   }
   /* D44: org quiet hours hold SMS + push (EAT); required steps and in-app/email are not held */

@@ -39,7 +39,9 @@
   const tabLabelOf = (m, key) => { const t = ((MODULES[m] || {}).tabs || []).find(x => x.key === key); return t ? t.label : key; };
   function openRecordTab(module, id, tab) {
     const m = MODULES[module]; if (!m || !m.page) { if (m) m.open(id, tab); return; }
-    const rec = m.find ? m.find(id) : null; if (m.find && !rec) { toast('That record no longer exists', String(id), 'TriangleAlert'); return; }
+    if (!mayOpen(m)) { toast("You can't open " + m.plural, 'Ask an administrator if you need them.', 'Lock'); return; }
+    if (!seesRecord(module, id)) { noRecord(); return; }
+    const rec = m.find ? m.find(id) : null;
     return openDialog({ kind: 'record', module, title: rec ? rec.label : String(id), sub: m.label, component: RecordTabView, props: { module, id }, tab: tab || 'overview', link: { module, id },
       fullPage: (d) => m.open(id, d.tab) });
   }
@@ -101,16 +103,18 @@
   };
   const DialogStack = { setup() { return { DIALOGS }; }, template: `<DialogLayer v-for="(d, i) in DIALOGS" :key="d.id" :d="d" :i="i"/>` };
 
-  /* P101: a tab the user may not see, or that does not exist, opens the first tab instead and says why */
+  /* P101: a tab the user may not see, or that does not exist, opens the first tab instead and says why.
+     A page being left stays on show for a moment while the next one opens: the tab in the address is the next page's, so it is not judged */
   function guardTab(get, set, tabs, module) {
     watch(() => [get(), tabs.value.map(t => t.value).join()], () => {
+      const m = MODULES[module]; if (m && G.view === m.route && G.route !== G.view) return;
       const t = get(); if (!t || !tabs.value.length || tabs.value.some(x => x.value === t)) return;
       set(tabs.value[0].value); toast("You can't see " + tabLabelOf(module, t) + ' on this record', 'Showing ' + tabs.value[0].label + ' instead.', 'EyeOff');
     }, { immediate: true });
   }
 
   /* ================================================================ P100: opening a form with settings (form context)
-     defineForm(module, { title, size, component, labels, check(ctx) -> { refused } })   a module's create form
+     defineForm(module, { title, perm, size, component, labels, check(ctx) -> { refused } })   a module's create form; perm opens it
      openForm(module, { mode: 'create', prefill, lock, hide, disable: { field: reason }, title, after: 'stay' | 'open' | 'back', draft })
        prefill  filled, can be changed · lock  shown with its value, fixed (LockedField) · hide  not shown, value fixed
        disable  shown grayed with the reason · after  what Save does next · draft  a draft key to resume
@@ -122,7 +126,10 @@
   function defineForm(module, f) { (FORM_DEFS || (FORM_DEFS = {}))[module] = f; return f; }
   function ctxClean(ctx) { const c = ctx || {}; return { mode: c.mode || 'create', prefill: c.prefill || {}, lock: c.lock || {}, hide: c.hide || {}, disable: c.disable || {}, title: c.title || '', after: c.after || '', draft: c.draft || '' }; }
   function openForm(module, ctx0) {
-    const f = (FORM_DEFS || {})[module]; if (!f) return null; let ctx = ctxClean(ctx0);
+    const f = (FORM_DEFS || {})[module]; if (!f) return null;
+    if (G.viewAs) { readOnly(); return null; }
+    if (f.perm && !myPerms.value.includes(f.perm)) { toast("You can't open this form", 'Ask an administrator if you need it.', 'Lock'); return null; }
+    let ctx = ctxClean(ctx0);
     const r = f.check ? f.check(ctx) : null;
     if (r && r.refused) { toast("That form's settings were refused", r.refused, 'ShieldAlert'); ctx = ctxClean({ title: '' }); }
     return openDialog({ kind: 'form', module, size: f.size || 'md', title: ctx.title || f.title, component: f.component, props: { ctx }, formLink: { module, ctx }, prefKey: 'form:' + module,

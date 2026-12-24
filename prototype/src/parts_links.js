@@ -14,12 +14,18 @@
        preview    the component RecordLink shows in its sheet        backParent  the list Back falls back to (P49)
        tabs       [{ key, label, perm? }] the record's tabs (P101): a link may open one, in a dialog, from any module
        page       the details page, which can draw one tab inside a record dialog (embedId, embedTab)   resolve  link id -> record id
+       sees       record id -> may this user see it (their locations, their own records); left out, the permission is enough
      LINK_DETAIL, LINK_PATHS and BACK_PARENT stay as views of it, so products that write to them directly keep working. */
   const MODULES = {}; const LINK_DETAIL = {}; const LINK_PATHS = {}; const BACK_PARENT = {};
+  /* P101: may this user open that record? The permission is asked before the record is looked up, so the answer never tells whether it exists;
+     one outside their reach gets the same words as one that does not exist */
+  const mayOpen = (m) => !m || !m.perm || myPerms.value.includes(m.perm);
+  const seesRecord = (key, id) => { const m = MODULES[key]; return !!m && mayOpen(m) && (!m.sees || m.sees(id)) && (!m.find || !!m.find(id)); };
+  const noRecord = () => toast("We couldn't find that record", "It no longer exists, or you can't see it.", 'TriangleAlert');
   function defineModule(m) {
     MODULES[m.key] = m; LINK_DETAIL[m.route] = { path: m.path, get: m.get, set: m.set }; LINK_PATHS[m.path] = m.route;
     if (m.backParent) BACK_PARENT[m.route] = m.backParent;
-    m.open = (id, tab) => { if (m.set(m.linkId ? m.linkId(id) : id)) nav(m.route, tab); else toast('That link points to a record that no longer exists', String(id), 'TriangleAlert'); };
+    m.open = (id, tab) => { if (!mayOpen(m)) nav(m.route); else if ((!m.sees || m.sees(id)) && m.set(m.linkId ? m.linkId(id) : id)) nav(m.route, tab); else noRecord(); };   // without the permission the page says so (No access)
     return m;
   }
   defineModule({ key: 'Roles', route: 'role', path: 'roles', label: 'Role', plural: 'roles', perm: 'Roles.list', backParent: 'roles', preview: RolePreview, page: RolePage,
@@ -31,6 +37,7 @@
     resolve: (v) => { const l = locsOf().find(x => x.code === v || x.id === v); return l ? l.id : null; },
     get: () => { const l = locById(G.locId); return l && (l.code || l.id); }, set: (v) => { const l = locsOf().find(x => x.code === v || x.id === v); if (l) G.locId = l.id; return !!l; },
     linkId: (id) => { const l = locById(id); return l ? (l.code || l.id) : id; },
+    sees: (id) => inScope(id),
     find: (id) => { const l = locById(id); return l ? { label: l.name, sub: l.code, deleted: l.status === 'deleted' } : null; } });
   /* A user's page: #/users/<username, or the phone's digits> */
   const userByLink = (v) => USERS.find(x => x.username === v || (x.phone && x.phone.replace(/\D/g, '') === v) || userKey(x) === v);
@@ -119,7 +126,8 @@
   }
   function openLink(h) {
     const st = parseHash(h); if (!st) return false;
-    const d = LINK_DETAIL[st.route]; const moving = G.route !== st.route || (d && d.get() !== (LINK_DETAIL[st.route] && st.id)); if (d && !d.set(st.id)) { toast('That link points to a record that no longer exists', st.id, 'TriangleAlert'); return false; }
+    const d = LINK_DETAIL[st.route]; const m = Object.values(MODULES).find(x => x.route === st.route); const moving = G.route !== st.route || (d && d.get() !== (LINK_DETAIL[st.route] && st.id));
+    if (d && mayOpen(m) && ((m && m.sees && !m.sees(m.resolve ? m.resolve(st.id) : st.id)) || !d.set(st.id))) { noRecord(); return false; }
     if (moving) { const norm = '/' + h.replace(/^#?\/?/, ''); try { history.pushState(null, '', '#' + norm); lastHash = norm; } catch (e) {} }   // a link to another page is a new history entry
     applying = true; PENDING_LIST = st.list; G.tab = st.tab;
     if (G.route === st.route) { if (st.tab) G.pendingTab = st.tab; if (ACT.value && !st.tab) { const p = PENDING_LIST; PENDING_LIST = null; applyListState(ACT.value, p); } }

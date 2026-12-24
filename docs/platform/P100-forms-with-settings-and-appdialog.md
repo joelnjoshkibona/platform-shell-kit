@@ -58,7 +58,7 @@ Status: **decided** (kit 1.20.0). Amends P26 (the one modal host is now a stack;
 
 ## Extension point
 
-`defineForm(module, { title, size, component, labels, check(ctx) })`, `openForm()`, `useDialogFooter()`, `keepDraftOnClose(draft, host)`, `checkContext()` in `parts_dialog.js`; `useFormDraft(...).saveNow()` and `.changed()` in `parts_comp.js`. Example: `LocationForm` in `parts_loc.js`.
+`defineForm(module, { title, perm, size, component, labels, check(ctx) })`, `openForm()`, `useDialogFooter()`, `keepDraftOnClose(draft, host)`, `checkContext()` in `parts_dialog.js`; `useFormDraft(...).saveNow()` and `.changed()` in `parts_comp.js`. Example: `LocationForm` in `parts_loc.js`.
 
 ## Tests (kit check)
 
@@ -77,3 +77,13 @@ Status: **decided** (kit 1.20.0). Amends P26 (the one modal host is now a stack;
 The review found a long form's Save below the fold on a phone and at 1366×768: the dialog scrolled as one, footer
 included. **The footer is sticky at the dialog's bottom** (a top border, the background, the safe-area padding), so
 the form's status and actions are always in view while its fields scroll.
+
+## Amended (2.31.0, 2026-12-24): a form declares the permission that opens it
+
+A form opened from a button or a `?form=` link without anyone asking whether the user may use it; only the save was refused.
+
+- `defineForm` takes `perm`. Without that permission the form does not open and a toast says "You can't open this form".
+- While viewing as someone no form opens ("Read-only while viewing as someone").
+- The server's check when the form opens and when it saves stays as it was.
+
+Test: a role without the permission gets no dialog, from `openForm()` and from a `?form=` link.

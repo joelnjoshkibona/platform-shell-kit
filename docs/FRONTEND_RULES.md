@@ -401,9 +401,14 @@ Guide: `docs/architecture/MODULES.md`.
 ## Locked: forms with settings and AppDialog (P100)
 
 - Open a form with `openForm(module, ctx)`, never by building a one-off dialog. Prefill, lock, hide and disable come from the context; the server checks the context and rejects a changed locked or hidden field (422). The phone app does the same in its own sheet (P153): the phone's copy checks a lock when there is no server, and in sync the server checks the settings again when the create arrives.
+- Declare the permission that opens a form (`perm` in `defineForm`); without it, or while viewing as someone, the form does not open.
 - A form never draws its own buttons: it gives them to its host with `useDialogFooter`, so it works in a dialog and as a page.
 - Closing a changed form saves its draft at once; if that fails the form stays open. Never close a changed form without a draft or the user's explicit "Close without saving".
 - Save as draft (a record with the status Draft) is a workflow button, not the autosaved draft.
+
+## Locked: notifications (P97)
+
+- A notification names who it is for, the record it is about, and the permission when it is not the record's own. The bell and the Inbox draw the one list the server returns for this user; never add lines or a number of your own to the count.
 
 ## Locked: batch mode (P99)
 
@@ -415,6 +420,7 @@ Guide: `docs/architecture/MODULES.md`.
 
 - To show another record (on Overview) or one of its tabs without leaving the page, use `RecordLink` (with `tab` for a tab, P111), or `openRecordTab(module, id, tab)`. Never copy the tab's content into another module.
 - Every module with a details page declares its `tabs` and its `page` in `defineModule`; the page draws one tab when given `embedId`.
+- Ask the module's permission before looking the record up, and declare `sees(id)` when a user sees only some records: one outside their reach and one that does not exist get the same words.
 - Dialogs go through AppDialog only (`openDialog`): they stack, each at its own size; the footer has Close on the left; there is no × and clicking outside does nothing; Esc and Back close the top one.
 - Tabs move with ← → Home End, scroll with a More menu when they don't fit, and a link to a hidden tab falls back to the first with a toast.
 
