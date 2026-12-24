@@ -65,11 +65,11 @@ const COUNTS = [
 ];
 /* P166: a user's page reads their sign-in, two-step, locations and recent activity */
 const USERS = reactive([
-  { id: 'u1', name: 'Amina Mushi', email: 'amina@bootbox.app', phone: '+255 700 010 570', username: 'amina', role: 'Owner', ini: 'AM', c: 'var(--c3)', seen: 'Active now', st: 'ok', twofa: 'email', locs: [['l0', 'Owner']],
+  { id: 'u1', name: 'Amina Mushi', email: 'amina@bootbox.uzasystems.com', phone: '+255 700 010 570', username: 'amina', role: 'Owner', ini: 'AM', c: 'var(--c3)', seen: 'Active now', st: 'ok', twofa: 'email', locs: [['l0', 'Owner']],
     hist: [['Settings', 'Changed the receipt words', 'Today, 09:12'], ['UserPlus', 'Invited Joyce Mrema', '2 days ago'], ['MapPin', 'Added Mlimani kiosk', '12 Dec']] },
-  { id: 'u4', name: 'Omari Mwinyi', email: 'omari@bootbox.app', phone: '+255 700 011 707', username: 'omari.m', role: 'Admin', ini: 'OM', c: 'var(--c2)', seen: 'Active 1 h ago', st: 'ok', twofa: 'app', locs: [['l0', 'Admin']],
+  { id: 'u4', name: 'Omari Mwinyi', email: 'omari@bootbox.uzasystems.com', phone: '+255 700 011 707', username: 'omari.m', role: 'Admin', ini: 'OM', c: 'var(--c2)', seen: 'Active 1 h ago', st: 'ok', twofa: 'app', locs: [['l0', 'Admin']],
     hist: [['Truck', 'Received DEL-0009', '8 Oct'], ['UserCog', 'Changed Rehema Kileo’s main role', '2 Oct'], ['LogIn', 'Signed in on a new phone', '1 Oct']] },
-  { id: 'u2', name: 'Rehema Kileo', email: 'rehema@bootbox.app', phone: '+255 700 012 844', username: 'rehema.k', role: 'Cashier', ini: 'RK', c: 'var(--c1)', seen: 'Active 10 min ago', st: 'ok', twofa: 'email', locs: [['l1', 'Cashier']],
+  { id: 'u2', name: 'Rehema Kileo', email: 'rehema@bootbox.uzasystems.com', phone: '+255 700 012 844', username: 'rehema.k', role: 'Cashier', ini: 'RK', c: 'var(--c1)', seen: 'Active 10 min ago', st: 'ok', twofa: 'email', locs: [['l1', 'Cashier']],
     hist: [['Receipt', 'Sold S-1304 to Mary Tarimo', 'Today, 10:37'], ['Undo2', 'Asked to undo S-1290', 'Yesterday, 11:05'], ['ClipboardCheck', 'Counted the day, 9 Oct', '9 Oct']] },
   { id: 'u3', name: 'Joyce Mrema', email: 'joyce@example.com', phone: '', username: '', role: 'Cashier', ini: 'JM', c: 'var(--c4)', seen: 'Invited 2 days ago', st: 'invited', twofa: '', locs: [['l3', 'Cashier']],
     hist: [['Send', 'Invitation sent by Amina Mushi', '2 days ago']] }

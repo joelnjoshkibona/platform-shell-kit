@@ -180,7 +180,7 @@ const S = reactive({
 });
 /* P166: a third user to sign in as, Omari the Admin: he manages users, settings and locations, and what he does waits for
    the Owner when she switched its approval on (P161); an Owner's own actions never wait */
-const ME = computed(() => { const me = S.role === 'owner' ? { id: 'u1', name: 'Amina', full: 'Amina Mushi', ini: 'AM', role: 'Owner', email: 'amina@bootbox.app' } : S.role === 'admin' ? { id: 'u4', name: 'Omari', full: 'Omari Mwinyi', ini: 'OM', role: 'Admin', email: 'omari@bootbox.app' } : { id: 'u2', name: 'Rehema', full: 'Rehema Kileo', ini: 'RK', role: 'Cashier', email: 'rehema@bootbox.app' };
+const ME = computed(() => { const me = S.role === 'owner' ? { id: 'u1', name: 'Amina', full: 'Amina Mushi', ini: 'AM', role: 'Owner', email: 'amina@bootbox.uzasystems.com' } : S.role === 'admin' ? { id: 'u4', name: 'Omari', full: 'Omari Mwinyi', ini: 'OM', role: 'Admin', email: 'omari@bootbox.uzasystems.com' } : { id: 'u2', name: 'Rehema', full: 'Rehema Kileo', ini: 'RK', role: 'Cashier', email: 'rehema@bootbox.uzasystems.com' };
   const u = USERS.find(x => x.id === me.id); return u ? { ...me, full: u.name, email: u.email } : me; });   /* Your details change the name and email shown everywhere */
 const manager = () => S.role === 'owner' || S.role === 'admin';
 const unread = computed(() => NOTIFS.filter(n => n.unread).length);
@@ -280,11 +280,11 @@ const COUNTS = [
 ];
 /* P166: a user's page reads their sign-in, two-step, locations and recent activity */
 const USERS = reactive([
-  { id: 'u1', name: 'Amina Mushi', email: 'amina@bootbox.app', phone: '+255 700 010 570', username: 'amina', role: 'Owner', ini: 'AM', c: 'var(--c3)', seen: 'Active now', st: 'ok', twofa: 'email', locs: [['l0', 'Owner']],
+  { id: 'u1', name: 'Amina Mushi', email: 'amina@bootbox.uzasystems.com', phone: '+255 700 010 570', username: 'amina', role: 'Owner', ini: 'AM', c: 'var(--c3)', seen: 'Active now', st: 'ok', twofa: 'email', locs: [['l0', 'Owner']],
     hist: [['Settings', 'Changed the receipt words', 'Today, 09:12'], ['UserPlus', 'Invited Joyce Mrema', '2 days ago'], ['MapPin', 'Added Mlimani kiosk', '12 Dec']] },
-  { id: 'u4', name: 'Omari Mwinyi', email: 'omari@bootbox.app', phone: '+255 700 011 707', username: 'omari.m', role: 'Admin', ini: 'OM', c: 'var(--c2)', seen: 'Active 1 h ago', st: 'ok', twofa: 'app', locs: [['l0', 'Admin']],
+  { id: 'u4', name: 'Omari Mwinyi', email: 'omari@bootbox.uzasystems.com', phone: '+255 700 011 707', username: 'omari.m', role: 'Admin', ini: 'OM', c: 'var(--c2)', seen: 'Active 1 h ago', st: 'ok', twofa: 'app', locs: [['l0', 'Admin']],
     hist: [['Truck', 'Received DEL-0009', '8 Oct'], ['UserCog', 'Changed Rehema Kileo’s main role', '2 Oct'], ['LogIn', 'Signed in on a new phone', '1 Oct']] },
-  { id: 'u2', name: 'Rehema Kileo', email: 'rehema@bootbox.app', phone: '+255 700 012 844', username: 'rehema.k', role: 'Cashier', ini: 'RK', c: 'var(--c1)', seen: 'Active 10 min ago', st: 'ok', twofa: 'email', locs: [['l1', 'Cashier']],
+  { id: 'u2', name: 'Rehema Kileo', email: 'rehema@bootbox.uzasystems.com', phone: '+255 700 012 844', username: 'rehema.k', role: 'Cashier', ini: 'RK', c: 'var(--c1)', seen: 'Active 10 min ago', st: 'ok', twofa: 'email', locs: [['l1', 'Cashier']],
     hist: [['Receipt', 'Sold S-1304 to Mary Tarimo', 'Today, 10:37'], ['Undo2', 'Asked to undo S-1290', 'Yesterday, 11:05'], ['ClipboardCheck', 'Counted the day, 9 Oct', '9 Oct']] },
   { id: 'u3', name: 'Joyce Mrema', email: 'joyce@example.com', phone: '', username: '', role: 'Cashier', ini: 'JM', c: 'var(--c4)', seen: 'Invited 2 days ago', st: 'invited', twofa: '', locs: [['l3', 'Cashier']],
     hist: [['Send', 'Invitation sent by Amina Mushi', '2 days ago']] }
@@ -2254,12 +2254,12 @@ const AuthShell = { props: { title: String, sub: String }, components: { Icon, B
 const SignIn = { components: { AuthShell, Btn },
   setup() { return { S, go, tab, toast }; },
   template: `<AuthShell title="Bootbox" sub="Business at your finger tips"><form class="grid gap-4" @submit.prevent="S.route = 'twofa'">
-    <label class="grid gap-1.5 text-sm font-medium">Email<input type="email" value="amina@bootbox.app" autocomplete="username" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"></label>
+    <label class="grid gap-1.5 text-sm font-medium">Email<input type="email" value="amina@bootbox.uzasystems.com" autocomplete="username" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"></label>
     <label class="grid gap-1.5 text-sm font-medium">Password<input type="password" value="password" autocomplete="current-password" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"></label>
     <button type="button" class="justify-self-end text-sm font-medium text-primary" @click="toast('We email you a link')">Forgot password?</button><button class="press inline-flex h-9 w-full items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground shadow-sm">Sign in</button></form></AuthShell>` };
 const TwoStep = { components: { AuthShell, Btn },
   setup() { const d = ref(['4', '8', '2', '', '', '']); return { d, S, tab, toast }; },
-  template: `<AuthShell title="Check your email" sub="We sent a 6-digit code to a***@bootbox.app"><div class="mb-5 flex justify-center gap-1.5"><input v-for="(x, i) in d" :key="i" v-model="d[i]" maxlength="1" inputmode="numeric" :aria-label="'Digit ' + (i + 1)" class="h-12 w-10 rounded-md border border-input bg-background text-center text-lg font-semibold tnum shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"></div>
+  template: `<AuthShell title="Check your email" sub="We sent a 6-digit code to a***@bootbox.uzasystems.com"><div class="mb-5 flex justify-center gap-1.5"><input v-for="(x, i) in d" :key="i" v-model="d[i]" maxlength="1" inputmode="numeric" :aria-label="'Digit ' + (i + 1)" class="h-12 w-10 rounded-md border border-input bg-background text-center text-lg font-semibold tnum shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"></div>
     <Btn full @click="tab('home')">Verify</Btn><button type="button" class="mt-3 w-full text-center text-sm text-muted-foreground" @click="toast('A new code is on its way')">Resend in 0:42</button></AuthShell>` };
 const LockView = { components: { Icon },
   setup() { const mode = ref('bio'), pin = ref(''); const key = (k) => { if (k === 'x') pin.value = pin.value.slice(0, -1); else if (pin.value.length < 4) pin.value += k; if (pin.value.length === 4) setTimeout(() => { pin.value = ''; tab('home'); }, 250); };
