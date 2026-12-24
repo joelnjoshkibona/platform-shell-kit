@@ -1,5 +1,5 @@
 /* ============================================================ receipts (D204-D208): the sale-done screen, the paper, the owner's Receipt settings */
-const SHOP = { name: 'Office Shop', phone: '+255 754 000 111', lipa: '5551234 (Office Shop)' };
+const SHOP = { name: 'Office Shop', phone: '+255 700 015 355', lipa: '5551234 (Office Shop)' };
 const RT = reactive({
   logo: true, address: 'Mwenge, Dar es Salaam', tin: '123-456-789', header: 'Karibu! Open 7:00 to 20:00', footer: 'Asante, karibu tena',
   blocks: { logo: true, shop: true, contact: true, header: true, meta: true, payment: true, how: true, footer: true }

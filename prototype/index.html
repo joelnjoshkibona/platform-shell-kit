@@ -862,9 +862,9 @@ const S = reactive({
     opens_at: '2026-10-13T08:00', closes_at: '2026-10-31T17:00', max_responses: '',
     accent: 'teal', confirmation: 'Thank you. Your answers were recorded. Your supervisor will share results after the assessment closes.',
     invites: [
-      { email: 'amina.juma@kilimaretail.co.tz', status: 'responded' },
-      { email: 'baraka.mushi@kilimaretail.co.tz', status: 'opened' },
-      { email: 'neema.kimaro@kilimaretail.co.tz', status: 'sent' },
+      { email: 'amina.juma@kilimaretail.example', status: 'responded' },
+      { email: 'baraka.mushi@kilimaretail.example', status: 'opened' },
+      { email: 'neema.kimaro@kilimaretail.example', status: 'sent' },
     ],
     notify_me: true,
   },
@@ -1603,7 +1603,7 @@ const SettingsTab = {
         <div class="mt-4 flex gap-2"><div class="flex h-9 min-w-0 flex-1 items-center rounded-md border border-input bg-muted/50 px-3 text-sm"><span class="truncate font-mono text-xs">https://{{ link }}</span></div><Button variant="outline" @click="copy"><Icon name="Copy"/><span class="hidden sm:inline">Copy</span></Button></div>
         <template v-if="S.settings.visibility==='private'">
           <label for="s-inv" class="mt-5 block text-sm font-medium">Invite respondents</label>
-          <div class="mt-2 flex gap-2"><Input id="s-inv" v-model="newInvite" placeholder="name@company.co.tz, another@company.co.tz" @keydown.enter="addInvites"/><Button @click="addInvites">Invite</Button></div>
+          <div class="mt-2 flex gap-2"><Input id="s-inv" v-model="newInvite" placeholder="name@company.example, another@company.example" @keydown.enter="addInvites"/><Button @click="addInvites">Invite</Button></div>
           <p v-if="inviteErr" class="mt-2 text-sm text-destructive">{{ inviteErr }}</p>
           <ul class="mt-3 divide-y rounded-lg border">
             <li v-for="(iv, i) in S.settings.invites" :key="iv.email" class="flex items-center gap-3 px-3 py-2.5 text-sm">
@@ -2037,8 +2037,8 @@ const GATES = {
   not_open:   { icon: 'CalendarClock', tone: 'muted', title: 'This form opens soon', body: `It opens on ${FORM.opens} East Africa Time. Come back then using the same link.` },
   closed:     { icon: 'Lock', tone: 'muted', title: 'This form is closed', body: `It stopped accepting responses on ${FORM.closes}. Contact ${FORM.org} if you think this is a mistake.` },
   max:        { icon: 'Inbox', tone: 'muted', title: 'Response limit reached', body: 'This form has received the maximum number of responses and is no longer accepting new ones.' },
-  responded:  { icon: 'CircleCheck', tone: 'ok', title: 'You already responded', body: 'Only one response per email is allowed on this form.', meta: [['Email', 'amina.juma@kilimaretail.co.tz'], ['Submitted', '9 Oct 2026, 10:14']] },
-  voided:     { icon: 'Ban', tone: 'danger', title: 'Your earlier attempt was cancelled', body: 'It was cancelled because a form rule was broken, and that used your one response. Ask the form owner to reset your attempt if you need another try.', meta: [['Email', 'baraka.mushi@kilimaretail.co.tz'], ['Cancelled', '9 Oct 2026, 11:02'], ['Reason', 'Left full screen']] },
+  responded:  { icon: 'CircleCheck', tone: 'ok', title: 'You already responded', body: 'Only one response per email is allowed on this form.', meta: [['Email', 'amina.juma@kilimaretail.example'], ['Submitted', '9 Oct 2026, 10:14']] },
+  voided:     { icon: 'Ban', tone: 'danger', title: 'Your earlier attempt was cancelled', body: 'It was cancelled because a form rule was broken, and that used your one response. Ask the form owner to reset your attempt if you need another try.', meta: [['Email', 'baraka.mushi@kilimaretail.example'], ['Cancelled', '9 Oct 2026, 11:02'], ['Reason', 'Left full screen']] },
   not_invited:{ icon: 'MailX', tone: 'danger', title: 'This email is not on the invite list', body: 'This form only accepts respondents who were invited. Use the email address your invitation was sent to.', meta: [['You entered', 'neema@gmail.com']], action: 'Use a different email' },
   device:     { icon: 'Smartphone', tone: 'muted', title: 'Open this form on another device', body: 'This form needs full screen, which Safari on iPhone and iPad does not support. Open the link on a computer or an Android phone.', copy: true },
   second_tab: { icon: 'Copy', tone: 'warn', title: 'This form is open somewhere else', body: 'Your attempt is active in another tab or device. Continue there, or use this tab instead. The other tab will stop and your saved answers move here.', action: 'Use this tab' },
@@ -2049,13 +2049,13 @@ function setScenario(id) {
   clearInterval(tick); R.overlay = null; R.confirm = false; R.scenario = id; R.dev = false;
   R.code = ['', '', '', '', '', '']; R.codeErr = ''; R.codeTries = 0;
   if (id === 'normal') { R.stage = 'verify'; R.gate = null; R.email = ''; startHumanCheck(); return; }
-  if (id === 'running') { R.email = 'amina.juma@kilimaretail.co.tz'; startAttempt(); return; }
+  if (id === 'running') { R.email = 'amina.juma@kilimaretail.example'; startAttempt(); return; }
   R.stage = 'gate'; R.gate = id;
 }
 function gateAction() {
   if (R.gate === 'not_invited') { R.stage = 'verify'; R.gate = null; R.email = ''; startHumanCheck(); }
   else if (R.gate === 'second_tab') { R.gate = 'resume'; toast('The other tab was stopped', 'This tab now holds your attempt.', 'AppWindow'); }
-  else if (R.gate === 'resume') { R.email = 'baraka.mushi@kilimaretail.co.tz'; startAttempt().then(() => { R.si = 1; R.path = [0]; R.secLeft = 402; R.violations = 1; }); }
+  else if (R.gate === 'resume') { R.email = 'baraka.mushi@kilimaretail.example'; startAttempt().then(() => { R.si = 1; R.path = [0]; R.secLeft = 402; R.violations = 1; }); }
 }
 
 /* ---------------------------------------------------------------- components */
@@ -2170,7 +2170,7 @@ const RespondentView = {
     const timerPct = computed(() => { const t = sectionLimit(); return t ? Math.round((R.secLeft / t) * 100) : 0; });
     function sendCode() {
       const e = R.email.trim().toLowerCase();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { R.emailErr = 'Enter a valid email address, like name@company.co.tz.'; return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { R.emailErr = 'Enter a valid email address, like name@company.example.'; return; }
       if (R.human !== 'ok') { R.emailErr = 'Wait for the human check to finish.'; return; }
       R.emailErr = ''; R.sending = true;
       setTimeout(() => { R.sending = false; R.stage = 'code'; startResend(); }, 900);
@@ -2255,7 +2255,7 @@ const RespondentView = {
             <Transition name="fade" mode="out-in">
               <form v-if="R.stage==='verify'" key="e" class="mt-5 grid gap-3" @submit.prevent="sendCode" novalidate>
                 <div class="grid gap-1.5"><label for="em" class="text-sm font-medium">Your email</label>
-                  <Input id="em" type="email" autocomplete="email" inputmode="email" v-model="R.email" placeholder="name@company.co.tz" :class="R.emailErr && 'border-destructive'"/>
+                  <Input id="em" type="email" autocomplete="email" inputmode="email" v-model="R.email" placeholder="name@company.example" :class="R.emailErr && 'border-destructive'"/>
                   <p v-if="R.emailErr" class="text-sm text-destructive">{{ R.emailErr }}</p>
                   <p v-else class="text-xs text-muted-foreground">We send a 6-digit code to confirm it is you. Your email is shared with {{ FORM.org }}.</p></div>
                 <div class="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2.5 text-sm" aria-live="polite">
@@ -2331,7 +2331,7 @@ const RespondentView = {
             <p v-if="reasonText" class="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-3 py-1 text-xs font-medium text-warning"><Icon :name="R.submitReason==='timer_expired' ? 'Timer' : 'TriangleAlert'" :size="13"/>{{ reasonText }}</p>
             <p class="mx-auto mt-3 max-w-md text-sm text-muted-foreground">{{ FORM.confirmation }}</p>
             <dl class="mx-auto mt-6 grid max-w-sm gap-2 rounded-lg border p-3 text-left text-sm">
-              <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Email</dt><dd class="truncate font-medium">{{ R.email || 'amina.juma@kilimaretail.co.tz' }}</dd></div>
+              <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Email</dt><dd class="truncate font-medium">{{ R.email || 'amina.juma@kilimaretail.example' }}</dd></div>
               <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Submitted</dt><dd class="font-medium tnum">{{ R.submittedAt }}</dd></div>
               <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Reference</dt><dd class="font-mono text-xs font-medium">{{ R.ref }}</dd></div>
             </dl>
@@ -2459,7 +2459,7 @@ const RESP = [];
 const start = new Date('2026-10-01T08:00:00+03:00').getTime();
 for (let i = 0; i < 142; i++) {
   const fn = FIRST[Math.floor(rnd() * FIRST.length)], ln = LAST[Math.floor(rnd() * LAST.length)];
-  const email = `${fn}.${ln}${i % 7 === 0 ? i : ''}`.toLowerCase() + '@kilimaretail.co.tz';
+  const email = `${fn}.${ln}${i % 7 === 0 ? i : ''}`.toLowerCase() + '@kilimaretail.example';
   const a = {}, visited = [sec1.key];
   const ten = pickW(qTenure.options, [14, 38, 48]); a[qTenure.key] = ten.key;
   a[qBranch.key] = pickW(qBranch.options, [30, 46, 22, 26]).key;
@@ -3095,12 +3095,12 @@ const ShellMod = (() => {
         </div></div>
       <p class="text-xs text-muted-foreground">Adding a status is a release, not a setting: it needs a new transition in code. Products add their workflows (bookings, invoices, orders) to this list.</p></div></Card>`
   };  const USERS = reactive([
-    { name: 'Amina Juma', email: 'amina.juma@kilimaretail.co.tz', phone: '+255 712 345 678', username: 'amina.j', role: 'owner', twofa: true, active: 'Now' },
-    { name: 'Neema Kimaro', email: 'neema.kimaro@kilimaretail.co.tz', phone: '+255 754 220 913', username: 'neema.k', role: 'admin', twofa: true, active: '1h ago' },
-    { name: 'Baraka Mushi', email: 'baraka.mushi@kilimaretail.co.tz', phone: '+255 689 401 118', username: 'baraka', role: 'editor', twofa: true, active: 'Today' },
-    { name: 'Rehema Mrema', email: 'rehema.mrema@kilimaretail.co.tz', phone: '+255 765 900 431', username: 'rehema.m', role: 'editor', twofa: false, active: '3 days ago' },
-    { name: 'Hamisi Swai', email: 'hamisi.swai@kilimaretail.co.tz', phone: '+255 713 004 562', username: 'hswai', role: 'viewer', twofa: false, active: 'Last week' },
-    { name: 'Upendo Lyimo', email: 'upendo.lyimo@kilimaretail.co.tz', phone: '', username: '', role: 'viewer', twofa: false, active: 'Invited', invited: true },
+    { name: 'Amina Juma', email: 'amina.juma@kilimaretail.example', phone: '+255 700 046 102', username: 'amina.j', role: 'owner', twofa: true, active: 'Now' },
+    { name: 'Neema Kimaro', email: 'neema.kimaro@kilimaretail.example', phone: '+255 700 047 239', username: 'neema.k', role: 'admin', twofa: true, active: '1h ago' },
+    { name: 'Baraka Mushi', email: 'baraka.mushi@kilimaretail.example', phone: '+255 700 048 376', username: 'baraka', role: 'editor', twofa: true, active: 'Today' },
+    { name: 'Rehema Mrema', email: 'rehema.mrema@kilimaretail.example', phone: '+255 700 012 844', username: 'rehema.m', role: 'editor', twofa: false, active: '3 days ago' },
+    { name: 'Hamisi Swai', email: 'hamisi.swai@kilimaretail.example', phone: '+255 700 030 610', username: 'hswai', role: 'viewer', twofa: false, active: 'Last week' },
+    { name: 'Upendo Lyimo', email: 'upendo.lyimo@kilimaretail.example', phone: '', username: '', role: 'viewer', twofa: false, active: 'Invited', invited: true },
   ]);
   const TEMPLATES = [
     { name: 'Staff assessment', desc: 'Timed sections, no going back, integrity rules on.', icon: 'GraduationCap', tags: ['Timed', '3 sections', '12 questions'], system: true, accent: 'teal' },
@@ -3111,7 +3111,7 @@ const ShellMod = (() => {
     { name: 'Kilima monthly branch audit', desc: 'Our branch checklist for supervisors. Made by Neema.', icon: 'ClipboardCheck', tags: ['Kilima Retail', '5 sections', '28 questions'], system: false, accent: 'teal' },
   ];
 
-  const ME = { name: 'Amina Juma', email: 'amina.juma@kilimaretail.co.tz', phone: '+255 712 345 678', username: 'amina.j', twofa: true, active: 'Now' };
+  const ME = { name: 'Amina Juma', email: 'amina.juma@kilimaretail.example', phone: '+255 700 046 102', username: 'amina.j', twofa: true, active: 'Now' };
   const ORGS = reactive([
     { id: 'k', name: 'Kilima Retail', slug: 'kilima-retail', initial: 'K', accent: 'teal', role: 'owner', require2fa: true, viewDefaults: {}, lastUsed: 'Today', forms: null, users: null },
     { id: 'w', name: 'Kilima Wholesale', slug: 'kilima-wholesale', initial: 'W', accent: 'amber', role: 'admin', require2fa: false, viewDefaults: {}, lastUsed: 'Yesterday',
@@ -3122,11 +3122,11 @@ const ShellMod = (() => {
         { id: 'w4', title: 'Quarterly Stock Count Sign-off', status: 'closed', responses: 12, spark: [0, 1, 2, 3, 2, 2, 1, 1, 0, 0], closes: 'Closed 5 Oct', accent: 'slate', timed: false, priv: true, sections: 1, questions: 8, owner: 'Amina Juma', edited: 'Last week', flagged: 0 },
       ],
       users: [
-        { name: 'Juma Mrema', email: 'juma@kilimawholesale.co.tz', phone: '+255 784 113 920', username: 'juma.m', role: 'owner', twofa: true, active: 'Now' },
-        { ...ME, email: 'amina.juma@kilimaretail.co.tz', role: 'admin' },
-        { name: 'Saidi Ngowi', email: 'saidi@kilimawholesale.co.tz', phone: '', username: 'saidi', role: 'editor', twofa: false, active: '2 days ago' },
-        { name: 'Asha Temba', email: 'asha@kilimawholesale.co.tz', phone: '+255 655 210 004', username: '', role: 'viewer', twofa: true, active: 'Last week' },
-        { name: 'Zawadi Kileo', email: '', phone: '+255 744 610 205', username: 'zawadi', role: 'viewer', twofa: true, active: 'Yesterday' },   // P168: no email, so no reset link
+        { name: 'Juma Mrema', email: 'juma@kilimawholesale.example', phone: '+255 700 049 513', username: 'juma.m', role: 'owner', twofa: true, active: 'Now' },
+        { ...ME, email: 'amina.juma@kilimaretail.example', role: 'admin' },
+        { name: 'Saidi Ngowi', email: 'saidi@kilimawholesale.example', phone: '', username: 'saidi', role: 'editor', twofa: false, active: '2 days ago' },
+        { name: 'Asha Temba', email: 'asha@kilimawholesale.example', phone: '+255 700 050 650', username: '', role: 'viewer', twofa: true, active: 'Last week' },
+        { name: 'Zawadi Kileo', email: '', phone: '+255 700 051 787', username: 'zawadi', role: 'viewer', twofa: true, active: 'Yesterday' },   // P168: no email, so no reset link
       ] },
     { id: 'p', name: 'Pwani Agro Dealers', slug: 'pwani-agro', initial: 'P', accent: 'blue', role: 'viewer', require2fa: true, viewDefaults: {}, lastUsed: '3 weeks ago',
       forms: [
@@ -3134,13 +3134,13 @@ const ShellMod = (() => {
         { id: 'p2', title: 'Dealer Satisfaction 2026', status: 'closed', responses: 77, spark: [8, 9, 11, 7, 8, 9, 7, 6, 3, 0], closes: 'Closed 30 Sep', accent: 'violet', timed: false, priv: true, sections: 2, questions: 11, owner: 'Godfrey Laizer', edited: '2 weeks ago', flagged: 0 },
       ],
       users: [
-        { name: 'Godfrey Laizer', email: 'godfrey@pwaniagro.co.tz', phone: '+255 767 448 120', username: 'glaizer', role: 'owner', twofa: true, active: 'Today' },
-        { name: 'Happiness Minja', email: 'happiness@pwaniagro.co.tz', phone: '', username: '', role: 'editor', twofa: true, active: 'Yesterday' },
+        { name: 'Godfrey Laizer', email: 'godfrey@pwaniagro.example', phone: '+255 700 052 924', username: 'glaizer', role: 'owner', twofa: true, active: 'Today' },
+        { name: 'Happiness Minja', email: 'happiness@pwaniagro.example', phone: '', username: '', role: 'editor', twofa: true, active: 'Yesterday' },
         { ...ME, role: 'viewer', active: 'Now' },
       ] },
   ]);
   ORGS[0].forms = [...FORMS]; ORGS[0].users = [...USERS];
-  ORGS.forEach(o => { o.logo = o.id === 'k' ? 'm2' : ''; o.footer = o.id === 'k' ? '<p>Kilima Retail Ltd · Samora Avenue, Dar es Salaam</p><p>Questions? Write to <a href="mailto:hr@kilimaretail.co.tz">hr@kilimaretail.co.tz</a> or call <strong>+255 22 211 0400</strong>.</p>' : ''; });
+  ORGS.forEach(o => { o.logo = o.id === 'k' ? 'm2' : ''; o.footer = o.id === 'k' ? '<p>Kilima Retail Ltd · Samora Avenue, Dar es Salaam</p><p>Questions? Write to <a href="mailto:hr@kilimaretail.example">hr@kilimaretail.example</a> or call <strong>+255 700 021 277</strong>.</p>' : ''; });
   G.org = ORGS[0];
   const ROLE = { owner: 'Owner', admin: 'Admin', editor: 'Editor', viewer: 'Viewer' };
   const canEdit = () => !G.viewAs && G.org.role !== 'viewer';
@@ -3159,7 +3159,7 @@ const ShellMod = (() => {
   G.p168 = (k) => {
     if (k.startsWith('newpw')) { G.newPw = k.split('-')[1] || 'ready'; nav('newpw'); return; }
     switchOrg(['owner', 'noemail'].includes(k) ? 'w' : 'k', { instant: true });
-    const who = { owner: 'juma@kilimawholesale.co.tz', noemail: '' }[k], rehema = USERS.find(x => x.username === 'rehema.m');
+    const who = { owner: 'juma@kilimawholesale.example', noemail: '' }[k], rehema = USERS.find(x => x.username === 'rehema.m');
     if (rehema) rehema.reset = ['sent', 'list'].includes(k) ? { at: 'Today, 10:42', until: '30 Dec' } : null;
     if (k === 'ask') G.switchApprovalOn('Users.forceResetPassword');
     else { const t = (G.requestTypes ? G.requestTypes() : []).find(x => x.action === 'Users.forceResetPassword'); if (t) t.active = false; }
@@ -3246,7 +3246,7 @@ const ShellMod = (() => {
       }
       watch(() => G.route, (r) => { if (r === 'twofa') { A.code = ['', '', '', '', '', '']; A.codeErr = ''; setTimeout(() => refs.value[0]?.focus(), 360); } });
       function capsCheck(e) { A.caps = e.getModifierState && e.getModifierState('CapsLock'); }
-      const mask = computed(() => { const v = A.fid || A.id || 'amina.juma@kilimaretail.co.tz'; return v.includes('@') ? v[0] + '•••@' + v.split('@')[1] : v.length > 4 ? v.slice(0, 4) + '•••' + v.slice(-2) : v; });
+      const mask = computed(() => { const v = A.fid || A.id || 'amina.juma@kilimaretail.example'; return v.includes('@') ? v[0] + '•••@' + v.split('@')[1] : v.length > 4 ? v.slice(0, 4) + '•••' + v.slice(-2) : v; });
       // P167: an organization that requires two-step stops a user who signed in with a password and has no authenticator app; Google counts as two-step (P146)
       function pickOrg(o) { if (o.require2fa && G.noApp && !A.google) { G.twoReqOrg = o.id; G.route = 'tworeq'; return; } enterOrg(o); }
       function enterOrg(o) { switchOrg(o.id, { instant: true }); o.lastUsed = 'Now'; nav('dashboard'); G.toast('Welcome back, Amina', `Signed in to ${o.name}${A.trust ? '. This device is remembered for 30 days.' : '.'}`, 'LogIn'); }
@@ -3261,7 +3261,7 @@ const ShellMod = (() => {
         if (!npRules.value.every(r => r[1])) { A.np.err = 'The new password does not meet the rules below.'; return; }
         if (A.np.pw !== A.np.pw2) { A.np.err = 'The two passwords are not the same.'; return; }
         A.np.busy = true;
-        setTimeout(() => { Object.assign(A.np, { pw: '', pw2: '', err: '', busy: false }); G.newPw = 'used'; A.id = 'rehema.mrema@kilimaretail.co.tz'; G.route = 'login'; G.toast('Password set', 'Sign in with your new password.', 'Check'); }, 600);
+        setTimeout(() => { Object.assign(A.np, { pw: '', pw2: '', err: '', busy: false }); G.newPw = 'used'; A.id = 'rehema.mrema@kilimaretail.example'; G.route = 'login'; G.toast('Password set', 'Sign in with your new password.', 'Check'); }, 600);
       }
       watch(() => G.route, (r) => { if (r === 'newpw') Object.assign(A.np, { pw: '', pw2: '', err: '', busy: false }); });
       function resetPw() {
@@ -3316,7 +3316,7 @@ const ShellMod = (() => {
           <form v-if="G.view==='login'" key="l" @submit.prevent="signIn" novalidate class="grid gap-5">
             <div><h1 class="text-2xl font-semibold tracking-tight">Sign in</h1><p class="mt-1 text-sm text-muted-foreground">Use your email, phone number or username.</p></div>
             <div class="grid gap-1.5"><label for="li-id" class="text-sm font-medium">Email, phone or username</label>
-              <div class="relative"><Icon :name="idIcon" :size="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input id="li-id" class="!h-10 pl-9" v-model="A.id" autocomplete="username" placeholder="amina.juma@kilimaretail.co.tz"/></div></div>
+              <div class="relative"><Icon :name="idIcon" :size="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input id="li-id" class="!h-10 pl-9" v-model="A.id" autocomplete="username" placeholder="amina.juma@kilimaretail.example"/></div></div>
             <div class="grid gap-1.5"><div class="flex items-center justify-between"><label for="li-pw" class="text-sm font-medium">Password</label><button type="button" class="text-xs font-medium text-primary underline-offset-4 hover:underline" @click="A.fid=A.id; A.sent=false; G.route='forgot'">Forgot password?</button></div>
               <div class="relative"><Input id="li-pw" class="!h-10 pr-10" :type="A.show ? 'text' : 'password'" v-model="A.pw" autocomplete="current-password" @keydown="capsCheck" @keyup="capsCheck"/>
                 <button type="button" class="absolute right-1 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground" @click="A.show=!A.show" :aria-label="A.show ? 'Hide password' : 'Show password'"><Icon :name="A.show ? 'EyeOff' : 'Eye'" :size="16"/></button></div>
@@ -3384,7 +3384,7 @@ const ShellMod = (() => {
             <form v-if="!G.newPw || G.newPw==='ready'" class="grid gap-4" novalidate @submit.prevent="setNewPw">
               <div><span class="grid h-11 w-11 place-items-center rounded-full bg-primary/10 text-primary"><Icon name="KeyRound" :size="20"/></span>
                 <h1 class="mt-4 text-2xl font-semibold tracking-tight">Set a new password</h1>
-                <p class="mt-1 text-sm text-muted-foreground">For <span class="font-medium text-foreground">rehema.mrema@kilimaretail.co.tz</span>. Your administrator asked for it; until it is set, you can't sign in.</p></div>
+                <p class="mt-1 text-sm text-muted-foreground">For <span class="font-medium text-foreground">rehema.mrema@kilimaretail.example</span>. Your administrator asked for it; until it is set, you can't sign in.</p></div>
               <div class="grid gap-1.5"><label for="np1" class="text-sm font-medium">New password</label><Input id="np1" type="password" class="!h-10" v-model="A.np.pw" autocomplete="new-password" @input="A.np.err = ''"/>
                 <ul class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs" data-testid="newpw-rules"><li v-for="r in npRules" :key="r[0]" :class="['flex items-center gap-1.5', r[1] ? 'text-foreground' : 'text-muted-foreground']"><Icon :name="r[1] ? 'Check' : 'Circle'" :size="12"/>{{ r[0] }}</li></ul></div>
               <div class="grid gap-1.5"><label for="np2" class="text-sm font-medium">New password again</label><Input id="np2" type="password" class="!h-10" v-model="A.np.pw2" autocomplete="new-password" @input="A.np.err = ''"/></div>
@@ -4353,7 +4353,7 @@ const ShellMod = (() => {
     { name: 'Field', ui: 'Field (P151): label, control, help, error', tag: 'Forms', specs: [['Stack', 'label above, the control, help under it, the error under that; gap-1.5'], ['Required', 'a CSS star on the label'], ['Error', 'text-xs destructive; the control is marked aria-invalid and described by the message (aria-describedby); no role=alert: a refused submit focuses the first field with an error, which reads its own']], variants: 'plain · required · with help · with an error',
       demo: `<div class="grid max-w-sm gap-4"><Field label="Name" required help="As it appears on receipts." :error="s.fieldErr ? 'Give it a name.' : ''"><Input v-model="s.fieldName" placeholder="Dodoma Branch"/></Field><Button size="sm" variant="outline" class="justify-self-start" @click="s.fieldErr = !s.fieldErr">{{ s.fieldErr ? 'Clear the error' : 'Show an error' }}</Button></div>`, used: 'Every form field (P151)' },
     { name: 'Input', ui: 'Input', tag: 'Forms', specs: [['Height', '36px (auth screens 40px)'], ['Padding', '12px x, 4px y; 32px left with a leading icon'], ['Font', '14px'], ['Border', '1px input token, focus ring 1px ring token; aria-invalid: destructive border and ring (P151)'], ['Radius', 'rounded-md']], variants: 'with leading icon, with trailing button, line-input (builder titles)', used: 'Settings, search, sign-in, builder.',
-      demo: `<div class="grid max-w-sm gap-2"><Input v-model="s.text" placeholder="Search forms"/><div class="relative"><Icon name="Mail" :size="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input class="pl-9" placeholder="name@company.co.tz"/></div><input class="line-input text-sm" placeholder="Line input (builder question title)"></div>` },
+      demo: `<div class="grid max-w-sm gap-2"><Input v-model="s.text" placeholder="Search forms"/><div class="relative"><Icon name="Mail" :size="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input class="pl-9" placeholder="name@company.example"/></div><input class="line-input text-sm" placeholder="Line input (builder question title)"></div>` },
     { name: 'Select', ui: 'Select', tag: 'Forms', specs: [['Trigger', '36px (sm 32px), 12px x padding, chevron 16px at 50% opacity'], ['Content', 'portal, min-width 12rem, max-height 18rem, 4px padding, collisionPadding 8'], ['Item', '6px y · 8px left · 32px right (check)'], ['Radius', 'rounded-md']], variants: 'default, sm, with icons, grouped', used: 'Question type, permissions, filters, roles.',
       demo: `<div class="grid max-w-xs gap-2"><Select v-model="s.sel" :options="[{value:'single_choice',label:'Multiple choice',icon:'CircleDot'},{value:'multi_choice',label:'Checkboxes',icon:'SquareCheck'},{value:'rating',label:'Rating',icon:'Star'}]"/><Select size="sm" v-model="s.sel2" :options="[{value:'a',label:'Last edited'},{value:'b',label:'Most responses'}]"/></div>` },
     { name: 'Checkbox · Switch · Radio', ui: 'Checkbox, Switch, RadioGroup', tag: 'Forms', specs: [['Checkbox', '16×16, rounded-sm, 1px primary border, check 12px stroke 3'], ['Switch', '36×20 track, 16px thumb, moves 16px'], ['Radio', '16×16 circle, 8px dot'], ['Hit area', 'wrap in a label row ≥ 36px tall (44px on respondent forms)']], variants: 'checked, unchecked, indeterminate (tree parents), disabled', used: 'Permissions, settings, grant dialog, respondent answers.',
@@ -4451,7 +4451,7 @@ const ShellMod = (() => {
     { name: 'Permission ask', ui: 'PermissionCard in Dialog (P63, amends P54)', tag: 'Phone', specs: [['When', 'at the moment of need (Scan asks for the camera), never at start; the reason comes first'], ['Card', '48px icon circle, title, why, a muted line "Without it …" saying what still works, then Allow and Not now (48px)'], ['Asked', 'Allow opens Android’s own prompt; the app never blocks on it and a denial never throws'], ['Denied for good', 'warning icon, "<Thing> is off for <Product>", "Android will not ask again", Open Settings; the feature offers its fallback (type the code, share as text)'], ['Kinds', 'camera · Bluetooth · notifications (and Install unknown apps, with the updater)']], variants: 'ask · denied for good', used: 'Scan, photo, printing, notifications, the updater.',
       demo: `<div class="grid max-w-sm gap-4"><div class="rounded-xl border"><PermissionCard kind="camera"/></div><div class="rounded-xl border"><PermissionCard kind="camera" state="forever"/></div><div class="rounded-xl border"><PermissionCard kind="bluetooth"/></div></div>` },
     { name: 'Action sheet', ui: 'ActionSheet (P64)', tag: 'Phone', specs: [['Use', 'the actions a phone has that a desktop does not: call, WhatsApp, SMS, copy, share'], ['Look', 'bottom sheet, rounded top 16px, handle, title and a sub line (the number), rows 52px with a 36px icon tile, hint on the right, Cancel last (outline, 44px)'], ['Behavior', 'tap an action opens the other app (tel:, wa.me, sms:) and the app expects to come back (P58); Back and a tap outside close it'], ['Safe area', 'bottom padding adds --sa-bottom'], ['Where', 'a customer’s number anywhere it is shown, and Share on a receipt']], variants: 'call · WhatsApp · SMS · copy', used: 'Customers, receipts, suppliers.',
-      demo: `<PhoneMock><div class="absolute inset-0 grid place-items-center text-xs text-muted-foreground">Customer page</div><ActionSheet :open="true" inline title="Peter Ngowi" sub="+255 754 112 908" :actions="[{ id: 'call', icon: 'Phone', label: 'Call', hint: '+255 754 112 908' }, { id: 'wa', icon: 'MessageCircle', label: 'WhatsApp' }, { id: 'sms', icon: 'MessageSquare', label: 'Send SMS' }, { id: 'copy', icon: 'Copy', label: 'Copy number' }]"/></PhoneMock>` },
+      demo: `<PhoneMock><div class="absolute inset-0 grid place-items-center text-xs text-muted-foreground">Customer page</div><ActionSheet :open="true" inline title="Peter Ngowi" sub="+255 700 002 374" :actions="[{ id: 'call', icon: 'Phone', label: 'Call', hint: '+255 700 002 374' }, { id: 'wa', icon: 'MessageCircle', label: 'WhatsApp' }, { id: 'sms', icon: 'MessageSquare', label: 'Send SMS' }, { id: 'copy', icon: 'Copy', label: 'Copy number' }]"/></PhoneMock>` },
     { name: 'Scan view', ui: 'ScanView (P64)', tag: 'Phone', specs: [['Look', 'black, full screen (layer 108): close 40px round, title, light toggle; a 17rem × 9rem frame with four white corners and a primary line'], ['Reading', 'reads by itself; a beep and a short vibration on each code; the same code twice in a second counts once'], ['Several', 'stays open; the button says "Done · 3 scanned"'], ['Always', 'Type the code instead (no permission, a worn label); denied camera goes to the Permission ask first'], ['Back', 'closes the view and ends the scan; nothing is added']], variants: 'one · several', used: 'The till, receiving stock, counting.',
       demo: `<div class="flex flex-wrap gap-5"><PhoneMock><ScanView inline/></PhoneMock><PhoneMock><ScanView inline mode="multi" :count="3"/></PhoneMock></div>` },
     { name: 'Printer picker', ui: 'PrinterCard in Dialog (P64)', tag: 'Phone', specs: [['Printers', 'only those paired in Android’s Bluetooth settings (no discovery); name and address; "Last used" badge'], ['Choice', 'one radio row, 56px; Remember this printer (default on) keeps it for the next receipt'], ['Actions', 'Test print (outline) and Use this printer (primary), 48px'], ['Nothing paired', 'dashed empty state: "Pair it in Android’s Bluetooth settings first" and Open Bluetooth settings'], ['Bluetooth off', 'same state, with Turn Bluetooth on'], ['A failed print', 'says what to do (reconnect, switch the printer on) and retries once']], variants: 'list · none paired · Bluetooth off', used: 'Receipts, delivery notes.',
@@ -5044,7 +5044,7 @@ const ShellMod = (() => {
       </ListCard>
       <Dialog v-model:open="M.invite">
         <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Invite a user</h2><p class="text-sm text-muted-foreground">Send an invite by email or SMS.</p></div>
-        <div class="grid gap-3"><div class="grid gap-1.5"><label for="iv" class="text-sm font-medium">Email or phone</label><Input id="iv" v-model="M.who" placeholder="name@kilimaretail.co.tz or +255 7…"/></div>
+        <div class="grid gap-3"><div class="grid gap-1.5"><label for="iv" class="text-sm font-medium">Email or phone</label><Input id="iv" v-model="M.who" placeholder="name@kilimaretail.example or +255 7…"/></div>
           <div class="grid gap-1.5"><span class="text-sm font-medium">Main role</span><Select v-model="M.role" :options="roles.filter(r=>!r.disabled)"/></div>
           <ApiSelect v-model="M.locs" module="locations" multiple label="Locations" placeholder="Pick where they work" help="Their custom roles at each location are set from the location's Users tab."/>
           <p class="text-xs text-muted-foreground">Editors build forms and see results. Viewers see results only. Admins also manage users and settings.</p></div>
@@ -5216,51 +5216,51 @@ const ShellMod = (() => {
   /* ================================================================ LOCATIONS (platform core: locations tree + closure, user_locations with custom roles + JSON overrides) */
   const LTYPES = { org: { label: 'Organization', icon: 'Building2' }, zone: { label: 'Zone', icon: 'Map' }, branch: { label: 'Branch', icon: 'Store' }, warehouse: { label: 'Warehouse', icon: 'Warehouse' }, office: { label: 'Office', icon: 'Briefcase' } };
   const LSTAT = { active: { label: 'Active', cls: 'bg-c1/15 text-foreground', dot: 'bg-c1' }, inactive: { label: 'Inactive', cls: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/60' } };
-  const L = (id, name, code, type, parent, extra = {}) => ({ id, uuid: '9f' + id.padEnd(6, '0') + '-4c1e-8b2a-' + (id.length * 977).toString(16).padStart(4, '0') + 'e51d07a3', photo: '', notes: '', createdAt: '12 Mar 2025', createdBy: 'amina.juma@kilimaretail.co.tz', updatedAt: '2 Oct 2026', updatedBy: 'neema.kimaro@kilimaretail.co.tz', id, name, code, type, parent, status: 'active', country: 'Tanzania', hours: type === 'branch' ? 'Mon–Sat 08:00–20:00, Sun 10:00–16:00' : 'Mon–Fri 08:00–17:00', resp: 0, spark: null, ...extra });
+  const L = (id, name, code, type, parent, extra = {}) => ({ id, uuid: '9f' + id.padEnd(6, '0') + '-4c1e-8b2a-' + (id.length * 977).toString(16).padStart(4, '0') + 'e51d07a3', photo: '', notes: '', createdAt: '12 Mar 2025', createdBy: 'amina.juma@kilimaretail.example', updatedAt: '2 Oct 2026', updatedBy: 'neema.kimaro@kilimaretail.example', id, name, code, type, parent, status: 'active', country: 'Tanzania', hours: type === 'branch' ? 'Mon–Sat 08:00–20:00, Sun 10:00–16:00' : 'Mon–Fri 08:00–17:00', resp: 0, spark: null, ...extra });
   const LOCS = reactive({
     k: [
-      L('k0', 'Kilima Retail', 'KR', 'org', null, { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kivukoni', address: 'Samora Avenue, Plot 12', phone: '+255 22 211 0400', email: 'info@kilimaretail.co.tz', lat: -6.8163, lng: 39.2894 }),
-      L('ho', 'Head Office', 'HO', 'office', 'k0', { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kivukoni', address: 'Samora Avenue, Plot 12, 4th floor', phone: '+255 22 211 0400', email: 'office@kilimaretail.co.tz', lat: -6.8163, lng: 39.2894, resp: 41, spark: [2, 5, 3, 6, 4, 5, 3, 4, 5, 4] }),
-      L('nz', 'Northern Zone', 'NZ', 'zone', 'k0', { region: 'Arusha', district: 'Arusha City', ward: 'Kati', address: 'Sokoine Road, Plot 88', phone: '+255 27 254 1100', email: 'north@kilimaretail.co.tz', lat: -3.3667, lng: 36.6833 }),
-      L('aru', 'Arusha Branch', 'ARU-01', 'branch', 'nz', { photo: 'm1', notes: '<p>Entrance faces <strong>Sokoine Road</strong>, next to the CRDB branch. Parking behind the building.</p><ul><li>Loading bay opens 06:00</li><li>Ask for the supervisor at the service desk</li></ul>', updatedBy: 'baraka.mushi@kilimaretail.co.tz', region: 'Arusha', district: 'Arusha City', ward: 'Kati', address: 'Sokoine Road, Plot 90', phone: '+255 27 254 1120', email: 'arusha@kilimaretail.co.tz', lat: -3.3690, lng: 36.6880, resp: 96, spark: [6, 9, 8, 12, 10, 11, 9, 10, 12, 9] }),
-      L('aruw', 'Arusha Warehouse', 'ARU-W1', 'warehouse', 'aru', { region: 'Arusha', district: 'Arusha City', ward: 'Unga Limited', address: 'Njiro Industrial Area', phone: '+255 27 254 1190', email: 'arusha.wh@kilimaretail.co.tz', resp: 12, spark: [1, 1, 2, 1, 0, 2, 1, 2, 1, 1] }),
-      L('msh', 'Moshi Branch', 'MSH-01', 'branch', 'nz', { region: 'Kilimanjaro', district: 'Moshi Municipal', ward: 'Mawenzi', address: 'Kibo Road, Plot 7', phone: '+255 27 275 0300', email: 'moshi@kilimaretail.co.tz', lat: -3.3500, lng: 37.3333, resp: 58, spark: [4, 6, 5, 7, 6, 5, 7, 6, 6, 6] }),
-      L('lz', 'Lake Zone', 'LZ', 'zone', 'k0', { region: 'Mwanza', district: 'Nyamagana', ward: 'Pamba', address: 'Kenyatta Road, Plot 21', phone: '+255 28 250 2000', email: 'lake@kilimaretail.co.tz', lat: -2.5164, lng: 32.9175 }),
-      L('mwz', 'Mwanza Branch', 'MWZ-01', 'branch', 'lz', { region: 'Mwanza', district: 'Nyamagana', ward: 'Pamba', address: 'Kenyatta Road, Plot 23', phone: '+255 28 250 2010', email: 'mwanza@kilimaretail.co.tz', lat: -2.5170, lng: 32.9010, resp: 77, spark: [5, 7, 8, 6, 9, 8, 7, 9, 10, 8] }),
-      L('shy', 'Shinyanga Branch', 'SHY-01', 'branch', 'lz', { status: 'inactive', region: 'Shinyanga', district: 'Shinyanga Municipal', ward: 'Kambarage', address: 'Opens January 2027', phone: '', email: 'shinyanga@kilimaretail.co.tz' }),
-      L('cz', 'Coastal Zone', 'CZ', 'zone', 'k0', { region: 'Dar es Salaam', district: 'Kinondoni', ward: 'Msasani', address: 'Haile Selassie Road, Plot 4', phone: '+255 22 260 1500', email: 'coast@kilimaretail.co.tz', lat: -6.7500, lng: 39.2700 }),
-      L('kko', 'Kariakoo Branch', 'DAR-01', 'branch', 'cz', { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kariakoo', address: 'Msimbazi Street, Plot 31', phone: '+255 22 218 3300', email: 'kariakoo@kilimaretail.co.tz', lat: -6.8190, lng: 39.2720, resp: 134, spark: [12, 14, 13, 15, 12, 14, 16, 13, 12, 13] }),
-      L('mlc', 'Mlimani City Branch', 'DAR-02', 'branch', 'cz', { region: 'Dar es Salaam', district: 'Ubungo', ward: 'Ubungo', address: 'Mlimani City Mall, Shop 112', phone: '+255 22 277 4100', email: 'mlimani@kilimaretail.co.tz', lat: -6.7720, lng: 39.2280, resp: 108, spark: [9, 10, 12, 11, 10, 12, 11, 10, 12, 11] }),
+      L('k0', 'Kilima Retail', 'KR', 'org', null, { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kivukoni', address: 'Samora Avenue, Plot 12', phone: '+255 700 021 277', email: 'info@kilimaretail.example', lat: -6.8163, lng: 39.2894 }),
+      L('ho', 'Head Office', 'HO', 'office', 'k0', { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kivukoni', address: 'Samora Avenue, Plot 12, 4th floor', phone: '+255 700 021 277', email: 'office@kilimaretail.example', lat: -6.8163, lng: 39.2894, resp: 41, spark: [2, 5, 3, 6, 4, 5, 3, 4, 5, 4] }),
+      L('nz', 'Northern Zone', 'NZ', 'zone', 'k0', { region: 'Arusha', district: 'Arusha City', ward: 'Kati', address: 'Sokoine Road, Plot 88', phone: '+255 700 033 121', email: 'north@kilimaretail.example', lat: -3.3667, lng: 36.6833 }),
+      L('aru', 'Arusha Branch', 'ARU-01', 'branch', 'nz', { photo: 'm1', notes: '<p>Entrance faces <strong>Sokoine Road</strong>, next to the CRDB branch. Parking behind the building.</p><ul><li>Loading bay opens 06:00</li><li>Ask for the supervisor at the service desk</li></ul>', updatedBy: 'baraka.mushi@kilimaretail.example', region: 'Arusha', district: 'Arusha City', ward: 'Kati', address: 'Sokoine Road, Plot 90', phone: '+255 700 022 414', email: 'arusha@kilimaretail.example', lat: -3.3690, lng: 36.6880, resp: 96, spark: [6, 9, 8, 12, 10, 11, 9, 10, 12, 9] }),
+      L('aruw', 'Arusha Warehouse', 'ARU-W1', 'warehouse', 'aru', { region: 'Arusha', district: 'Arusha City', ward: 'Unga Limited', address: 'Njiro Industrial Area', phone: '+255 700 034 258', email: 'arusha.wh@kilimaretail.example', resp: 12, spark: [1, 1, 2, 1, 0, 2, 1, 2, 1, 1] }),
+      L('msh', 'Moshi Branch', 'MSH-01', 'branch', 'nz', { region: 'Kilimanjaro', district: 'Moshi Municipal', ward: 'Mawenzi', address: 'Kibo Road, Plot 7', phone: '+255 700 035 395', email: 'moshi@kilimaretail.example', lat: -3.3500, lng: 37.3333, resp: 58, spark: [4, 6, 5, 7, 6, 5, 7, 6, 6, 6] }),
+      L('lz', 'Lake Zone', 'LZ', 'zone', 'k0', { region: 'Mwanza', district: 'Nyamagana', ward: 'Pamba', address: 'Kenyatta Road, Plot 21', phone: '+255 700 036 532', email: 'lake@kilimaretail.example', lat: -2.5164, lng: 32.9175 }),
+      L('mwz', 'Mwanza Branch', 'MWZ-01', 'branch', 'lz', { region: 'Mwanza', district: 'Nyamagana', ward: 'Pamba', address: 'Kenyatta Road, Plot 23', phone: '+255 700 037 669', email: 'mwanza@kilimaretail.example', lat: -2.5170, lng: 32.9010, resp: 77, spark: [5, 7, 8, 6, 9, 8, 7, 9, 10, 8] }),
+      L('shy', 'Shinyanga Branch', 'SHY-01', 'branch', 'lz', { status: 'inactive', region: 'Shinyanga', district: 'Shinyanga Municipal', ward: 'Kambarage', address: 'Opens January 2027', phone: '', email: 'shinyanga@kilimaretail.example' }),
+      L('cz', 'Coastal Zone', 'CZ', 'zone', 'k0', { region: 'Dar es Salaam', district: 'Kinondoni', ward: 'Msasani', address: 'Haile Selassie Road, Plot 4', phone: '+255 700 038 806', email: 'coast@kilimaretail.example', lat: -6.7500, lng: 39.2700 }),
+      L('kko', 'Kariakoo Branch', 'DAR-01', 'branch', 'cz', { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kariakoo', address: 'Msimbazi Street, Plot 31', phone: '+255 700 016 492', email: 'kariakoo@kilimaretail.example', lat: -6.8190, lng: 39.2720, resp: 134, spark: [12, 14, 13, 15, 12, 14, 16, 13, 12, 13] }),
+      L('mlc', 'Mlimani City Branch', 'DAR-02', 'branch', 'cz', { region: 'Dar es Salaam', district: 'Ubungo', ward: 'Ubungo', address: 'Mlimani City Mall, Shop 112', phone: '+255 700 039 943', email: 'mlimani@kilimaretail.example', lat: -6.7720, lng: 39.2280, resp: 108, spark: [9, 10, 12, 11, 10, 12, 11, 10, 12, 11] }),
     ],
     w: [
-      L('w0', 'Kilima Wholesale', 'KW', 'org', null, { region: 'Dar es Salaam', district: 'Temeke', ward: 'Kurasini', address: 'Mandela Road, Plot 3', phone: '+255 22 286 0010', email: 'info@kilimawholesale.co.tz' }),
-      L('wdc', 'Dar Distribution Center', 'KW-DC1', 'warehouse', 'w0', { region: 'Dar es Salaam', district: 'Temeke', ward: 'Kurasini', address: 'Mandela Road, Plot 5', phone: '+255 22 286 0020', email: 'dc1@kilimawholesale.co.tz', resp: 38, spark: [3, 4, 4, 3, 5, 4, 3, 4, 4, 4] }),
-      L('wad', 'Arusha Depot', 'KW-ARD', 'warehouse', 'w0', { region: 'Arusha', district: 'Arusha City', ward: 'Unga Limited', address: 'Njiro Road, Plot 14', phone: '+255 27 254 7700', email: 'arusha@kilimawholesale.co.tz', resp: 17, spark: [1, 2, 2, 1, 2, 2, 1, 2, 2, 2] }),
+      L('w0', 'Kilima Wholesale', 'KW', 'org', null, { region: 'Dar es Salaam', district: 'Temeke', ward: 'Kurasini', address: 'Mandela Road, Plot 3', phone: '+255 700 040 180', email: 'info@kilimawholesale.example' }),
+      L('wdc', 'Dar Distribution Center', 'KW-DC1', 'warehouse', 'w0', { region: 'Dar es Salaam', district: 'Temeke', ward: 'Kurasini', address: 'Mandela Road, Plot 5', phone: '+255 700 041 317', email: 'dc1@kilimawholesale.example', resp: 38, spark: [3, 4, 4, 3, 5, 4, 3, 4, 4, 4] }),
+      L('wad', 'Arusha Depot', 'KW-ARD', 'warehouse', 'w0', { region: 'Arusha', district: 'Arusha City', ward: 'Unga Limited', address: 'Njiro Road, Plot 14', phone: '+255 700 042 454', email: 'arusha@kilimawholesale.example', resp: 17, spark: [1, 2, 2, 1, 2, 2, 1, 2, 2, 2] }),
     ],
     p: [
-      L('p0', 'Pwani Agro Dealers', 'PAD', 'org', null, { region: 'Pwani', district: 'Kibaha', ward: 'Tumbi', address: 'Morogoro Road, Plot 9', phone: '+255 23 240 2100', email: 'info@pwaniagro.co.tz' }),
-      L('pbg', 'Bagamoyo Shop', 'PAD-BG', 'branch', 'p0', { region: 'Pwani', district: 'Bagamoyo', ward: 'Dunda', address: 'India Street, Plot 2', phone: '+255 23 244 0050', email: 'bagamoyo@pwaniagro.co.tz', resp: 61, spark: [5, 6, 7, 6, 5, 7, 6, 6, 7, 6] }),
-      L('pkb', 'Kibaha Shop', 'PAD-KB', 'branch', 'p0', { region: 'Pwani', district: 'Kibaha', ward: 'Tumbi', address: 'Morogoro Road, Plot 11', phone: '+255 23 240 2150', email: 'kibaha@pwaniagro.co.tz', resp: 44, spark: [4, 4, 5, 4, 4, 5, 4, 5, 4, 5] }),
+      L('p0', 'Pwani Agro Dealers', 'PAD', 'org', null, { region: 'Pwani', district: 'Kibaha', ward: 'Tumbi', address: 'Morogoro Road, Plot 9', phone: '+255 700 043 591', email: 'info@pwaniagro.example' }),
+      L('pbg', 'Bagamoyo Shop', 'PAD-BG', 'branch', 'p0', { region: 'Pwani', district: 'Bagamoyo', ward: 'Dunda', address: 'India Street, Plot 2', phone: '+255 700 044 728', email: 'bagamoyo@pwaniagro.example', resp: 61, spark: [5, 6, 7, 6, 5, 7, 6, 6, 7, 6] }),
+      L('pkb', 'Kibaha Shop', 'PAD-KB', 'branch', 'p0', { region: 'Pwani', district: 'Kibaha', ward: 'Tumbi', address: 'Morogoro Road, Plot 11', phone: '+255 700 045 865', email: 'kibaha@pwaniagro.example', resp: 44, spark: [4, 4, 5, 4, 4, 5, 4, 5, 4, 5] }),
     ],
   });
   const A = (email, loc, roles = [], extra = {}) => ({ id: ulid('ul'), email, loc, roles, primary: false, granted: [], denied: [], since: 'Mar 2026', ...extra });
   const ASSIGN = reactive({
     k: [
-      A('amina.juma@kilimaretail.co.tz', 'ho', [], { primary: true, since: 'Jan 2025' }),
-      A('neema.kimaro@kilimaretail.co.tz', 'ho', [], { primary: true, since: 'Feb 2025' }),
-      A('baraka.mushi@kilimaretail.co.tz', 'nz', ['zone_manager'], { primary: true, since: 'Jun 2025' }),
-      A('baraka.mushi@kilimaretail.co.tz', 'aru', ['supervisor'], { since: 'Aug 2025' }),
-      A('rehema.mrema@kilimaretail.co.tz', 'mwz', ['supervisor'], { primary: true }),
-      A('rehema.mrema@kilimaretail.co.tz', 'shy', ['auditor'], { since: 'Sep 2026' }),
-      A('hamisi.swai@kilimaretail.co.tz', 'aru', ['supervisor'], { primary: true, granted: ['Responses.void'], denied: ['Responses.export'] }),
-      A('upendo.lyimo@kilimaretail.co.tz', 'kko', ['auditor'], { primary: true, since: 'Oct 2026' }),
+      A('amina.juma@kilimaretail.example', 'ho', [], { primary: true, since: 'Jan 2025' }),
+      A('neema.kimaro@kilimaretail.example', 'ho', [], { primary: true, since: 'Feb 2025' }),
+      A('baraka.mushi@kilimaretail.example', 'nz', ['zone_manager'], { primary: true, since: 'Jun 2025' }),
+      A('baraka.mushi@kilimaretail.example', 'aru', ['supervisor'], { since: 'Aug 2025' }),
+      A('rehema.mrema@kilimaretail.example', 'mwz', ['supervisor'], { primary: true }),
+      A('rehema.mrema@kilimaretail.example', 'shy', ['auditor'], { since: 'Sep 2026' }),
+      A('hamisi.swai@kilimaretail.example', 'aru', ['supervisor'], { primary: true, granted: ['Responses.void'], denied: ['Responses.export'] }),
+      A('upendo.lyimo@kilimaretail.example', 'kko', ['auditor'], { primary: true, since: 'Oct 2026' }),
     ],
     w: [
-      A('juma@kilimawholesale.co.tz', 'w0', [], { primary: true }), A('amina.juma@kilimaretail.co.tz', 'w0', [], { primary: true }),
-      A('saidi@kilimawholesale.co.tz', 'wdc', ['supervisor'], { primary: true }), A('asha@kilimawholesale.co.tz', 'wad', ['auditor'], { primary: true }),
+      A('juma@kilimawholesale.example', 'w0', [], { primary: true }), A('amina.juma@kilimaretail.example', 'w0', [], { primary: true }),
+      A('saidi@kilimawholesale.example', 'wdc', ['supervisor'], { primary: true }), A('asha@kilimawholesale.example', 'wad', ['auditor'], { primary: true }),
     ],
     p: [
-      A('godfrey@pwaniagro.co.tz', 'p0', [], { primary: true }), A('happiness@pwaniagro.co.tz', 'pbg', ['supervisor'], { primary: true }), A('amina.juma@kilimaretail.co.tz', 'p0', [], { primary: true }),
+      A('godfrey@pwaniagro.example', 'p0', [], { primary: true }), A('happiness@pwaniagro.example', 'pbg', ['supervisor'], { primary: true }), A('amina.juma@kilimaretail.example', 'p0', [], { primary: true }),
     ],
   });
   /* P45: recent activity belongs to one organization; each entry names the location it happened at (null = the organization itself) */
@@ -6997,7 +6997,7 @@ const ShellMod = (() => {
   /* ---------- Drafts (the platform's useFormDraft behavior; server store simulated) */
   const DRAFTS = reactive([
     { id: 'd1', module: 'Locations', form: 'create', key: 'k-loc-1', title: 'New location: Dodoma Branch', org: 'k', payload: { name: 'Dodoma Branch', code: 'DOD-01', type: 'branch', parent: 'cz' }, at: Date.now() - 3 * 3600e3 },
-    { id: 'd2', module: 'Locations', form: 'edit', key: 'aru', title: 'Arusha Branch: details', org: 'k', payload: { hours: 'Mon–Sat 07:30–21:00, Sun 10:00–16:00', phone: '+255 27 254 1120' }, at: Date.now() - 2 * 3600e3 },
+    { id: 'd2', module: 'Locations', form: 'edit', key: 'aru', title: 'Arusha Branch: details', org: 'k', payload: { hours: 'Mon–Sat 07:30–21:00, Sun 10:00–16:00', phone: '+255 700 022 414' }, at: Date.now() - 2 * 3600e3 },
   ]);
   const agoLong = (t) => { const s = Math.round((nowTick.value - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' hours ago' : Math.round(s / 86400) + ' days ago'; };
   const clock = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -7495,7 +7495,7 @@ const ShellMod = (() => {
         { id: 's1', name: 'Owner', approvers: [{ kind: 'main', id: 'owner' }], combinator: 'or', required: 1 }] },
     ],
   });
-  const E = { amina: 'amina.juma@kilimaretail.co.tz', neema: 'neema.kimaro@kilimaretail.co.tz', baraka: 'baraka.mushi@kilimaretail.co.tz', rehema: 'rehema.mrema@kilimaretail.co.tz', hamisi: 'hamisi.swai@kilimaretail.co.tz', upendo: 'upendo.lyimo@kilimaretail.co.tz' };
+  const E = { amina: 'amina.juma@kilimaretail.example', neema: 'neema.kimaro@kilimaretail.example', baraka: 'baraka.mushi@kilimaretail.example', rehema: 'rehema.mrema@kilimaretail.example', hamisi: 'hamisi.swai@kilimaretail.example', upendo: 'upendo.lyimo@kilimaretail.example' };
   const REQS = reactive({
     k: [
       { id: 'rq14', no: 'RQ-2026-0014', type: 'rt_pub', status: 'in_review', step: 1, requester: E.baraka, loc: 'aru', subject: { kind: 'form', id: 'f5', label: 'Branch Opening Checklist: Arusha' }, note: 'Needed for the opening walk-through on 1 November.', at: hAgo(5), approvals: [{ step: 0, by: E.hamisi, decision: 'approved', comment: 'Went through it with the team. Good to go.', at: hAgo(2) }] },
@@ -8061,17 +8061,17 @@ const ShellMod = (() => {
       params: [['Module', 'Users'], ['File', 'new-staff-lake-zone.csv (24 rows)'], ['Columns', 'Name → Name · Email → Email · Phone → Phone · Role → Main role · Location → Location'], ['If it exists', 'Skip it'], ['If a row is wrong', 'Skip it']],
       /* P152: what an import did, row by row; the skipped and wrong rows keep the file's own cells for Download these rows */
       imp: { headers: ['Name', 'Email', 'Phone', 'Role', 'Location'], nothing: false, held: 0, counts: { imported: 20, updated: 0, skipped: 2, wrong: 2 }, rows: [
-        { no: 4, status: 'skipped', cells: ['Rehema Mrema', 'rehema.mrema@kilimaretail.co.tz', '+255 765 900 431', 'Editor', 'Mwanza Branch'], why: 'Already exists (same email): skipped, as asked.' },
-        { no: 9, status: 'skipped', cells: ['Upendo Lyimo', 'upendo.lyimo@kilimaretail.co.tz', '', 'Viewer', 'Kariakoo Branch'], why: 'Already exists (same email): skipped, as asked.' },
+        { no: 4, status: 'skipped', cells: ['Rehema Mrema', 'rehema.mrema@kilimaretail.example', '+255 700 012 844', 'Editor', 'Mwanza Branch'], why: 'Already exists (same email): skipped, as asked.' },
+        { no: 9, status: 'skipped', cells: ['Upendo Lyimo', 'upendo.lyimo@kilimaretail.example', '', 'Viewer', 'Kariakoo Branch'], why: 'Already exists (same email): skipped, as asked.' },
         { no: 13, status: 'wrong', cells: ['Joseph Kisanga', '', '', 'Editor', 'Mwanza Branch'], why: 'An email or a phone is needed to sign in.' },
-        { no: 21, status: 'wrong', cells: ['Faraja Mbise', 'faraja.mbise@kilimaretail.co.tz', '+255 768 330 412', 'Editor', 'Geita Branch'], why: 'The location "Geita Branch" does not exist. Locations: Kilima Retail, Head Office, Northern Zone, Arusha Branch, Arusha Warehouse, Moshi Branch, …' }] } },
+        { no: 21, status: 'wrong', cells: ['Faraja Mbise', 'faraja.mbise@kilimaretail.example', '+255 700 031 747', 'Editor', 'Geita Branch'], why: 'The location "Geita Branch" does not exist. Locations: Kilima Retail, Head Office, Northern Zone, Arusha Branch, Arusha Warehouse, Moshi Branch, …' }] } },
     { id: 'jr39', no: 'JOB-0039', kind: 'import', title: 'Import users: staff-arusha.csv', format: 'CSV', status: 'failed', progress: 0, by: 'Amina Juma', started: 'Yesterday 15:30', finished: 'Yesterday 15:30', took: '2 s', rows: 18,
       params: [['Module', 'Users'], ['File', 'staff-arusha.csv (18 rows)'], ['Columns', 'Name → Name · Email → Email · Phone → Phone · Role → Main role · Location → Location'], ['If it exists', 'Skip it'], ['If a row is wrong', 'Import nothing']],
       summary: 'Nothing was imported: 3 rows are wrong and you chose Import nothing. Fix them in the file and import it again.', errors: [['Row 7', 'The email "anna@" is not a valid email address.'], ['Row 12', 'The phone "+255 71" is too short.'], ['Row 15', 'The main role "Cashier" does not exist. Main roles: Admin, Editor, Viewer.']],
       imp: { headers: ['Name', 'Email', 'Phone', 'Role', 'Location'], nothing: true, held: 15, counts: { imported: 0, updated: 0, skipped: 0, wrong: 3 }, rows: [
-        { no: 7, status: 'wrong', cells: ['Anna Mollel', 'anna@', '+255 713 440 201', 'Editor', 'Arusha Branch'], why: 'The email "anna@" is not a valid email address.' },
-        { no: 12, status: 'wrong', cells: ['Peter Mushi', 'peter.mushi@kilimaretail.co.tz', '+255 71', 'Viewer', 'Arusha Branch'], why: 'The phone "+255 71" is too short.' },
-        { no: 15, status: 'wrong', cells: ['Grace Lyimo', 'grace.lyimo@kilimaretail.co.tz', '+255 754 118 090', 'Cashier', 'Arusha Warehouse'], why: 'The main role "Cashier" does not exist. Main roles: Admin, Editor, Viewer.' }] } },
+        { no: 7, status: 'wrong', cells: ['Anna Mollel', 'anna@', '+255 700 028 336', 'Editor', 'Arusha Branch'], why: 'The email "anna@" is not a valid email address.' },
+        { no: 12, status: 'wrong', cells: ['Peter Mushi', 'peter.mushi@kilimaretail.example', '+255 71', 'Viewer', 'Arusha Branch'], why: 'The phone "+255 71" is too short.' },
+        { no: 15, status: 'wrong', cells: ['Grace Lyimo', 'grace.lyimo@kilimaretail.example', '+255 700 032 884', 'Cashier', 'Arusha Warehouse'], why: 'The main role "Cashier" does not exist. Main roles: Admin, Editor, Viewer.' }] } },
     { id: 'jr31', no: 'JOB-0031', kind: 'export', title: 'Roles', format: 'CSV', status: 'expired', progress: 100, by: 'Amina Juma', started: '27 Oct 10:02', finished: '27 Oct 10:02', took: '1 s', rows: 9, file: 'roles.csv', expiredOn: '3 Nov',
       params: [['Module', 'Roles'], ['Filters', 'None'], ['Format', 'CSV']] },
   ]);
@@ -8260,8 +8260,8 @@ const ShellMod = (() => {
     const locs = () => locsOf().map(l => ({ value: l.id, label: l.name, keys: [l.name, l.code] }));
     const fields = [
       { key: 'name', label: 'Name', label_sw: 'Jina', required: true, example: 'Zawadi Mollel' },
-      { key: 'email', label: 'Email', label_sw: 'Barua pepe', example: 'zawadi.mollel@kilimaretail.co.tz', check: v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? '' : 'The email "' + v + '" is not a valid email address.' },
-      { key: 'phone', label: 'Phone', label_sw: 'Simu', example: '+255 714 220 101', check: v => v.replace(/\D/g, '').length >= 10 ? '' : 'The phone "' + v + '" is too short.' },
+      { key: 'email', label: 'Email', label_sw: 'Barua pepe', example: 'zawadi.mollel@kilimaretail.example', check: v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? '' : 'The email "' + v + '" is not a valid email address.' },
+      { key: 'phone', label: 'Phone', label_sw: 'Simu', example: '+255 700 023 551', check: v => v.replace(/\D/g, '').length >= 10 ? '' : 'The phone "' + v + '" is too short.' },
       { key: 'role', label: 'Main role', label_sw: 'Jukumu kuu', plural: 'Main roles', required: true, choices: true, options: mainRoles, example: 'Editor' },
       { key: 'location_id', label: 'Location', label_sw: 'Eneo', plural: 'Locations', by: ['name', 'code'], options: locs, example: 'Arusha Branch' },
     ];
@@ -8284,16 +8284,16 @@ const ShellMod = (() => {
       },
       example: { name: 'new-staff.csv', csv: [
         'Name,Email,Phone,Role,Branch,Notes',
-        'Zawadi Mollel,zawadi.mollel@kilimaretail.co.tz,+255 714 220 101,Editor,Arusha Branch,Starts Monday',
-        'Rehema Mrema,rehema.mrema@kilimaretail.co.tz,+255 765 900 431,Editor,Mwanza Branch,',
-        'Juma Kweka,juma.kweka@kilimaretail.co.tz,+255 715 300 778,Cashier,Kariakoo Branch,',
-        'Tumaini Laizer,tumaini.laizer@kilimaretail.co.tz,+255 716 410 902,Cashier,Arusa,Night shift',
-        'Elia Massawe,elia.massawe@kilimaretail.co.tz,+255 717 552 013,viewer,Arusa,',
-        'Subira Ngowi,subira.ngowi@kilimaretail.co.tz,+255 718 660 124,Editor,Arusha,',
-        'Anna Mollel,anna@,+255 713 440 201,Viewer,Moshi Branch,',
-        ',daudi.temba@kilimaretail.co.tz,+255 719 770 235,Viewer,MSH-01,Name missing',
-        'Hamisi Swai,hamisi.swai@kilimaretail.co.tz,+255 713 004 562,Admin,Arusha Branch,Promoted',
-        'Lightness Kimaro,lightness.kimaro@kilimaretail.co.tz,+255 71,Editor,DAR-02,',
+        'Zawadi Mollel,zawadi.mollel@kilimaretail.example,+255 700 023 551,Editor,Arusha Branch,Starts Monday',
+        'Rehema Mrema,rehema.mrema@kilimaretail.example,+255 700 012 844,Editor,Mwanza Branch,',
+        'Juma Kweka,juma.kweka@kilimaretail.example,+255 700 024 688,Cashier,Kariakoo Branch,',
+        'Tumaini Laizer,tumaini.laizer@kilimaretail.example,+255 700 025 825,Cashier,Arusa,Night shift',
+        'Elia Massawe,elia.massawe@kilimaretail.example,+255 700 026 962,viewer,Arusa,',
+        'Subira Ngowi,subira.ngowi@kilimaretail.example,+255 700 027 199,Editor,Arusha,',
+        'Anna Mollel,anna@,+255 700 028 336,Viewer,Moshi Branch,',
+        ',daudi.temba@kilimaretail.example,+255 700 029 473,Viewer,MSH-01,Name missing',
+        'Hamisi Swai,hamisi.swai@kilimaretail.example,+255 700 030 610,Admin,Arusha Branch,Promoted',
+        'Lightness Kimaro,lightness.kimaro@kilimaretail.example,+255 71,Editor,DAR-02,',
       ].join('\n') } };
   }
 
@@ -8799,7 +8799,7 @@ const ShellMod = (() => {
       { id: 'j3', name: 'Send notification', detail: 'Daily digest to 41 users', queue: 'notifications', status: 'failed', progress: 0, tries: 3, by: 'Scheduled task', when: 'Failed 09:40', error: 'Connection to smtp.mailgun.org:587 timed out (3 tries)' },
       { id: 'j4', name: 'Run report', detail: 'Sales by branch, October', queue: 'reports', status: 'done', progress: 100, tries: 1, by: 'Amina Juma', when: 'Finished 10:14', took: '4.8 s' },
       { id: 'j5', name: 'Import users', detail: 'staff-arusha.csv, 18 rows', queue: 'imports', status: 'failed', progress: 0, tries: 1, by: 'Amina Juma', when: 'Failed yesterday', error: '3 rows are wrong (row 7: the email anna@ is not valid) and Import nothing was chosen, so nothing was imported.' },
-      { id: 'j6', name: 'Deliver webhook', detail: 'response.submitted to hooks.kilima.co.tz', queue: 'webhooks', status: 'waiting', progress: 0, tries: 2, by: 'System', when: 'Retry in 4 min' },
+      { id: 'j6', name: 'Deliver webhook', detail: 'response.submitted to hooks.kilima.example', queue: 'webhooks', status: 'waiting', progress: 0, tries: 2, by: 'System', when: 'Retry in 4 min' },
     ],
     tasks: [
       { id: 't1', name: 'Close forms past their closing date', cmd: 'forms:close-scheduled', every: 'Every minute', last: 'ok', lastAt: '10:41', took: '0.2 s', next: '10:42', on: true, runs: [['10:41', 'ok', '0.2 s'], ['10:40', 'ok', '0.2 s'], ['10:39', 'ok', '0.3 s']] },
@@ -9891,8 +9891,8 @@ const ShellMod = (() => {
   /* the overlays the phone states open; mounted once in ShellView */
   const PhoneOverlays = {
     setup() {
-      const actions = [{ id: 'call', icon: 'Phone', label: 'Call', hint: '+255 754 112 908' }, { id: 'wa', icon: 'MessageCircle', label: 'WhatsApp' }, { id: 'sms', icon: 'MessageSquare', label: 'Send SMS' }, { id: 'copy', icon: 'Copy', label: 'Copy number' }];
-      const pick = (a) => G.toast(a.id === 'copy' ? 'Number copied' : a.label, a.id === 'copy' ? '+255 754 112 908' : 'Opening the ' + a.label.toLowerCase() + ' app…', a.icon);
+      const actions = [{ id: 'call', icon: 'Phone', label: 'Call', hint: '+255 700 002 374' }, { id: 'wa', icon: 'MessageCircle', label: 'WhatsApp' }, { id: 'sms', icon: 'MessageSquare', label: 'Send SMS' }, { id: 'copy', icon: 'Copy', label: 'Copy number' }];
+      const pick = (a) => G.toast(a.id === 'copy' ? 'Number copied' : a.label, a.id === 'copy' ? '+255 700 002 374' : 'Opening the ' + a.label.toLowerCase() + ' app…', a.icon);
       /* P62: Android resizes the view when the keyboard opens; the prototype stand-in does it with --kbd, which the dialog and the sticky bottom bar honour */
       watch(() => APP.kbd, (on) => { document.documentElement.style.setProperty('--kbd', on ? '270px' : '0px'); }, { immediate: true });
       return { APP, G, actions, pick };
@@ -9903,7 +9903,7 @@ const ShellMod = (() => {
       <ScanView v-if="APP.scan" :mode="APP.scan" :count="APP.scan==='multi' ? 3 : 0" @close="APP.scan = false" @type="APP.scan = false; G.toast('Type the code', 'The field is ready', 'Keyboard')" @done="APP.scan = false; G.toast('3 codes added', '', 'Check')"/>
       <Dialog :open="!!APP.perm" @update:open="v => { if (!v) APP.perm = null }"><PermissionCard v-if="APP.perm" :kind="APP.perm.kind" :state="APP.perm.state" @allow="APP.perm = null; G.toast('Allowed', '', 'Check')" @later="APP.perm = null" @settings="APP.perm = null; G.toast('Opening Settings', 'Turn it on, then come back', 'Settings')"/></Dialog>
       <Dialog :open="!!APP.printers" @update:open="v => { if (!v) APP.printers = null }"><PrinterCard v-if="APP.printers" :state="APP.printers" @use="APP.printers = null; G.toast('Printer chosen', 'RPP02N is remembered', 'Printer')" @test="G.toast('Test page sent', 'RPP02N', 'FileText')" @settings="APP.printers = null; G.toast('Opening Settings', '', 'Settings')"/></Dialog>
-      <ActionSheet :open="APP.sheet==='phone'" @update:open="v => { if (!v) APP.sheet = null }" title="Peter Ngowi" sub="+255 754 112 908" :actions="actions" @pick="pick"/>
+      <ActionSheet :open="APP.sheet==='phone'" @update:open="v => { if (!v) APP.sheet = null }" title="Peter Ngowi" sub="+255 700 002 374" :actions="actions" @pick="pick"/>
       <KeyboardSim v-if="APP.kbd"/></div>`
   };
 

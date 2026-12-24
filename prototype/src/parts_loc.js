@@ -2,51 +2,51 @@
   /* ================================================================ LOCATIONS (platform core: locations tree + closure, user_locations with custom roles + JSON overrides) */
   const LTYPES = { org: { label: 'Organization', icon: 'Building2' }, zone: { label: 'Zone', icon: 'Map' }, branch: { label: 'Branch', icon: 'Store' }, warehouse: { label: 'Warehouse', icon: 'Warehouse' }, office: { label: 'Office', icon: 'Briefcase' } };
   const LSTAT = { active: { label: 'Active', cls: 'bg-c1/15 text-foreground', dot: 'bg-c1' }, inactive: { label: 'Inactive', cls: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/60' } };
-  const L = (id, name, code, type, parent, extra = {}) => ({ id, uuid: '9f' + id.padEnd(6, '0') + '-4c1e-8b2a-' + (id.length * 977).toString(16).padStart(4, '0') + 'e51d07a3', photo: '', notes: '', createdAt: '12 Mar 2025', createdBy: 'amina.juma@kilimaretail.co.tz', updatedAt: '2 Oct 2026', updatedBy: 'neema.kimaro@kilimaretail.co.tz', id, name, code, type, parent, status: 'active', country: 'Tanzania', hours: type === 'branch' ? 'Mon–Sat 08:00–20:00, Sun 10:00–16:00' : 'Mon–Fri 08:00–17:00', resp: 0, spark: null, ...extra });
+  const L = (id, name, code, type, parent, extra = {}) => ({ id, uuid: '9f' + id.padEnd(6, '0') + '-4c1e-8b2a-' + (id.length * 977).toString(16).padStart(4, '0') + 'e51d07a3', photo: '', notes: '', createdAt: '12 Mar 2025', createdBy: 'amina.juma@kilimaretail.example', updatedAt: '2 Oct 2026', updatedBy: 'neema.kimaro@kilimaretail.example', id, name, code, type, parent, status: 'active', country: 'Tanzania', hours: type === 'branch' ? 'Mon–Sat 08:00–20:00, Sun 10:00–16:00' : 'Mon–Fri 08:00–17:00', resp: 0, spark: null, ...extra });
   const LOCS = reactive({
     k: [
-      L('k0', 'Kilima Retail', 'KR', 'org', null, { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kivukoni', address: 'Samora Avenue, Plot 12', phone: '+255 22 211 0400', email: 'info@kilimaretail.co.tz', lat: -6.8163, lng: 39.2894 }),
-      L('ho', 'Head Office', 'HO', 'office', 'k0', { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kivukoni', address: 'Samora Avenue, Plot 12, 4th floor', phone: '+255 22 211 0400', email: 'office@kilimaretail.co.tz', lat: -6.8163, lng: 39.2894, resp: 41, spark: [2, 5, 3, 6, 4, 5, 3, 4, 5, 4] }),
-      L('nz', 'Northern Zone', 'NZ', 'zone', 'k0', { region: 'Arusha', district: 'Arusha City', ward: 'Kati', address: 'Sokoine Road, Plot 88', phone: '+255 27 254 1100', email: 'north@kilimaretail.co.tz', lat: -3.3667, lng: 36.6833 }),
-      L('aru', 'Arusha Branch', 'ARU-01', 'branch', 'nz', { photo: 'm1', notes: '<p>Entrance faces <strong>Sokoine Road</strong>, next to the CRDB branch. Parking behind the building.</p><ul><li>Loading bay opens 06:00</li><li>Ask for the supervisor at the service desk</li></ul>', updatedBy: 'baraka.mushi@kilimaretail.co.tz', region: 'Arusha', district: 'Arusha City', ward: 'Kati', address: 'Sokoine Road, Plot 90', phone: '+255 27 254 1120', email: 'arusha@kilimaretail.co.tz', lat: -3.3690, lng: 36.6880, resp: 96, spark: [6, 9, 8, 12, 10, 11, 9, 10, 12, 9] }),
-      L('aruw', 'Arusha Warehouse', 'ARU-W1', 'warehouse', 'aru', { region: 'Arusha', district: 'Arusha City', ward: 'Unga Limited', address: 'Njiro Industrial Area', phone: '+255 27 254 1190', email: 'arusha.wh@kilimaretail.co.tz', resp: 12, spark: [1, 1, 2, 1, 0, 2, 1, 2, 1, 1] }),
-      L('msh', 'Moshi Branch', 'MSH-01', 'branch', 'nz', { region: 'Kilimanjaro', district: 'Moshi Municipal', ward: 'Mawenzi', address: 'Kibo Road, Plot 7', phone: '+255 27 275 0300', email: 'moshi@kilimaretail.co.tz', lat: -3.3500, lng: 37.3333, resp: 58, spark: [4, 6, 5, 7, 6, 5, 7, 6, 6, 6] }),
-      L('lz', 'Lake Zone', 'LZ', 'zone', 'k0', { region: 'Mwanza', district: 'Nyamagana', ward: 'Pamba', address: 'Kenyatta Road, Plot 21', phone: '+255 28 250 2000', email: 'lake@kilimaretail.co.tz', lat: -2.5164, lng: 32.9175 }),
-      L('mwz', 'Mwanza Branch', 'MWZ-01', 'branch', 'lz', { region: 'Mwanza', district: 'Nyamagana', ward: 'Pamba', address: 'Kenyatta Road, Plot 23', phone: '+255 28 250 2010', email: 'mwanza@kilimaretail.co.tz', lat: -2.5170, lng: 32.9010, resp: 77, spark: [5, 7, 8, 6, 9, 8, 7, 9, 10, 8] }),
-      L('shy', 'Shinyanga Branch', 'SHY-01', 'branch', 'lz', { status: 'inactive', region: 'Shinyanga', district: 'Shinyanga Municipal', ward: 'Kambarage', address: 'Opens January 2027', phone: '', email: 'shinyanga@kilimaretail.co.tz' }),
-      L('cz', 'Coastal Zone', 'CZ', 'zone', 'k0', { region: 'Dar es Salaam', district: 'Kinondoni', ward: 'Msasani', address: 'Haile Selassie Road, Plot 4', phone: '+255 22 260 1500', email: 'coast@kilimaretail.co.tz', lat: -6.7500, lng: 39.2700 }),
-      L('kko', 'Kariakoo Branch', 'DAR-01', 'branch', 'cz', { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kariakoo', address: 'Msimbazi Street, Plot 31', phone: '+255 22 218 3300', email: 'kariakoo@kilimaretail.co.tz', lat: -6.8190, lng: 39.2720, resp: 134, spark: [12, 14, 13, 15, 12, 14, 16, 13, 12, 13] }),
-      L('mlc', 'Mlimani City Branch', 'DAR-02', 'branch', 'cz', { region: 'Dar es Salaam', district: 'Ubungo', ward: 'Ubungo', address: 'Mlimani City Mall, Shop 112', phone: '+255 22 277 4100', email: 'mlimani@kilimaretail.co.tz', lat: -6.7720, lng: 39.2280, resp: 108, spark: [9, 10, 12, 11, 10, 12, 11, 10, 12, 11] }),
+      L('k0', 'Kilima Retail', 'KR', 'org', null, { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kivukoni', address: 'Samora Avenue, Plot 12', phone: '+255 700 021 277', email: 'info@kilimaretail.example', lat: -6.8163, lng: 39.2894 }),
+      L('ho', 'Head Office', 'HO', 'office', 'k0', { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kivukoni', address: 'Samora Avenue, Plot 12, 4th floor', phone: '+255 700 021 277', email: 'office@kilimaretail.example', lat: -6.8163, lng: 39.2894, resp: 41, spark: [2, 5, 3, 6, 4, 5, 3, 4, 5, 4] }),
+      L('nz', 'Northern Zone', 'NZ', 'zone', 'k0', { region: 'Arusha', district: 'Arusha City', ward: 'Kati', address: 'Sokoine Road, Plot 88', phone: '+255 700 033 121', email: 'north@kilimaretail.example', lat: -3.3667, lng: 36.6833 }),
+      L('aru', 'Arusha Branch', 'ARU-01', 'branch', 'nz', { photo: 'm1', notes: '<p>Entrance faces <strong>Sokoine Road</strong>, next to the CRDB branch. Parking behind the building.</p><ul><li>Loading bay opens 06:00</li><li>Ask for the supervisor at the service desk</li></ul>', updatedBy: 'baraka.mushi@kilimaretail.example', region: 'Arusha', district: 'Arusha City', ward: 'Kati', address: 'Sokoine Road, Plot 90', phone: '+255 700 022 414', email: 'arusha@kilimaretail.example', lat: -3.3690, lng: 36.6880, resp: 96, spark: [6, 9, 8, 12, 10, 11, 9, 10, 12, 9] }),
+      L('aruw', 'Arusha Warehouse', 'ARU-W1', 'warehouse', 'aru', { region: 'Arusha', district: 'Arusha City', ward: 'Unga Limited', address: 'Njiro Industrial Area', phone: '+255 700 034 258', email: 'arusha.wh@kilimaretail.example', resp: 12, spark: [1, 1, 2, 1, 0, 2, 1, 2, 1, 1] }),
+      L('msh', 'Moshi Branch', 'MSH-01', 'branch', 'nz', { region: 'Kilimanjaro', district: 'Moshi Municipal', ward: 'Mawenzi', address: 'Kibo Road, Plot 7', phone: '+255 700 035 395', email: 'moshi@kilimaretail.example', lat: -3.3500, lng: 37.3333, resp: 58, spark: [4, 6, 5, 7, 6, 5, 7, 6, 6, 6] }),
+      L('lz', 'Lake Zone', 'LZ', 'zone', 'k0', { region: 'Mwanza', district: 'Nyamagana', ward: 'Pamba', address: 'Kenyatta Road, Plot 21', phone: '+255 700 036 532', email: 'lake@kilimaretail.example', lat: -2.5164, lng: 32.9175 }),
+      L('mwz', 'Mwanza Branch', 'MWZ-01', 'branch', 'lz', { region: 'Mwanza', district: 'Nyamagana', ward: 'Pamba', address: 'Kenyatta Road, Plot 23', phone: '+255 700 037 669', email: 'mwanza@kilimaretail.example', lat: -2.5170, lng: 32.9010, resp: 77, spark: [5, 7, 8, 6, 9, 8, 7, 9, 10, 8] }),
+      L('shy', 'Shinyanga Branch', 'SHY-01', 'branch', 'lz', { status: 'inactive', region: 'Shinyanga', district: 'Shinyanga Municipal', ward: 'Kambarage', address: 'Opens January 2027', phone: '', email: 'shinyanga@kilimaretail.example' }),
+      L('cz', 'Coastal Zone', 'CZ', 'zone', 'k0', { region: 'Dar es Salaam', district: 'Kinondoni', ward: 'Msasani', address: 'Haile Selassie Road, Plot 4', phone: '+255 700 038 806', email: 'coast@kilimaretail.example', lat: -6.7500, lng: 39.2700 }),
+      L('kko', 'Kariakoo Branch', 'DAR-01', 'branch', 'cz', { region: 'Dar es Salaam', district: 'Ilala', ward: 'Kariakoo', address: 'Msimbazi Street, Plot 31', phone: '+255 700 016 492', email: 'kariakoo@kilimaretail.example', lat: -6.8190, lng: 39.2720, resp: 134, spark: [12, 14, 13, 15, 12, 14, 16, 13, 12, 13] }),
+      L('mlc', 'Mlimani City Branch', 'DAR-02', 'branch', 'cz', { region: 'Dar es Salaam', district: 'Ubungo', ward: 'Ubungo', address: 'Mlimani City Mall, Shop 112', phone: '+255 700 039 943', email: 'mlimani@kilimaretail.example', lat: -6.7720, lng: 39.2280, resp: 108, spark: [9, 10, 12, 11, 10, 12, 11, 10, 12, 11] }),
     ],
     w: [
-      L('w0', 'Kilima Wholesale', 'KW', 'org', null, { region: 'Dar es Salaam', district: 'Temeke', ward: 'Kurasini', address: 'Mandela Road, Plot 3', phone: '+255 22 286 0010', email: 'info@kilimawholesale.co.tz' }),
-      L('wdc', 'Dar Distribution Center', 'KW-DC1', 'warehouse', 'w0', { region: 'Dar es Salaam', district: 'Temeke', ward: 'Kurasini', address: 'Mandela Road, Plot 5', phone: '+255 22 286 0020', email: 'dc1@kilimawholesale.co.tz', resp: 38, spark: [3, 4, 4, 3, 5, 4, 3, 4, 4, 4] }),
-      L('wad', 'Arusha Depot', 'KW-ARD', 'warehouse', 'w0', { region: 'Arusha', district: 'Arusha City', ward: 'Unga Limited', address: 'Njiro Road, Plot 14', phone: '+255 27 254 7700', email: 'arusha@kilimawholesale.co.tz', resp: 17, spark: [1, 2, 2, 1, 2, 2, 1, 2, 2, 2] }),
+      L('w0', 'Kilima Wholesale', 'KW', 'org', null, { region: 'Dar es Salaam', district: 'Temeke', ward: 'Kurasini', address: 'Mandela Road, Plot 3', phone: '+255 700 040 180', email: 'info@kilimawholesale.example' }),
+      L('wdc', 'Dar Distribution Center', 'KW-DC1', 'warehouse', 'w0', { region: 'Dar es Salaam', district: 'Temeke', ward: 'Kurasini', address: 'Mandela Road, Plot 5', phone: '+255 700 041 317', email: 'dc1@kilimawholesale.example', resp: 38, spark: [3, 4, 4, 3, 5, 4, 3, 4, 4, 4] }),
+      L('wad', 'Arusha Depot', 'KW-ARD', 'warehouse', 'w0', { region: 'Arusha', district: 'Arusha City', ward: 'Unga Limited', address: 'Njiro Road, Plot 14', phone: '+255 700 042 454', email: 'arusha@kilimawholesale.example', resp: 17, spark: [1, 2, 2, 1, 2, 2, 1, 2, 2, 2] }),
     ],
     p: [
-      L('p0', 'Pwani Agro Dealers', 'PAD', 'org', null, { region: 'Pwani', district: 'Kibaha', ward: 'Tumbi', address: 'Morogoro Road, Plot 9', phone: '+255 23 240 2100', email: 'info@pwaniagro.co.tz' }),
-      L('pbg', 'Bagamoyo Shop', 'PAD-BG', 'branch', 'p0', { region: 'Pwani', district: 'Bagamoyo', ward: 'Dunda', address: 'India Street, Plot 2', phone: '+255 23 244 0050', email: 'bagamoyo@pwaniagro.co.tz', resp: 61, spark: [5, 6, 7, 6, 5, 7, 6, 6, 7, 6] }),
-      L('pkb', 'Kibaha Shop', 'PAD-KB', 'branch', 'p0', { region: 'Pwani', district: 'Kibaha', ward: 'Tumbi', address: 'Morogoro Road, Plot 11', phone: '+255 23 240 2150', email: 'kibaha@pwaniagro.co.tz', resp: 44, spark: [4, 4, 5, 4, 4, 5, 4, 5, 4, 5] }),
+      L('p0', 'Pwani Agro Dealers', 'PAD', 'org', null, { region: 'Pwani', district: 'Kibaha', ward: 'Tumbi', address: 'Morogoro Road, Plot 9', phone: '+255 700 043 591', email: 'info@pwaniagro.example' }),
+      L('pbg', 'Bagamoyo Shop', 'PAD-BG', 'branch', 'p0', { region: 'Pwani', district: 'Bagamoyo', ward: 'Dunda', address: 'India Street, Plot 2', phone: '+255 700 044 728', email: 'bagamoyo@pwaniagro.example', resp: 61, spark: [5, 6, 7, 6, 5, 7, 6, 6, 7, 6] }),
+      L('pkb', 'Kibaha Shop', 'PAD-KB', 'branch', 'p0', { region: 'Pwani', district: 'Kibaha', ward: 'Tumbi', address: 'Morogoro Road, Plot 11', phone: '+255 700 045 865', email: 'kibaha@pwaniagro.example', resp: 44, spark: [4, 4, 5, 4, 4, 5, 4, 5, 4, 5] }),
     ],
   });
   const A = (email, loc, roles = [], extra = {}) => ({ id: ulid('ul'), email, loc, roles, primary: false, granted: [], denied: [], since: 'Mar 2026', ...extra });
   const ASSIGN = reactive({
     k: [
-      A('amina.juma@kilimaretail.co.tz', 'ho', [], { primary: true, since: 'Jan 2025' }),
-      A('neema.kimaro@kilimaretail.co.tz', 'ho', [], { primary: true, since: 'Feb 2025' }),
-      A('baraka.mushi@kilimaretail.co.tz', 'nz', ['zone_manager'], { primary: true, since: 'Jun 2025' }),
-      A('baraka.mushi@kilimaretail.co.tz', 'aru', ['supervisor'], { since: 'Aug 2025' }),
-      A('rehema.mrema@kilimaretail.co.tz', 'mwz', ['supervisor'], { primary: true }),
-      A('rehema.mrema@kilimaretail.co.tz', 'shy', ['auditor'], { since: 'Sep 2026' }),
-      A('hamisi.swai@kilimaretail.co.tz', 'aru', ['supervisor'], { primary: true, granted: ['Responses.void'], denied: ['Responses.export'] }),
-      A('upendo.lyimo@kilimaretail.co.tz', 'kko', ['auditor'], { primary: true, since: 'Oct 2026' }),
+      A('amina.juma@kilimaretail.example', 'ho', [], { primary: true, since: 'Jan 2025' }),
+      A('neema.kimaro@kilimaretail.example', 'ho', [], { primary: true, since: 'Feb 2025' }),
+      A('baraka.mushi@kilimaretail.example', 'nz', ['zone_manager'], { primary: true, since: 'Jun 2025' }),
+      A('baraka.mushi@kilimaretail.example', 'aru', ['supervisor'], { since: 'Aug 2025' }),
+      A('rehema.mrema@kilimaretail.example', 'mwz', ['supervisor'], { primary: true }),
+      A('rehema.mrema@kilimaretail.example', 'shy', ['auditor'], { since: 'Sep 2026' }),
+      A('hamisi.swai@kilimaretail.example', 'aru', ['supervisor'], { primary: true, granted: ['Responses.void'], denied: ['Responses.export'] }),
+      A('upendo.lyimo@kilimaretail.example', 'kko', ['auditor'], { primary: true, since: 'Oct 2026' }),
     ],
     w: [
-      A('juma@kilimawholesale.co.tz', 'w0', [], { primary: true }), A('amina.juma@kilimaretail.co.tz', 'w0', [], { primary: true }),
-      A('saidi@kilimawholesale.co.tz', 'wdc', ['supervisor'], { primary: true }), A('asha@kilimawholesale.co.tz', 'wad', ['auditor'], { primary: true }),
+      A('juma@kilimawholesale.example', 'w0', [], { primary: true }), A('amina.juma@kilimaretail.example', 'w0', [], { primary: true }),
+      A('saidi@kilimawholesale.example', 'wdc', ['supervisor'], { primary: true }), A('asha@kilimawholesale.example', 'wad', ['auditor'], { primary: true }),
     ],
     p: [
-      A('godfrey@pwaniagro.co.tz', 'p0', [], { primary: true }), A('happiness@pwaniagro.co.tz', 'pbg', ['supervisor'], { primary: true }), A('amina.juma@kilimaretail.co.tz', 'p0', [], { primary: true }),
+      A('godfrey@pwaniagro.example', 'p0', [], { primary: true }), A('happiness@pwaniagro.example', 'pbg', ['supervisor'], { primary: true }), A('amina.juma@kilimaretail.example', 'p0', [], { primary: true }),
     ],
   });
   /* P45: recent activity belongs to one organization; each entry names the location it happened at (null = the organization itself) */

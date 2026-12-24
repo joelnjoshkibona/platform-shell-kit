@@ -79,8 +79,8 @@
     const locs = () => locsOf().map(l => ({ value: l.id, label: l.name, keys: [l.name, l.code] }));
     const fields = [
       { key: 'name', label: 'Name', label_sw: 'Jina', required: true, example: 'Zawadi Mollel' },
-      { key: 'email', label: 'Email', label_sw: 'Barua pepe', example: 'zawadi.mollel@kilimaretail.co.tz', check: v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? '' : 'The email "' + v + '" is not a valid email address.' },
-      { key: 'phone', label: 'Phone', label_sw: 'Simu', example: '+255 714 220 101', check: v => v.replace(/\D/g, '').length >= 10 ? '' : 'The phone "' + v + '" is too short.' },
+      { key: 'email', label: 'Email', label_sw: 'Barua pepe', example: 'zawadi.mollel@kilimaretail.example', check: v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? '' : 'The email "' + v + '" is not a valid email address.' },
+      { key: 'phone', label: 'Phone', label_sw: 'Simu', example: '+255 700 023 551', check: v => v.replace(/\D/g, '').length >= 10 ? '' : 'The phone "' + v + '" is too short.' },
       { key: 'role', label: 'Main role', label_sw: 'Jukumu kuu', plural: 'Main roles', required: true, choices: true, options: mainRoles, example: 'Editor' },
       { key: 'location_id', label: 'Location', label_sw: 'Eneo', plural: 'Locations', by: ['name', 'code'], options: locs, example: 'Arusha Branch' },
     ];
@@ -103,16 +103,16 @@
       },
       example: { name: 'new-staff.csv', csv: [
         'Name,Email,Phone,Role,Branch,Notes',
-        'Zawadi Mollel,zawadi.mollel@kilimaretail.co.tz,+255 714 220 101,Editor,Arusha Branch,Starts Monday',
-        'Rehema Mrema,rehema.mrema@kilimaretail.co.tz,+255 765 900 431,Editor,Mwanza Branch,',
-        'Juma Kweka,juma.kweka@kilimaretail.co.tz,+255 715 300 778,Cashier,Kariakoo Branch,',
-        'Tumaini Laizer,tumaini.laizer@kilimaretail.co.tz,+255 716 410 902,Cashier,Arusa,Night shift',
-        'Elia Massawe,elia.massawe@kilimaretail.co.tz,+255 717 552 013,viewer,Arusa,',
-        'Subira Ngowi,subira.ngowi@kilimaretail.co.tz,+255 718 660 124,Editor,Arusha,',
-        'Anna Mollel,anna@,+255 713 440 201,Viewer,Moshi Branch,',
-        ',daudi.temba@kilimaretail.co.tz,+255 719 770 235,Viewer,MSH-01,Name missing',
-        'Hamisi Swai,hamisi.swai@kilimaretail.co.tz,+255 713 004 562,Admin,Arusha Branch,Promoted',
-        'Lightness Kimaro,lightness.kimaro@kilimaretail.co.tz,+255 71,Editor,DAR-02,',
+        'Zawadi Mollel,zawadi.mollel@kilimaretail.example,+255 700 023 551,Editor,Arusha Branch,Starts Monday',
+        'Rehema Mrema,rehema.mrema@kilimaretail.example,+255 700 012 844,Editor,Mwanza Branch,',
+        'Juma Kweka,juma.kweka@kilimaretail.example,+255 700 024 688,Cashier,Kariakoo Branch,',
+        'Tumaini Laizer,tumaini.laizer@kilimaretail.example,+255 700 025 825,Cashier,Arusa,Night shift',
+        'Elia Massawe,elia.massawe@kilimaretail.example,+255 700 026 962,viewer,Arusa,',
+        'Subira Ngowi,subira.ngowi@kilimaretail.example,+255 700 027 199,Editor,Arusha,',
+        'Anna Mollel,anna@,+255 700 028 336,Viewer,Moshi Branch,',
+        ',daudi.temba@kilimaretail.example,+255 700 029 473,Viewer,MSH-01,Name missing',
+        'Hamisi Swai,hamisi.swai@kilimaretail.example,+255 700 030 610,Admin,Arusha Branch,Promoted',
+        'Lightness Kimaro,lightness.kimaro@kilimaretail.example,+255 71,Editor,DAR-02,',
       ].join('\n') } };
   }
 

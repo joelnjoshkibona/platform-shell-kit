@@ -17,17 +17,17 @@
       params: [['Module', 'Users'], ['File', 'new-staff-lake-zone.csv (24 rows)'], ['Columns', 'Name → Name · Email → Email · Phone → Phone · Role → Main role · Location → Location'], ['If it exists', 'Skip it'], ['If a row is wrong', 'Skip it']],
       /* P152: what an import did, row by row; the skipped and wrong rows keep the file's own cells for Download these rows */
       imp: { headers: ['Name', 'Email', 'Phone', 'Role', 'Location'], nothing: false, held: 0, counts: { imported: 20, updated: 0, skipped: 2, wrong: 2 }, rows: [
-        { no: 4, status: 'skipped', cells: ['Rehema Mrema', 'rehema.mrema@kilimaretail.co.tz', '+255 765 900 431', 'Editor', 'Mwanza Branch'], why: 'Already exists (same email): skipped, as asked.' },
-        { no: 9, status: 'skipped', cells: ['Upendo Lyimo', 'upendo.lyimo@kilimaretail.co.tz', '', 'Viewer', 'Kariakoo Branch'], why: 'Already exists (same email): skipped, as asked.' },
+        { no: 4, status: 'skipped', cells: ['Rehema Mrema', 'rehema.mrema@kilimaretail.example', '+255 700 012 844', 'Editor', 'Mwanza Branch'], why: 'Already exists (same email): skipped, as asked.' },
+        { no: 9, status: 'skipped', cells: ['Upendo Lyimo', 'upendo.lyimo@kilimaretail.example', '', 'Viewer', 'Kariakoo Branch'], why: 'Already exists (same email): skipped, as asked.' },
         { no: 13, status: 'wrong', cells: ['Joseph Kisanga', '', '', 'Editor', 'Mwanza Branch'], why: 'An email or a phone is needed to sign in.' },
-        { no: 21, status: 'wrong', cells: ['Faraja Mbise', 'faraja.mbise@kilimaretail.co.tz', '+255 768 330 412', 'Editor', 'Geita Branch'], why: 'The location "Geita Branch" does not exist. Locations: Kilima Retail, Head Office, Northern Zone, Arusha Branch, Arusha Warehouse, Moshi Branch, …' }] } },
+        { no: 21, status: 'wrong', cells: ['Faraja Mbise', 'faraja.mbise@kilimaretail.example', '+255 700 031 747', 'Editor', 'Geita Branch'], why: 'The location "Geita Branch" does not exist. Locations: Kilima Retail, Head Office, Northern Zone, Arusha Branch, Arusha Warehouse, Moshi Branch, …' }] } },
     { id: 'jr39', no: 'JOB-0039', kind: 'import', title: 'Import users: staff-arusha.csv', format: 'CSV', status: 'failed', progress: 0, by: 'Amina Juma', started: 'Yesterday 15:30', finished: 'Yesterday 15:30', took: '2 s', rows: 18,
       params: [['Module', 'Users'], ['File', 'staff-arusha.csv (18 rows)'], ['Columns', 'Name → Name · Email → Email · Phone → Phone · Role → Main role · Location → Location'], ['If it exists', 'Skip it'], ['If a row is wrong', 'Import nothing']],
       summary: 'Nothing was imported: 3 rows are wrong and you chose Import nothing. Fix them in the file and import it again.', errors: [['Row 7', 'The email "anna@" is not a valid email address.'], ['Row 12', 'The phone "+255 71" is too short.'], ['Row 15', 'The main role "Cashier" does not exist. Main roles: Admin, Editor, Viewer.']],
       imp: { headers: ['Name', 'Email', 'Phone', 'Role', 'Location'], nothing: true, held: 15, counts: { imported: 0, updated: 0, skipped: 0, wrong: 3 }, rows: [
-        { no: 7, status: 'wrong', cells: ['Anna Mollel', 'anna@', '+255 713 440 201', 'Editor', 'Arusha Branch'], why: 'The email "anna@" is not a valid email address.' },
-        { no: 12, status: 'wrong', cells: ['Peter Mushi', 'peter.mushi@kilimaretail.co.tz', '+255 71', 'Viewer', 'Arusha Branch'], why: 'The phone "+255 71" is too short.' },
-        { no: 15, status: 'wrong', cells: ['Grace Lyimo', 'grace.lyimo@kilimaretail.co.tz', '+255 754 118 090', 'Cashier', 'Arusha Warehouse'], why: 'The main role "Cashier" does not exist. Main roles: Admin, Editor, Viewer.' }] } },
+        { no: 7, status: 'wrong', cells: ['Anna Mollel', 'anna@', '+255 700 028 336', 'Editor', 'Arusha Branch'], why: 'The email "anna@" is not a valid email address.' },
+        { no: 12, status: 'wrong', cells: ['Peter Mushi', 'peter.mushi@kilimaretail.example', '+255 71', 'Viewer', 'Arusha Branch'], why: 'The phone "+255 71" is too short.' },
+        { no: 15, status: 'wrong', cells: ['Grace Lyimo', 'grace.lyimo@kilimaretail.example', '+255 700 032 884', 'Cashier', 'Arusha Warehouse'], why: 'The main role "Cashier" does not exist. Main roles: Admin, Editor, Viewer.' }] } },
     { id: 'jr31', no: 'JOB-0031', kind: 'export', title: 'Roles', format: 'CSV', status: 'expired', progress: 100, by: 'Amina Juma', started: '27 Oct 10:02', finished: '27 Oct 10:02', took: '1 s', rows: 9, file: 'roles.csv', expiredOn: '3 Nov',
       params: [['Module', 'Roles'], ['Filters', 'None'], ['Format', 'CSV']] },
   ]);

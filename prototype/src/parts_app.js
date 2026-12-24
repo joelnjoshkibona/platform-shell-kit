@@ -134,8 +134,8 @@ const GATES = {
   not_open:   { icon: 'CalendarClock', tone: 'muted', title: 'This form opens soon', body: `It opens on ${FORM.opens} East Africa Time. Come back then using the same link.` },
   closed:     { icon: 'Lock', tone: 'muted', title: 'This form is closed', body: `It stopped accepting responses on ${FORM.closes}. Contact ${FORM.org} if you think this is a mistake.` },
   max:        { icon: 'Inbox', tone: 'muted', title: 'Response limit reached', body: 'This form has received the maximum number of responses and is no longer accepting new ones.' },
-  responded:  { icon: 'CircleCheck', tone: 'ok', title: 'You already responded', body: 'Only one response per email is allowed on this form.', meta: [['Email', 'amina.juma@kilimaretail.co.tz'], ['Submitted', '9 Oct 2026, 10:14']] },
-  voided:     { icon: 'Ban', tone: 'danger', title: 'Your earlier attempt was cancelled', body: 'It was cancelled because a form rule was broken, and that used your one response. Ask the form owner to reset your attempt if you need another try.', meta: [['Email', 'baraka.mushi@kilimaretail.co.tz'], ['Cancelled', '9 Oct 2026, 11:02'], ['Reason', 'Left full screen']] },
+  responded:  { icon: 'CircleCheck', tone: 'ok', title: 'You already responded', body: 'Only one response per email is allowed on this form.', meta: [['Email', 'amina.juma@kilimaretail.example'], ['Submitted', '9 Oct 2026, 10:14']] },
+  voided:     { icon: 'Ban', tone: 'danger', title: 'Your earlier attempt was cancelled', body: 'It was cancelled because a form rule was broken, and that used your one response. Ask the form owner to reset your attempt if you need another try.', meta: [['Email', 'baraka.mushi@kilimaretail.example'], ['Cancelled', '9 Oct 2026, 11:02'], ['Reason', 'Left full screen']] },
   not_invited:{ icon: 'MailX', tone: 'danger', title: 'This email is not on the invite list', body: 'This form only accepts respondents who were invited. Use the email address your invitation was sent to.', meta: [['You entered', 'neema@gmail.com']], action: 'Use a different email' },
   device:     { icon: 'Smartphone', tone: 'muted', title: 'Open this form on another device', body: 'This form needs full screen, which Safari on iPhone and iPad does not support. Open the link on a computer or an Android phone.', copy: true },
   second_tab: { icon: 'Copy', tone: 'warn', title: 'This form is open somewhere else', body: 'Your attempt is active in another tab or device. Continue there, or use this tab instead. The other tab will stop and your saved answers move here.', action: 'Use this tab' },
@@ -146,13 +146,13 @@ function setScenario(id) {
   clearInterval(tick); R.overlay = null; R.confirm = false; R.scenario = id; R.dev = false;
   R.code = ['', '', '', '', '', '']; R.codeErr = ''; R.codeTries = 0;
   if (id === 'normal') { R.stage = 'verify'; R.gate = null; R.email = ''; startHumanCheck(); return; }
-  if (id === 'running') { R.email = 'amina.juma@kilimaretail.co.tz'; startAttempt(); return; }
+  if (id === 'running') { R.email = 'amina.juma@kilimaretail.example'; startAttempt(); return; }
   R.stage = 'gate'; R.gate = id;
 }
 function gateAction() {
   if (R.gate === 'not_invited') { R.stage = 'verify'; R.gate = null; R.email = ''; startHumanCheck(); }
   else if (R.gate === 'second_tab') { R.gate = 'resume'; toast('The other tab was stopped', 'This tab now holds your attempt.', 'AppWindow'); }
-  else if (R.gate === 'resume') { R.email = 'baraka.mushi@kilimaretail.co.tz'; startAttempt().then(() => { R.si = 1; R.path = [0]; R.secLeft = 402; R.violations = 1; }); }
+  else if (R.gate === 'resume') { R.email = 'baraka.mushi@kilimaretail.example'; startAttempt().then(() => { R.si = 1; R.path = [0]; R.secLeft = 402; R.violations = 1; }); }
 }
 
 /* ---------------------------------------------------------------- components */
@@ -267,7 +267,7 @@ const App = {
     const timerPct = computed(() => { const t = sectionLimit(); return t ? Math.round((R.secLeft / t) * 100) : 0; });
     function sendCode() {
       const e = R.email.trim().toLowerCase();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { R.emailErr = 'Enter a valid email address, like name@company.co.tz.'; return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { R.emailErr = 'Enter a valid email address, like name@company.example.'; return; }
       if (R.human !== 'ok') { R.emailErr = 'Wait for the human check to finish.'; return; }
       R.emailErr = ''; R.sending = true;
       setTimeout(() => { R.sending = false; R.stage = 'code'; startResend(); }, 900);
@@ -352,7 +352,7 @@ const App = {
             <Transition name="fade" mode="out-in">
               <form v-if="R.stage==='verify'" key="e" class="mt-5 grid gap-3" @submit.prevent="sendCode" novalidate>
                 <div class="grid gap-1.5"><label for="em" class="text-sm font-medium">Your email</label>
-                  <Input id="em" type="email" autocomplete="email" inputmode="email" v-model="R.email" placeholder="name@company.co.tz" :class="R.emailErr && 'border-destructive'"/>
+                  <Input id="em" type="email" autocomplete="email" inputmode="email" v-model="R.email" placeholder="name@company.example" :class="R.emailErr && 'border-destructive'"/>
                   <p v-if="R.emailErr" class="text-sm text-destructive">{{ R.emailErr }}</p>
                   <p v-else class="text-xs text-muted-foreground">We send a 6-digit code to confirm it is you. Your email is shared with {{ FORM.org }}.</p></div>
                 <div class="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2.5 text-sm" aria-live="polite">
@@ -428,7 +428,7 @@ const App = {
             <p v-if="reasonText" class="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-3 py-1 text-xs font-medium text-warning"><Icon :name="R.submitReason==='timer_expired' ? 'Timer' : 'TriangleAlert'" :size="13"/>{{ reasonText }}</p>
             <p class="mx-auto mt-3 max-w-md text-sm text-muted-foreground">{{ FORM.confirmation }}</p>
             <dl class="mx-auto mt-6 grid max-w-sm gap-2 rounded-lg border p-3 text-left text-sm">
-              <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Email</dt><dd class="truncate font-medium">{{ R.email || 'amina.juma@kilimaretail.co.tz' }}</dd></div>
+              <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Email</dt><dd class="truncate font-medium">{{ R.email || 'amina.juma@kilimaretail.example' }}</dd></div>
               <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Submitted</dt><dd class="font-medium tnum">{{ R.submittedAt }}</dd></div>
               <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Reference</dt><dd class="font-mono text-xs font-medium">{{ R.ref }}</dd></div>
             </dl>

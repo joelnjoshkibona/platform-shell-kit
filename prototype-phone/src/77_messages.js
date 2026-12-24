@@ -9,7 +9,7 @@ const MSG = reactive({
       msgs: [{ id: 'a', dir: 'in', body: 'Do you have Trident in stock?', time: '14:10', day: 'Today' }, { id: 'b', dir: 'out', body: 'Yes, 12 packs. Shall I keep two?', time: '14:12', st: 'delivered' }, { id: 'c', dir: 'in', body: 'Saturday works better for us too', time: '14:22' }] },
     { id: 't2', name: 'Omari Juma', c: '#2563eb', ini: 'OJ', unread: 0, at: '11:53', last: 'Sending the invoice tonight', out: true, failed: true, folder: 'inbox',
       msgs: [{ id: 'd', dir: 'in', body: 'Did the order go out?', time: '11:40', day: 'Today' }, { id: 'e', dir: 'out', body: 'It did. 2 boxes, delivery Monday', time: '11:52', st: 'delivered' }, { id: 'f', dir: 'out', body: 'Sending the invoice tonight', time: '11:53', st: 'failed' }] },
-    { id: 't3', name: '+255 713 448 120', c: '#64748b', ini: '', walkin: true, unread: 0, muted: true, at: 'Mon', last: 'Thanks, received', out: false, failed: false, folder: 'inbox', msgs: [{ id: 'g', dir: 'in', body: 'Thanks, received', time: '09:15', day: 'Monday' }] },
+    { id: 't3', name: '+255 700 018 766', c: '#64748b', ini: '', walkin: true, unread: 0, muted: true, at: 'Mon', last: 'Thanks, received', out: false, failed: false, folder: 'inbox', msgs: [{ id: 'g', dir: 'in', body: 'Thanks, received', time: '09:15', day: 'Monday' }] },
   ],
   open: 't2', text: '', sims: true, sim: 1, menu: null, undo: null, step: 0, note: '',
 });

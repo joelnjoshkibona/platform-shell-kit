@@ -126,14 +126,14 @@ const stockText = (p) => p.stock <= 0 ? 'Out of stock' : p.stock + ' ' + (p.stoc
 
 const CUSTOMERS = [
   { id: 'c0', no: 'C-0000', name: 'Walk-in customer', ini: '', c: 'var(--c-other)', phone: '', owes: 0, days: 0, limit: 0, bought: 0, walkin: true },
-  { id: 'c1', no: 'C-0001', name: 'Neema Kimaro', ini: 'NK', c: 'var(--c1)', phone: '+255 754 112 908', owes: 2000, days: 13, limit: 10000, bought: 6000, paid: 4000, since: '30 Aug 2026', last: '19 Sept 2026' },
-  { id: 'c2', no: 'C-0002', name: 'Baraka Mushi', ini: 'BM', c: 'var(--c2)', phone: '+255 713 440 218', owes: 0, days: 0, limit: 20000, bought: 18500, paid: 18500, since: '2 Sept 2026', last: '8 Oct 2026' },
+  { id: 'c1', no: 'C-0001', name: 'Neema Kimaro', ini: 'NK', c: 'var(--c1)', phone: '+255 700 002 374', owes: 2000, days: 13, limit: 10000, bought: 6000, paid: 4000, since: '30 Aug 2026', last: '19 Sept 2026' },
+  { id: 'c2', no: 'C-0002', name: 'Baraka Mushi', ini: 'BM', c: 'var(--c2)', phone: '+255 700 003 511', owes: 0, days: 0, limit: 20000, bought: 18500, paid: 18500, since: '2 Sept 2026', last: '8 Oct 2026' },
   { id: 'c3', no: 'C-0003', name: 'Joseph Kweka', ini: 'JK', c: 'var(--c3)', phone: '', owes: 4500, days: 21, limit: 5000, bought: 9000, paid: 4500, since: '4 Sept 2026', last: '2 Oct 2026' },
   { id: 'c9', no: 'C-0009', name: 'Peter Ngowi', ini: 'PN', c: 'var(--c4)', phone: '', owes: 8000, days: 42, limit: 8000, bought: 15000, paid: 7000, since: '1 Sept 2026', last: '28 Aug 2026' },
-  { id: 'c5', no: 'C-0005', name: 'Pendo Lyimo', ini: 'PL', c: 'var(--c5)', phone: '+255 689 001 244', owes: -5000, days: 0, limit: 0, bought: 3000, paid: 8000, since: '9 Sept 2026', last: '5 Oct 2026' },
-  { id: 'c23', no: 'C-0023', name: 'Mary Tarimo', ini: 'MT', c: 'var(--c1)', phone: '+255 754 990 041', owes: 8000, days: 17, limit: 10000, bought: 22000, paid: 14000, since: '12 Sept 2026', last: '6 Oct 2026' },
+  { id: 'c5', no: 'C-0005', name: 'Pendo Lyimo', ini: 'PL', c: 'var(--c5)', phone: '+255 700 004 648', owes: -5000, days: 0, limit: 0, bought: 3000, paid: 8000, since: '9 Sept 2026', last: '5 Oct 2026' },
+  { id: 'c23', no: 'C-0023', name: 'Mary Tarimo', ini: 'MT', c: 'var(--c1)', phone: '+255 700 005 785', owes: 8000, days: 17, limit: 10000, bought: 22000, paid: 14000, since: '12 Sept 2026', last: '6 Oct 2026' },
   { id: 'c21', no: 'C-0021', name: 'Brian Urassa', ini: 'BU', c: 'var(--c2)', phone: '', owes: 5000, days: 11, limit: 6000, bought: 11000, paid: 6000, since: '14 Sept 2026', last: '1 Oct 2026' },
-  { id: 'c4', no: 'C-0004', name: 'Hellen Massawe', ini: 'HM', c: 'var(--c3)', phone: '+255 765 230 117', owes: 0, days: 0, limit: 10000, bought: 7500, paid: 7500, since: '6 Sept 2026', last: '9 Oct 2026' }
+  { id: 'c4', no: 'C-0004', name: 'Hellen Massawe', ini: 'HM', c: 'var(--c3)', phone: '+255 700 006 922', owes: 0, days: 0, limit: 10000, bought: 7500, paid: 7500, since: '6 Sept 2026', last: '9 Oct 2026' }
 ];
 const cust = (id) => CUSTOMERS.find(c => c.id === id);
 
@@ -252,9 +252,9 @@ const MOVES = [
 ];
 
 const SUPPLIERS = [
-  { id: 's1', name: 'Kariakoo wholesaler', ini: 'KW', c: 'var(--c2)', phone: '+255 713 220 540', owes: 4420, bought: 31800, credit: 0, due: '7 Oct', late: 3 },
-  { id: 's2', name: 'Pwani water depot', ini: 'PW', c: 'var(--c3)', phone: '+255 765 110 884', owes: 0, bought: 18400, credit: 2000, due: '', late: 0 },
-  { id: 's3', name: 'Mama Neema foods', ini: 'MN', c: 'var(--c1)', phone: '+255 754 330 912', owes: 1500, bought: 7000, credit: 0, due: '20 Oct', late: 0 }
+  { id: 's1', name: 'Kariakoo wholesaler', ini: 'KW', c: 'var(--c2)', phone: '+255 700 007 159', owes: 4420, bought: 31800, credit: 0, due: '7 Oct', late: 3 },
+  { id: 's2', name: 'Pwani water depot', ini: 'PW', c: 'var(--c3)', phone: '+255 700 008 296', owes: 0, bought: 18400, credit: 2000, due: '', late: 0 },
+  { id: 's3', name: 'Mama Neema foods', ini: 'MN', c: 'var(--c1)', phone: '+255 700 009 433', owes: 1500, bought: 7000, credit: 0, due: '20 Oct', late: 0 }
 ];
 const sup = (id) => SUPPLIERS.find(s => s.id === id);
 const DELIVERIES = [
@@ -280,11 +280,11 @@ const COUNTS = [
 ];
 /* P166: a user's page reads their sign-in, two-step, locations and recent activity */
 const USERS = reactive([
-  { id: 'u1', name: 'Amina Mushi', email: 'amina@bootbox.app', phone: '+255 754 300 112', username: 'amina', role: 'Owner', ini: 'AM', c: 'var(--c3)', seen: 'Active now', st: 'ok', twofa: 'email', locs: [['l0', 'Owner']],
+  { id: 'u1', name: 'Amina Mushi', email: 'amina@bootbox.app', phone: '+255 700 010 570', username: 'amina', role: 'Owner', ini: 'AM', c: 'var(--c3)', seen: 'Active now', st: 'ok', twofa: 'email', locs: [['l0', 'Owner']],
     hist: [['Settings', 'Changed the receipt words', 'Today, 09:12'], ['UserPlus', 'Invited Joyce Mrema', '2 days ago'], ['MapPin', 'Added Mlimani kiosk', '12 Dec']] },
-  { id: 'u4', name: 'Omari Mwinyi', email: 'omari@bootbox.app', phone: '+255 713 455 020', username: 'omari.m', role: 'Admin', ini: 'OM', c: 'var(--c2)', seen: 'Active 1 h ago', st: 'ok', twofa: 'app', locs: [['l0', 'Admin']],
+  { id: 'u4', name: 'Omari Mwinyi', email: 'omari@bootbox.app', phone: '+255 700 011 707', username: 'omari.m', role: 'Admin', ini: 'OM', c: 'var(--c2)', seen: 'Active 1 h ago', st: 'ok', twofa: 'app', locs: [['l0', 'Admin']],
     hist: [['Truck', 'Received DEL-0009', '8 Oct'], ['UserCog', 'Changed Rehema Kileo’s main role', '2 Oct'], ['LogIn', 'Signed in on a new phone', '1 Oct']] },
-  { id: 'u2', name: 'Rehema Kileo', email: 'rehema@bootbox.app', phone: '+255 765 900 431', username: 'rehema.k', role: 'Cashier', ini: 'RK', c: 'var(--c1)', seen: 'Active 10 min ago', st: 'ok', twofa: 'email', locs: [['l1', 'Cashier']],
+  { id: 'u2', name: 'Rehema Kileo', email: 'rehema@bootbox.app', phone: '+255 700 012 844', username: 'rehema.k', role: 'Cashier', ini: 'RK', c: 'var(--c1)', seen: 'Active 10 min ago', st: 'ok', twofa: 'email', locs: [['l1', 'Cashier']],
     hist: [['Receipt', 'Sold S-1304 to Mary Tarimo', 'Today, 10:37'], ['Undo2', 'Asked to undo S-1290', 'Yesterday, 11:05'], ['ClipboardCheck', 'Counted the day, 9 Oct', '9 Oct']] },
   { id: 'u3', name: 'Joyce Mrema', email: 'joyce@example.com', phone: '', username: '', role: 'Cashier', ini: 'JM', c: 'var(--c4)', seen: 'Invited 2 days ago', st: 'invited', twofa: '', locs: [['l3', 'Cashier']],
     hist: [['Send', 'Invitation sent by Amina Mushi', '2 days ago']] }
@@ -529,7 +529,7 @@ const SyncPage = { components: { Header, Icon, Btn },
     </div></div>` };
 
 /* the same record changed here and on the server: mine and theirs, side by side; my version waits as a draft until I choose */
-const CONFLICT = { what: 'Customer: Neema Kimaro', who: 'Amina Mushi', when: 'today 10:40', fields: [['Phone', '+255 713 111 222', '+255 713 999 000'], ['Credit limit', 'TZS 50,000', 'TZS 80,000'], ['Area', 'Mbezi', 'Mbezi']] };
+const CONFLICT = { what: 'Customer: Neema Kimaro', who: 'Amina Mushi', when: 'today 10:40', fields: [['Phone', '+255 700 013 981', '+255 700 014 218'], ['Credit limit', 'TZS 50,000', 'TZS 80,000'], ['Area', 'Mbezi', 'Mbezi']] };
 const ConflictPage = { components: { Header, Icon, Btn },
   setup() {
     const changed = CONFLICT.fields.filter(f => f[1] !== f[2]);
@@ -1453,7 +1453,7 @@ const Movements = { components: { Header, Icon, Empty, Chips, StickyBar, DayHead
           <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ prod(m.pid).name }} · {{ MTYPE[m.t].label }}</span><span class="block truncate text-xs text-muted-foreground tnum">{{ m.ref }} · {{ m.time }}</span></span><span :class="['text-sm font-semibold tnum', m.q > 0 ? 'text-success' : '']">{{ m.q > 0 ? '+' : '−' }}{{ Math.abs(m.q) }}</span></div></RowsCard></div></div></div></div>` };
 
 /* ============================================================ receipts (D204-D208): the sale-done screen, the paper, the owner's Receipt settings */
-const SHOP = { name: 'Office Shop', phone: '+255 754 000 111', lipa: '5551234 (Office Shop)' };
+const SHOP = { name: 'Office Shop', phone: '+255 700 015 355', lipa: '5551234 (Office Shop)' };
 const RT = reactive({
   logo: true, address: 'Mwenge, Dar es Salaam', tin: '123-456-789', header: 'Karibu! Open 7:00 to 20:00', footer: 'Asante, karibu tena',
   blocks: { logo: true, shop: true, contact: true, header: true, meta: true, payment: true, how: true, footer: true }
@@ -1795,7 +1795,7 @@ const MYREQS = reactive([
   { id: 'RQ-0027', by: 'u2', icon: 'FilePen', what: 'Change P-0071 · Neema Kimaro', kind: 'Change a payment', when: '8 Oct', note: 'Typed 3,500, she paid 3,000', st: 'approved',
     steps: [{ name: 'The owner', who: APPROVER, st: 'approved', at: '8 Oct, 17:40' }], effect: 'The payment is TZS 3,000.' },
   { id: 'RQ-0030', by: 'u4', icon: 'MapPin', what: 'Save Kariakoo stall', kind: 'Change a location', when: 'Today, 08:10', note: '', st: 'waiting',
-    steps: [{ name: 'The owner', who: APPROVER, st: 'waiting' }], effect: 'The location is saved with the new values.', changes: [['Phone', '+255 22 218 3300', '+255 22 218 3301']] }
+    steps: [{ name: 'The owner', who: APPROVER, st: 'waiting' }], effect: 'The location is saved with the new values.', changes: [['Phone', '+255 700 016 492', '+255 700 017 629']] }
 ]);
 let reqNo = 40;
 /* a request sent from a button that said "Request to …" */
@@ -2043,7 +2043,7 @@ const MSG = reactive({
       msgs: [{ id: 'a', dir: 'in', body: 'Do you have Trident in stock?', time: '14:10', day: 'Today' }, { id: 'b', dir: 'out', body: 'Yes, 12 packs. Shall I keep two?', time: '14:12', st: 'delivered' }, { id: 'c', dir: 'in', body: 'Saturday works better for us too', time: '14:22' }] },
     { id: 't2', name: 'Omari Juma', c: '#2563eb', ini: 'OJ', unread: 0, at: '11:53', last: 'Sending the invoice tonight', out: true, failed: true, folder: 'inbox',
       msgs: [{ id: 'd', dir: 'in', body: 'Did the order go out?', time: '11:40', day: 'Today' }, { id: 'e', dir: 'out', body: 'It did. 2 boxes, delivery Monday', time: '11:52', st: 'delivered' }, { id: 'f', dir: 'out', body: 'Sending the invoice tonight', time: '11:53', st: 'failed' }] },
-    { id: 't3', name: '+255 713 448 120', c: '#64748b', ini: '', walkin: true, unread: 0, muted: true, at: 'Mon', last: 'Thanks, received', out: false, failed: false, folder: 'inbox', msgs: [{ id: 'g', dir: 'in', body: 'Thanks, received', time: '09:15', day: 'Monday' }] },
+    { id: 't3', name: '+255 700 018 766', c: '#64748b', ini: '', walkin: true, unread: 0, muted: true, at: 'Mon', last: 'Thanks, received', out: false, failed: false, folder: 'inbox', msgs: [{ id: 'g', dir: 'in', body: 'Thanks, received', time: '09:15', day: 'Monday' }] },
   ],
   open: 't2', text: '', sims: true, sim: 1, menu: null, undo: null, step: 0, note: '',
 });
@@ -2116,9 +2116,9 @@ const FirstRunDemo = { components: { Icon },
    "open sesame". */
 const SPACE = reactive({
   exists: false, open: false, step: 1, p1: '', p2: '', tried: false, key: 'RTN7-R4EI-XQ3O-ZHOB-RKEQ-L5CO-ZI', q: '', hits: null, tab: 'conv',
-  convs: [{ id: 'h1', name: '+255 741 398 494', c: '#64748b', ini: '', walkin: true, tag: 'Private · notifies as “New message”', icon: 'Lock', last: 'See you at six', at: '18:02' },
-    { id: 'h2', name: '+255 689 004 117', c: '#64748b', ini: '', walkin: true, tag: 'Blocked · they get no signal', icon: 'Ban', last: 'Why are you ignoring me', at: 'Mon' }],
-  rules: [{ id: 'r1', kind: 'Private number', value: '+255 741 398 494', icon: 'Lock' }, { id: 'r2', kind: 'Number', value: '+255 689 004 117', icon: 'Ban' }, { id: 'r3', kind: 'Prefix', value: '+25568', icon: 'Ban' }],
+  convs: [{ id: 'h1', name: '+255 700 019 903', c: '#64748b', ini: '', walkin: true, tag: 'Private · notifies as “New message”', icon: 'Lock', last: 'See you at six', at: '18:02' },
+    { id: 'h2', name: '+255 700 020 140', c: '#64748b', ini: '', walkin: true, tag: 'Blocked · they get no signal', icon: 'Ban', last: 'Why are you ignoring me', at: 'Mon' }],
+  rules: [{ id: 'r1', kind: 'Private number', value: '+255 700 019 903', icon: 'Lock' }, { id: 'r2', kind: 'Number', value: '+255 700 020 140', icon: 'Ban' }, { id: 'r3', kind: 'Prefix', value: '+25568', icon: 'Ban' }],
   kind: 'Number', val: '', choice: false, box: true, details: false, undo: null,
 });
 const PASS = 'open sesame';
@@ -2446,8 +2446,8 @@ const Statuses = { components: { Header, Icon, Pill, Sheet, Btn, Field },
 /* ---- locations: the organization is the top of its tree (P103); a user at a location reaches the ones below it */
 const LTYPE = { org: ['Organization', 'Building2'], branch: ['Branch', 'Store'], warehouse: ['Warehouse', 'Warehouse'], office: ['Office', 'Briefcase'] };
 const LOCATIONS = reactive([
-  { id: 'l0', name: 'Office Shop', code: 'OS', type: 'org', parent: null, status: 'active', phone: '+255 22 211 0400', address: 'Samora Avenue, Plot 12, Dar es Salaam' },
-  { id: 'l1', name: 'Kariakoo stall', code: 'KKO-01', type: 'branch', parent: 'l0', status: 'active', phone: '+255 22 218 3300', address: 'Msimbazi Street, Plot 31' },
+  { id: 'l0', name: 'Office Shop', code: 'OS', type: 'org', parent: null, status: 'active', phone: '+255 700 021 277', address: 'Samora Avenue, Plot 12, Dar es Salaam' },
+  { id: 'l1', name: 'Kariakoo stall', code: 'KKO-01', type: 'branch', parent: 'l0', status: 'active', phone: '+255 700 016 492', address: 'Msimbazi Street, Plot 31' },
   { id: 'l2', name: 'Back store', code: 'BS-01', type: 'warehouse', parent: 'l0', status: 'active', phone: '', address: 'Behind the shop, Samora Avenue' },
   { id: 'l3', name: 'Mlimani kiosk', code: 'MLC-01', type: 'branch', parent: 'l0', status: 'inactive', phone: '', address: 'Opens January 2027' }
 ]);

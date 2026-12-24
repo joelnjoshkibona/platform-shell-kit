@@ -63,7 +63,7 @@ const SyncPage = { components: { Header, Icon, Btn },
     </div></div>` };
 
 /* the same record changed here and on the server: mine and theirs, side by side; my version waits as a draft until I choose */
-const CONFLICT = { what: 'Customer: Neema Kimaro', who: 'Amina Mushi', when: 'today 10:40', fields: [['Phone', '+255 713 111 222', '+255 713 999 000'], ['Credit limit', 'TZS 50,000', 'TZS 80,000'], ['Area', 'Mbezi', 'Mbezi']] };
+const CONFLICT = { what: 'Customer: Neema Kimaro', who: 'Amina Mushi', when: 'today 10:40', fields: [['Phone', '+255 700 013 981', '+255 700 014 218'], ['Credit limit', 'TZS 50,000', 'TZS 80,000'], ['Area', 'Mbezi', 'Mbezi']] };
 const ConflictPage = { components: { Header, Icon, Btn },
   setup() {
     const changed = CONFLICT.fields.filter(f => f[1] !== f[2]);

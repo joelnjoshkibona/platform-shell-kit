@@ -16,7 +16,7 @@ const MYREQS = reactive([
   { id: 'RQ-0027', by: 'u2', icon: 'FilePen', what: 'Change P-0071 · Neema Kimaro', kind: 'Change a payment', when: '8 Oct', note: 'Typed 3,500, she paid 3,000', st: 'approved',
     steps: [{ name: 'The owner', who: APPROVER, st: 'approved', at: '8 Oct, 17:40' }], effect: 'The payment is TZS 3,000.' },
   { id: 'RQ-0030', by: 'u4', icon: 'MapPin', what: 'Save Kariakoo stall', kind: 'Change a location', when: 'Today, 08:10', note: '', st: 'waiting',
-    steps: [{ name: 'The owner', who: APPROVER, st: 'waiting' }], effect: 'The location is saved with the new values.', changes: [['Phone', '+255 22 218 3300', '+255 22 218 3301']] }
+    steps: [{ name: 'The owner', who: APPROVER, st: 'waiting' }], effect: 'The location is saved with the new values.', changes: [['Phone', '+255 700 016 492', '+255 700 017 629']] }
 ]);
 let reqNo = 40;
 /* a request sent from a button that said "Request to …" */

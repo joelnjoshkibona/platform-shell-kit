@@ -217,8 +217,8 @@
   /* the overlays the phone states open; mounted once in ShellView */
   const PhoneOverlays = {
     setup() {
-      const actions = [{ id: 'call', icon: 'Phone', label: 'Call', hint: '+255 754 112 908' }, { id: 'wa', icon: 'MessageCircle', label: 'WhatsApp' }, { id: 'sms', icon: 'MessageSquare', label: 'Send SMS' }, { id: 'copy', icon: 'Copy', label: 'Copy number' }];
-      const pick = (a) => G.toast(a.id === 'copy' ? 'Number copied' : a.label, a.id === 'copy' ? '+255 754 112 908' : 'Opening the ' + a.label.toLowerCase() + ' app…', a.icon);
+      const actions = [{ id: 'call', icon: 'Phone', label: 'Call', hint: '+255 700 002 374' }, { id: 'wa', icon: 'MessageCircle', label: 'WhatsApp' }, { id: 'sms', icon: 'MessageSquare', label: 'Send SMS' }, { id: 'copy', icon: 'Copy', label: 'Copy number' }];
+      const pick = (a) => G.toast(a.id === 'copy' ? 'Number copied' : a.label, a.id === 'copy' ? '+255 700 002 374' : 'Opening the ' + a.label.toLowerCase() + ' app…', a.icon);
       /* P62: Android resizes the view when the keyboard opens; the prototype stand-in does it with --kbd, which the dialog and the sticky bottom bar honour */
       watch(() => APP.kbd, (on) => { document.documentElement.style.setProperty('--kbd', on ? '270px' : '0px'); }, { immediate: true });
       return { APP, G, actions, pick };
@@ -229,7 +229,7 @@
       <ScanView v-if="APP.scan" :mode="APP.scan" :count="APP.scan==='multi' ? 3 : 0" @close="APP.scan = false" @type="APP.scan = false; G.toast('Type the code', 'The field is ready', 'Keyboard')" @done="APP.scan = false; G.toast('3 codes added', '', 'Check')"/>
       <Dialog :open="!!APP.perm" @update:open="v => { if (!v) APP.perm = null }"><PermissionCard v-if="APP.perm" :kind="APP.perm.kind" :state="APP.perm.state" @allow="APP.perm = null; G.toast('Allowed', '', 'Check')" @later="APP.perm = null" @settings="APP.perm = null; G.toast('Opening Settings', 'Turn it on, then come back', 'Settings')"/></Dialog>
       <Dialog :open="!!APP.printers" @update:open="v => { if (!v) APP.printers = null }"><PrinterCard v-if="APP.printers" :state="APP.printers" @use="APP.printers = null; G.toast('Printer chosen', 'RPP02N is remembered', 'Printer')" @test="G.toast('Test page sent', 'RPP02N', 'FileText')" @settings="APP.printers = null; G.toast('Opening Settings', '', 'Settings')"/></Dialog>
-      <ActionSheet :open="APP.sheet==='phone'" @update:open="v => { if (!v) APP.sheet = null }" title="Peter Ngowi" sub="+255 754 112 908" :actions="actions" @pick="pick"/>
+      <ActionSheet :open="APP.sheet==='phone'" @update:open="v => { if (!v) APP.sheet = null }" title="Peter Ngowi" sub="+255 700 002 374" :actions="actions" @pick="pick"/>
       <KeyboardSim v-if="APP.kbd"/></div>`
   };
 

@@ -6,9 +6,9 @@
    "open sesame". */
 const SPACE = reactive({
   exists: false, open: false, step: 1, p1: '', p2: '', tried: false, key: 'RTN7-R4EI-XQ3O-ZHOB-RKEQ-L5CO-ZI', q: '', hits: null, tab: 'conv',
-  convs: [{ id: 'h1', name: '+255 741 398 494', c: '#64748b', ini: '', walkin: true, tag: 'Private · notifies as “New message”', icon: 'Lock', last: 'See you at six', at: '18:02' },
-    { id: 'h2', name: '+255 689 004 117', c: '#64748b', ini: '', walkin: true, tag: 'Blocked · they get no signal', icon: 'Ban', last: 'Why are you ignoring me', at: 'Mon' }],
-  rules: [{ id: 'r1', kind: 'Private number', value: '+255 741 398 494', icon: 'Lock' }, { id: 'r2', kind: 'Number', value: '+255 689 004 117', icon: 'Ban' }, { id: 'r3', kind: 'Prefix', value: '+25568', icon: 'Ban' }],
+  convs: [{ id: 'h1', name: '+255 700 019 903', c: '#64748b', ini: '', walkin: true, tag: 'Private · notifies as “New message”', icon: 'Lock', last: 'See you at six', at: '18:02' },
+    { id: 'h2', name: '+255 700 020 140', c: '#64748b', ini: '', walkin: true, tag: 'Blocked · they get no signal', icon: 'Ban', last: 'Why are you ignoring me', at: 'Mon' }],
+  rules: [{ id: 'r1', kind: 'Private number', value: '+255 700 019 903', icon: 'Lock' }, { id: 'r2', kind: 'Number', value: '+255 700 020 140', icon: 'Ban' }, { id: 'r3', kind: 'Prefix', value: '+25568', icon: 'Ban' }],
   kind: 'Number', val: '', choice: false, box: true, details: false, undo: null,
 });
 const PASS = 'open sesame';

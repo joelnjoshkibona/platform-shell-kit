@@ -63,7 +63,7 @@
         { id: 's1', name: 'Owner', approvers: [{ kind: 'main', id: 'owner' }], combinator: 'or', required: 1 }] },
     ],
   });
-  const E = { amina: 'amina.juma@kilimaretail.co.tz', neema: 'neema.kimaro@kilimaretail.co.tz', baraka: 'baraka.mushi@kilimaretail.co.tz', rehema: 'rehema.mrema@kilimaretail.co.tz', hamisi: 'hamisi.swai@kilimaretail.co.tz', upendo: 'upendo.lyimo@kilimaretail.co.tz' };
+  const E = { amina: 'amina.juma@kilimaretail.example', neema: 'neema.kimaro@kilimaretail.example', baraka: 'baraka.mushi@kilimaretail.example', rehema: 'rehema.mrema@kilimaretail.example', hamisi: 'hamisi.swai@kilimaretail.example', upendo: 'upendo.lyimo@kilimaretail.example' };
   const REQS = reactive({
     k: [
       { id: 'rq14', no: 'RQ-2026-0014', type: 'rt_pub', status: 'in_review', step: 1, requester: E.baraka, loc: 'aru', subject: { kind: 'form', id: 'f5', label: 'Branch Opening Checklist: Arusha' }, note: 'Needed for the opening walk-through on 1 November.', at: hAgo(5), approvals: [{ step: 0, by: E.hamisi, decision: 'approved', comment: 'Went through it with the team. Good to go.', at: hAgo(2) }] },

@@ -73,8 +73,8 @@ const Statuses = { components: { Header, Icon, Pill, Sheet, Btn, Field },
 /* ---- locations: the organization is the top of its tree (P103); a user at a location reaches the ones below it */
 const LTYPE = { org: ['Organization', 'Building2'], branch: ['Branch', 'Store'], warehouse: ['Warehouse', 'Warehouse'], office: ['Office', 'Briefcase'] };
 const LOCATIONS = reactive([
-  { id: 'l0', name: 'Office Shop', code: 'OS', type: 'org', parent: null, status: 'active', phone: '+255 22 211 0400', address: 'Samora Avenue, Plot 12, Dar es Salaam' },
-  { id: 'l1', name: 'Kariakoo stall', code: 'KKO-01', type: 'branch', parent: 'l0', status: 'active', phone: '+255 22 218 3300', address: 'Msimbazi Street, Plot 31' },
+  { id: 'l0', name: 'Office Shop', code: 'OS', type: 'org', parent: null, status: 'active', phone: '+255 700 021 277', address: 'Samora Avenue, Plot 12, Dar es Salaam' },
+  { id: 'l1', name: 'Kariakoo stall', code: 'KKO-01', type: 'branch', parent: 'l0', status: 'active', phone: '+255 700 016 492', address: 'Msimbazi Street, Plot 31' },
   { id: 'l2', name: 'Back store', code: 'BS-01', type: 'warehouse', parent: 'l0', status: 'active', phone: '', address: 'Behind the shop, Samora Avenue' },
   { id: 'l3', name: 'Mlimani kiosk', code: 'MLC-01', type: 'branch', parent: 'l0', status: 'inactive', phone: '', address: 'Opens January 2027' }
 ]);
