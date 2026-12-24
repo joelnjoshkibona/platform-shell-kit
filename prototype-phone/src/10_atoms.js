@@ -25,14 +25,14 @@ const stockText = (p) => p.stock <= 0 ? 'Out of stock' : p.stock + ' ' + (p.stoc
 
 const CUSTOMERS = [
   { id: 'c0', no: 'C-0000', name: 'Walk-in customer', ini: '', c: 'var(--c-other)', phone: '', owes: 0, days: 0, limit: 0, bought: 0, walkin: true },
-  { id: 'c1', no: 'C-0001', name: 'Neema Kimaro', ini: 'NK', c: 'var(--c1)', phone: '+255 754 112 908', owes: 2000, days: 13, limit: 10000, bought: 6000, paid: 4000, since: '30 Aug 2026', last: '19 Sept 2026' },
-  { id: 'c2', no: 'C-0002', name: 'Baraka Mushi', ini: 'BM', c: 'var(--c2)', phone: '+255 713 440 218', owes: 0, days: 0, limit: 20000, bought: 18500, paid: 18500, since: '2 Sept 2026', last: '8 Oct 2026' },
+  { id: 'c1', no: 'C-0001', name: 'Neema Kimaro', ini: 'NK', c: 'var(--c1)', phone: '+255 700 002 374', owes: 2000, days: 13, limit: 10000, bought: 6000, paid: 4000, since: '30 Aug 2026', last: '19 Sept 2026' },
+  { id: 'c2', no: 'C-0002', name: 'Baraka Mushi', ini: 'BM', c: 'var(--c2)', phone: '+255 700 003 511', owes: 0, days: 0, limit: 20000, bought: 18500, paid: 18500, since: '2 Sept 2026', last: '8 Oct 2026' },
   { id: 'c3', no: 'C-0003', name: 'Joseph Kweka', ini: 'JK', c: 'var(--c3)', phone: '', owes: 4500, days: 21, limit: 5000, bought: 9000, paid: 4500, since: '4 Sept 2026', last: '2 Oct 2026' },
   { id: 'c9', no: 'C-0009', name: 'Peter Ngowi', ini: 'PN', c: 'var(--c4)', phone: '', owes: 8000, days: 42, limit: 8000, bought: 15000, paid: 7000, since: '1 Sept 2026', last: '28 Aug 2026' },
-  { id: 'c5', no: 'C-0005', name: 'Pendo Lyimo', ini: 'PL', c: 'var(--c5)', phone: '+255 689 001 244', owes: -5000, days: 0, limit: 0, bought: 3000, paid: 8000, since: '9 Sept 2026', last: '5 Oct 2026' },
-  { id: 'c23', no: 'C-0023', name: 'Mary Tarimo', ini: 'MT', c: 'var(--c1)', phone: '+255 754 990 041', owes: 8000, days: 17, limit: 10000, bought: 22000, paid: 14000, since: '12 Sept 2026', last: '6 Oct 2026' },
+  { id: 'c5', no: 'C-0005', name: 'Pendo Lyimo', ini: 'PL', c: 'var(--c5)', phone: '+255 700 004 648', owes: -5000, days: 0, limit: 0, bought: 3000, paid: 8000, since: '9 Sept 2026', last: '5 Oct 2026' },
+  { id: 'c23', no: 'C-0023', name: 'Mary Tarimo', ini: 'MT', c: 'var(--c1)', phone: '+255 700 005 785', owes: 8000, days: 17, limit: 10000, bought: 22000, paid: 14000, since: '12 Sept 2026', last: '6 Oct 2026' },
   { id: 'c21', no: 'C-0021', name: 'Brian Urassa', ini: 'BU', c: 'var(--c2)', phone: '', owes: 5000, days: 11, limit: 6000, bought: 11000, paid: 6000, since: '14 Sept 2026', last: '1 Oct 2026' },
-  { id: 'c4', no: 'C-0004', name: 'Hellen Massawe', ini: 'HM', c: 'var(--c3)', phone: '+255 765 230 117', owes: 0, days: 0, limit: 10000, bought: 7500, paid: 7500, since: '6 Sept 2026', last: '9 Oct 2026' }
+  { id: 'c4', no: 'C-0004', name: 'Hellen Massawe', ini: 'HM', c: 'var(--c3)', phone: '+255 700 006 922', owes: 0, days: 0, limit: 10000, bought: 7500, paid: 7500, since: '6 Sept 2026', last: '9 Oct 2026' }
 ];
 const cust = (id) => CUSTOMERS.find(c => c.id === id);
 

@@ -194,7 +194,7 @@ const TESTS = {
         ok(!await dlg.locator('#del-yes').count(), 'P161: a request to delete still asks to type YES');
         await send.click(); await p.waitForTimeout(400);
         await p.locator('[role=dialog] button:has-text("Send for approval")').click(); await p.waitForTimeout(400);
-        return p.evaluate((id) => { const loc = G.locId; const r = G.openRequestFor('Locations.delete', { kind: 'location', id: loc }); if (r) r.requester = 'baraka.mushi@kilimaretail.co.tz'; return r && { rq: r.id, loc, name: r.subject.label }; }, id);
+        return p.evaluate((id) => { const loc = G.locId; const r = G.openRequestFor('Locations.delete', { kind: 'location', id: loc }); if (r) r.requester = 'baraka.mushi@kilimaretail.example'; return r && { rq: r.id, loc, name: r.subject.label }; }, id);
       }
       return null;
     };
@@ -216,7 +216,7 @@ const TESTS = {
     ok(await p.evaluate(() => !G.approvalNeeded('Locations.delete', 'aru')), 'P161: switched off, the action still asks');
     // a change: Save asks, shows what changes, and leaves the record as it was; approved, it is saved; changed meanwhile, it is not
     const turn = async (key) => { await go(p, () => nav('request-types')); await on(key).click(); await p.waitForTimeout(300); };
-    const other = (kind, id, action) => p.evaluate(([kind, id, action]) => { const r = G.openRequestFor(action, { kind, id }); if (r) r.requester = 'baraka.mushi@kilimaretail.co.tz'; return r && r.id; }, [kind, id, action]);
+    const other = (kind, id, action) => p.evaluate(([kind, id, action]) => { const r = G.openRequestFor(action, { kind, id }); if (r) r.requester = 'baraka.mushi@kilimaretail.example'; return r && r.id; }, [kind, id, action]);
     const name = async () => { await go(p, () => { G.locId = 'aru'; nav('location'); }); return p.locator('main h2').first().innerText(); };
     const change = async (to) => {
       await name(); await p.locator('main button:has-text("Edit")').first().click(); await p.waitForTimeout(500);
@@ -255,7 +255,7 @@ const TESTS = {
       await p.locator('[role=menuitem]:has-text("Request to remove")').first().click(); await p.waitForTimeout(400);
       const dlg = p.locator('[role=dialog]').last(), text = await dlg.innerText();
       await dlg.locator('button:has-text("Send for approval")').click(); await p.waitForTimeout(400);
-      return { text, id: await p.evaluate(() => { const r = G.requests()[0]; r.requester = 'baraka.mushi@kilimaretail.co.tz'; return r.id; }) };
+      return { text, id: await p.evaluate(() => { const r = G.requests()[0]; r.requester = 'baraka.mushi@kilimaretail.example'; return r.id; }) };
     };
     const before = await names(), one = await ask();
     ok(/\d+ users/.test(one.text) && one.text.includes("the owner can't be removed"), 'P164: the request does not say how many, or what was left out');
@@ -275,7 +275,7 @@ const TESTS = {
     const n = await p.evaluate(() => G.locations().length);
     await dlg.locator('button:has-text("Request to import 7")').click(); await p.waitForTimeout(400);
     await p.locator('[role=dialog] button:has-text("Send for approval")').click(); await p.waitForTimeout(400);
-    const file = await p.evaluate(() => { const r = G.requests()[0]; r.requester = 'baraka.mushi@kilimaretail.co.tz'; return r.id; });
+    const file = await p.evaluate(() => { const r = G.requests()[0]; r.requester = 'baraka.mushi@kilimaretail.example'; return r.id; });
     ok(await p.evaluate(() => G.locations().length) === n, 'P164: the file was imported before it was approved');
     await decide(p, file, 'approve'); await p.waitForTimeout(3600);
     ok(await p.evaluate(() => G.locations().length) === n + 7, 'P164: the approved file was not imported');
@@ -363,7 +363,7 @@ const TESTS = {
     ok((await app.locator('[data-testid=location-delete]').innerText()).includes('Request to delete'), 'P166: Delete does not say Request to delete while it waits');
     await app.locator('[data-testid=location-edit]').click(); await wait(250);
     ok(await app.locator('[data-testid=location-form] input').count() >= 4 && (await app.locator('[data-testid=location-save]').innerText()).includes('Request to save'), 'P166: the location form lacks its fields or Request to save');
-    await app.locator('[data-testid=location-form] input[type=tel]').fill('+255 22 211 0499');
+    await app.locator('[data-testid=location-form] input[type=tel]').fill('+255 700 053 161');
     const m = await p.evaluate(() => MYREQS.length); await app.locator('[data-testid=location-save]').click(); await wait(250);
     ok(await p.evaluate(() => MYREQS.length) === m + 1 && await p.evaluate(() => locOf('l2').phone) === '', 'P166: saving was not asked for, or ran at once');
     await p.evaluate(() => { S.role = 'owner'; }); await wait(250);
@@ -447,7 +447,7 @@ const TESTS = {
     ok(!(await item('Send a reset link').getAttribute('class')).includes('text-destructive'), 'P168: Send a reset link is red');
     await item('Send a reset link').click(); await wait(400);
     const dlg = p.locator('[role=dialog]').last(); let txt = await dlg.innerText();
-    ok(txt.includes('Send Rehema a link to set a new password?') && txt.includes('signed out on every device') && txt.includes("can't sign in") && txt.includes('works once, for 7 days') && txt.includes('rehema.mrema@kilimaretail.co.tz'), 'P168: the confirm does not say what happens: ' + txt);
+    ok(txt.includes('Send Rehema a link to set a new password?') && txt.includes('signed out on every device') && txt.includes("can't sign in") && txt.includes('works once, for 7 days') && txt.includes('rehema.mrema@kilimaretail.example'), 'P168: the confirm does not say what happens: ' + txt);
     ok(await dlg.locator('button:has-text("Cancel")').count() === 1 && (await dlg.locator('[data-testid=reset-send]').innerText()).trim() === 'Send the link', 'P168: the confirm lacks Cancel or Send the link');
     await dlg.locator('[data-testid=reset-send]').click(); await wait(400);
     ok((await p.locator('body').innerText()).includes('Rehema can set a new password from the email.'), 'P168: no toast says the link was sent');

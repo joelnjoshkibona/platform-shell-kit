@@ -75,12 +75,12 @@ const ShellMod = (() => {
         </div></div>
       <p class="text-xs text-muted-foreground">Adding a status is a release, not a setting: it needs a new transition in code. Products add their workflows (bookings, invoices, orders) to this list.</p></div></Card>`
   };  const USERS = reactive([
-    { name: 'Amina Juma', email: 'amina.juma@kilimaretail.co.tz', phone: '+255 712 345 678', username: 'amina.j', role: 'owner', twofa: true, active: 'Now' },
-    { name: 'Neema Kimaro', email: 'neema.kimaro@kilimaretail.co.tz', phone: '+255 754 220 913', username: 'neema.k', role: 'admin', twofa: true, active: '1h ago' },
-    { name: 'Baraka Mushi', email: 'baraka.mushi@kilimaretail.co.tz', phone: '+255 689 401 118', username: 'baraka', role: 'editor', twofa: true, active: 'Today' },
-    { name: 'Rehema Mrema', email: 'rehema.mrema@kilimaretail.co.tz', phone: '+255 765 900 431', username: 'rehema.m', role: 'editor', twofa: false, active: '3 days ago' },
-    { name: 'Hamisi Swai', email: 'hamisi.swai@kilimaretail.co.tz', phone: '+255 713 004 562', username: 'hswai', role: 'viewer', twofa: false, active: 'Last week' },
-    { name: 'Upendo Lyimo', email: 'upendo.lyimo@kilimaretail.co.tz', phone: '', username: '', role: 'viewer', twofa: false, active: 'Invited', invited: true },
+    { name: 'Amina Juma', email: 'amina.juma@kilimaretail.example', phone: '+255 700 046 102', username: 'amina.j', role: 'owner', twofa: true, active: 'Now' },
+    { name: 'Neema Kimaro', email: 'neema.kimaro@kilimaretail.example', phone: '+255 700 047 239', username: 'neema.k', role: 'admin', twofa: true, active: '1h ago' },
+    { name: 'Baraka Mushi', email: 'baraka.mushi@kilimaretail.example', phone: '+255 700 048 376', username: 'baraka', role: 'editor', twofa: true, active: 'Today' },
+    { name: 'Rehema Mrema', email: 'rehema.mrema@kilimaretail.example', phone: '+255 700 012 844', username: 'rehema.m', role: 'editor', twofa: false, active: '3 days ago' },
+    { name: 'Hamisi Swai', email: 'hamisi.swai@kilimaretail.example', phone: '+255 700 030 610', username: 'hswai', role: 'viewer', twofa: false, active: 'Last week' },
+    { name: 'Upendo Lyimo', email: 'upendo.lyimo@kilimaretail.example', phone: '', username: '', role: 'viewer', twofa: false, active: 'Invited', invited: true },
   ]);
   const TEMPLATES = [
     { name: 'Staff assessment', desc: 'Timed sections, no going back, integrity rules on.', icon: 'GraduationCap', tags: ['Timed', '3 sections', '12 questions'], system: true, accent: 'teal' },
@@ -91,7 +91,7 @@ const ShellMod = (() => {
     { name: 'Kilima monthly branch audit', desc: 'Our branch checklist for supervisors. Made by Neema.', icon: 'ClipboardCheck', tags: ['Kilima Retail', '5 sections', '28 questions'], system: false, accent: 'teal' },
   ];
 
-  const ME = { name: 'Amina Juma', email: 'amina.juma@kilimaretail.co.tz', phone: '+255 712 345 678', username: 'amina.j', twofa: true, active: 'Now' };
+  const ME = { name: 'Amina Juma', email: 'amina.juma@kilimaretail.example', phone: '+255 700 046 102', username: 'amina.j', twofa: true, active: 'Now' };
   const ORGS = reactive([
     { id: 'k', name: 'Kilima Retail', slug: 'kilima-retail', initial: 'K', accent: 'teal', role: 'owner', require2fa: true, viewDefaults: {}, lastUsed: 'Today', forms: null, users: null },
     { id: 'w', name: 'Kilima Wholesale', slug: 'kilima-wholesale', initial: 'W', accent: 'amber', role: 'admin', require2fa: false, viewDefaults: {}, lastUsed: 'Yesterday',
@@ -102,11 +102,11 @@ const ShellMod = (() => {
         { id: 'w4', title: 'Quarterly Stock Count Sign-off', status: 'closed', responses: 12, spark: [0, 1, 2, 3, 2, 2, 1, 1, 0, 0], closes: 'Closed 5 Oct', accent: 'slate', timed: false, priv: true, sections: 1, questions: 8, owner: 'Amina Juma', edited: 'Last week', flagged: 0 },
       ],
       users: [
-        { name: 'Juma Mrema', email: 'juma@kilimawholesale.co.tz', phone: '+255 784 113 920', username: 'juma.m', role: 'owner', twofa: true, active: 'Now' },
-        { ...ME, email: 'amina.juma@kilimaretail.co.tz', role: 'admin' },
-        { name: 'Saidi Ngowi', email: 'saidi@kilimawholesale.co.tz', phone: '', username: 'saidi', role: 'editor', twofa: false, active: '2 days ago' },
-        { name: 'Asha Temba', email: 'asha@kilimawholesale.co.tz', phone: '+255 655 210 004', username: '', role: 'viewer', twofa: true, active: 'Last week' },
-        { name: 'Zawadi Kileo', email: '', phone: '+255 744 610 205', username: 'zawadi', role: 'viewer', twofa: true, active: 'Yesterday' },   // P168: no email, so no reset link
+        { name: 'Juma Mrema', email: 'juma@kilimawholesale.example', phone: '+255 700 049 513', username: 'juma.m', role: 'owner', twofa: true, active: 'Now' },
+        { ...ME, email: 'amina.juma@kilimaretail.example', role: 'admin' },
+        { name: 'Saidi Ngowi', email: 'saidi@kilimawholesale.example', phone: '', username: 'saidi', role: 'editor', twofa: false, active: '2 days ago' },
+        { name: 'Asha Temba', email: 'asha@kilimawholesale.example', phone: '+255 700 050 650', username: '', role: 'viewer', twofa: true, active: 'Last week' },
+        { name: 'Zawadi Kileo', email: '', phone: '+255 700 051 787', username: 'zawadi', role: 'viewer', twofa: true, active: 'Yesterday' },   // P168: no email, so no reset link
       ] },
     { id: 'p', name: 'Pwani Agro Dealers', slug: 'pwani-agro', initial: 'P', accent: 'blue', role: 'viewer', require2fa: true, viewDefaults: {}, lastUsed: '3 weeks ago',
       forms: [
@@ -114,13 +114,13 @@ const ShellMod = (() => {
         { id: 'p2', title: 'Dealer Satisfaction 2026', status: 'closed', responses: 77, spark: [8, 9, 11, 7, 8, 9, 7, 6, 3, 0], closes: 'Closed 30 Sep', accent: 'violet', timed: false, priv: true, sections: 2, questions: 11, owner: 'Godfrey Laizer', edited: '2 weeks ago', flagged: 0 },
       ],
       users: [
-        { name: 'Godfrey Laizer', email: 'godfrey@pwaniagro.co.tz', phone: '+255 767 448 120', username: 'glaizer', role: 'owner', twofa: true, active: 'Today' },
-        { name: 'Happiness Minja', email: 'happiness@pwaniagro.co.tz', phone: '', username: '', role: 'editor', twofa: true, active: 'Yesterday' },
+        { name: 'Godfrey Laizer', email: 'godfrey@pwaniagro.example', phone: '+255 700 052 924', username: 'glaizer', role: 'owner', twofa: true, active: 'Today' },
+        { name: 'Happiness Minja', email: 'happiness@pwaniagro.example', phone: '', username: '', role: 'editor', twofa: true, active: 'Yesterday' },
         { ...ME, role: 'viewer', active: 'Now' },
       ] },
   ]);
   ORGS[0].forms = [...FORMS]; ORGS[0].users = [...USERS];
-  ORGS.forEach(o => { o.logo = o.id === 'k' ? 'm2' : ''; o.footer = o.id === 'k' ? '<p>Kilima Retail Ltd · Samora Avenue, Dar es Salaam</p><p>Questions? Write to <a href="mailto:hr@kilimaretail.co.tz">hr@kilimaretail.co.tz</a> or call <strong>+255 22 211 0400</strong>.</p>' : ''; });
+  ORGS.forEach(o => { o.logo = o.id === 'k' ? 'm2' : ''; o.footer = o.id === 'k' ? '<p>Kilima Retail Ltd · Samora Avenue, Dar es Salaam</p><p>Questions? Write to <a href="mailto:hr@kilimaretail.example">hr@kilimaretail.example</a> or call <strong>+255 700 021 277</strong>.</p>' : ''; });
   G.org = ORGS[0];
   const ROLE = { owner: 'Owner', admin: 'Admin', editor: 'Editor', viewer: 'Viewer' };
   const canEdit = () => !G.viewAs && G.org.role !== 'viewer';
@@ -139,7 +139,7 @@ const ShellMod = (() => {
   G.p168 = (k) => {
     if (k.startsWith('newpw')) { G.newPw = k.split('-')[1] || 'ready'; nav('newpw'); return; }
     switchOrg(['owner', 'noemail'].includes(k) ? 'w' : 'k', { instant: true });
-    const who = { owner: 'juma@kilimawholesale.co.tz', noemail: '' }[k], rehema = USERS.find(x => x.username === 'rehema.m');
+    const who = { owner: 'juma@kilimawholesale.example', noemail: '' }[k], rehema = USERS.find(x => x.username === 'rehema.m');
     if (rehema) rehema.reset = ['sent', 'list'].includes(k) ? { at: 'Today, 10:42', until: '30 Dec' } : null;
     if (k === 'ask') G.switchApprovalOn('Users.forceResetPassword');
     else { const t = (G.requestTypes ? G.requestTypes() : []).find(x => x.action === 'Users.forceResetPassword'); if (t) t.active = false; }
@@ -226,7 +226,7 @@ const ShellMod = (() => {
       }
       watch(() => G.route, (r) => { if (r === 'twofa') { A.code = ['', '', '', '', '', '']; A.codeErr = ''; setTimeout(() => refs.value[0]?.focus(), 360); } });
       function capsCheck(e) { A.caps = e.getModifierState && e.getModifierState('CapsLock'); }
-      const mask = computed(() => { const v = A.fid || A.id || 'amina.juma@kilimaretail.co.tz'; return v.includes('@') ? v[0] + '•••@' + v.split('@')[1] : v.length > 4 ? v.slice(0, 4) + '•••' + v.slice(-2) : v; });
+      const mask = computed(() => { const v = A.fid || A.id || 'amina.juma@kilimaretail.example'; return v.includes('@') ? v[0] + '•••@' + v.split('@')[1] : v.length > 4 ? v.slice(0, 4) + '•••' + v.slice(-2) : v; });
       // P167: an organization that requires two-step stops a user who signed in with a password and has no authenticator app; Google counts as two-step (P146)
       function pickOrg(o) { if (o.require2fa && G.noApp && !A.google) { G.twoReqOrg = o.id; G.route = 'tworeq'; return; } enterOrg(o); }
       function enterOrg(o) { switchOrg(o.id, { instant: true }); o.lastUsed = 'Now'; nav('dashboard'); G.toast('Welcome back, Amina', `Signed in to ${o.name}${A.trust ? '. This device is remembered for 30 days.' : '.'}`, 'LogIn'); }
@@ -241,7 +241,7 @@ const ShellMod = (() => {
         if (!npRules.value.every(r => r[1])) { A.np.err = 'The new password does not meet the rules below.'; return; }
         if (A.np.pw !== A.np.pw2) { A.np.err = 'The two passwords are not the same.'; return; }
         A.np.busy = true;
-        setTimeout(() => { Object.assign(A.np, { pw: '', pw2: '', err: '', busy: false }); G.newPw = 'used'; A.id = 'rehema.mrema@kilimaretail.co.tz'; G.route = 'login'; G.toast('Password set', 'Sign in with your new password.', 'Check'); }, 600);
+        setTimeout(() => { Object.assign(A.np, { pw: '', pw2: '', err: '', busy: false }); G.newPw = 'used'; A.id = 'rehema.mrema@kilimaretail.example'; G.route = 'login'; G.toast('Password set', 'Sign in with your new password.', 'Check'); }, 600);
       }
       watch(() => G.route, (r) => { if (r === 'newpw') Object.assign(A.np, { pw: '', pw2: '', err: '', busy: false }); });
       function resetPw() {
@@ -296,7 +296,7 @@ const ShellMod = (() => {
           <form v-if="G.view==='login'" key="l" @submit.prevent="signIn" novalidate class="grid gap-5">
             <div><h1 class="text-2xl font-semibold tracking-tight">Sign in</h1><p class="mt-1 text-sm text-muted-foreground">Use your email, phone number or username.</p></div>
             <div class="grid gap-1.5"><label for="li-id" class="text-sm font-medium">Email, phone or username</label>
-              <div class="relative"><Icon :name="idIcon" :size="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input id="li-id" class="!h-10 pl-9" v-model="A.id" autocomplete="username" placeholder="amina.juma@kilimaretail.co.tz"/></div></div>
+              <div class="relative"><Icon :name="idIcon" :size="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input id="li-id" class="!h-10 pl-9" v-model="A.id" autocomplete="username" placeholder="amina.juma@kilimaretail.example"/></div></div>
             <div class="grid gap-1.5"><div class="flex items-center justify-between"><label for="li-pw" class="text-sm font-medium">Password</label><button type="button" class="text-xs font-medium text-primary underline-offset-4 hover:underline" @click="A.fid=A.id; A.sent=false; G.route='forgot'">Forgot password?</button></div>
               <div class="relative"><Input id="li-pw" class="!h-10 pr-10" :type="A.show ? 'text' : 'password'" v-model="A.pw" autocomplete="current-password" @keydown="capsCheck" @keyup="capsCheck"/>
                 <button type="button" class="absolute right-1 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground" @click="A.show=!A.show" :aria-label="A.show ? 'Hide password' : 'Show password'"><Icon :name="A.show ? 'EyeOff' : 'Eye'" :size="16"/></button></div>
@@ -364,7 +364,7 @@ const ShellMod = (() => {
             <form v-if="!G.newPw || G.newPw==='ready'" class="grid gap-4" novalidate @submit.prevent="setNewPw">
               <div><span class="grid h-11 w-11 place-items-center rounded-full bg-primary/10 text-primary"><Icon name="KeyRound" :size="20"/></span>
                 <h1 class="mt-4 text-2xl font-semibold tracking-tight">Set a new password</h1>
-                <p class="mt-1 text-sm text-muted-foreground">For <span class="font-medium text-foreground">rehema.mrema@kilimaretail.co.tz</span>. Your administrator asked for it; until it is set, you can't sign in.</p></div>
+                <p class="mt-1 text-sm text-muted-foreground">For <span class="font-medium text-foreground">rehema.mrema@kilimaretail.example</span>. Your administrator asked for it; until it is set, you can't sign in.</p></div>
               <div class="grid gap-1.5"><label for="np1" class="text-sm font-medium">New password</label><Input id="np1" type="password" class="!h-10" v-model="A.np.pw" autocomplete="new-password" @input="A.np.err = ''"/>
                 <ul class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs" data-testid="newpw-rules"><li v-for="r in npRules" :key="r[0]" :class="['flex items-center gap-1.5', r[1] ? 'text-foreground' : 'text-muted-foreground']"><Icon :name="r[1] ? 'Check' : 'Circle'" :size="12"/>{{ r[0] }}</li></ul></div>
               <div class="grid gap-1.5"><label for="np2" class="text-sm font-medium">New password again</label><Input id="np2" type="password" class="!h-10" v-model="A.np.pw2" autocomplete="new-password" @input="A.np.err = ''"/></div>
@@ -1333,7 +1333,7 @@ const ShellMod = (() => {
     { name: 'Field', ui: 'Field (P151): label, control, help, error', tag: 'Forms', specs: [['Stack', 'label above, the control, help under it, the error under that; gap-1.5'], ['Required', 'a CSS star on the label'], ['Error', 'text-xs destructive; the control is marked aria-invalid and described by the message (aria-describedby); no role=alert: a refused submit focuses the first field with an error, which reads its own']], variants: 'plain · required · with help · with an error',
       demo: `<div class="grid max-w-sm gap-4"><Field label="Name" required help="As it appears on receipts." :error="s.fieldErr ? 'Give it a name.' : ''"><Input v-model="s.fieldName" placeholder="Dodoma Branch"/></Field><Button size="sm" variant="outline" class="justify-self-start" @click="s.fieldErr = !s.fieldErr">{{ s.fieldErr ? 'Clear the error' : 'Show an error' }}</Button></div>`, used: 'Every form field (P151)' },
     { name: 'Input', ui: 'Input', tag: 'Forms', specs: [['Height', '36px (auth screens 40px)'], ['Padding', '12px x, 4px y; 32px left with a leading icon'], ['Font', '14px'], ['Border', '1px input token, focus ring 1px ring token; aria-invalid: destructive border and ring (P151)'], ['Radius', 'rounded-md']], variants: 'with leading icon, with trailing button, line-input (builder titles)', used: 'Settings, search, sign-in, builder.',
-      demo: `<div class="grid max-w-sm gap-2"><Input v-model="s.text" placeholder="Search forms"/><div class="relative"><Icon name="Mail" :size="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input class="pl-9" placeholder="name@company.co.tz"/></div><input class="line-input text-sm" placeholder="Line input (builder question title)"></div>` },
+      demo: `<div class="grid max-w-sm gap-2"><Input v-model="s.text" placeholder="Search forms"/><div class="relative"><Icon name="Mail" :size="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input class="pl-9" placeholder="name@company.example"/></div><input class="line-input text-sm" placeholder="Line input (builder question title)"></div>` },
     { name: 'Select', ui: 'Select', tag: 'Forms', specs: [['Trigger', '36px (sm 32px), 12px x padding, chevron 16px at 50% opacity'], ['Content', 'portal, min-width 12rem, max-height 18rem, 4px padding, collisionPadding 8'], ['Item', '6px y · 8px left · 32px right (check)'], ['Radius', 'rounded-md']], variants: 'default, sm, with icons, grouped', used: 'Question type, permissions, filters, roles.',
       demo: `<div class="grid max-w-xs gap-2"><Select v-model="s.sel" :options="[{value:'single_choice',label:'Multiple choice',icon:'CircleDot'},{value:'multi_choice',label:'Checkboxes',icon:'SquareCheck'},{value:'rating',label:'Rating',icon:'Star'}]"/><Select size="sm" v-model="s.sel2" :options="[{value:'a',label:'Last edited'},{value:'b',label:'Most responses'}]"/></div>` },
     { name: 'Checkbox · Switch · Radio', ui: 'Checkbox, Switch, RadioGroup', tag: 'Forms', specs: [['Checkbox', '16×16, rounded-sm, 1px primary border, check 12px stroke 3'], ['Switch', '36×20 track, 16px thumb, moves 16px'], ['Radio', '16×16 circle, 8px dot'], ['Hit area', 'wrap in a label row ≥ 36px tall (44px on respondent forms)']], variants: 'checked, unchecked, indeterminate (tree parents), disabled', used: 'Permissions, settings, grant dialog, respondent answers.',
@@ -1431,7 +1431,7 @@ const ShellMod = (() => {
     { name: 'Permission ask', ui: 'PermissionCard in Dialog (P63, amends P54)', tag: 'Phone', specs: [['When', 'at the moment of need (Scan asks for the camera), never at start; the reason comes first'], ['Card', '48px icon circle, title, why, a muted line "Without it …" saying what still works, then Allow and Not now (48px)'], ['Asked', 'Allow opens Android’s own prompt; the app never blocks on it and a denial never throws'], ['Denied for good', 'warning icon, "<Thing> is off for <Product>", "Android will not ask again", Open Settings; the feature offers its fallback (type the code, share as text)'], ['Kinds', 'camera · Bluetooth · notifications (and Install unknown apps, with the updater)']], variants: 'ask · denied for good', used: 'Scan, photo, printing, notifications, the updater.',
       demo: `<div class="grid max-w-sm gap-4"><div class="rounded-xl border"><PermissionCard kind="camera"/></div><div class="rounded-xl border"><PermissionCard kind="camera" state="forever"/></div><div class="rounded-xl border"><PermissionCard kind="bluetooth"/></div></div>` },
     { name: 'Action sheet', ui: 'ActionSheet (P64)', tag: 'Phone', specs: [['Use', 'the actions a phone has that a desktop does not: call, WhatsApp, SMS, copy, share'], ['Look', 'bottom sheet, rounded top 16px, handle, title and a sub line (the number), rows 52px with a 36px icon tile, hint on the right, Cancel last (outline, 44px)'], ['Behavior', 'tap an action opens the other app (tel:, wa.me, sms:) and the app expects to come back (P58); Back and a tap outside close it'], ['Safe area', 'bottom padding adds --sa-bottom'], ['Where', 'a customer’s number anywhere it is shown, and Share on a receipt']], variants: 'call · WhatsApp · SMS · copy', used: 'Customers, receipts, suppliers.',
-      demo: `<PhoneMock><div class="absolute inset-0 grid place-items-center text-xs text-muted-foreground">Customer page</div><ActionSheet :open="true" inline title="Peter Ngowi" sub="+255 754 112 908" :actions="[{ id: 'call', icon: 'Phone', label: 'Call', hint: '+255 754 112 908' }, { id: 'wa', icon: 'MessageCircle', label: 'WhatsApp' }, { id: 'sms', icon: 'MessageSquare', label: 'Send SMS' }, { id: 'copy', icon: 'Copy', label: 'Copy number' }]"/></PhoneMock>` },
+      demo: `<PhoneMock><div class="absolute inset-0 grid place-items-center text-xs text-muted-foreground">Customer page</div><ActionSheet :open="true" inline title="Peter Ngowi" sub="+255 700 002 374" :actions="[{ id: 'call', icon: 'Phone', label: 'Call', hint: '+255 700 002 374' }, { id: 'wa', icon: 'MessageCircle', label: 'WhatsApp' }, { id: 'sms', icon: 'MessageSquare', label: 'Send SMS' }, { id: 'copy', icon: 'Copy', label: 'Copy number' }]"/></PhoneMock>` },
     { name: 'Scan view', ui: 'ScanView (P64)', tag: 'Phone', specs: [['Look', 'black, full screen (layer 108): close 40px round, title, light toggle; a 17rem × 9rem frame with four white corners and a primary line'], ['Reading', 'reads by itself; a beep and a short vibration on each code; the same code twice in a second counts once'], ['Several', 'stays open; the button says "Done · 3 scanned"'], ['Always', 'Type the code instead (no permission, a worn label); denied camera goes to the Permission ask first'], ['Back', 'closes the view and ends the scan; nothing is added']], variants: 'one · several', used: 'The till, receiving stock, counting.',
       demo: `<div class="flex flex-wrap gap-5"><PhoneMock><ScanView inline/></PhoneMock><PhoneMock><ScanView inline mode="multi" :count="3"/></PhoneMock></div>` },
     { name: 'Printer picker', ui: 'PrinterCard in Dialog (P64)', tag: 'Phone', specs: [['Printers', 'only those paired in Android’s Bluetooth settings (no discovery); name and address; "Last used" badge'], ['Choice', 'one radio row, 56px; Remember this printer (default on) keeps it for the next receipt'], ['Actions', 'Test print (outline) and Use this printer (primary), 48px'], ['Nothing paired', 'dashed empty state: "Pair it in Android’s Bluetooth settings first" and Open Bluetooth settings'], ['Bluetooth off', 'same state, with Turn Bluetooth on'], ['A failed print', 'says what to do (reconnect, switch the printer on) and retries once']], variants: 'list · none paired · Bluetooth off', used: 'Receipts, delivery notes.',
@@ -2024,7 +2024,7 @@ const ShellMod = (() => {
       </ListCard>
       <Dialog v-model:open="M.invite">
         <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Invite a user</h2><p class="text-sm text-muted-foreground">Send an invite by email or SMS.</p></div>
-        <div class="grid gap-3"><div class="grid gap-1.5"><label for="iv" class="text-sm font-medium">Email or phone</label><Input id="iv" v-model="M.who" placeholder="name@kilimaretail.co.tz or +255 7…"/></div>
+        <div class="grid gap-3"><div class="grid gap-1.5"><label for="iv" class="text-sm font-medium">Email or phone</label><Input id="iv" v-model="M.who" placeholder="name@kilimaretail.example or +255 7…"/></div>
           <div class="grid gap-1.5"><span class="text-sm font-medium">Main role</span><Select v-model="M.role" :options="roles.filter(r=>!r.disabled)"/></div>
           <ApiSelect v-model="M.locs" module="locations" multiple label="Locations" placeholder="Pick where they work" help="Their custom roles at each location are set from the location's Users tab."/>
           <p class="text-xs text-muted-foreground">Editors build forms and see results. Viewers see results only. Admins also manage users and settings.</p></div>

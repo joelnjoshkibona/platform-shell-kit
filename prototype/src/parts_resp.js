@@ -11,7 +11,7 @@ const RESP = [];
 const start = new Date('2026-10-01T08:00:00+03:00').getTime();
 for (let i = 0; i < 142; i++) {
   const fn = FIRST[Math.floor(rnd() * FIRST.length)], ln = LAST[Math.floor(rnd() * LAST.length)];
-  const email = `${fn}.${ln}${i % 7 === 0 ? i : ''}`.toLowerCase() + '@kilimaretail.co.tz';
+  const email = `${fn}.${ln}${i % 7 === 0 ? i : ''}`.toLowerCase() + '@kilimaretail.example';
   const a = {}, visited = [sec1.key];
   const ten = pickW(qTenure.options, [14, 38, 48]); a[qTenure.key] = ten.key;
   a[qBranch.key] = pickW(qBranch.options, [30, 46, 22, 26]).key;

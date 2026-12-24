@@ -143,7 +143,7 @@ items the first round left open.
 - **Spans on the Overview**: a wide card holds two rows side by side, so a field of 1–2 quarters takes half a row and one
   of 3–4 the full row.
 - **Short values never wrap** (a date, a phone, a code, an amount, a link): cut with … and shown whole on hover. The
-  screenshot broke "0745876498" and "23 Nov 2026" mid-word in half-cards of 190px; that is what this prevents.
+  screenshot broke "0700001237" and "23 Nov 2026" mid-word in half-cards of 190px; that is what this prevents.
 - **The links beside the rest**: on a wide page (the Overview 56rem or more) the Links card stands in a column of its own
   (18rem) to the right; narrower, it keeps its place between the other cards.
 - **The phone's rows**: the same faint label and bright value, a hairline between rows; a value too long to sit beside its
