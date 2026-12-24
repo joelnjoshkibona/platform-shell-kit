@@ -195,7 +195,9 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Lots | lots: true puts lot picking in the line's form, filled oldest first (FIFO), changeable |
 | Totals | subtotal, discount, VAT, total under the list; currency prop for the label |
 | VAT included | pricesIncludeVat: the price entered includes VAT; the list shows excl. and incl. VAT, VAT = total × rate / (100 + rate) per line, rounded to 2 decimals; totals read subtotal excl. VAT, VAT, total incl. VAT |
-| Variants | sale · sale with prices incl. VAT · purchase · stock · stock with lots · read-only |
+| VAT beside | vatBeside: each line shows its amount before VAT and its own VAT; totals read total before VAT, VAT, total |
+| No VAT | noVat: no VAT column, row or field, for a business that charges none |
+| Variants | sale · sale with prices incl. VAT · VAT beside · no VAT · purchase · stock · stock with lots · read-only |
 | Used in | Any document with lines: offers, orders, invoices, purchase orders, goods receipts, deliveries, stock transfers |
 
 | Prop | Type | Default | Notes |
@@ -204,10 +206,12 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `kind` | `'sale' \| 'purchase' \| 'stock'` | `'sale'` | Which columns and totals |
 | `readonly` | `boolean` | `false` | The list with View only: no Add, Edit or Delete (details pages, past draft) |
 | `itemModule` | `string` | `'items'` | ApiSelect module for the item picker in Add (the product registers its source) |
-| `itemOf` | `(id) => { name, sku, unit }` | – | Label for a line (the record carries it in the app) |
+| `itemOf` | `(id) => { name, sku, unit, units? }` | – | Label for a line (the record carries it in the app); units is the unit for any quantity but 1 |
 | `priceOf` | `(id) => { price, list } \| null` | `null` | The product's price resolution (sale type, location, date) |
 | `canOverridePrice` | `boolean` | `true` | false locks the unit price (sale kind) |
 | `pricesIncludeVat` | `boolean` | `false` | The unit price includes VAT (sale and purchase): the list shows excl. and incl. VAT, VAT is taken out of each line total (total × rate / (100 + rate), 2 decimals), totals read subtotal excl. VAT, VAT, total incl. VAT (P115, 1.39.0) |
+| `vatBeside` | `boolean` | `false` | Prices before VAT: each line shows its amount before VAT and its own VAT beside it, rounded per line; totals read total before VAT, VAT, total (P115, 2.32.0) |
+| `noVat` | `boolean` | `false` | The business charges no VAT: no VAT column, row or field, and a saved line has VAT 0 (P115, 2.32.0) |
 | `lots` | `boolean` | `false` | A Lots section in the line form, FIFO-filled (stock kind) |
 | `lotsOf` | `(itemId) => Lot[]` | `() => []` | Lots the line may take from: { id, code, qty, at } |
 | `limitOf` | `(line) => { max, label } \| null` | `null` | A hint under the item (e.g. ordered 4 · 1 delivered); qty over max is an error |
@@ -228,6 +232,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Show subtotal, discount, VAT and total under the list; stock kind shows lines and units
 - Do: Keep header and lines in one form with one draft and one save
 - Do: Set pricesIncludeVat when the price users quote is the price the customer pays
+- Do: Set noVat when the business the document is sent from charges no VAT
 - Don't: Put inputs in the list rows
 - Don't: Use a <table> or native number spinners
 - Don't: Ask for YES to delete a line (it is an unsaved change of the document)

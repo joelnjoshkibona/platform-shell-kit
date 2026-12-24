@@ -13,6 +13,9 @@
                 included: the list shows the price before and after VAT, VAT is taken out of the line total
                 (VAT = total × rate / (100 + rate)), and the totals read subtotal excl. VAT, VAT, total incl. VAT.
                 Off (the default), prices are before VAT and VAT is added on top.
+                vatBeside: true (prices before VAT) shows each line's amount before VAT with its own VAT beside it, and the
+                totals read total before VAT, VAT, total. Amount and VAT are rounded per line, so the columns add up.
+                noVat: true (the business charges no VAT) leaves out every VAT column, row and field; a saved line has VAT 0.
                 lots: true adds lot picking inside the line's form: oldest first (FIFO) fills it, the user may change it.
                 Read-only shows the same list with View only.
      DocFlow    the document's lifecycle as a stepper: the path it takes, the step it is on, the side exits (cancelled, expired).
@@ -25,10 +28,11 @@
   const r2 = (n) => Math.sign(n) * Math.round(Math.abs(n) * 100 + 1e-9) / 100;
   /* inc (prices include VAT): the line total is the inclusive figure, rounded; VAT is taken out of it and rounded; net = total − VAT,
      so net + VAT is always the total. The unit price before VAT is for display only. */
-  function lineCalc(l, inc) { const qty = +l.qty || 0, price = +l.price || 0, disc = +l.disc || 0, vat = l.vat == null || l.vat === '' ? DL_VAT : +l.vat; const gross0 = qty * price;
+  function lineCalc(l, inc, mode) { const qty = +l.qty || 0, price = +l.price || 0, disc = +l.disc || 0, vat = mode === 'none' ? 0 : l.vat == null || l.vat === '' ? DL_VAT : +l.vat; const gross0 = qty * price;
     if (inc) { const total = r2(gross0 * (1 - disc / 100)); const tax = r2(total * vat / (100 + vat)); return { qty, price, unitNet: r2(price * 100 / (100 + vat)), disc: r2(gross0 - total), net: r2(total - tax), tax, total }; }
+    if (mode === 'beside') { const net = r2(gross0 * (1 - disc / 100)), tax = r2(net * vat / 100); return { qty, price, unitNet: price, disc: r2(gross0 - net), net, tax, total: r2(net + tax) }; }
     const net = gross0 * (1 - disc / 100); const tax = net * vat / 100; return { qty, price, unitNet: price, disc: gross0 - net, net, tax, total: net + tax }; }
-  function linesTotals(lines, inc) { return (lines || []).reduce((t, l) => { const c = lineCalc(l, inc); t.qty += c.qty; t.disc += c.disc; t.net += c.net; t.tax += c.tax; t.total += c.total; t.lines += 1; return t; }, { qty: 0, disc: 0, net: 0, tax: 0, total: 0, lines: 0 }); }
+  function linesTotals(lines, inc, mode) { return (lines || []).reduce((t, l) => { const c = lineCalc(l, inc, mode); t.qty += c.qty; t.disc += c.disc; t.net += c.net; t.tax += c.tax; t.total += c.total; t.lines += 1; return t; }, { qty: 0, disc: 0, net: 0, tax: 0, total: 0, lines: 0 }); }
   const lotsPicked = (l) => (l.lots || []).reduce((a, x) => a + (+x.qty || 0), 0);
   function fifoLots(lots, need) { let left = +need || 0; const out = []; [...lots].sort((a, b) => (a.at > b.at ? 1 : -1)).forEach(x => { if (left <= 0) return; const q = Math.min(left, x.qty); if (q > 0) { out.push({ lot: x.id, qty: q }); left -= q; } }); return out; }
 
@@ -36,7 +40,7 @@
     props: { modelValue: { type: Array, default: () => [] }, kind: { default: 'sale' }, readonly: Boolean, itemModule: { default: 'items' },
       itemOf: { type: Function, default: (id) => ({ name: String(id) }) }, priceOf: { type: Function, default: null }, canOverridePrice: { type: Boolean, default: true },
       lots: Boolean, lotsOf: { type: Function, default: () => [] }, limitOf: { type: Function, default: null }, errors: { type: Object, default: () => ({}) }, error: String,
-      totals: { type: Boolean, default: true }, currency: { default: '' }, pricesIncludeVat: Boolean,
+      totals: { type: Boolean, default: true }, currency: { default: '' }, pricesIncludeVat: Boolean, vatBeside: Boolean, noVat: Boolean,
       emptyText: { default: 'No lines yet. Add the first one: search by name, SKU or barcode.' }, addLabel: { default: 'Add a line' } },
     emits: ['update:modelValue', 'open-item'],
     setup(p, { emit }) {
@@ -45,13 +49,16 @@
       onMounted(() => { const w0 = root.value && root.value.clientWidth; if (w0) W.value = w0; try { ro = new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w > 0) W.value = w; }); ro.observe(root.value); } catch (e) {} });
       onBeforeUnmount(() => { if (ro) ro.disconnect(); });
       const money_ = computed(() => p.kind !== 'stock');
-      const inc = computed(() => p.pricesIncludeVat && money_.value);
-      const wide = computed(() => W.value >= (money_.value ? (p.kind === 'sale' ? 720 : 620) + (inc.value ? 100 : 0) : 480));
+      const mode = computed(() => (!money_.value ? '' : p.noVat ? 'none' : p.vatBeside && !p.pricesIncludeVat ? 'beside' : ''));
+      const inc = computed(() => p.pricesIncludeVat && money_.value && !p.noVat);
+      const wide = computed(() => W.value >= (money_.value ? (p.kind === 'sale' ? 720 : 620) + (inc.value ? 100 : mode.value === 'beside' ? 40 : 0) : 480));
       const actW = computed(() => (p.readonly ? '2.25rem' : '6.75rem'));
       const priceCols = computed(() => (inc.value ? '6rem 6rem ' : '6.5rem '));
-      const tpl = computed(() => (p.kind === 'sale' ? '1.5rem minmax(0,1fr) 4.5rem ' + priceCols.value + '3.5rem 3.5rem 7rem ' : p.kind === 'purchase' ? '1.5rem minmax(0,1fr) 4.5rem ' + priceCols.value + '3.5rem 7rem ' : '1.5rem minmax(0,1fr) 5rem ' + (p.lots ? '8rem ' : '')) + actW.value);
-      const calc = (l) => lineCalc(l, inc.value);
-      const T = computed(() => linesTotals(p.modelValue, inc.value));
+      const tailCols = computed(() => (mode.value === 'none' ? '7rem ' : mode.value === 'beside' ? '7rem 6rem ' : '3.5rem 7rem '));   // VAT % and total; amount and VAT; the total alone
+      const tpl = computed(() => (p.kind === 'sale' ? '1.5rem minmax(0,1fr) 4.5rem ' + priceCols.value + '3.5rem ' + tailCols.value : p.kind === 'purchase' ? '1.5rem minmax(0,1fr) 4.5rem ' + priceCols.value + tailCols.value : '1.5rem minmax(0,1fr) 5rem ' + (p.lots ? '8rem ' : '')) + actW.value);
+      const calc = (l) => lineCalc(l, inc.value, mode.value);
+      const unitText = (l) => { const i = p.itemOf(l.item); return (+l.qty === 1 ? i.unit : i.units || i.unit) || ''; };   // '1 month', '12 months'
+      const T = computed(() => linesTotals(p.modelValue, inc.value, mode.value));
       const cur = (n) => (p.currency ? p.currency + ' ' : '') + money(n);
       const set = (lines) => emit('update:modelValue', lines);
       const nameOf = (l) => p.itemOf(l.item).name;
@@ -66,7 +73,7 @@
       const lotRows = (item, picked) => { const m = Object.fromEntries((picked || []).map(x => [x.lot, x.qty])); return [...p.lotsOf(item)].sort((a, b) => (a.at > b.at ? 1 : -1)).map(x => ({ ...x, take: m[x.id] || 0 })); };
       function open(mode, l) {
         M.mode = mode; M.line = l || null; M.err = {};
-        M.d = l ? { item: l.item, qty: l.qty, price: l.price, list: l.list, disc: l.disc, vat: l.vat } : { item: '', qty: 1, price: 0, list: '', disc: 0, vat: money_.value ? DL_VAT : 0 };
+        M.d = l ? { item: l.item, qty: l.qty, price: l.price, list: l.list, disc: l.disc, vat: l.vat } : { item: '', qty: 1, price: 0, list: '', disc: 0, vat: money_.value && mode.value !== 'none' ? DL_VAT : 0 };
         M.lots = l && p.lots ? lotRows(l.item, l.lots) : [];
         M.open = true;
       }
@@ -91,7 +98,7 @@
         if (money_.value && !(+M.d.price >= 0)) e.price = 'Enter a price of 0 or more.';
         if (p.kind === 'sale' && (+M.d.disc < 0 || +M.d.disc > 100)) e.disc = 'Discount is between 0 and 100.';
         M.err = e; if (Object.keys(e).length) { motionInvalid('[data-doclines-modal]'); return; }
-        const vals = { qty: +M.d.qty, price: +M.d.price || 0, list: M.d.list || '', disc: +M.d.disc || 0, vat: money_.value ? +M.d.vat || 0 : 0 };
+        const vals = { qty: +M.d.qty, price: +M.d.price || 0, list: M.d.list || '', disc: +M.d.disc || 0, vat: money_.value && mode.value !== 'none' ? +M.d.vat || 0 : 0 };
         if (p.lots) vals.lots = M.lots.filter(r => +r.take > 0).map(r => ({ lot: r.id, qty: Math.min(+r.take, r.qty) }));
         if (M.mode === 'edit') { set(p.modelValue.map(x => (x === M.line ? { ...x, ...vals } : x))); toast('Line updated', p.itemOf(M.line.item).name, 'Pencil'); }
         else if (same.value > -1) { const s = p.modelValue[same.value]; set(p.modelValue.map(x => (x === s ? { ...x, qty: (+x.qty || 0) + vals.qty } : x))); toast('Added to line ' + (same.value + 1), p.itemOf(s.item).name + ' · quantity ' + ((+s.qty || 0) + vals.qty), 'Plus'); }
@@ -103,7 +110,7 @@
       const askDelete = (l) => { if (p.readonly) return; D.line = l; D.open = true; };
       function doDelete() { const l = D.line; set(p.modelValue.filter(x => x !== l)); D.open = false; if (M.open && M.line === l) M.open = false; toast('Line removed', nameOf(l), 'Trash2'); }
       const idx = (l) => p.modelValue.indexOf(l) + 1;
-      return { root, inc, calc, wide, tpl, T, money_, cur, nameOf, limit, lineErr, overridden, lotState, lotsPicked, M, view, edit, addLine, priceLocked, same, mLimit, mCalc, mPicked, fifo, save, D, askDelete, doDelete, idx, lineCalc, money, fmtDay };
+      return { root, inc, mode, unitText, calc, wide, tpl, T, money_, cur, nameOf, limit, lineErr, overridden, lotState, lotsPicked, M, view, edit, addLine, priceLocked, same, mLimit, mCalc, mPicked, fifo, save, D, askDelete, doDelete, idx, lineCalc, money, fmtDay };
     },
     template: `<div ref="root" class="grid min-w-0 gap-2" data-doclines>
       <p v-if="error" class="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">{{ error }}</p>
@@ -115,7 +122,7 @@
         <template v-if="wide && modelValue.length">
           <div class="grid h-9 items-center gap-x-3 border-b bg-muted/40 px-3 text-xs font-medium text-muted-foreground" :style="{ gridTemplateColumns: tpl }">
             <span class="text-right">#</span><span>Item</span><span class="text-right">Qty</span>
-            <template v-if="money_"><template v-if="inc"><span class="text-right">Excl. VAT</span><span class="text-right">Incl. VAT</span></template><span v-else class="text-right">Unit price</span><span v-if="kind==='sale'" class="text-right">Disc %</span><span class="text-right">VAT %</span><span class="text-right">Total</span></template>
+            <template v-if="money_"><template v-if="inc"><span class="text-right">Excl. VAT</span><span class="text-right">Incl. VAT</span></template><span v-else class="text-right">Unit price</span><span v-if="kind==='sale'" class="text-right">Disc %</span><template v-if="mode==='beside'"><span class="text-right">Amount</span><span class="text-right">VAT</span></template><template v-else><span v-if="mode!=='none'" class="text-right">VAT %</span><span class="text-right">Total</span></template></template>
             <span v-else-if="lots">Lots</span><span class="sr-only">Actions</span></div>
           <div v-for="(l, i) in modelValue" :key="l.id" :class="['relative grid items-center gap-x-3 border-b px-3 py-2 last:border-b-0 hover:bg-muted/40', lineErr(l) && 'bg-destructive/5']" :style="{ gridTemplateColumns: tpl }" data-line>
             <button type="button" class="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" :aria-label="'View line ' + (i+1) + ', ' + nameOf(l)" @click="view(l)"></button>
@@ -123,9 +130,10 @@
             <div class="min-w-0"><p class="truncate text-sm font-medium">{{ nameOf(l) }}</p>
               <p class="truncate text-xs text-muted-foreground"><span class="font-mono">{{ itemOf(l.item).sku }}</span><span v-if="l.list"> · {{ l.list }}</span><span v-if="overridden(l)" class="text-warning"> · price changed</span><template v-if="limit(l)"> · {{ limit(l).label }}</template></p>
               <p v-if="lineErr(l)" class="text-xs text-destructive">{{ lineErr(l) }}</p></div>
-            <span class="text-right text-sm tnum">{{ l.qty }}<span class="ml-1 text-xs text-muted-foreground">{{ itemOf(l.item).unit || '' }}</span></span>
+            <span class="text-right text-sm tnum">{{ l.qty }}<span class="ml-1 text-xs text-muted-foreground">{{ unitText(l) }}</span></span>
             <template v-if="money_"><span v-if="inc" class="text-right text-sm tnum text-muted-foreground">{{ money(calc(l).unitNet) }}</span><span class="text-right text-sm tnum">{{ money(l.price) }}</span><span v-if="kind==='sale'" class="text-right text-sm tnum text-muted-foreground">{{ +l.disc ? l.disc : '–' }}</span>
-              <span class="text-right text-sm tnum text-muted-foreground">{{ l.vat }}</span><span class="text-right text-sm font-medium tnum">{{ money(calc(l).total) }}</span></template>
+              <template v-if="mode==='beside'"><span class="text-right text-sm font-medium tnum">{{ money(calc(l).net) }}</span><span class="text-right text-sm tnum text-muted-foreground">{{ money(calc(l).tax) }}<span class="block text-xs">{{ l.vat }}%</span></span></template>
+              <template v-else><span v-if="mode!=='none'" class="text-right text-sm tnum text-muted-foreground">{{ l.vat }}</span><span class="text-right text-sm font-medium tnum">{{ money(calc(l).total) }}</span></template></template>
             <span v-else-if="lots" :class="['inline-flex items-center gap-1 text-xs tnum', lotState(l)==='ok' ? 'text-muted-foreground' : 'text-warning']"><Icon :name="lotState(l)==='ok' ? 'CircleCheck' : 'TriangleAlert'" :size="12"/>{{ lotsPicked(l) }} of {{ l.qty }} picked</span>
             <div class="relative z-10 flex justify-end gap-0.5">
               <Button variant="ghost" size="icon-sm" :aria-label="'View line ' + (i+1)" @click="view(l)"><Icon name="Eye" :size="14"/></Button>
@@ -139,9 +147,9 @@
             <button type="button" class="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" :aria-label="'View line ' + (i+1) + ', ' + nameOf(l)" @click="view(l)"></button>
             <div class="flex items-start gap-2"><span class="mt-0.5 w-4 shrink-0 text-right text-xs text-muted-foreground tnum">{{ i + 1 }}</span>
               <div class="min-w-0 flex-1"><p class="truncate text-sm font-medium">{{ nameOf(l) }}</p><p class="truncate text-xs text-muted-foreground"><span class="font-mono">{{ itemOf(l.item).sku }}</span><template v-if="limit(l)"> · {{ limit(l).label }}</template></p></div>
-              <span v-if="money_" class="shrink-0 text-sm font-medium tnum">{{ money(calc(l).total) }}</span></div>
+              <span v-if="money_" class="shrink-0 text-sm font-medium tnum">{{ money(mode==='beside' ? calc(l).net : calc(l).total) }}</span></div>
             <div class="flex items-center gap-2 pl-6">
-              <p class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tnum"><span>{{ l.qty }} {{ itemOf(l.item).unit || '' }}<template v-if="money_"> × {{ money(l.price) }}<template v-if="inc"> incl. VAT</template></template></span><span v-if="kind==='sale' && +l.disc">− {{ l.disc }}%</span><span v-if="money_">VAT {{ l.vat }}%{{ inc ? ' inside' : '' }}</span><span v-if="overridden(l)" class="text-warning">price changed</span>
+              <p class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tnum"><span>{{ l.qty }} {{ unitText(l) }}<template v-if="money_"> × {{ money(l.price) }}<template v-if="inc"> incl. VAT</template></template></span><span v-if="kind==='sale' && +l.disc">− {{ l.disc }}%</span><span v-if="money_ && mode!=='none'">VAT {{ l.vat }}%{{ inc ? ' inside' : mode==='beside' ? ': ' + money(calc(l).tax) : '' }}</span><span v-if="overridden(l)" class="text-warning">price changed</span>
                 <span v-if="lots" :class="['inline-flex items-center gap-1', lotState(l)==='ok' ? '' : 'text-warning']"><Icon :name="lotState(l)==='ok' ? 'CircleCheck' : 'TriangleAlert'" :size="11"/>{{ lotsPicked(l) }} of {{ l.qty }} picked</span></p>
               <div v-if="!readonly" class="relative z-10 -mr-1 flex shrink-0 gap-0.5"><Button variant="ghost" size="icon-sm" :aria-label="'Edit line ' + (i+1)" @click="edit(l)"><Icon name="Pencil" :size="14"/></Button>
                 <Button variant="ghost" size="icon-sm" class="text-destructive hover:text-destructive" :aria-label="'Delete line ' + (i+1)" @click="askDelete(l)"><Icon name="Trash2" :size="14"/></Button></div></div>
@@ -159,9 +167,10 @@
           <div class="flex justify-between gap-4 text-muted-foreground"><span>VAT</span><Num :value="T.tax" :format="money"/></div>
           <div class="flex justify-between gap-4 border-t pt-1.5 text-base font-semibold"><span>Total incl. VAT</span><Num :value="T.total" :format="cur"/></div></template>
         <template v-else>
-        <div class="flex justify-between gap-4 text-muted-foreground"><span>Subtotal</span><Num :value="T.net + T.disc" :format="money"/></div>
+        <div v-if="mode ? T.disc : true" class="flex justify-between gap-4 text-muted-foreground"><span>{{ mode ? 'Before discount' : 'Subtotal' }}</span><Num :value="T.net + T.disc" :format="money"/></div>
         <div v-if="T.disc" class="flex justify-between gap-4 text-muted-foreground"><span>Discount</span><span>− {{ money(T.disc) }}</span></div>
-        <div class="flex justify-between gap-4 text-muted-foreground"><span>VAT</span><Num :value="T.tax" :format="money"/></div>
+        <div v-if="mode==='beside'" class="flex justify-between gap-4 text-muted-foreground"><span>Total before VAT</span><Num :value="T.net" :format="money"/></div>
+        <div v-if="mode!=='none'" class="flex justify-between gap-4 text-muted-foreground"><span>VAT</span><Num :value="T.tax" :format="money"/></div>
         <div class="flex justify-between gap-4 border-t pt-1.5 text-base font-semibold"><span>Total</span><Num :value="T.total" :format="cur"/></div></template></div>
 
       <!-- the line: view, edit or add -->
@@ -172,13 +181,13 @@
         <!-- view -->
         <template v-if="M.mode==='view'">
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">
-            <dt class="text-muted-foreground">Quantity</dt><dd class="text-right tnum">{{ M.d.qty }} {{ itemOf(M.d.item).unit || '' }}</dd>
+            <dt class="text-muted-foreground">Quantity</dt><dd class="text-right tnum">{{ M.d.qty }} {{ unitText(M.d) }}</dd>
             <template v-if="mLimit"><dt class="text-muted-foreground">Limit</dt><dd class="text-right">{{ mLimit.label }}</dd></template>
             <template v-if="money_"><dt class="text-muted-foreground">{{ inc ? 'Unit price incl. VAT' : 'Unit price' }}</dt><dd class="text-right tnum">{{ money(M.d.price) }}<span v-if="M.d.list" class="block text-xs text-muted-foreground">{{ M.d.list }}</span></dd>
               <template v-if="inc"><dt class="text-muted-foreground">Unit price excl. VAT</dt><dd class="text-right tnum">{{ money(mCalc.unitNet) }}</dd></template>
               <template v-if="kind==='sale'"><dt class="text-muted-foreground">Discount</dt><dd class="text-right tnum">{{ +M.d.disc ? M.d.disc + '% · − ' + money(mCalc.disc) : 'None' }}</dd></template>
-              <dt class="text-muted-foreground">{{ inc ? 'Excl. VAT' : 'Net' }}</dt><dd class="text-right tnum">{{ money(mCalc.net) }}</dd>
-              <dt class="text-muted-foreground">VAT {{ M.d.vat }}%{{ inc ? ' (inside the total)' : '' }}</dt><dd class="text-right tnum">{{ money(mCalc.tax) }}</dd></template></dl>
+              <template v-if="mode!=='none'"><dt class="text-muted-foreground">{{ inc ? 'Excl. VAT' : mode==='beside' ? 'Amount before VAT' : 'Net' }}</dt><dd class="text-right tnum">{{ money(mCalc.net) }}</dd>
+              <dt class="text-muted-foreground">VAT {{ M.d.vat }}%{{ inc ? ' (inside the total)' : '' }}</dt><dd class="text-right tnum">{{ money(mCalc.tax) }}</dd></template></template></dl>
           <p v-if="money_" class="-mt-2 flex justify-between border-t pt-2 text-sm font-semibold tnum"><span>Line total</span><span>{{ cur(mCalc.total) }}</span></p>
           <div v-if="lots" class="grid gap-1.5"><p class="text-sm font-medium">Lots</p>
             <div v-for="r in M.lots.filter(x => +x.take > 0)" :key="r.id" class="flex justify-between rounded-md border px-3 py-2 text-sm"><span class="font-mono">{{ r.code }}</span><span class="tnum">{{ r.take }}</span></div>
@@ -197,11 +206,11 @@
           <div class="grid gap-1.5"><label class="text-sm font-medium" for="dl-qty">Quantity <span class="text-destructive">*</span></label><Input id="dl-qty" v-model="M.d.qty" inputmode="decimal" class="tnum"/>
             <p v-if="M.err.qty" class="text-xs text-destructive">{{ M.err.qty }}</p><p v-else-if="mLimit" class="text-xs text-muted-foreground">{{ mLimit.label }}</p></div>
           <template v-if="money_">
-            <div class="grid gap-1.5"><label class="text-sm font-medium" for="dl-price">Unit price{{ currency ? ' (' + currency + ', ' + (inc ? 'incl.' : 'excl.') + ' VAT)' : (inc ? ' (incl. VAT)' : ' (excl. VAT)') }} <span class="text-destructive">*</span></label><Input id="dl-price" v-model="M.d.price" inputmode="decimal" class="tnum" :disabled="priceLocked"/>
+            <div class="grid gap-1.5"><label class="text-sm font-medium" for="dl-price">Unit price{{ mode==='none' ? (currency ? ' (' + currency + ')' : '') : currency ? ' (' + currency + ', ' + (inc ? 'incl.' : 'excl.') + ' VAT)' : (inc ? ' (incl. VAT)' : ' (excl. VAT)') }} <span class="text-destructive">*</span></label><Input id="dl-price" v-model="M.d.price" inputmode="decimal" class="tnum" :disabled="priceLocked"/>
               <p v-if="M.err.price" class="text-xs text-destructive">{{ M.err.price }}</p><p v-else-if="priceLocked" class="text-xs text-muted-foreground">Changing a price needs permission to override prices.</p><p v-else-if="M.d.list || inc" class="text-xs text-muted-foreground tnum"><template v-if="inc">Excl. VAT: {{ money(mCalc.unitNet) }}</template><template v-if="inc && M.d.list"> · </template><template v-if="M.d.list">From {{ M.d.list }}</template></p></div>
             <div class="grid grid-cols-2 gap-3"><div v-if="kind==='sale'" class="grid gap-1.5"><label class="text-sm font-medium" for="dl-disc">Discount %</label><Input id="dl-disc" v-model="M.d.disc" inputmode="decimal" class="tnum"/><p v-if="M.err.disc" class="text-xs text-destructive">{{ M.err.disc }}</p></div>
-              <div class="grid gap-1.5"><label class="text-sm font-medium" for="dl-vat">VAT %</label><Input id="dl-vat" v-model="M.d.vat" inputmode="decimal" class="tnum"/></div></div>
-            <p class="flex justify-between rounded-md bg-muted/50 px-3 py-2 text-sm tnum"><span class="text-muted-foreground">Line total incl. VAT<template v-if="inc"> · VAT {{ money(mCalc.tax) }} inside</template></span><span class="font-semibold">{{ cur(mCalc.total) }}</span></p></template>
+              <div v-if="mode!=='none'" class="grid gap-1.5"><label class="text-sm font-medium" for="dl-vat">VAT %</label><Input id="dl-vat" v-model="M.d.vat" inputmode="decimal" class="tnum"/></div></div>
+            <p class="flex justify-between rounded-md bg-muted/50 px-3 py-2 text-sm tnum"><span class="text-muted-foreground">{{ mode==='none' ? 'Line total' : 'Line total incl. VAT' }}<template v-if="inc"> · VAT {{ money(mCalc.tax) }} inside</template><template v-else-if="mode==='beside'"> · {{ money(mCalc.net) }} + VAT {{ money(mCalc.tax) }}</template></span><span class="font-semibold">{{ cur(mCalc.total) }}</span></p></template>
           <div v-if="lots && M.d.item" class="grid gap-1.5"><div class="flex items-center justify-between gap-2"><p class="text-sm font-medium">Lots</p><Button type="button" variant="ghost" size="sm" @click="fifo"><Icon name="ListOrdered" :size="14"/>Oldest first</Button></div>
             <div class="grid max-h-56 gap-1.5 overflow-y-auto">
               <div v-for="r in M.lots" :key="r.id" class="grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-3 rounded-md border px-3 py-2"><div class="min-w-0"><p class="truncate font-mono text-sm">{{ r.code }}</p><p class="text-xs text-muted-foreground tnum">Received {{ fmtDay(r.at) }} · {{ r.qty }} available</p></div>
@@ -215,7 +224,7 @@
       <!-- delete -->
       <Dialog v-model:open="D.open"><div v-if="D.line" class="grid gap-4">
         <div class="pr-6"><h2 class="text-lg font-semibold leading-tight">Delete line {{ idx(D.line) }}?</h2>
-          <p class="mt-1.5 text-sm text-muted-foreground">{{ nameOf(D.line) }} · {{ D.line.qty }} {{ itemOf(D.line.item).unit || '' }}<template v-if="money_"> · {{ cur(calc(D.line).total) }}</template>. It leaves the document when you save it.</p></div>
+          <p class="mt-1.5 text-sm text-muted-foreground">{{ nameOf(D.line) }} · {{ D.line.qty }} {{ unitText(D.line) }}<template v-if="money_"> · {{ cur(calc(D.line).total) }}</template>. It leaves the document when you save it.</p></div>
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="D.open=false">Keep it</Button><Button variant="destructive" @click="doDelete"><Icon name="Trash2" :size="14"/>Delete line</Button></div></div></Dialog>
     </div>`
   };
@@ -265,7 +274,7 @@
   };
   SELECT_SOURCES.catalog = { noun: 'items', paging: 'page', all: () => DL_ITEMS.map(i => ({ value: i.id, label: i.name, sub: i.sku + ' · ' + money(i.price) + ' per ' + i.unit, status: 'active' })) };
   const DL_DEMO = {
-    itemOf: (id) => { const i = DL_ITEMS.find(x => x.id === id); return i ? { name: i.name, sku: i.sku, unit: i.unit } : { name: String(id) }; },
+    itemOf: (id) => { const i = DL_ITEMS.find(x => x.id === id); return i ? { name: i.name, sku: i.sku, unit: i.unit, units: { ream: 'reams', box: 'boxes', pc: 'pcs', pack: 'packs' }[i.unit] } : { name: String(id) }; },
     priceOf: (id) => { const i = DL_ITEMS.find(x => x.id === id); return i ? { price: i.price, list: 'Standard prices' } : null; },
     lotsOf: (id) => DL_LOTS[id] || [],
     sale: () => [{ id: 'dl1', item: 'ci1', qty: 4, price: 12500, list: 'Standard prices', disc: 0, vat: 18 }, { id: 'dl2', item: 'ci3', qty: 1, price: 145000, list: 'Standard prices', disc: 5, vat: 18 }, { id: 'dl3', item: 'ci2', qty: 2, price: 18000, list: 'Standard prices', disc: 0, vat: 18 }],

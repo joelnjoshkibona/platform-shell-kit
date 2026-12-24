@@ -134,3 +134,12 @@ its VAT ("incl. VAT 18% · 2,700", "+ VAT 18% · 2,700", "no VAT"). No # column 
 the line (view, then edit or remove) and a ⋮ menu is the shortcut; read-only lists have no menu. On a narrow screen each
 line folds to one stacked row with nothing cut off. Lines are never edited in the row (the owner: not at all).
 
+## Amended (2.32.0, 2026-12-24): VAT beside the amount, and no VAT
+
+Both are off by default. They apply to priced kinds (sale and purchase).
+
+- **`vatBeside`** (prices before VAT): a line shows its **amount before VAT** and **its own VAT** (with the rate) beside it, never a total with VAT added. The totals read total before VAT, VAT, total, with before discount and discount above them when there is one. Amount and VAT are each rounded to 2 decimals per line, so the columns add up to the totals; the server uses the same rule and wins. With `pricesIncludeVat` it does nothing.
+- **`noVat`**: the business charges no VAT. No VAT column, row or field shows, on the list, in the line form and in the totals; a saved line has VAT 0. A document follows the business it is sent from, and keeps what it had when it was sent.
+- **`itemOf` may return `units`**, the unit for any quantity but 1: 1 month, 12 months.
+
+Tests: the amounts and the VAT column add up to the totals; with `noVat` the word VAT appears nowhere, also in the line form.

@@ -328,7 +328,7 @@
   const ApprovalsPage = {
     setup() {
       const me = () => G.viewAs ? G.viewAs.email : ME.email;
-      const seeAll = computed(() => !G.viewAs && ['owner', 'admin'].includes(G.org.role));
+      const seeAll = computed(() => canManage('Requests.manage'));
       const Q = reactive({ tab: waitingForMe.value.length ? 'mine' : 'sent' });
       const base = computed(() => Q.tab === 'mine' ? waitingForMe.value : Q.tab === 'sent' ? reqsOf().filter(r => r.requester === me()) : reqsOf().filter(r => seeAll.value || r.requester === me() || inScope(r.loc)));
       const LS = useList({ noun: 'requests', rows: () => base.value, search: (r, q) => (r.no + ' ' + r.subject.label + ' ' + nameOf(r.requester)).toLowerCase().includes(q), sort: 'at', dir: 'desc',
@@ -405,7 +405,7 @@
       function confirm() { if (D.mode === 'reject' && !D.comment.trim()) return; decide(D.req, D.mode === 'approve' ? 'approved' : 'rejected', D.comment.trim()); D.req = null; }
       function refresh() { if (T.loading) return; T.loading = true; setTimeout(() => { T.loading = false; T.updatedAt = Date.now(); }, 700); }
       const isMine = computed(() => req.value && req.value.requester === ME.email && OPEN_RQ.includes(req.value.status) && !G.viewAs);
-      const moreItems = computed(() => [{ id: 'copy', label: 'Copy link', icon: 'Link' }, ...(req.value && OPEN_RQ.includes(req.value.status) && (isMine.value || canManage()) ? [{ id: 'nudge', label: 'Send a reminder now', icon: 'AlarmClock' }] : []), ...(isMine.value ? [{ separator: true }, { id: 'cancel', label: 'Cancel request', icon: 'Ban', destructive: true }] : [])]);
+      const moreItems = computed(() => [{ id: 'copy', label: 'Copy link', icon: 'Link' }, ...(req.value && OPEN_RQ.includes(req.value.status) && (isMine.value || canManage('Requests.manage')) ? [{ id: 'nudge', label: 'Send a reminder now', icon: 'AlarmClock' }] : []), ...(isMine.value ? [{ separator: true }, { id: 'cancel', label: 'Cancel request', icon: 'Ban', destructive: true }] : [])]);
       function onMore(it) { if (it.id === 'nudge') return nudge(); if (it.id === 'copy') toast('Link copied', PRODUCT.domain + '/' + G.org.slug + '/approvals/' + req.value.no, 'Link'); if (it.id === 'cancel') { req.value.status = 'cancelled'; toast('Request cancelled', req.value.no, 'Ban'); } }
       const banner = computed(() => { const r = req.value; if (!r) return null; const last = r.approvals[r.approvals.length - 1];
         if (r.status === 'approved') return { tone: 'ok', icon: 'CircleCheck', text: 'Approved' + (last ? ' by ' + nameOf(last.by) + ' ' + agoLong(last.at) : '') + '. ' + (r.notRun ? 'It was not run: ' + r.notRun : r.subject.rows ? 'It runs as a job.' : ACTIONS[t.value.action].effect) + ' It is read-only now.', job: r.job };
@@ -498,7 +498,7 @@
       const groups = computed(() => { const m = {}; LS.rows.value.forEach(a => (m[a.module] = m[a.module] || []).push(a)); return Object.entries(m).map(([module, rows]) => ({ module, rows, on: all.value.filter(a => a.module === module && isOn(a.key)).length, of: all.value.filter(a => a.module === module).length })); });
       const tabs = computed(() => [{ value: 'all', label: 'All', count: all.value.length }, { value: 'on', label: 'Needs approval', count: all.value.filter(a => isOn(a.key)).length }, { value: 'off', label: 'Runs at once', count: all.value.filter(a => !isOn(a.key)).length }]);
       function setOn(a, v) {
-        if (!canManage()) return;
+        if (!canManage('RequestTypes.manage')) return;
         let t = wfOf(a.key);
         if (!t) { rtypesOf().push({ ...firstWorkflow(a.key), active: false }); t = wfOf(a.key); }
         if (v && !workflowOk(t)) { toast('Fix the workflow first', 'A step needs more approvers than can give them. Open it to see which.', 'TriangleAlert'); return; }
@@ -522,7 +522,7 @@
             <p v-if="isOn(a.key) && wfOf(a.key).scope === 'location'" class="mt-1.5 text-xs text-muted-foreground">Only for records owned by a location.</p>
             <p v-if="isOn(a.key) && !workflowOk(wfOf(a.key))" class="mt-2 flex items-start gap-2 rounded-md bg-destructive/5 px-2.5 py-1.5 text-xs text-destructive"><Icon name="TriangleAlert" :size="13" class="mt-px shrink-0"/>A step needs more approvers than can give them. Requests escalate to the Owner until you fix it.</p>
           </div>
-          <div class="relative z-10 flex shrink-0 items-center gap-2"><span v-if="wfOf(a.key) && openCount(wfOf(a.key))" class="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning">{{ openCount(wfOf(a.key)) }} open</span><Switch :model-value="isOn(a.key)" :disabled="!canManage()" :aria-label="'Needs approval: ' + a.label" @update:model-value="v => setOn(a, v)"/></div></li></ul>
+          <div class="relative z-10 flex shrink-0 items-center gap-2"><span v-if="wfOf(a.key) && openCount(wfOf(a.key))" class="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning">{{ openCount(wfOf(a.key)) }} open</span><Switch :model-value="isOn(a.key)" :disabled="!canManage('RequestTypes.manage')" :aria-label="'Needs approval: ' + a.label" @update:model-value="v => setOn(a, v)"/></div></li></ul>
       </section>
       <div v-if="!groups.length" class="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{{ Q.tab === 'on' ? 'No action needs approval.' : 'No action matches.' }}</div>
       <p class="flex items-start gap-1.5 text-xs text-muted-foreground"><Icon name="Info" :size="13" class="mt-px shrink-0"/>Never behind an approval: signing in, a user's own settings, and approvals themselves. An Owner's own actions run at once (this prototype asks you anyway, so you can see it).</p>
@@ -564,7 +564,7 @@
           </div>
           <Button variant="outline" @click="addStep"><Icon name="Plus" :size="14"/>Add step</Button>
         </div></div>
-        <div class="flex flex-col-reverse gap-2 border-t p-4 sm:flex-row sm:justify-end"><Button variant="outline" @click="ED.open=false">Cancel</Button><Button :disabled="!valid || !canManage()" @click="save"><Icon name="Check" :size="14"/>Save workflow</Button></div>
+        <div class="flex flex-col-reverse gap-2 border-t p-4 sm:flex-row sm:justify-end"><Button variant="outline" @click="ED.open=false">Cancel</Button><Button :disabled="!valid || !canManage('RequestTypes.manage')" @click="save"><Icon name="Check" :size="14"/>Save workflow</Button></div>
       </template></Sheet>
     </div>`
   };
@@ -577,7 +577,7 @@
         fields: () => [{ key: 'state', label: 'Status', type: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'upcoming', label: 'Upcoming' }, { value: 'expired', label: 'Expired' }], get: d => delegState(d) }, { key: 'from', label: 'From', type: 'select_paginated', module: 'users', get: d => d.from }, { key: 'start', label: 'Starts', type: 'date', get: d => d.start }] });
       watchEffect(() => { if (G.view === 'delegations') listCount.value = (G.search || '').trim().length >= 2 ? LS.rows.value.length : null; });
       const N = reactive({ open: false, from: '', to: '', types: [], start: '', end: '', reason: '', tried: false });
-      const admin = computed(() => !G.viewAs && ['owner', 'admin'].includes(G.org.role));
+      const admin = computed(() => canManage('Requests.manage'));
       function openNew() { if (G.viewAs) return readOnly(); Object.assign(N, { open: true, from: ME.email, to: '', types: [], start: isoDay(TODAY), end: '', reason: '', tried: false }); }
       const errs = computed(() => ({ to: !N.to ? 'Choose who approves for you.' : N.to === N.from ? 'Pick someone else.' : '', end: !N.end ? 'Choose an end date.' : N.end < N.start ? 'Ends before it starts.' : '' }));
       function save() { N.tried = true; if (errs.value.to || errs.value.end) return; delegOf().unshift({ id: ulid('dg'), from: N.from, to: N.to, types: [...N.types], start: N.start, end: N.end, reason: N.reason.trim(), created: isoDay(TODAY) }); N.open = false; toast('Delegation saved', nameOf(N.to) + ' can approve for ' + nameOf(N.from) + ' until ' + fmtDay(N.end) + '.', 'Forward'); }

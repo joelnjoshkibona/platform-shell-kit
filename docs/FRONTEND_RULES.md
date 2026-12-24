@@ -466,6 +466,7 @@ Guide: `docs/architecture/MODULES.md`.
 - Lots (`lots: true`) are picked in the line form, oldest first (FIFO), changeable; the list shows "n of m picked"; stock actions refuse lines not fully picked.
 - Document forms open as AppDialog `xl` when priced, `lg` for quantities only (P100). `DocFlow` and `DocTrail` sit at the top of the Overview.
 - Prices including VAT (`pricesIncludeVat`, sale and purchase; off by default): the price entered includes VAT and its field says so, with the excl. figure live; the list shows the unit price excl. and incl. VAT; VAT per line = total × rate / (100 + rate), total and VAT each rounded to 2 decimals (half away from zero), excl. = total − VAT; totals read subtotal excl. VAT, VAT, total incl. VAT; the server uses the same rule and wins. Never add VAT on top of an inclusive price.
+- VAT beside the amount (`vatBeside`, prices before VAT): a line shows its amount before VAT and its own VAT, never the two added together; the totals read total before VAT, VAT, total. A business that charges no VAT uses `noVat`: the word VAT appears nowhere on its documents.
 - On a phone, Add a line opens `ItemCatalog`: a tap opens `QtySheet` (large quantity, − / +, +10 to +100, line total, Add / Update / Remove; limits by stock and by a money ceiling, and it says which limit stopped it); `LinesBar` opens the lines. Lines, draft, save and server rules are the same.
 
 ## Locked: the phone on another backend (P117)

@@ -242,8 +242,7 @@
   /* ---------- Contextual search (D29, D30) */
   const SEARCH_SCOPE = {
     dashboard: { mode: 'global', ph: 'Search everything', label: 'Everything' },
-    forms: { mode: 'list', ph: 'Search forms', label: 'Forms', noun: 'forms' },
-    templates: { mode: 'list', ph: 'Search templates', label: 'Templates', noun: 'templates' },
+    ...REG.searchScopes,   // P110: the product's pages
     users: { mode: 'list', ph: 'Search users', label: 'Users', noun: 'users' },
     locations: { mode: 'list', ph: 'Search locations', label: 'Locations', noun: 'locations' },
     media: { mode: 'list', ph: 'Search files', label: 'Media', noun: 'files' },
@@ -259,20 +258,20 @@
   const RECENT_KEY = PRODUCT.storageKey + '-recent-searches';
   const recent = ref((() => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch (e) { return []; } })());
   function remember(q) { q = q.trim(); if (q.length < 2) return; recent.value = [q, ...recent.value.filter(x => x !== q)].slice(0, 6); try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent.value)); } catch (e) {} }
-  const respList = () => (typeof ResponsesMod !== 'undefined' && G.org.id === 'k') ? ResponsesMod.RESP : [];
+  const respList = () => (typeof ResponsesMod !== 'undefined' && G.org.id === 'k') ? ResponsesMod.RESP : [];   // the example's responses (its dashboard and its search group)
   const GROUPS = [
-    { key: 'forms', label: 'Forms', icon: 'ClipboardList', perm: 'Forms.list', route: 'forms', rows: () => FORMS.filter(formVisible), match: (f, q) => f.title.toLowerCase().includes(q), title: f => f.title, sub: f => (STAT[f.status] || {}).label + ' · ' + f.responses + ' responses', go: f => openForm(f) },
-    { key: 'responses', label: 'Responses', icon: 'Inbox', perm: 'Responses.list', route: 'responses', rows: respList, match: (r, q) => (r.name + ' ' + r.email).toLowerCase().includes(q), title: r => r.name, sub: r => r.email + ' · Customer Service Assessment Q4', go: () => nav('responses') },
+    ...REG.searchGroups,   // P110: the product's records first
     { key: 'users', label: 'Users', icon: 'Users', perm: 'Users.list', route: 'users', rows: () => USERS, match: (m, q) => (m.name + ' ' + m.email + ' ' + (m.username || '')).toLowerCase().includes(q), title: m => m.name, sub: m => ROLE[m.role] + ' · ' + (m.email || m.phone), go: m => { searchMem.users = m.name; nav('users'); } },
     { key: 'locations', label: 'Locations', icon: 'MapPin', perm: 'Locations.list', route: 'locations', rows: () => locsOf().filter(l => inScope(l.id)), match: (l, q) => (l.name + ' ' + l.code + ' ' + (l.region || '')).toLowerCase().includes(q), title: l => l.name, sub: l => LTYPES[l.type].label + ' · ' + l.code, go: l => openLoc(l.id) },
     { key: 'approvals', label: 'Approvals', icon: 'Stamp', perm: 'Requests.list', route: 'approvals', rows: () => reqsOf(), match: (r, q) => (r.no + ' ' + r.subject.label + ' ' + nameOf(r.requester)).toLowerCase().includes(q), title: r => r.no + ' · ' + r.subject.label, sub: r => rtById(r.type).name + ' · ' + RQ_STATUS[r.status].label, go: r => openReq(r.id) },
     { key: 'roles', label: 'Roles', icon: 'Shield', perm: 'Roles.list', route: 'roles', rows: () => ROLES, match: (r, q) => (r.name + ' ' + r.desc).toLowerCase().includes(q), title: r => r.name, sub: r => (r.system ? 'Main role' : 'Custom role') + ' · ' + r.perms.length + ' permissions', go: r => openRole(r.id) },
-    { key: 'templates', label: 'Templates', icon: 'LayoutTemplate', perm: 'Templates.list', route: 'templates', rows: () => TEMPLATES, match: (t, q) => (t.name + ' ' + t.desc).toLowerCase().includes(q), title: t => t.name, sub: t => t.desc, go: t => { searchMem.templates = t.name; nav('templates'); } },
   ];
   function searchGroups(q, only) {
     q = q.trim().toLowerCase(); if (q.length < 2) return [];
     return GROUPS.filter(g => (!only || g.key === only) && myPerms.value.includes(g.perm)).map(g => { const all = g.rows().filter(r => g.match(r, q)); return { ...g, total: all.length, items: all.slice(0, 5) }; }).filter(g => g.total);
   }
+  /* what Search everything looks through for this user, in words */
+  const searchHint = () => { const l = GROUPS.filter(g => myPerms.value.includes(g.perm)).map(g => g.label.toLowerCase()); return l.length ? 'Search ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]) + '.' : 'Nothing to search yet.'; };
   const listCount = ref(null); // list pages report how many rows match the search, for the dropdown summary
   const HeaderSearch = {
     props: { phone: Boolean },
@@ -306,7 +305,7 @@
       watch(() => G.searchFocus, () => nextTick(() => { input.value && input.value.focus(); focus.value = true; }));
       const idx = (x) => flat.value.indexOf(x);
       const mark = (s) => { const t = q.value.trim(); if (t.length < 2) return [s]; const i = s.toLowerCase().indexOf(t.toLowerCase()); return i < 0 ? [s] : [s.slice(0, i), s.slice(i, i + t.length), s.slice(i + t.length)]; };
-      return { G, root, panel, input, pos, focus, hi, scope, q, groups, flat, showPanel, pick, onKey, idx, mark, recent, listCount };
+      return { G, root, panel, input, pos, focus, hi, scope, q, groups, flat, showPanel, pick, onKey, idx, mark, recent, listCount, searchHint };
     },
     template: `<div ref="root" :class="phone ? 'flex min-w-0 flex-1 items-center gap-1' : 'relative w-full'">
       <Button v-if="phone" variant="ghost" size="icon" aria-label="Close search" @click="G.mSearch=false; G.search=''"><Icon name="ArrowLeft"/></Button>
@@ -322,7 +321,7 @@
         <template v-else-if="scope.mode==='global' && q.trim().length < 2">
           <p class="px-2 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Recent searches</p>
           <button v-for="r in recent" :key="r" type="button" class="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm hover:bg-accent" @click="q=r"><Icon name="History" :size="15" class="text-muted-foreground"/>{{ r }}</button>
-          <p v-if="!recent.length" class="px-2 py-6 text-center text-sm text-muted-foreground">Search forms, responses, users, locations and templates.</p>
+          <p v-if="!recent.length" class="px-2 py-6 text-center text-sm text-muted-foreground">{{ searchHint() }}</p>
         </template>
         <template v-else>
           <template v-for="g in groups" :key="g.key">
