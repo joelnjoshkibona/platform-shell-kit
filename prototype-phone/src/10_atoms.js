@@ -79,7 +79,7 @@ const S = reactive({
 });
 /* P166: a third user to sign in as, Omari the Admin: he manages users, settings and locations, and what he does waits for
    the Owner when she switched its approval on (P161); an Owner's own actions never wait */
-const ME = computed(() => { const me = S.role === 'owner' ? { id: 'u1', name: 'Amina', full: 'Amina Mushi', ini: 'AM', role: 'Owner', email: 'amina@bootbox.app' } : S.role === 'admin' ? { id: 'u4', name: 'Omari', full: 'Omari Mwinyi', ini: 'OM', role: 'Admin', email: 'omari@bootbox.app' } : { id: 'u2', name: 'Rehema', full: 'Rehema Kileo', ini: 'RK', role: 'Cashier', email: 'rehema@bootbox.app' };
+const ME = computed(() => { const me = S.role === 'owner' ? { id: 'u1', name: 'Amina', full: 'Amina Mushi', ini: 'AM', role: 'Owner', email: 'amina@bootbox.uzasystems.com' } : S.role === 'admin' ? { id: 'u4', name: 'Omari', full: 'Omari Mwinyi', ini: 'OM', role: 'Admin', email: 'omari@bootbox.uzasystems.com' } : { id: 'u2', name: 'Rehema', full: 'Rehema Kileo', ini: 'RK', role: 'Cashier', email: 'rehema@bootbox.uzasystems.com' };
   const u = USERS.find(x => x.id === me.id); return u ? { ...me, full: u.name, email: u.email } : me; });   /* Your details change the name and email shown everywhere */
 const manager = () => S.role === 'owner' || S.role === 'admin';
 const unread = computed(() => NOTIFS.filter(n => n.unread).length);
