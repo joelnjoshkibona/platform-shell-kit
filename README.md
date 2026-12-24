@@ -49,11 +49,11 @@ The kit is the design and the decisions; **[Bootbox](https://github.com/joelnjos
 | --- | --- | --- |
 | Sidebar menu items + permissions | `parts_shell.js` → `MENU` | Forms, Templates (+ core items) |
 | Permission catalog (P110) | `parts_product.js` → `permissions` (the product registry, loaded before the shell; merged into the shell's `PERMS`) | `Forms.*`, `Responses.*`, `Templates.*` |
-| Role defaults (P110) | `parts_product.js` → `roles` (merged into the shell's `ROLES`) | which of its permissions each role gets, and how its roles are described |
+| Role defaults (P110) | `parts_product.js` → `roles` (merged into the shell's `ROLES`); `core` sets a role's core permissions | which of its permissions each role gets, and how its roles are described |
 | Pages per route | `parts_shell.js` → `ShellView` template | `FormsList`, `TemplatesPage` |
 | Detail pages inside the shell (P110) | `parts_product.js` → `detailRoutes` (`[{ route, title(G), parent? }]`): the route check, page titles and sidebar highlight | none (the example's own views are full-screen) |
 | Routes outside the shell (full-screen views) | `assemble.py` → `App` | `BuilderView`, `ResponsesView`, `RespondentView` |
-| Global search groups | `parts_list.js` → `GROUPS` | forms, responses, templates |
+| Search and the sidebar's Recent (P110) | `parts_product.js` → `searchScopes`, `searchGroups`, `recent` | forms, responses, templates; the last three forms |
 | Dashboard KPIs and charts | `parts_list.js` → `DashboardPage` | forms and responses |
 | Demo data per organization | `parts_shell.js` → `ORGS` / `FORMS` | the three demo organizations |
 | Records owned by a location | `parts_loc.js` → `formsAt`, `formVisible` | forms per location |

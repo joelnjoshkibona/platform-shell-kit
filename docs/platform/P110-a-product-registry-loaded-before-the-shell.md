@@ -37,3 +37,14 @@ Still in `parts_shell.js`, as before P110 and outside its scope: the example's `
 - `parts_shell.js`'s permission catalogue, roles, route check and page titles name no product route or permission; `assemble.py` loads `parts_product.js` first, inside the shell module.
 
 `tools/prototype-shots/decisions.test.js` runs the first three in the browser; `tools/kit-check.py` checks the last.
+
+## Amended (2.32.0, 2026-12-24): core rights, search and Recent
+
+A product could add permissions to a role but not take a core one away, and the search groups and the sidebar's Recent were the example's, written inside the shell.
+
+- **`roles.<id>.core`**: exactly the core permissions the role starts with, in place of the kit's defaults. `{ admin: { core: ['Users.list', 'Notifications.list'] } }` is an Admin who runs records and neither roles nor settings. Left out, nothing changes. The Owner always has everything, and the organization can still change a role that allows it.
+- **The shell's buttons follow the permission**: `canManage(perm)` asks for the role and the permission, so inviting users, editing workflows, assigning at a location and saving settings go away with their permission.
+- **`searchScopes`** (what the top search does on the product's pages) and **`searchGroups`** (its records in Search everything, before the core ones, each with its `perm`). The line under an empty search names only what this user can search.
+- **`recent`**: `{ perm, items() }`, the sidebar's Recent. Without it, or without the permission, the sidebar has no Recent.
+
+Tests: with an empty registry the search finds no product record and the sidebar has no Recent; an Admin with a `core` list has those permissions only, no Settings in the menu and no Invite button, and the Owner keeps everything; the example's search and Recent are as before.

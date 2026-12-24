@@ -439,7 +439,7 @@
       });
       const kpi = computed(() => { const id = loc.value.id; const fs = formsAt(id, true); return { resp: respOf(id), spark: sparkOf(id), live: fs.filter(f => f.status === 'live').length, forms: fs.length, users: usersIn(id), sub: descendantsOf(id).length, completion: respOf(id) ? (91 + (id.length % 6) + 0.4).toFixed(1) : null }; });
       const canEditLoc = () => canManage() && myPerms.value.includes('Locations.manage');
-      const canAssign = () => canManage() || (!G.viewAs && myPerms.value.includes('Locations.assign'));
+      const canAssign = () => canManage('Locations.assign') || (!G.viewAs && myPerms.value.includes('Locations.assign'));
       /* details editing */
       const D = reactive({});
       const draft = useFormDraft({ module: 'Locations', recordKey: () => curId.value, title: () => (loc.value ? loc.value.name : '') + ': details', getPayload: () => ({ name: D.name, code: D.code, type: D.type, parent: D.parent, status: D.status, phone: D.phone, email: D.email, hours: D.hours, address: D.address, lat: D.lat, lng: D.lng, ward: D.ward, district: D.district, photo: D.photo, notes: D.notes }), applyPayload: (p) => Object.assign(D, p) });

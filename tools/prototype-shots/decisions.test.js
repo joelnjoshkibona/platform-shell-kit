@@ -110,11 +110,25 @@ const TESTS = {
     ok(t.includes('Users.list') && !t.includes('Forms.list'), 'P110: with an empty registry the catalog is not the core one');
     await go(s.p, () => nav('dashboard'));
     ok(!(await s.p.locator('aside').first().innerText()).includes('Forms'), 'P110: with an empty registry the product\'s menu still shows (no role gets Forms.list)');
+    /* 2.32.0: no product record in the search, no Recent */
+    ok(!/\bRecent\b/i.test(await s.p.locator('aside').first().innerText()), 'P110: with an empty registry the sidebar still has Recent');
+    const find = async (p, q) => { await p.locator('header input[role=combobox]').first().fill(q); await p.waitForTimeout(500); return await p.locator('body').innerText(); };
+    ok((await find(s.p, 'supplier eval')).includes('Nothing matches'), 'P110: with an empty registry the search finds a product record');
     await s.done('P110 empty registry');
+    /* 2.32.0: a product takes core permissions away from Admin; the shell's buttons follow; the Owner keeps everything */
+    s = await open(b, 'users', { html: registry("{ permissions: [], roles: { admin: { core: ['Users.list', 'Notifications.list'] } }, detailRoutes: [] }") });
+    ok((await s.p.locator('main').innerText()).includes('Invite'), 'P110: the Owner lost Invite');
+    await go(s.p, () => { G.org.role = 'admin'; });
+    ok(!(await s.p.locator('main').innerText()).includes('Invite'), 'P110: an Admin without Users.invite still has the Invite button');
+    const side = await s.p.locator('aside').first().innerText(); ok(!side.includes('Configuration') && !side.includes('Reports') && side.includes('Users and access'), 'P110: the menu does not follow an Admin\'s core list: ' + side.replace(/\n/g, ' '));
+    await go(s.p, () => nav('settings')); ok((await s.p.locator('main').innerText()).includes('Settings.manage'), 'P110: an Admin without Settings.manage opens Settings');
+    await s.done('P110 core');
     // the example's registry: its catalog and role defaults
     s = await open(b, 'roles');
     t = await s.p.locator('main').innerText();
     ok(t.includes('Reads results and reports only.'), 'P110: the registry\'s role description is not used');
+    ok(/Recent\s+Customer Service/i.test(await s.p.locator('aside').first().innerText()), 'P110: the example\'s Recent is not in the sidebar');
+    await go(s.p, () => nav('dashboard')); t = await find(s.p, 'customer'); ok(t.includes('Customer Service Assessment Q4') && !t.includes('Nothing matches'), 'P110: the example\'s forms are not in the search');
     await s.done('P110 example');
     // a detail route: inside the shell with its title and its parent's menu item; one not listed is not
     s = await open(b, 'users', { html: registry("{ permissions: [], roles: {}, detailRoutes: [{ route: 'thing', title: () => 'Thing T-1', parent: 'users' }] }") });
@@ -503,6 +517,31 @@ const TESTS = {
     ok((await app.locator('[data-testid=user-status]').innerText()).includes('Waiting for a new password') && (await app.locator('[data-testid=user-reset]').innerText()).includes('Send the link again'), 'P168 phone: the status or Send the link again is missing after sending');
     ok(!errs.length, 'P168 phone: page errors: ' + errs.join(' | '));
     await ph.close(); console.log('✓ P168');
+  },
+  /* P115 (2.32.0): VAT beside the amount adds up; a business without VAT never shows the word */
+  async P115(b) {
+    const { p, done } = await open(b, 'design', { w: 1500 });
+    const at = (id) => p.locator(`[data-testid=${id}]`); const num = (t) => +t.replace(/[^\d.]/g, '');
+    await p.locator('main [role=tab]:has-text("Components")').first().click(); await p.waitForTimeout(900);
+    await at('dl-beside').scrollIntoViewIfNeeded({ timeout: 4000 }).catch(() => {}); if (!await at('dl-beside').count()) { fail('P115: no VAT beside demo'); return done('P115'); }
+    const tot = await at('dl-beside').locator('[data-doclines-totals] > div').evaluateAll(r => r.map(x => [...x.children].map(c => c.innerText.trim())));
+    const T = Object.fromEntries(tot); const want = `${num(T['Total before VAT'])} + ${num(T.VAT)}`; const sum = (l) => l.reduce((a, n) => a + n, 0);
+    ok(num(T.VAT) > 0 && num(T['Total before VAT']) + num(T.VAT) === num(T.Total), `P115: the totals do not add up: ${JSON.stringify(T)}`);
+    const cards = await at('dl-beside').locator('[data-line]').allInnerTexts();   // narrow: a card per line
+    const got = `${sum(cards.map(t => num(t.split('\n').find(x => /^[\d,]{4,}$/.test(x.trim())) || '0')))} + ${sum(cards.map(t => num((t.match(/VAT \d+%: ([\d,]+)/) || [])[1] || '0')))}`;
+    ok(got === want, `P115: the cards say ${got}, the totals ${want}`);
+    ok(cards[0].includes('4 reams') && cards[1].includes('1 pc ×'), 'P115: the unit does not follow the quantity');
+    await at('dl-beside').evaluate(el => { el.style.cssText = 'position:fixed;left:0;top:80px;width:1100px;z-index:200;background:var(--background)'; }); await p.waitForTimeout(500);   // wide: columns
+    const rows = await at('dl-beside').locator('[data-line]').evaluateAll(r => r.map(x => [...x.children].map(c => c.innerText.trim())));
+    const wide = `${sum(rows.map(r => num(r[r.length - 3])))} + ${sum(rows.map(r => num(r[r.length - 2].split('\n')[0])))}`;
+    ok(wide === want, `P115: the columns say ${wide}, the totals ${want}`);
+    if (process.env.SHOT) await at('dl-beside').screenshot({ path: process.env.SHOT });
+    await at('dl-beside').evaluate(el => { el.style.cssText = ''; });
+    const nv = at('dl-novat'), body = async () => (await nv.locator('[data-doclines]').innerText()); ok(!/VAT/.test(await body()) && /Total/.test(await body()), 'P115: a document without VAT names VAT');
+    await nv.locator('[aria-label="Edit line 1"]').click(); await p.waitForTimeout(500);
+    const m = p.locator('[data-doclines-modal]'); ok(!/VAT/.test(await m.innerText()), 'P115: the line form of a document without VAT names VAT');
+    await m.locator('button[type=submit]').click(); await p.waitForTimeout(500); ok(!/VAT/.test(await body()), 'P115: a saved line brought VAT back');
+    await done('P115'); console.log('✓ P115');
   },
   /* P97 (2.31.0): a notification reaches one user, about what they may see; one list for the bell and the Inbox, counted */
   async P97(b) {
