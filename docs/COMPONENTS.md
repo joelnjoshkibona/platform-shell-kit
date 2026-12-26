@@ -1001,19 +1001,20 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 | Spec | Value |
 | --- | --- |
-| Grid | one CSS grid per row; identity minmax(40% of card, 1fr), other columns at their min, 16px gaps, chevron column 16px |
-| Header | 12px / 500 muted, 36px tall, bottom border; unfolded columns only; sortable headers clickable |
+| Grid | one CSS grid per row, one template per page; identity minmax(the smaller of 40% of card and its longest name, 1fr), other columns at their min plus their share of the free width (P170), 16px gaps, chevron column 16px |
+| Header | 12px / 500 muted, at least 36px tall (a label wraps), bottom border; unfolded columns only; sortable headers clickable |
 | Row | 16px x · 8px y, min 56px, hover accent/60, whole row clickable; identity cell = 40px icon tile + title line + meta line |
 | Numbers | hero right-aligned, 600, tabular; one-word sub-label when not tight |
 | Folding | by the card's own width (ResizeObserver), highest priority number first: status → badge over the hero; identity badges → title line; meta → meta line (two lines) then +N more |
-| Tight | identity minmax(0,1fr), hero max-content, row actions under the meta line, title wraps, identity cell top-aligned, toolbar icon-only |
+| Tight | identity minmax(0,1fr), hero the widest number on the page (up to 110px), row actions under the meta line, identity cell top-aligned, toolbar icon-only |
 | Long values (P148) | the first folded meta value joins an empty meta line whole; the +N more strip wraps; a wrap column is shown whole everywhere; foldText is its text where it folds; a foldSlot column draws its cell slot where it folds |
+| Nothing cut (P170) | no truncate, ellipsis or line clamp: header, title, badges, meta line, status, hero, cells and chips wrap, a long word breaks; a column whose longest text or header is wider than its min grows up to 300px, in proportion when the free width is short; measured once per page of rows |
 | Variants | full table, partly folded, folded row, expanded (+N more strip), long name (wrap), empty state |
 | Used in | Every list that shows rows: Users, Roles, Locations, Approvals, product modules. Not Logs or Queue (report tables). |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `columns` | `ListColumn[]` | – | key, label, short?, identity?, hero?, status?, priority, fold: 'badge' | 'meta' | 'more', metaLabel? (P40 amended 1.58.0 and 1.59.0: 'more' goes straight to "+N more", labelled; metaLabel puts the label before a number or date on the meta line), min (px), sort? (a list.sorts value), text(row), variant?(row), mono?, right?, muted?, sub?, indent?(row) for trees; wrap? (P148: shown whole: title, own cell, folded on the meta line), foldText?(row) (P148: its text where it folds, no header beside it), foldSlot? (P148: its #cell-<key> slot is drawn where it folds, with folded: true) |
+| `columns` | `ListColumn[]` | – | key, label, short?, identity?, hero?, status?, priority, fold: 'badge' | 'meta' | 'more', metaLabel? (P40 amended 1.58.0 and 1.59.0: 'more' goes straight to "+N more", labelled; metaLabel puts the label before a number or date on the meta line), min (px; P170: the width it needs before it folds, it grows from the free width up to 300px when its longest text or header is wider), sort? (a list.sorts value), text(row), variant?(row), mono?, right?, muted?, sub?, indent?(row) for trees; wrap? (P148, P170: folded to the meta line, it joins the line whole; every title and cell wraps anyway), foldText?(row) (P148: its text where it folds, no header beside it), foldSlot? (P148: its #cell-<key> slot is drawn where it folds, with folded: true) |
 | `rows` | `array` | – | From useList() |
 | `list` | `useList() object` | – | Header sort; folded columns stay sortable through the Sort control |
 | `rowKey` | `(row) => string` | `r => r.id` |  |
@@ -1027,7 +1028,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 **Slots:** `#icon` 40px tile or avatar per row (#icon="{ row }"), `#cell-<key>` Grid cell for one column; a status column's slot is reused where it folds; with foldSlot also where the column folds (title line, meta line, +N more strip), with folded: true, `#actions` Row actions above the link; behind one ⋮ when tight
 
-- Do: One identity column (never folds, 40% floor) and at most one hero (never folds, right-aligned, tabular)
+- Do: One identity column (never folds; its floor is the smaller of 40% and its longest name, P170) and at most one hero (never folds, right-aligned, tabular)
 - Do: Fold by the card's own width, highest priority number first; status folds right above the hero; identity badges fold to the title line; meta columns fill two lines then a +N more chip
 - Do: On a tight card, let the status and hero stack under the title when the widest title would not fit beside them (P112); one decision per list
 - Do: Header shows unfolded columns only; header click sorts
@@ -1036,12 +1037,15 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Show the first folded meta value whole, and wrap values in the +N more strip (P148)
 - Do: Set wrap on a column whose names decide an action, and foldText where a folded value needs its label (P148)
 - Do: Set foldSlot on a column whose cell is a related record's link (P85), so it stays a link where it folds; a convention test checks it (P148)
+- Do: Let every text wrap: header, title, badges, meta line, status, hero and cells; give the free width to the columns whose words need it, measured once per page so rows line up with the header (P170)
 - Don't: A table/cards switch, a view toggle or per-user view memory
 - Don't: Sideways scroll inside a ListCard (report tables with no identity are not ListCards)
 - Don't: A column that hides without folding (every value stays reachable: meta line, strip or details)
 - Don't: Expand state in the URL
 - Don't: Let a record number or code break mid-word beside a right-hand status or hero column (P112)
 - Don't: Set foldSlot on a cell slot that holds block content or reads only under its header (P148)
+- Don't: Cut a text with truncate, an ellipsis or a line clamp anywhere in a ListCard (P170); fold a column that does not fit instead
+- Don't: Size a column max-content: each row would take its own width and drift from the header (P170)
 
 ### Charts
 
@@ -1323,6 +1327,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Spec | Value |
 | --- | --- |
 | Width | designed at 390; checked at 360, 390, 768 and 1280. The layout is the web shell’s: the phone shows its own header and sheets below 640px |
+| Lists (P170) | the phone app’s list rows never cut text: the name, the sub line, badges and amounts wrap, a long word breaks; no truncate or line clamp in a row (a notification or a guide’s summary shows whole); nothing scrolls sideways |
 | Header (P56) | below 640px only the menu, the title, search and the avatar; Notifications, View as and the theme live in the avatar menu, with a dot on the avatar when something is unread |
 | Safe areas (P62) | one contract: --sa-top / -bottom / -left / -right = the injected inset in px, env(safe-area-inset-*) behind it. Everything fixed to an edge adds its inset: header, bottom bar, sheets, toasts |
 | Keyboard (P62) | the view shrinks (100dvh); the focused field is scrolled to about 30% from the top after 300 ms; the primary action sits in a BottomBar above the keyboard |

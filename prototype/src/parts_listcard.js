@@ -41,8 +41,8 @@
             <input :value="search" @input="$emit('update:search', $event.target.value)" :placeholder="placeholder" :aria-label="placeholder" class="h-8 w-full rounded-md border border-input bg-background pl-8 pr-8 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring">
             <button v-if="search" type="button" class="absolute right-1 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:bg-accent" aria-label="Clear search" @click="$emit('update:search', '')"><Icon name="X" :size="13"/></button></div>
         <div v-if="list.activeCount.value || topQ" class="flex flex-wrap gap-1.5" aria-label="Active filters">
-          <span v-if="topQ" class="inline-flex max-w-full items-center gap-1 rounded-full border border-primary/40 bg-primary/5 py-0.5 pl-2.5 pr-1 text-xs"><Icon name="Search" :size="11" class="text-primary"/><span class="truncate">Search "{{ topQ }}"</span><button type="button" class="grid h-5 w-5 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Clear search" @click="G.search=''"><Icon name="X" :size="12"/></button></span>
-          <span v-for="c in list.chips()" :key="c.key" class="inline-flex max-w-full items-center gap-1 rounded-full border bg-background py-0.5 pl-2.5 pr-1 text-xs"><span class="truncate">{{ c.text }}</span><button type="button" class="grid h-5 w-5 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground" :aria-label="'Remove filter ' + c.text" @click="list.setFilter(c.key, null)"><Icon name="X" :size="12"/></button></span></div>
+          <span v-if="topQ" class="inline-flex max-w-full items-center gap-1 rounded-full border border-primary/40 bg-primary/5 py-0.5 pl-2.5 pr-1 text-xs"><Icon name="Search" :size="11" class="text-primary"/><span class="min-w-0 break-words">Search "{{ topQ }}"</span><button type="button" class="grid h-5 w-5 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Clear search" @click="G.search=''"><Icon name="X" :size="12"/></button></span>
+          <span v-for="c in list.chips()" :key="c.key" class="inline-flex max-w-full items-center gap-1 rounded-full border bg-background py-0.5 pl-2.5 pr-1 text-xs"><span class="min-w-0 break-words">{{ c.text }}</span><button type="button" class="grid h-5 w-5 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground" :aria-label="'Remove filter ' + c.text" @click="list.setFilter(c.key, null)"><Icon name="X" :size="12"/></button></span></div>
       </div>
       <div v-if="$slots.summary" class="border-b"><slot name="summary"/></div>
       <div :class="['transition-opacity', list.S.loading && 'pointer-events-none opacity-60']"><slot/></div>
@@ -127,7 +127,7 @@
       <Teleport to="body"><div class="fixed inset-x-0 bottom-0 z-40 border-t bg-background px-3 pt-3 shadow-[0_-4px_12px_rgba(0,0,0,.08)] sm:hidden" style="padding-bottom:calc(.75rem + env(safe-area-inset-bottom,0px))" data-testid="batch-bar-phone">
         <div class="flex items-center gap-2"><span class="mr-auto text-sm font-medium tnum">{{ b.all ? 'All ' + b.total : b.ids.length + ' ticked' }}</span>
           <DropdownMenu v-if="pExtra.length" :items="pExtra.map(a => ({ id: a.key, label: a.label, icon: a.icon }))" @select="it => b.run(pExtra.find(a => a.key === it.id))"><template #trigger><Button variant="outline" size="sm" :disabled="!b.count">More</Button></template></DropdownMenu>
-          <Button v-if="b.actions[0]" size="sm" :variant="b.actions[0].danger ? 'outline' : 'default'" :class="['min-w-0 max-w-[13rem]', b.actions[0].danger && 'text-destructive']" :disabled="!b.count" @click="b.run(b.actions[0])"><span class="truncate">{{ b.actions[0].label }}</span></Button></div></div></Teleport>
+          <Button v-if="b.actions[0]" size="sm" :variant="b.actions[0].danger ? 'outline' : 'default'" :class="['min-h-8 min-w-0 max-w-[13rem] !h-auto !whitespace-normal py-1', b.actions[0].danger && 'text-destructive']" :disabled="!b.count" @click="b.run(b.actions[0])"><span class="min-w-0 break-words">{{ b.actions[0].label }}</span></Button></div></div></Teleport>
     </div>`
   };
 
@@ -142,9 +142,12 @@
                 P112 (amends P40): on a tight card, when the widest title on the page does not fit beside the widest status pill
                 or hero, every row stacks: title (and badges), then the status and the hero on a line under it, then the meta
                 line. No right-hand column; the header shows the identity heading only. One decision per list.
+                P170 (amends P40, P112, P148): nothing is cut (nothing ends in an ellipsis or is clamped; everything wraps). Measured once per
+                page of rows: the identity's floor is min(40%, its longest name + icon tile); the free width goes to the columns whose
+                longest text or header is wider than their min, up to LR_WIDEST each, in proportion; every column has a fixed width.
      slots      #icon="{ row }" (40px tile), #cell-<key>="{ row }" (grid cell when unfolded), #actions="{ row }" (own column; on tight rows in the chevron's place while the identity keeps 140px, else on a line under the meta line, P50)
      emits      open(row): the whole row and the chevron open the record. Reference: docs/platform/p40-priority-columns.html */
-  const LR_GAP = 16, LR_PADX = 32, LR_CHEV = 16, ACT_TOP_MIN_ID = 140, STACK_MIN_ID = 170;   // P50: actions go level with the title only while the identity keeps 140px (icon tile + a readable name); P112: below 170px beside the hero, the hero moves under the title
+  const LR_GAP = 16, LR_PADX = 32, LR_CHEV = 16, ACT_TOP_MIN_ID = 140, STACK_MIN_ID = 170, LR_WIDEST = 300, LR_SIDE = 110;   // P170: a column grows to its longest text up to LR_WIDEST; LR_SIDE: a tight hero / folded status   // P50: actions go level with the title only while the identity keeps 140px (icon tile + a readable name); P112: below 170px beside the hero, the hero moves under the title
   let _lrCtx = null;
   function lrMeasure(t) { try { if (!_lrCtx) { _lrCtx = document.createElement('canvas').getContext('2d'); _lrCtx.font = '12px Geist, ui-sans-serif, system-ui, sans-serif'; } return _lrCtx.measureText(t).width; } catch (e) { return t.length * 6.3; } }
   const ListRows = {
@@ -157,36 +160,56 @@
       const open = reactive({});
       const P = computed(() => {
         const w = W.value, cols = p.columns, live = new Set(cols.map(c => c.key));
-        const idc = cols.find(c => c.identity) || cols[0]; const floor = Math.round(w * 0.4);
+        const idc = cols.find(c => c.identity) || cols[0];
         const actW = slots.actions ? p.actionsWidth + LR_GAP : 0;
         const minOf = (c) => c.min || (c.identity ? 200 : 100);
+        // P170: measured once per page of rows, so every row shares one template and lines up with the header
+        const rows = (p.rows || []).slice(0, 60), K = 14 / 12 * 1.06, txt = (c, r) => { try { return String(c.text(r) || ''); } catch (e) { return ''; } };
+        const widest = (c, scale, extra) => Math.ceil(Math.max(0, ...rows.map(r => lrMeasure(txt(c, r)) * scale)) + extra);
+        // P170: the identity keeps 40% of the card, or only its longest name (with the icon tile) when that is less
+        const named = rows.length ? Math.ceil(Math.max(lrMeasure(idc.label) + 20, ...rows.map(r => lrMeasure(txt(idc, r)) * K + (idc.indent ? idc.indent(r) : 0))) + 8 + (slots.icon ? 52 : 0)) : Infinity;
+        const floor = Math.min(Math.round(w * 0.4), named);
+        // a status folded with no hero beside it takes a right-hand column of its own (the widest pill): the identity gives it the room
+        const statusCol = cols.find(c => c.status), heroCol = cols.find(c => c.hero);
+        const statusRight = () => (statusCol && !live.has(statusCol.key) && !(heroCol && live.has(heroCol.key)) ? (rows.length ? Math.max(48, widest(statusCol, 1, 30)) : LR_SIDE) + LR_GAP : 0);
         const need = () => LR_PADX + LR_CHEV + LR_GAP + actW + cols.filter(c => live.has(c.key)).reduce((s, c) => s + (c.identity ? Math.max(minOf(c), floor) : minOf(c)), 0) + (live.size - 1) * LR_GAP;
         while (need() > w) { const cand = cols.filter(c => live.has(c.key) && !c.identity && !c.hero).sort((a, b) => b.priority - a.priority)[0]; if (!cand) break; live.delete(cand.key); }
         const liveCols = cols.filter(c => live.has(c.key)); const folded = cols.filter(c => !live.has(c.key)).sort((a, b) => a.priority - b.priority);
         const others = liveCols.filter(c => !c.identity).reduce((s, c) => s + minOf(c), 0) + (liveCols.length - 1) * LR_GAP + LR_PADX + LR_CHEV + LR_GAP + actW;
+        const othersAll = others + statusRight();   // what the identity has beside it, the status's own column too
         const tight = w - others < minOf(idc);
         const actCol = !!slots.actions && !tight;
         const hero = liveCols.find(c => c.hero); const statusF = folded.find(c => c.status);
         const idTop = w - LR_PADX - p.actionsWidth - LR_GAP * 2 - (hero || statusF ? 110 : 0);   // identity width if the actions sat level with the title
         const actTop = !!slots.actions && tight && idTop >= ACT_TOP_MIN_ID;   // P50: actions take the chevron's place, level with the title
         const actBelow = !!slots.actions && tight && !actTop;                 // P50 amended: when that would squeeze the name, they keep a line under the meta line
-        const tpl = liveCols.map(c => c.identity ? (tight ? 'minmax(0,1fr)' : 'minmax(' + Math.max(minOf(c), floor) + 'px,1fr)') : (c.hero && tight ? 'max-content' : minOf(c) + 'px'));
-        if (statusF && !hero) tpl.push('max-content');
+        // P170: what the identity can spare goes to the columns whose longest text (or header) is wider than their min, up
+        // to LR_WIDEST each, in proportion when there is not enough for all; what still does not fit wraps, never cut
+        const grow = {};
+        if (!tight && rows.length) {
+          const wants = liveCols.filter(c => c !== idc).map(c => ({ c, more: Math.max(0, Math.min(LR_WIDEST, Math.max(widest(c, K, c.status || c.fold === 'badge' ? 30 : 4), lrMeasure(c.label) + 20)) - minOf(c)) }));
+          const all = wants.reduce((t, x) => t + x.more, 0), spare = Math.max(0, w - othersAll - floor);   // the identity's min decides folding; what it can spare is measured from its names
+          for (const x of wants) grow[x.c.key] = all ? Math.floor(x.more * Math.min(1, spare / all)) : 0;
+        }
+        const grown = Object.values(grow).reduce((t, x) => t + x, 0);
+        const idMin = Math.max(0, Math.min(Math.max(minOf(idc), floor), w - othersAll - grown));
+        const tpl = liveCols.map(c => c.identity ? (tight ? 'minmax(0,1fr)' : 'minmax(' + Math.round(idMin) + 'px,1fr)') : (c.hero && tight ? (rows.length ? Math.min(LR_SIDE, widest(c, K, 2)) : LR_SIDE) + 'px' : (minOf(c) + (grow[c.key] || 0)) + 'px'));
+        if (statusF && !hero) tpl.push((rows.length ? Math.max(48, widest(statusF, 1, 30)) : LR_SIDE) + 'px');   // fixed: a max-content column takes each row's own width, and the rows drift from the header
         if (actCol) tpl.push(p.actionsWidth + 'px');   // fixed: each row is its own grid, so rows with and without actions line up
-        tpl.push(actTop ? 'max-content' : LR_CHEV + 'px');
+        tpl.push(actTop ? p.actionsWidth + 'px' : LR_CHEV + 'px');   // fixed, as every other column (P170: the rows line up with the header)
         const heroW = hero ? (tight ? 110 : minOf(hero)) : 0;
-        let identW = tight ? w - LR_PADX - (actTop ? p.actionsWidth : LR_CHEV) - LR_GAP * 2 - (hero || statusF ? 110 : 0) : w - (others - (hero ? minOf(hero) - heroW : 0));
+        let identW = tight ? w - LR_PADX - (actTop ? p.actionsWidth : LR_CHEV) - LR_GAP * 2 - (hero || statusF ? 110 : 0) : w - (othersAll - (hero ? minOf(hero) - heroW : 0)) - grown;   // P170: the meta line's cap less what was given away
         // P112: on a tight card the hero (and the folded status) leave the right and sit on a line under the title, so the name keeps the width
         let stack = tight && !!(hero || statusF) && identW < STACK_MIN_ID;
         if (tight && !stack && (hero || statusF) && p.rows && p.rows.length) {   // measured: the widest name must fit beside the widest status / hero
-          const k = 14 / 12 * 1.06, txt = (c, r) => { try { return String(c.text(r) || ''); } catch (e) { return ''; } };
+          const k = K;
           let nameW = 0, rightW = 0;
-          for (const r of p.rows.slice(0, 60)) { nameW = Math.max(nameW, lrMeasure(txt(idc, r)) * k); rightW = Math.max(rightW, statusF ? lrMeasure(txt(statusF, r)) + 30 : 0, hero ? lrMeasure(txt(hero, r)) * k : 0); }
+          for (const r of rows) { nameW = Math.max(nameW, lrMeasure(txt(idc, r)) * k); rightW = Math.max(rightW, statusF ? lrMeasure(txt(statusF, r)) + 30 : 0, hero ? lrMeasure(txt(hero, r)) * k : 0); }
           const room = w - LR_PADX - (actTop ? p.actionsWidth : LR_CHEV) - LR_GAP * 2 - rightW - (slots.icon ? 52 : 0);
           stack = room < nameW;
         }
         let gridCols = liveCols, tplS = tpl;
-        if (stack) { gridCols = liveCols.filter(c => !c.hero); tplS = gridCols.map(c => c.identity ? 'minmax(0,1fr)' : minOf(c) + 'px'); if (actCol) tplS.push(p.actionsWidth + 'px'); tplS.push(actTop ? 'max-content' : LR_CHEV + 'px'); identW = w - LR_PADX - (actTop ? p.actionsWidth : LR_CHEV) - LR_GAP; }
+        if (stack) { gridCols = liveCols.filter(c => !c.hero); tplS = gridCols.map(c => c.identity ? 'minmax(0,1fr)' : minOf(c) + 'px'); if (actCol) tplS.push(p.actionsWidth + 'px'); tplS.push(actTop ? p.actionsWidth + 'px' : LR_CHEV + 'px'); identW = w - LR_PADX - (actTop ? p.actionsWidth : LR_CHEV) - LR_GAP; }
         return { stack, gridCols, actCol, actTop, actBelow, liveCols, folded, tight, hero, statusF, badgeF: folded.filter(c => c.fold === 'badge' && !c.status), metaF: folded.filter(c => c.fold !== 'badge' && !c.status), tpl: tplS.join(' '), cap: Math.max(80, (identW - 52) * 2 - 76) };
       });
       // greedy meta fill: folded meta columns join the meta line in priority order while two lines hold them
@@ -212,13 +235,13 @@
       return { root, P, meta, ft, toggle, onRow, sortBy, slots, bOn, pressStart, pressEnd, onCtx, LM };
     },
     template: `<div ref="root" class="min-w-0" :class="P.tight && 'lr-tight'">
-      <div class="grid h-9 items-center gap-x-4 border-b px-4 text-xs font-medium text-muted-foreground" :style="{ gridTemplateColumns: P.tpl }">
+      <div class="grid min-h-9 items-center gap-x-4 border-b px-4 py-1.5 text-xs font-medium text-muted-foreground" :style="{ gridTemplateColumns: P.tpl }" data-lr-head>
         <template v-for="c in P.gridCols" :key="c.key">
-          <button v-if="c.sort && list" type="button" :class="['flex min-w-0 items-center gap-1 truncate hover:text-foreground', c.hero && 'justify-end']" @click="sortBy(c)" :aria-label="'Sort by ' + c.label">
-            <span class="truncate">{{ P.tight && c.short ? c.short : c.label }}</span><Icon v-if="list.S.sort === c.sort" :name="list.S.dir === 'asc' ? 'ChevronUp' : 'ChevronDown'" :size="12"/></button>
-          <span v-else :class="['truncate', c.hero && 'text-right']">{{ P.tight && c.short ? c.short : c.label }}</span>
+          <button v-if="c.sort && list" type="button" :class="['flex min-w-0 items-center gap-1 text-left hover:text-foreground', c.hero && 'justify-end text-right']" @click="sortBy(c)" :aria-label="'Sort by ' + c.label">
+            <span class="min-w-0 break-words">{{ P.tight && c.short ? c.short : c.label }}</span><Icon v-if="list.S.sort === c.sort" :name="list.S.dir === 'asc' ? 'ChevronUp' : 'ChevronDown'" :size="12"/></button>
+          <span v-else :class="['min-w-0 break-words', c.hero && 'text-right']">{{ P.tight && c.short ? c.short : c.label }}</span>
         </template>
-        <span v-if="P.statusF && !P.hero && !P.stack"></span><span v-if="P.actCol"></span><span></span>
+        <span v-if="P.statusF && !P.hero && !P.stack" class="min-w-0 break-words text-right">{{ P.statusF.label }}</span><span v-if="P.actCol"></span><span></span>
       </div>
       <p v-if="!rows.length" class="grid h-32 place-items-center px-4 text-center text-sm text-muted-foreground">{{ empty || 'Nothing matches.' }}</p>
       <TransitionGroup tag="div" name="lr" :css="LM.M.live" @leave="LM.leave">
@@ -232,26 +255,26 @@
               <div v-if="slots.icon" class="mt-px shrink-0"><slot name="icon" :row="r"/></div>
               <div class="min-w-0 flex-1">
                 <div class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-                  <span :class="['min-w-0 font-medium', P.tight || c.wrap ? 'break-words' : 'truncate', c.mono && 'font-mono text-[13px]']"><slot :name="'cell-' + c.key" :row="r">{{ c.text(r) }}</slot></span>
-                  <template v-for="b in P.badgeF" :key="b.key"><template v-if="ft(b, r)"><slot v-if="b.foldSlot" :name="'cell-' + b.key" :row="r" :folded="true"/><Badge v-else :variant="b.variant ? b.variant(r) : 'outline'" :class="b.mono && 'font-mono font-medium'">{{ ft(b, r) }}</Badge></template></template>
+                  <span :class="['min-w-0 break-words font-medium', c.mono && 'font-mono text-[13px]']"><slot :name="'cell-' + c.key" :row="r">{{ c.text(r) }}</slot></span>
+                  <template v-for="b in P.badgeF" :key="b.key"><template v-if="ft(b, r)"><slot v-if="b.foldSlot" :name="'cell-' + b.key" :row="r" :folded="true"/><Badge v-else :variant="b.variant ? b.variant(r) : 'outline'" :class="['max-w-full !whitespace-normal break-words', b.mono && 'font-mono font-medium']">{{ ft(b, r) }}</Badge></template></template>
                 </div>
                 <div v-if="P.stack && ((P.statusF && P.statusF.text(r)) || P.hero)" class="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" data-testid="lr-stack">
-                  <slot v-if="P.statusF && P.statusF.text(r)" :name="'cell-' + P.statusF.key" :row="r"><Badge :variant="P.statusF.variant ? P.statusF.variant(r) : 'secondary'">{{ P.statusF.text(r) }}</Badge></slot>
-                  <span v-if="P.hero" class="tnum text-sm font-semibold"><slot :name="'cell-' + P.hero.key" :row="r">{{ P.hero.text(r) }}</slot></span></div>
+                  <slot v-if="P.statusF && P.statusF.text(r)" :name="'cell-' + P.statusF.key" :row="r"><Badge :variant="P.statusF.variant ? P.statusF.variant(r) : 'secondary'" class="max-w-full !whitespace-normal break-words">{{ P.statusF.text(r) }}</Badge></slot>
+                  <span v-if="P.hero" class="tnum break-words text-sm font-semibold"><slot :name="'cell-' + P.hero.key" :row="r">{{ P.hero.text(r) }}</slot></span></div>
                 <p v-if="m.parts.length || m.rest.length" class="lr-meta mt-0.5 text-xs leading-[1.5] text-muted-foreground [overflow-wrap:anywhere]"><span v-for="(x, i) in m.parts" :key="i"><span v-if="i" class="text-muted-foreground/60"> · </span><slot v-if="x.c && x.c.foldSlot" :name="'cell-' + x.c.key" :row="r" :folded="true"/><template v-else>{{ x.t }}</template></span>
                   <button v-if="m.rest.length" type="button" class="relative z-10 ml-1.5 inline-flex min-h-[22px] items-center rounded-full border bg-card px-2 text-[11px] font-medium text-foreground hover:bg-accent" :aria-expanded="m.isOpen" @click.stop="toggle(m.k)">{{ m.isOpen ? 'Show less' : '+' + m.rest.length + ' more' }}</button></p>
                 <div v-if="P.actBelow && !bOn" class="relative z-10 mt-2 flex flex-wrap items-center gap-1" data-stop><slot name="actions" :row="r"/></div>
               </div>
             </div>
             <div v-else-if="c.hero" class="min-w-0 text-right">
-              <div v-if="P.statusF && P.statusF.text(r)" class="mb-1"><slot :name="'cell-' + P.statusF.key" :row="r"><Badge :variant="P.statusF.variant ? P.statusF.variant(r) : 'secondary'">{{ P.statusF.text(r) }}</Badge></slot></div>
-              <p class="tnum truncate text-sm font-semibold"><slot :name="'cell-' + c.key" :row="r">{{ c.text(r) }}</slot></p>
-              <p v-if="c.sub && !P.tight && !P.statusF" class="truncate text-[11px] text-muted-foreground">{{ c.sub }}</p>
+              <div v-if="P.statusF && P.statusF.text(r)" class="mb-1"><slot :name="'cell-' + P.statusF.key" :row="r"><Badge :variant="P.statusF.variant ? P.statusF.variant(r) : 'secondary'" class="max-w-full !whitespace-normal break-words">{{ P.statusF.text(r) }}</Badge></slot></div>
+              <p class="tnum break-words text-sm font-semibold"><slot :name="'cell-' + c.key" :row="r">{{ c.text(r) }}</slot></p>
+              <p v-if="c.sub && !P.tight && !P.statusF" class="break-words text-[11px] text-muted-foreground">{{ c.sub }}</p>
             </div>
-            <div v-else-if="c.status || c.fold === 'badge'" class="min-w-0"><slot :name="'cell-' + c.key" :row="r"><Badge v-if="c.text(r)" :variant="c.variant ? c.variant(r) : (c.status ? 'secondary' : 'outline')" :class="c.mono && 'font-mono font-medium'">{{ c.text(r) }}</Badge></slot></div>
-            <div v-else :class="['min-w-0 text-sm', c.wrap ? 'break-words' : 'truncate', c.right && 'tnum text-right', c.mono && 'font-mono text-xs', c.muted && 'text-muted-foreground']"><slot :name="'cell-' + c.key" :row="r">{{ c.text(r) }}</slot></div>
+            <div v-else-if="c.status || c.fold === 'badge'" class="min-w-0"><slot :name="'cell-' + c.key" :row="r"><Badge v-if="c.text(r)" :variant="c.variant ? c.variant(r) : (c.status ? 'secondary' : 'outline')" :class="['max-w-full !whitespace-normal break-words', c.mono && 'font-mono font-medium']">{{ c.text(r) }}</Badge></slot></div>
+            <div v-else :class="['min-w-0 break-words text-sm', c.right && 'tnum text-right', c.mono && 'font-mono text-xs', c.muted && 'text-muted-foreground']"><slot :name="'cell-' + c.key" :row="r">{{ c.text(r) }}</slot></div>
           </template>
-          <div v-if="P.statusF && !P.hero && !P.stack" class="text-right"><slot :name="'cell-' + P.statusF.key" :row="r"><Badge v-if="P.statusF.text(r)" :variant="P.statusF.variant ? P.statusF.variant(r) : 'secondary'">{{ P.statusF.text(r) }}</Badge></slot></div>
+          <div v-if="P.statusF && !P.hero && !P.stack" class="text-right"><slot :name="'cell-' + P.statusF.key" :row="r"><Badge v-if="P.statusF.text(r)" :variant="P.statusF.variant ? P.statusF.variant(r) : 'secondary'" class="max-w-full !whitespace-normal break-words">{{ P.statusF.text(r) }}</Badge></slot></div>
           <div v-if="P.actCol" class="relative z-10 flex items-center justify-end gap-1" data-stop><slot v-if="!bOn" name="actions" :row="r"/></div>
           <div v-if="P.actTop" class="relative z-10 -mr-2 -mt-1 flex items-center justify-end gap-1" data-stop><slot v-if="!bOn" name="actions" :row="r"/></div>
           <Icon v-else-if="clickable" name="ChevronRight" :size="16" :class="['justify-self-end text-muted-foreground/70', P.tight && 'mt-3']"/><span v-else></span>

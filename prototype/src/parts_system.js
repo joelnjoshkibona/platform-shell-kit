@@ -315,6 +315,15 @@
     </div>`
   };
 
+  /* P170 in the Screens list: lists never cut text. A product whose permission groups have long names: the short names
+     leave the identity room to spare, so the group column takes it (up to 300px) and shows the name whole; the longest
+     group wraps in its column. On a phone the group folds to the meta line and wraps there. */
+  const P170_GROUP = 'Stock transfers between branches', P170_LONG = 'Stock counts, adjustments and write-offs at every warehouse and branch';
+  G.p170 = () => {
+    G.switchOrg('k', { instant: true });
+    if (!PERMS.some(x => x.module === P170_GROUP)) PERMS.unshift({ name: 'Transfers.list', label: 'See transfers', module: P170_GROUP }, { name: 'Transfers.create', label: 'Send transfers', module: P170_GROUP }, { name: 'Counts.adjust', label: 'Adjust stock', module: P170_LONG });
+    nav('permissions'); setTimeout(() => { G.search = 'Stock'; }, 50);   // after nav, which starts a page with an empty search
+  };
   /* ---------------------------------------------------------------- Permissions: every permission, who has it and why */
   const PermissionsPage = {
     setup() {

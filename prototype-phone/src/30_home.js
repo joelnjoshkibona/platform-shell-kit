@@ -5,7 +5,7 @@ const Section = { props: { title: String, link: String }, components: { Icon },
 const Kpi = { props: { label: String, icon: String, tone: { type: String, default: 'primary' }, value: String, hint: String, trend: Number }, components: { Icon },
   template: `<div class="rise rounded-xl border bg-card p-4"><div class="flex items-start justify-between"><p class="text-xs text-muted-foreground">{{ label }}</p>
     <span :class="['grid h-8 w-8 shrink-0 place-items-center rounded-full', { primary: 'bg-primary/10 text-primary', warning: 'bg-warning/15 text-warning', success: 'bg-success/15 text-success' }[tone]]"><Icon :name="icon" :size="16"/></span></div>
-    <p class="mt-2 text-2xl font-bold leading-tight tracking-tight tnum">{{ value }}</p><p class="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"><span v-if="trend" :class="['flex items-center gap-0.5 font-semibold tnum', trend > 0 ? 'text-success' : 'text-destructive']"><Icon :name="trend > 0 ? 'TrendingUp' : 'TrendingDown'" :size="13"/>{{ Math.abs(trend) }}%</span><span class="truncate">{{ hint }}</span></p></div>` };
+    <p class="mt-2 text-2xl font-bold leading-tight tracking-tight tnum">{{ value }}</p><p class="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"><span v-if="trend" :class="['flex items-center gap-0.5 font-semibold tnum', trend > 0 ? 'text-success' : 'text-destructive']"><Icon :name="trend > 0 ? 'TrendingUp' : 'TrendingDown'" :size="13"/>{{ Math.abs(trend) }}%</span><span class="break-words">{{ hint }}</span></p></div>` };
 
 const Home = { components: { Header, Icon, Section, Kpi, Av, Tile, Pill, AgeChip, LevelBadge, Balance, SyncLine },
   setup() {
@@ -36,22 +36,22 @@ const Home = { components: { Header, Icon, Section, Kpi, Av, Tile, Pill, AgeChip
 
       <template v-if="owner && waitingN"><Section title="Waiting for you" :link="'All ' + waitingN" @link="go('waiting')"/>
       <div class="overflow-hidden rounded-xl border bg-card"><button v-for="(w, i) in waitingRows" :key="w.id" type="button" :class="['press flex w-full items-center gap-3 px-4 py-3 text-left', i ? 'border-t' : '']" @click="go('waiting')">
-        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-warning/15 text-warning"><Icon :name="w.icon" :size="18"/></span><span class="min-w-0 flex-1"><span class="block text-sm font-medium leading-snug">{{ w.title }}</span><span class="block truncate text-xs text-muted-foreground">{{ w.sub }}</span></span><Icon name="ChevronRight" :size="18" class="shrink-0 text-muted-foreground"/></button></div></template>
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-warning/15 text-warning"><Icon :name="w.icon" :size="18"/></span><span class="min-w-0 flex-1"><span class="block text-sm font-medium leading-snug">{{ w.title }}</span><span class="block break-words text-xs text-muted-foreground">{{ w.sub }}</span></span><Icon name="ChevronRight" :size="18" class="shrink-0 text-muted-foreground"/></button></div></template>
       <button v-else-if="S.role === 'cashier'" type="button" class="press rise mt-4 flex w-full items-center gap-3 rounded-xl border bg-card p-4 text-left" data-testid="home-my-requests" @click="S.waitTab = 'mine'; go('waiting')"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted"><Icon name="Hourglass" :size="20" class="text-muted-foreground"/></span>
-        <span class="min-w-0 flex-1"><span class="block text-sm font-semibold">2 requests wait for Amina</span><span class="block truncate text-xs text-muted-foreground">Undo S-1290 · Expense EXP-0035</span></span><Icon name="ChevronRight" :size="18" class="shrink-0 text-muted-foreground"/></button>
+        <span class="min-w-0 flex-1"><span class="block text-sm font-semibold">2 requests wait for Amina</span><span class="block break-words text-xs text-muted-foreground">Undo S-1290 · Expense EXP-0035</span></span><Icon name="ChevronRight" :size="18" class="shrink-0 text-muted-foreground"/></button>
 
       <Section title="Who owes the most" link="All customers" @link="tab('customers')"/>
       <div class="overflow-hidden rounded-xl border bg-card"><button v-for="(c, i) in owing" :key="c.id" type="button" :class="['press flex w-full py-2.5 items-center gap-3 px-4 text-left', i ? 'border-t' : '']" @click="go('customer', c.id)">
-        <Av :c="c" :size="36"/><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ c.name }}</span><AgeChip :days="c.days"/></span><Balance :b="c.owes"/></button></div>
+        <Av :c="c" :size="36"/><span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ c.name }}</span><AgeChip :days="c.days"/></span><Balance :b="c.owes"/></button></div>
 
       <Section title="Needs restocking" link="Products" @link="tab('products')"/>
       <div v-for="p in low" :key="p.id" class="flex items-center gap-3 rounded-xl border bg-card p-4"><Tile :p="p" :size="36"/>
-        <span class="min-w-0 flex-1"><span class="flex items-center gap-2"><span class="truncate text-sm font-medium">{{ p.name }}</span><LevelBadge :p="p"/></span><span class="block truncate text-xs text-muted-foreground">{{ p.stock }} {{ p.units }} left · warn at {{ p.reorder }}</span></span>
+        <span class="min-w-0 flex-1"><span class="flex items-center gap-2"><span class="break-words text-sm font-medium">{{ p.name }}</span><LevelBadge :p="p"/></span><span class="block break-words text-xs text-muted-foreground">{{ p.stock }} {{ p.units }} left · warn at {{ p.reorder }}</span></span>
         <button type="button" class="press h-9 shrink-0 rounded-md border px-3.5 text-sm font-semibold" @click="go('receive')">Receive</button></div>
 
       <Section title="Latest sales" link="All sales" @link="tab('sales')"/>
       <div class="overflow-hidden rounded-xl border bg-card"><button v-for="(s, i) in SALES.slice(0, 4)" :key="s.id" type="button" :class="['press flex w-full py-2 items-center gap-3 px-4 text-left', i ? 'border-t' : '']" @click="go('sale', s.id)">
-        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ cust(s.c).name }}</span><span class="block truncate text-xs text-muted-foreground">{{ s.id }} · {{ s.time }} · {{ saleLine(s.lines[0]) }}</span></span>
+        <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ cust(s.c).name }}</span><span class="block break-words text-xs text-muted-foreground">{{ s.id }} · {{ s.time }} · {{ saleLine(s.lines[0]) }}</span></span>
         <span class="text-sm font-semibold tnum">{{ money(saleTotal(s)) }}</span></button></div>
     </div></div></div>` };
 /* Waiting for you (what waits for you, delegations asked of you, and your own requests) is in 75_users.js (P166) */

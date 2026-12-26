@@ -498,7 +498,7 @@
     "columns",
     "ListColumn[]",
     "",
-    "key, label, short?, identity?, hero?, status?, priority, fold: 'badge' | 'meta' | 'more', metaLabel? (P40 amended 1.58.0 and 1.59.0: 'more' goes straight to \"+N more\", labelled; metaLabel puts the label before a number or date on the meta line), min (px), sort? (a list.sorts value), text(row), variant?(row), mono?, right?, muted?, sub?, indent?(row) for trees; wrap? (P148: shown whole: title, own cell, folded on the meta line), foldText?(row) (P148: its text where it folds, no header beside it), foldSlot? (P148: its #cell-<key> slot is drawn where it folds, with folded: true)"
+    "key, label, short?, identity?, hero?, status?, priority, fold: 'badge' | 'meta' | 'more', metaLabel? (P40 amended 1.58.0 and 1.59.0: 'more' goes straight to \"+N more\", labelled; metaLabel puts the label before a number or date on the meta line), min (px; P170: the width it needs before it folds, it grows from the free width up to 300px when its longest text or header is wider), sort? (a list.sorts value), text(row), variant?(row), mono?, right?, muted?, sub?, indent?(row) for trees; wrap? (P148, P170: folded to the meta line, it joins the line whole; every title and cell wraps anyway), foldText?(row) (P148: its text where it folds, no header beside it), foldSlot? (P148: its #cell-<key> slot is drawn where it folds, with folded: true)"
    ],
    [
     "rows",
@@ -571,7 +571,7 @@
    ]
   ],
   "do": [
-   "One identity column (never folds, 40% floor) and at most one hero (never folds, right-aligned, tabular)",
+   "One identity column (never folds; its floor is the smaller of 40% and its longest name, P170) and at most one hero (never folds, right-aligned, tabular)",
    "Fold by the card's own width, highest priority number first; status folds right above the hero; identity badges fold to the title line; meta columns fill two lines then a +N more chip",
    "On a tight card, let the status and hero stack under the title when the widest title would not fit beside them (P112); one decision per list",
    "Header shows unfolded columns only; header click sorts",
@@ -579,7 +579,8 @@
    "Status columns: give them a #cell-<key> slot if they use a custom pill; it renders in the column and in the folded position",
    "Show the first folded meta value whole, and wrap values in the +N more strip (P148)",
    "Set wrap on a column whose names decide an action, and foldText where a folded value needs its label (P148)",
-   "Set foldSlot on a column whose cell is a related record's link (P85), so it stays a link where it folds; a convention test checks it (P148)"
+   "Set foldSlot on a column whose cell is a related record's link (P85), so it stays a link where it folds; a convention test checks it (P148)",
+   "Let every text wrap: header, title, badges, meta line, status, hero and cells; give the free width to the columns whose words need it, measured once per page so rows line up with the header (P170)"
   ],
   "dont": [
    "A table/cards switch, a view toggle or per-user view memory",
@@ -587,7 +588,9 @@
    "A column that hides without folding (every value stays reachable: meta line, strip or details)",
    "Expand state in the URL",
    "Let a record number or code break mid-word beside a right-hand status or hero column (P112)",
-   "Set foldSlot on a cell slot that holds block content or reads only under its header (P148)"
+   "Set foldSlot on a cell slot that holds block content or reads only under its header (P148)",
+   "Cut a text with truncate, an ellipsis or a line clamp anywhere in a ListCard (P170); fold a column that does not fit instead",
+   "Size a column max-content: each row would take its own width and drift from the header (P170)"
   ]
  },
  "Charts": {

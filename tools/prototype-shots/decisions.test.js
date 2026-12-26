@@ -117,9 +117,10 @@ const TESTS = {
     await s.done('P110 empty registry');
     /* 2.32.0: a product takes core permissions away from Admin; the shell's buttons follow; the Owner keeps everything */
     s = await open(b, 'users', { html: registry("{ permissions: [], roles: { admin: { core: ['Users.list', 'Notifications.list'] } }, detailRoutes: [] }") });
-    ok((await s.p.locator('main').innerText()).includes('Invite'), 'P110: the Owner lost Invite');
+    const invite = () => s.p.locator('main').getByRole('button', { name: 'Invite', exact: true }).count();   // the button, not a row's "Invited" (P170 shows more columns)
+    ok(await invite() === 1, 'P110: the Owner lost Invite');
     await go(s.p, () => { G.org.role = 'admin'; });
-    ok(!(await s.p.locator('main').innerText()).includes('Invite'), 'P110: an Admin without Users.invite still has the Invite button');
+    ok(await invite() === 0, 'P110: an Admin without Users.invite still has the Invite button');
     const side = await s.p.locator('aside').first().innerText(); ok(!side.includes('Configuration') && !side.includes('Reports') && side.includes('Users and access'), 'P110: the menu does not follow an Admin\'s core list: ' + side.replace(/\n/g, ' '));
     await go(s.p, () => nav('settings')); ok((await s.p.locator('main').innerText()).includes('Settings.manage'), 'P110: an Admin without Settings.manage opens Settings');
     await s.done('P110 core');
@@ -186,6 +187,101 @@ const TESTS = {
       }
       await done('P112 ' + w);
     }
+  },
+  /* P170: nothing in a list is cut; the free width goes to the columns whose words need it; header and rows line up */
+  async P170(b) {
+    const src = fs.readFileSync(path.join(L.SRC, 'parts_listcard.js'), 'utf8');
+    const lc = src.slice(src.indexOf('const ListCard'), src.indexOf('const ListShare'));
+    ok(lc.length > 1000 && !/\btruncate\b|line-clamp/.test(lc), 'P170: ListCard or ListRows has truncate or a line clamp in its source');
+    const look = () => {
+      const out = { cut: [], over: [], drift: [], wide: [] };
+      for (const card of document.querySelectorAll('main [data-list-card]')) {
+        const edge = card.getBoundingClientRect().right;   // the rows and the header stay inside the card (its quick tabs scroll in their own strip, P40)
+        for (const g of card.querySelectorAll('[data-lr-head], [data-lr-item] > div:first-child')) for (const c of g.children) { const d = Math.round(c.getBoundingClientRect().right - edge); if (d > 1) out.wide.push(d); }
+        for (const e of card.querySelectorAll('*')) {
+          const cs = getComputedStyle(e); if (cs.display === 'none') continue;
+          const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+          if (!own) continue;
+          const t = e.textContent.trim().slice(0, 50);
+          // a select's trigger inside a cell is a control, not the list's text; any other ellipsis or clamp in the card is a cut
+          if ((cs.textOverflow === 'ellipsis' || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none')) && !e.closest('[role=combobox]')) out.cut.push(t);
+          if (cs.display !== 'inline' && e.scrollWidth > e.clientWidth + 1) out.over.push(t + ' (' + e.scrollWidth + '>' + e.clientWidth + ')');
+        }
+        for (const head of card.querySelectorAll('[data-lr-head]')) {
+          const hs = [...head.children].map(c => Math.round(c.getBoundingClientRect().left));
+          for (const row of head.parentElement.querySelectorAll('[data-lr-item] > div:first-child')) {
+            const rs = [...row.children].map(c => Math.round(c.getBoundingClientRect().left));
+            hs.forEach((x, i) => { if (rs[i] !== undefined && Math.abs(rs[i] - x) > 1) out.drift.push((head.children[i].textContent.trim() || '#' + i) + ' ' + x + '/' + rs[i]); });
+          }
+        }
+      }
+      out.sx = document.documentElement.scrollWidth - window.innerWidth;
+      return out;
+    };
+    for (const w of [1200, 390]) {
+      const { p, done } = await open(b, 'dashboard', { w, h: 900, phone: w < 500 });
+      const pages = ['p170', 'roles', 'users', 'locations', 'approvals', 'permissions', 'scheduled-tasks', 'trash', 'queue', 'my-jobs'];
+      for (const r of pages) {
+        await go(p, (r) => { if (r === 'p170') G.p170(); else { G.search = ''; nav(r); } }, r); await p.waitForTimeout(400);
+        const o = await p.evaluate(look);
+        ok(o.cut.length === 0, `P170 ${w}px ${r}: text cut with "…" (${o.cut.slice(0, 3).join(' | ')})`);
+        ok(o.over.length === 0, `P170 ${w}px ${r}: text runs out of its box (${o.over.slice(0, 3).join(' | ')})`);
+        ok(o.drift.length === 0, `P170 ${w}px ${r}: a row does not line up with the header (${o.drift.slice(0, 3).join(' | ')})`);
+        ok(o.sx <= 0 && o.wide.length === 0, `P170 ${w}px ${r}: scrolls sideways (${o.sx}px, cards ${o.wide.join(',')})`);
+      }
+      // the state: Permissions, a long group name beside short names
+      await go(p, () => G.p170()); await p.waitForTimeout(400);
+      if (w === 390) { await p.evaluate(() => [...document.querySelectorAll('main [data-lr-item] button')].filter(x => /^\+\d+ more$/.test(x.textContent.trim())).forEach(x => x.click())); await p.waitForTimeout(500); }
+      const st = await p.evaluate(() => {
+        const head = document.querySelector('main [data-lr-head]'); const hs = head ? [...head.children] : [];
+        const i = hs.findIndex(c => c.textContent.trim() === 'Module');
+        const cell = (t) => [...document.querySelectorAll('main [data-lr-item] > div:first-child > *')].find(e => e.textContent.trim() === t);
+        const lh = (e) => parseFloat(getComputedStyle(e).lineHeight) || 20;
+        const g = cell('Stock transfers between branches'), l = cell('Stock counts, adjustments and write-offs at every warehouse and branch');
+        const meta = [...document.querySelectorAll('main [data-lr-item]')].map(e => e.textContent).join(' | ');   // the meta line, or the "+N more" strip opened
+        return { rows: document.querySelectorAll('main [data-lr-item]').length, col: i >= 0 ? Math.round(hs[i].getBoundingClientRect().width) : 0, g: g && g.getBoundingClientRect().height / lh(g), l: l && l.getBoundingClientRect().height / lh(l), meta };
+      });
+      ok(st.rows === 3, `P170 ${w}px: the state shows ${st.rows} permissions (want the 3 of the long groups)`);
+      if (w === 1200) {
+        ok(st.col > 140, `P170 1200px: the Module column kept its min (${st.col}px), the free width went elsewhere`);
+        ok(st.g && st.g < 1.6, `P170 1200px: "Stock transfers between branches" is not on one line (${st.g} lines)`);
+        ok(st.l && st.l >= 1.6, `P170 1200px: the longest group did not wrap in its column (${st.l} lines)`);
+      } else ok(st.meta.includes('Stock transfers between branches') && st.meta.includes('write-offs at every warehouse and branch'), `P170 390px: the group is not whole on the meta line or in +N more (${st.meta.slice(0, 160)})`);
+      await done('P170 ' + w);
+    }
+  },
+  /* P170 on the phone app: its lists never cut text either; long names wrap, nothing scrolls sideways */
+  async P170phone(b) {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto('file://' + path.resolve(__dirname, '../../prototype-phone/index.html')); await p.waitForTimeout(1500);
+    const LONG = 'Mwanaisha Abdallah Kilimanjaro-Mwakyusa General Traders and Hardware Suppliers';
+    await p.evaluate((L) => { S.role = 'owner'; CUSTOMERS[1].name = L; SUPPLIERS[0].name = L; }, LONG);
+    for (const r of ['home', 'sales', 'payments', 'customers', 'suppliers', 'products', 'movements', 'deliveries', 'expenses', 'accounts', 'alerts', 'users', 'locations', 'messages', 'help', 'sync', 'profile']) {
+      await p.evaluate((r) => { S.stack = []; S.sheet = null; S.dialog = null; S.drawer = false; S.route = r; }, r); await p.waitForTimeout(600);
+      const o = await p.evaluate(() => {
+        const app = document.querySelector('.app'), edge = app.getBoundingClientRect().right, out = { cut: [], over: [], wide: [] };
+        for (const e of app.querySelectorAll('*')) {
+          if (e.closest('header, [role=dialog], aside')) continue;   // a one-line header bar is not a list (P170)
+          const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+          if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+          const t = e.textContent.trim().slice(0, 40);
+          if (cs.textOverflow === 'ellipsis' || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none')) out.cut.push(t);
+          if (cs.display !== 'inline' && e.scrollWidth > e.clientWidth + 1) out.over.push(t);
+          const q = e.getBoundingClientRect(); let s = e.parentElement, strip = false;
+          while (s && s !== app) { if (/(auto|scroll)/.test(getComputedStyle(s).overflowX)) { strip = true; break; } s = s.parentElement; }   // a chip strip scrolls in its own row
+          if (!strip && q.width && q.right > edge + 1) out.wide.push(t + ' +' + Math.round(q.right - edge));
+        }
+        return out;
+      });
+      ok(o.cut.length === 0, `P170 phone ${r}: text cut with "…" (${o.cut.slice(0, 3).join(' | ')})`);
+      ok(o.over.length === 0, `P170 phone ${r}: text runs out of its box (${o.over.slice(0, 3).join(' | ')})`);
+      ok(o.wide.length === 0, `P170 phone ${r}: reaches past the screen's edge (${o.wide.slice(0, 3).join(' | ')})`);
+    }
+    await p.evaluate(() => { S.stack = []; S.route = 'customers'; }); await p.waitForTimeout(600);
+    ok((await p.locator('.app').innerText()).includes(LONG), 'P170 phone: a long customer name is not shown whole in Customers');
+    ok(!errs.length, 'P170 phone: page errors: ' + errs.join(' | '));
+    await p.close(); console.log('✓ P170 phone');
   },
   /* P161: an Owner switches an action's approval on, with no code: its delete then asks, and runs once approved (or says why it was not run) */
   async P161(b) {
@@ -449,7 +545,7 @@ const TESTS = {
     const more = async () => { await p.keyboard.press('Escape'); await p.locator('[data-testid=user-more]').click(); await wait(250); };
     const item = (t) => p.locator('[role=menu] [role=menuitem]', { hasText: t });
     /* a row opens the user's page; it is not offered on yourself */
-    await p.locator('main [role=link]:has-text("Amina Juma")').first().click(); await wait(900);
+    await p.locator('main [role=link]:has-text("Amina Juma")').first().getByText('Amina Juma', { exact: true }).click(); await wait(900);   // the name: the row's middle may be its location link
     ok(await p.evaluate(() => G.route) === 'user', "P168: a row of Users does not open the user's page");
     await more();
     ok(await item('reset link').count() === 0 && await item('Remove from the organization').count() === 0, 'P168: Send a reset link (or Remove) is offered on yourself');
