@@ -1303,7 +1303,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Pictures | tools/help/build.js draws ①②③ on the named elements; desktop light + phone dark; legend under each |
 | In the app | Help and guides (sidebar foot) · How do I… (top bar, every screen) · #/help/<id> |
 | Checks | a missing marker fails the build; a screen change carries its articles (check.sh) |
-| Pictures out of date (P171) | shots/index.json records each picture's route, app, sources fingerprint and commit; --check lists stale and missing pictures, never fails on them; --shots --only-stale retakes them in a Help pictures pull request; a missing one shows "The picture for this step is coming." |
+| Pictures out of date (P171) | shots/index.json records each picture's route, app, sources fingerprint and commit; --check lists stale and missing pictures, never fails on them; --shots --only-stale retakes them in a Help pictures pull request, --only <article>, --only <article>-<number> or --module <name> just those; a changed shared part lists none, one line says so; a missing one shows "The picture for this step is coming." |
 | Variants | list · search · article · sheet |
 | Used in | Help |
 

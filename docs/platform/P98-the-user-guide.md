@@ -70,8 +70,9 @@ Deleted records wait in the trash for 30 days …
 ## Amended (2.36.0, 2026-12-26): pictures have their own track (P171)
 
 - The words still move with the screen; the pictures do not. `node tools/help/build.js` alone builds the text outputs;
-  pictures are taken by `--shots` (all) or `--shots --only-stale` (only those out of date), in a Help pictures pull
-  request of their own.
+  pictures are taken by `--shots --only-stale` (only those out of date), `--only <article>`, `--only <article>-<number>`
+  or `--module <name>` (2.37.0), or `--shots` (all, never required), in a Help pictures
+  pull request of their own.
 - `shots/index.json` beside the pictures records each one's route, app, sources, fingerprint and commit.
 - `--check` no longer fails on a missing or out-of-date picture: it still fails when an output is out of date, an article
   cannot be read or a marker finds nothing, then lists the pictures to retake. `--stale` prints that list alone.

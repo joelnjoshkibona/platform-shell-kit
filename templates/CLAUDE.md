@@ -45,7 +45,7 @@ docs/    product, design (prototype, screenshots, screens), frontend rules, comp
          BUILD_PLAN.md, IMPLEMENTATION_PLAN.md, PROGRESS.md
 tools/prototype-shots/   screenshots of the prototype + side-by-side compare with the app
 tools/guide/             build.py (chapters → index.html), check.sh (P92, P98), build.args
-tools/help/              build.js (articles → help.json, index.html; --check in CI; --stale, --shots --only-stale: the pictures, P171), test/
+tools/help/              build.js (articles → help.json, index.html; --check in CI; --stale, --shots --only-stale, --only <id>, --only <id>-<number>, --module <name>: the pictures, P171), test/
 .claude/agents/          guide-writer, help-writer, tester, reviewer: the background agents (P159)
 ```
 
