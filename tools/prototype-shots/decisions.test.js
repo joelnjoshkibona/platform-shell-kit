@@ -857,7 +857,7 @@ const TESTS = {
   },
   /* P171: a picture not taken yet shows the article's words for it, never a broken image; a taken one shows as before */
   async P171(b) {
-    const { ctx, p, done } = await open(b, 'help');
+    const { ctx, p, errs, done } = await open(b, 'help');
     await ctx.route('**/shots/restore-from-trash-1__*', r => r.fulfill({ status: 404, body: '' }));
     const article = async (id) => { await go(p, (id) => { G.helpId = id; nav('help-article'); }, id); await p.waitForTimeout(600); };
     await article('restore-from-trash');
@@ -869,6 +869,7 @@ const TESTS = {
     await article('export-a-list');
     const figs = p.locator('[data-testid=help-article] .help-shot');
     ok(await figs.count() === 2 && await figs.evaluateAll(fs => fs.every(f => !f.classList.contains('coming') && f.querySelector('img').naturalWidth > 0)), 'P171: a taken picture shows the placeholder or does not load');
+    for (let i = errs.length - 1; i >= 0; i--) if (/status of 404/.test(errs[i])) errs.splice(i, 1);   // the picture taken away above
     await done('P171'); console.log('✓ P171');
   },
 };
