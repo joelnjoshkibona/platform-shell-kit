@@ -1,8 +1,14 @@
 # P171 · Help pictures have their own track
 
-Status: **decided** (kit 2.36.0). Amends P98 (the user guide), P92 (the guide and the help move with the code) and P159
+Status: **decided** (kit 2.36.0), amended in kit 2.37.0 (below). Amends P98 (the user guide), P92 (the guide and the help move with the code) and P159
 (the help writer). The owner, 2026-12-26: retaking every help picture (desktop and phone, light and dark) inside a feature's
 pull request and before a release costs more than it is worth; the words stay with the code, the pictures move on their own.
+
+**Amended (2.37.0, 2026-12-26).** The owner: "ensure we can retake pictures separately and not as whole every picture
+retake." The shared folders (components, the frame or layout, the styles) counted as sources of every screen, so one changed
+shared component listed 204 of 248 pictures as out of date. Now a screen's sources are only its own module folders; a change
+to shared parts lists no picture and is said in one line; any picture, article or module is retaken alone (`--only`,
+`--module`); and nothing ever asks for a full retake. The text below is the decision as it is now.
 
 ## Decision
 
@@ -11,7 +17,7 @@ pull request and before a release costs more than it is worth; the words stay wi
 2. **Pictures never block a merge or a release.** Retaking help pictures is no longer part of a feature's pull request or
    of a release.
 3. **Each picture records what it was taken from**, in a manifest beside the pictures: the screen's route, the app (web or
-   phone), a fingerprint of the source files that draw that screen, and the commit it was taken at (below).
+   phone), a fingerprint of the files of the screen's own module folders, and the commit it was taken at (below).
 4. **Out of date is computed, not guessed.** A check lists every picture whose screen's fingerprint changed since it was
    taken. It reports and never fails a merge or a release: CI prints the list, and the release notes list the pictures still
    out of date.
@@ -23,7 +29,12 @@ pull request and before a release costs more than it is worth; the words stay wi
    - In Bootbox, the same tool, run by the maintainer's session.
 6. **A missing picture** (a new article's shot with no picture yet) is reported, not failed. Until the picture lands, the
    article shows a placeholder in the user's language: "The picture for this step is coming."
-7. **The daily full run and the release check** still run the help builder's text checks (outputs up to date, articles
+7. **Pictures are retaken separately**: an article's, one picture (in its sizes and themes), a module's, or only those out
+   of date. **No full retake is required at any time**, a release included; `--shots` alone still takes every picture for
+   whoever wants that.
+8. **A change to shared parts lists no picture.** The list says in one line which shared folders changed since the oldest
+   commit in the manifest, so a person can choose what to retake. It is information, never a failure.
+9. **The daily full run and the release check** still run the help builder's text checks (outputs up to date, articles
    readable, markers that find their elements). Pictures are never retaken inside them.
 
 ## The manifest
@@ -43,7 +54,7 @@ never edited by hand. One entry per picture file, keyed by its file name, sorted
       "view": "desktop",
       "app": "web",
       "route": "trash",
-      "sources": ["web/src/modules/trash", "web/src/components", "web/src/app/frame", "web/src/app/styles"],
+      "sources": ["web/src/modules/trash"],
       "fingerprint": "sha256:3f9a…",
       "commit": "e49f121b76f6e04c1ba080eb9d315bf2c14d599c"
     }
@@ -57,11 +68,17 @@ never edited by hand. One entry per picture file, keyed by its file name, sorted
 | `view` | `desktop` or `phone`: the size it was taken at |
 | `app` | `web` or `phone`: the app it was taken from. A web article's phone-sized picture is `web`; a picture of an article's `## On the phone` section (P165) is `phone` |
 | `route` | the shot's route as the article writes it (its `phone-route` for a phone-sized picture) |
-| `sources` | the folders that draw the screen (below), relative to the repository |
+| `sources` | the module folders of the screen (below), relative to the repository |
 | `fingerprint` | the fingerprint of those folders' files when it was taken (below) |
-| `commit` | `git rev-parse HEAD` when it was taken |
+| `commit` | `git rev-parse HEAD` of the repository the sources are in, when it was taken |
 
-JSON with two-space indents and a final newline, so a retake's diff shows only the entries that changed.
+JSON with two-space indents and a final newline, so a retake's diff shows only the entries that changed: a retake of some
+pictures leaves every other entry byte for byte as it was.
+
+**A manifest written before 2.37.0** has the shared folders in every entry's `sources`, so its fingerprints no longer match
+and the whole set would be listed. Its pictures are not retaken for that: once, each entry's `sources` and `fingerprint` are
+computed again from the repository as it was at the entry's own `commit`, which stays. This is the only time the manifest is
+written by anything but a retake.
 
 ## The fingerprint
 
@@ -71,12 +88,12 @@ The same definition in the kit's tool, Bootbox's and a product's, so the same fi
 `web`, and `phone/ui/src` (or `ui/src`) for `phone`.
 
 - **The shot's routes**: the first path segment of its route (`#/locations/ARU-01?tab=users` is `locations`; the phone
-  route for a phone-sized picture) and of every `> hash` step's route.
+  route for a phone-sized picture) and of every `> hash` step's route. The home page (`#/`) has an empty one.
 - **Its modules**: every folder `<root>/modules/<m>/` whose `routes.ts` declares a route whose `path` starts with one of
-  the shot's routes followed by a quote or a slash (`path: 'users'`, `path: 'users/:uuid'`). The whole folder: its pages
+  the shot's routes followed by a quote or a slash (`path: 'users'`, `path: 'users/:uuid'`); for the home page, a route whose `path` is empty (`path: ''`). The whole folder: its pages
   or screens, sheets, locales, everything in it.
-- **The shared folders the kit names**, those that exist: on the web `<root>/components`, `<root>/app/frame`,
-  `<root>/app/styles`; on the phone `<root>/components`, `<root>/app/layout`, `<root>/app/styles`.
+- **Nothing else.** The shared folders (on the web `<root>/components`, `<root>/app/frame`, `<root>/app/styles`; on the
+  phone `<root>/components`, `<root>/app/layout`, `<root>/app/styles`) are no picture's sources.
 - **An app without module folders** (the kit's prototype, one bundle) has one source: its source folder
   (`prototype/src`), so every picture of the kit shares one fingerprint.
 
@@ -98,9 +115,21 @@ find <sources> -type f ! -path '*/tests/*' ! -path '*/__tests__/*' ! -path '*/no
 
 (`sed 's/\r$//'` is CRLF read as LF for any file whose carriage returns end its lines.)
 
-**What it does not see**, on purpose: a shared word changed in `app/i18n` and another module's component a screen
-borrows. A change that only does that leaves the pictures listed as current; retake them with `--shots --only <id>`. A
-wider set would list every picture after almost any change, and the list would stop meaning anything.
+**What it does not see**, on purpose:
+
+- **Shared parts**: a button, a table, the sidebar, a color. When they change, a picture listed as current may show the
+  older look. The list says so in one line (below), and names no picture: the tool cannot tell which ones look different.
+- A shared word changed in `app/i18n`, and another module's component a screen borrows. Nothing says so.
+- A screen whose route no module's `routes.ts` declares: it has no sources, so its picture is never out of date.
+
+Retake what matters with `--only <id>`, `--only <id>-<number>` or `--module <name>`. A wider set would list every picture
+after almost any change, and the list would stop meaning anything.
+
+**The line about shared parts**: the shared folders with a file that differs, in the working copy, from the oldest commit
+the manifest's entries name (of the commits git has; the files left out above are left out here too). `--stale`, `--check`
+and a retake print it once, after the list or after "Every help picture is up to date". It is not printed when nothing
+changed, when the app has no module folders, or when git or the commits are not there (a shallow copy, an export); it never
+changes the exit code.
 
 ## Out of date, missing, unused
 
@@ -115,11 +144,17 @@ wider set would list every picture after almost any change, and the list would s
 | Command | Does | Fails when |
 | --- | --- | --- |
 | `node tools/help/build.js` | the text outputs only (`help.json`, `index.html`, the in-app Help's data). No browser, no pictures | an article cannot be read |
-| `node tools/help/build.js --check` | what CI, the daily run and the release check run: the outputs are up to date, every article reads, every marker finds its element (on the kit's prototype; on a product's running app with `--app`); then prints the pictures out of date, missing and unused | an output is out of date, an article cannot be read, a marker finds nothing or the markers do not fit one screen. **Never** for a picture |
-| `node tools/help/build.js --stale` | prints the list only, one picture a line with why; no browser. The release notes include it | an article cannot be read |
+| `node tools/help/build.js --check` | what CI, the daily run and the release check run: the outputs are up to date, every article reads, every marker finds its element (on the kit's prototype; on a product's running app with `--app`); then prints the pictures out of date, missing and unused, and the line about shared parts | an output is out of date, an article cannot be read, a marker finds nothing or the markers do not fit one screen. **Never** for a picture |
+| `node tools/help/build.js --stale` | prints the list only, one picture a line with why, and the line about shared parts; no browser. The release notes include it | an article cannot be read |
 | `node tools/help/build.js --shots --only-stale` | retakes only the pictures the list names, writes their manifest entries, removes the unused ones | a marker finds nothing (that picture is left as it was) |
-| `node tools/help/build.js --shots` | retakes every picture and writes the manifest | as above |
-| `--only a,b` | the pictures of these articles only (implies `--shots`); removes nothing | as above |
+| `--only invite-a-user` | retakes that article's pictures, in every language it has | as above, or no picture matches a name given (it is named, and nothing is taken) |
+| `--only invite-a-user-2` | retakes one picture of it, its second, in its sizes and themes. An article whose own id is `invite-a-user-2` wins | as above |
+| `--module users` | retakes the pictures whose sources include that module's folder | as above |
+| `node tools/help/build.js --shots` | retakes every picture and writes the manifest. Nothing requires it | a marker finds nothing |
+
+`--only` and `--module` take several names, comma separated. Each implies `--shots`, removes nothing, and leaves every other
+manifest entry as it was. Given together, or with `--only-stale`, a picture must match them all: `--module users
+--only-stale` retakes the pictures of Users that are out of date.
 
 A product's builder takes its pictures from the running app (`--app URL --state FILE`, and `--phone URL --phone-state FILE`
 for the phone sections); the options stay as they are and combine with these.
@@ -131,6 +166,7 @@ Help pictures to retake (P171, not a failure): 1 out of date, 1 missing, 0 unuse
   stale    restore-from-trash-1__desktop-light.png  (trash, web) its screen changed since e49f121
   missing  invite-a-user-2__phone-dark.png  (users, web) no picture yet
   Retake them in their own pull request: node tools/help/build.js --shots --only-stale
+  Shared parts changed since e49f121 (web/src/components, web/src/app/styles): pictures may show the older look; retake any by article, picture or module (--only <id>, --only <id>-<number>, --module <name>)
 ```
 
 ## The picture's placeholder
@@ -143,11 +179,12 @@ never depend on whether a picture exists, so the picture pull request changes on
 
 ## The picture job
 
-1. On its schedule, on a clean copy of the main branch: `node tools/help/build.js --stale`. An empty list ends it.
+1. On its schedule, on a clean copy of the main branch: `node tools/help/build.js --stale`. An empty list ends it; the line
+   about shared parts alone starts nothing. A person may ask for an article, a picture or a module by name instead.
 2. Seed the demo data, start the app on free ports (never stop another project's server to free one), sign in as the demo
    user.
 3. `node tools/help/build.js --shots --only-stale --app <url> --state <file>` (and `--phone …` when a phone section is
-   listed), then `node tools/help/build.js --check`.
+   listed; `--only` or `--module` in place of `--only-stale` when asked for by name), then `node tools/help/build.js --check`.
 4. Commit only the pictures and `shots/index.json` on a branch, as **Help pictures** with the list in the body, and open
    the pull request. A marker that found nothing is not retaken: the job reports it, because the article's words need
    changing, and that belongs to a feature's pull request.
@@ -157,7 +194,10 @@ never depend on whether a picture exists, so the picture pull request changes on
 - `tools/help/test/run.sh`: `--shots` records each picture's route, app, sources, fingerprint and commit; the fingerprint
   equals the shell's computation above (a CRLF file, a test left out); a change to another module or to a test lists
   nothing; a changed page lists its picture as out of date, a deleted picture as missing and a stray one as unused;
-  `--check` passes with them listed; `--shots --only-stale` retakes exactly those and removes the unused one.
+  `--check` passes with them listed; `--shots --only-stale` retakes exactly those and removes the unused one; a changed
+  shared part lists nothing and prints the one line, and no line without git; `--only <id>-<number>`, `--module` and
+  each with `--only-stale` retake exactly those, leave the other entries as they were and remove nothing; an exact article
+  id wins; a name not found fails and is named.
 - `decisions.test.js` P171: on the prototype's Help, an article whose picture is not there shows "The picture for this
   step is coming." in its place, never a broken image; an article whose pictures are there shows them.
 

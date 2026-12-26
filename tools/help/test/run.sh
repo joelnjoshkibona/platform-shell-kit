@@ -2,7 +2,8 @@
 # The help tool's own test.
 #   P98: an article that marks a missing element must fail the build, and say which marker.
 #   P171: each picture records what it was taken from; a changed screen lists its pictures as out of date, never fails
-#   --check, and --shots --only-stale retakes only those; the fingerprint is the one the decision defines.
+#   --check, and --shots --only-stale retakes only those; the fingerprint is the one the decision defines. A changed shared
+#   part lists nothing and is said in one line; an article, one picture or a module is retaken alone.
 set -uo pipefail
 cd "$(dirname "$0")"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
@@ -15,7 +16,7 @@ grep -qF 'marker 2 "main button:has-text("A button that was removed")" matches n
 grep -q 'marker 1' <<<"$out" && fail "marker 1 exists but was reported:" "$out"
 echo "✓ a missing marker fails the build and is named (P98)"
 
-# P171: a repository whose web app has module folders: users and trash, and the shared folders
+# P171: a repository whose web app has module folders: users and trash, and the shared folders, in git
 repo="$tmp/repo"; out1="$tmp/out"
 mkdir -p "$repo/web/src/modules/users/pages" "$repo/web/src/modules/users/tests" "$repo/web/src/modules/trash" "$repo/web/src/modules/roles" "$repo/web/src/components/ui" "$repo/web/src/app/styles" "$repo/web/src/app/frame" "$repo/web/src/app/i18n"
 printf "export const routes = [{ path: 'users', name: 'users' }, { path: 'users/:uuid', name: 'user' }]\n" > "$repo/web/src/modules/users/routes.ts"
@@ -27,18 +28,21 @@ printf 'button\n' > "$repo/web/src/components/ui/Button.vue"
 printf 'body{}\n' > "$repo/web/src/app/styles/base.css"
 printf 'frame\n' > "$repo/web/src/app/frame/OrgLayout.vue"
 printf 'words\n' > "$repo/web/src/app/i18n/words.ts"
-run() { node ../build.js --articles pictures --out "$out1" --data "$out1/data.js" --src-root "$repo" "$@" 2>&1; }
+g() { git -C "$repo" -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false "$@"; }
+g init -q && g add -A && g commit -qm start || fail "the test's repository could not be made"
+arts=pictures
+run() { node ../build.js --articles "$arts" --out "$out1" --data "$out1/data.js" --src-root "$repo" "$@" 2>&1; }
 
 out="$(run --shots)" || fail "--shots failed:" "$out"
 m="$out1/shots/index.json"
 [ -f "$out1/shots/two-pictures-1__desktop.png" ] && [ -f "$out1/shots/two-pictures-2__desktop.png" ] || fail "--shots did not take both pictures:" "$out"
 entry="$(node -e 'const m=require(process.argv[1]);console.log(JSON.stringify(m.shots["two-pictures-1__desktop.png"]))' "$m")"
-for want in '"route":"users"' '"app":"web"' '"sources":["web/src/modules/users","web/src/components","web/src/app/frame","web/src/app/styles"]' "\"commit\":\"$(git rev-parse HEAD)\""; do
+for want in '"route":"users"' '"app":"web"' '"sources":["web/src/modules/users"]' "\"commit\":\"$(g rev-parse HEAD)\""; do
   grep -qF "$want" <<<"$entry" || fail "the manifest entry lacks $want:" "$entry"
 done
 # the fingerprint, computed the way P171 defines it, by other tools: sha256sum over "<sha256>  <path>" lines in byte order,
 # CRLF read as LF, tests and dotfiles left out
-fp="sha256:$(cd "$repo" && find web/src/modules/users web/src/components web/src/app/frame web/src/app/styles -type f ! -path '*/tests/*' ! -name '.*' | LC_ALL=C sort | while read -r f; do printf '%s  %s\n' "$(sed 's/\r$//' "$f" | sha256sum | cut -c1-64)" "$f"; done | sha256sum | cut -c1-64)"
+fp="sha256:$(cd "$repo" && find web/src/modules/users -type f ! -path '*/tests/*' ! -name '.*' | LC_ALL=C sort | while read -r f; do printf '%s  %s\n' "$(sed 's/\r$//' "$f" | sha256sum | cut -c1-64)" "$f"; done | sha256sum | cut -c1-64)"
 grep -qF "\"fingerprint\":\"$fp\"" <<<"$entry" || fail "the fingerprint is not the one P171 defines ($fp):" "$entry"
 out="$(run --stale)"; grep -qF 'Every help picture is up to date' <<<"$out" || fail "fresh pictures were listed:" "$out"
 echo "✓ each picture records its route, app, sources, fingerprint and commit, as P171 defines them"
@@ -64,3 +68,49 @@ grep -qF 'shot shots/two-pictures-1__desktop.png' <<<"$out" && grep -qF 'shot sh
 [ -e "$out1/shots/gone-1__desktop.png" ] && fail "the unused picture was not removed"
 out="$(run --stale)"; grep -qF 'Every help picture is up to date' <<<"$out" || fail "after --only-stale, pictures are still listed:" "$out"
 echo "✓ --shots --only-stale retakes only the listed pictures and removes the unused (P171)"
+
+# a changed shared part lists no picture: one line names the folders, in --stale and --check, and never fails
+grep -qF 'Shared parts changed since' <<<"$out" && fail "the shared line shows with no shared part changed:" "$out"
+printf 'rounder\n' >> "$repo/web/src/components/ui/Button.vue"; printf 'wider\n' >> "$repo/web/src/app/frame/OrgLayout.vue"
+for how in --stale --check; do
+  out="$(run $how)" || fail "$how failed on a changed shared part:" "$out"
+  grep -qF 'Every help picture is up to date' <<<"$out" || fail "a changed shared part listed pictures ($how):" "$out"
+  [ "$(grep -cF "Shared parts changed since $(g rev-parse HEAD | cut -c1-7) (web/src/components, web/src/app/frame)" <<<"$out")" = 1 ] || fail "$how does not say which shared folders changed, in one line:" "$out"
+done
+mv "$repo/.git" "$repo/.git-away"
+out="$(run --stale)" || fail "--stale failed without git:" "$out"
+grep -qF 'Shared parts changed since' <<<"$out" && fail "the shared line shows without git:" "$out"
+mv "$repo/.git-away" "$repo/.git"
+echo "✓ a changed shared part lists nothing and is said in one line"
+
+# retaken alone: one picture, a module's, an article's; every other entry stays as it was and nothing is removed
+others() { node -e 'const m=require(process.argv[1]).shots;for(const f of Object.keys(m).sort())if(!f.startsWith(process.argv[2]))console.log(f,JSON.stringify(m[f]))' "$m" "$1"; }
+took() { grep '^shot ' <<<"$out" | sed 's|^shot shots/||' | sort | tr '\n' ' '; }
+g commit -qam 'shared parts'; touch "$out1/shots/gone-1__desktop.png"
+rest="$(others two-pictures-2__)"
+out="$(run --only two-pictures-2)" || fail "--only with one picture failed:" "$out"
+[ "$(took)" = 'two-pictures-2__desktop.png ' ] || fail "--only two-pictures-2 did not retake just that picture:" "$out"
+[ "$rest" = "$(others two-pictures-2__)" ] || fail "--only changed another picture's entry"
+node -e 'const e=require(process.argv[1]).shots[process.argv[2]];process.exit(e.commit===process.argv[3]?0:1)' "$m" "two-pictures-2__desktop.png" "$(g rev-parse HEAD)" || fail "the retaken picture's entry does not say the new commit"
+[ -e "$out1/shots/gone-1__desktop.png" ] || fail "--only removed an unused picture"
+out="$(run --module users)" || fail "--module failed:" "$out"
+[ "$(took)" = 'two-pictures-1__desktop.png ' ] || fail "--module users did not retake just that module's pictures:" "$out"
+[ -e "$out1/shots/gone-1__desktop.png" ] || fail "--module removed an unused picture"
+printf '<template>Everyone</template>\n' > "$repo/web/src/modules/users/pages/UsersPage.vue"
+out="$(run --only two-pictures --only-stale)" || fail "--only with --only-stale failed:" "$out"
+[ "$(took)" = 'two-pictures-1__desktop.png ' ] || fail "--only with --only-stale did not retake just the article's stale pictures:" "$out"
+out="$(run --module trash --only-stale)" || fail "--module with --only-stale failed:" "$out"
+[ -z "$(took)" ] || fail "--module with --only-stale retook a current picture:" "$out"
+before="$(md5sum "$m")"
+for wrong in '--only no-such-guide' '--only two-pictures,two-pictures-9' '--module no-such-module' '--only'; do
+  out="$(run $wrong)" && fail "$wrong did not fail:" "$out"
+  grep -qF -e "${wrong##*[ ,]}" <<<"$out" || fail "the failure does not name what was not found ($wrong):" "$out"
+  [ -z "$(took)" ] || fail "$wrong took a picture:" "$out"
+done
+[ "$before" = "$(md5sum "$m")" ] || fail "a name not found changed the manifest"
+# an article whose own id ends in a number wins over the picture of that number
+arts="$tmp/articles"; cp -r pictures "$arts"
+sed 's/^id: .*/id: two-pictures-2/' pictures/en/two-pictures.md > "$arts/en/two-pictures-2.md"
+out="$(run --only two-pictures-2)" || fail "--only with an id that ends in a number failed:" "$out"
+grep -q 'shots/two-pictures-2-1__' <<<"$out" && ! grep -q 'shots/two-pictures-2__' <<<"$out" || fail "the exact article id did not win:" "$out"
+echo "✓ one picture, an article's or a module's are retaken alone, and a name not found fails (P171)"

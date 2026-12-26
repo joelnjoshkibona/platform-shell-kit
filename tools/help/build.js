@@ -12,14 +12,19 @@
  *   node tools/help/build.js --shots         retake every picture and write shots/index.json, the manifest (P171);
  *                                            pictures no shot uses any more are removed
  *     --only-stale                           only the pictures --stale lists (and remove the unused ones)
- *     --only a,b                             only these articles' pictures (implies --shots)
+ *     --only a,b                             only these pictures: an article's id (invite-a-user) for all of its pictures, or
+ *                                            its id and a picture's number (invite-a-user-2) for that one, in its sizes
+ *     --module a,b                           only the pictures whose sources include one of these module folders (users)
+ *                                            Each implies --shots, removes nothing and leaves every other entry as it
+ *                                            was; given together, with --only-stale too, a picture must match them all
  *   --articles DIR --out DIR --data FILE     other folders (the tool's own test uses these)
  *   --src-root DIR                           read the screens' sources from another repository (the test's)
  *   --text                                   the same as no option (kept for older scripts)
  *
  * The manifest, <out>/shots/index.json, says for each picture what it was taken from (P171): the route, the app (web or
- * phone), the source files that draw the screen, their fingerprint and the commit. A picture is out of date when the
- * fingerprint of its screen's sources today is not the one it was taken with. The definition is in
+ * phone), its module folders, their fingerprint and the commit. A picture is out of date when the
+ * fingerprint of its screen's sources today is not the one it was taken with. A change to the shared folders (components,
+ * the frame, the styles) lists no picture: one line says they changed. The definition is in
  * docs/platform/P171-help-pictures-have-their-own-track.md and in sourcesFor() and fingerprint() below; a product's tool
  * computes the same thing.
  *
@@ -65,9 +70,10 @@ const opt = (k, d) => { const i = args.indexOf('--' + k); return i > -1 ? args[i
 const ART = path.resolve(opt('articles', path.join(L.ROOT, 'docs/help/articles')));
 const OUT = path.resolve(opt('out', path.join(L.ROOT, 'docs/help')));
 const DATA = path.resolve(opt('data', path.join(L.SRC, 'parts_help_data.js')));
-const ONLY = (opt('only', '') || '').split(',').filter(Boolean);
+const csv = k => (opt(k, '') || '').split(',').map(s => s.trim()).filter(Boolean);
+const NARROWED = has('only') || has('module');   // some pictures by name: the rest, unused ones too, stay as they are
 const CHECK = has('check'), STALE = has('stale'), ONLY_STALE = has('only-stale');
-const SHOTS = !CHECK && !STALE && (has('shots') || ONLY_STALE || ONLY.length > 0);
+const SHOTS = !CHECK && !STALE && (has('shots') || ONLY_STALE || NARROWED);
 const COMBOS = { desktop: { viewport: { width: 1280, height: 900 }, colorScheme: 'light', minH: 420 }, phone: { viewport: { width: 390, height: 844 }, colorScheme: 'dark', minH: 560 } };
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨';
 // P171: what an article shows where a picture is not taken yet, in the article's language (English when there is none)
@@ -244,29 +250,32 @@ const SRC_ROOT = path.resolve(opt('src-root', L.ROOT));   // the repository the 
 const posix = p => p.split(path.sep).join('/');
 /** The app a picture is taken from. The kit's pictures are all of the prototype, a web app (its phone pictures are the web at 390px). */
 const appOf = () => 'web';
-/** The routes a shot shows: its route (the phone route for a phone picture) and every "> hash" step's, by their first segment. */
+/** The routes a shot shows: its route (the phone route for a phone picture) and every "> hash" step's, by their first segment ('' is the home page). */
 function routesOf(s, c) {
   const first = r => r.replace(/^#?\/?/, '').split(/[/?#]/)[0];
-  return [...new Set([first(c === 'phone' ? s.phoneRoute : s.route), ...s.steps.filter(st => st.act === 'hash').map(st => first(st.arg))].filter(Boolean))];
+  return [...new Set([first(c === 'phone' ? s.phoneRoute : s.route), ...s.steps.filter(st => st.act === 'hash').map(st => first(st.arg))])];
 }
 /**
  * The folders and files that draw a screen, relative to the repository (P171):
  *   an app with module folders (<app root>/modules/<m>/routes.ts): every module whose routes.ts declares a path whose first
- *   segment is one of the shot's routes, plus the shared folders below;
+ *   segment is one of the shot's routes, and nothing else;
  *   an app without (the kit's prototype, one bundle): its whole source folder.
  * The app's root is web/src or src (web), phone/ui/src or ui/src (phone).
+ * The shared folders below are no picture's source: a change there is said in one line (sharedChanged).
  */
 const SHARED = { web: ['components', 'app/frame', 'app/styles'], phone: ['components', 'app/layout', 'app/styles'] };
+const rootsOf = app => app === 'phone' ? ['phone/ui/src', 'ui/src'] : ['web/src', 'src'];
+const moduleRoot = app => rootsOf(app).find(d => fs.existsSync(path.join(SRC_ROOT, d, 'modules')));
 function sourcesFor(routes, app) {
-  const root = (app === 'phone' ? ['phone/ui/src', 'ui/src'] : ['web/src', 'src']).find(d => fs.existsSync(path.join(SRC_ROOT, d, 'modules')));
+  const root = moduleRoot(app);
   if (!root) return [posix(path.relative(SRC_ROOT, L.SRC))];
   const mods = fs.readdirSync(path.join(SRC_ROOT, root, 'modules')).sort().filter(m => {
     const f = path.join(SRC_ROOT, root, 'modules', m, 'routes.ts');
     if (!fs.existsSync(f)) return false;
     const src = fs.readFileSync(f, 'utf8');
-    return routes.some(r => new RegExp(`path:\\s*['"\`]/?${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(['"\`/])`).test(src));
+    return routes.some(r => new RegExp(`path:\\s*['"\`]/?${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(['"\`${r && '/'}])`).test(src));
   });
-  return [...mods.map(m => `${root}/modules/${m}`), ...SHARED[app].map(d => `${root}/${d}`).filter(d => fs.existsSync(path.join(SRC_ROOT, d)))];
+  return mods.map(m => `${root}/modules/${m}`);
 }
 /** Left out of a fingerprint: tests, dotfiles, what this tool writes (the prototype's help data) and the kit's version. */
 const GENERATED = [DATA, path.join(L.SRC, 'parts_help_data.js'), path.join(L.SRC, 'kit.json')].map(f => posix(path.relative(SRC_ROOT, f)));
@@ -291,7 +300,7 @@ function fingerprint(sources) {
   fpCache.set(key, fp); return fp;
 }
 function commitNow() {
-  try { return execFileSync('git', ['-C', L.ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return 'unknown'; }
+  try { return execFileSync('git', ['-C', SRC_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return 'unknown'; }
 }
 const readManifest = () => fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : { format: 1, shots: {} };
 function writeManifest(m) {
@@ -322,7 +331,48 @@ function staleList(arts) {
   for (const f of [...new Set([...pics, ...Object.keys(m.shots)])].sort()) if (!names.has(f)) list.push({ file: f, kind: 'unused', why: 'no shot uses it' });
   return list;
 }
+/**
+ * The pictures asked for by name: all of them, or those that match --only and --module (both, when both are given).
+ * An article's exact id wins over the same words read as an id and a picture's number. A name no picture has is an error.
+ */
+function picked(arts) {
+  const all = wanted(arts), ids = new Set(arts.map(a => a.id)), bad = [];
+  const match = (k, is, what) => {
+    if (!has(k)) return () => true;
+    const names = csv(k);
+    if (!names.length) bad.push(`--${k} needs ${what}`);
+    for (const n of names) if (!all.some(w => is(w.entry, n))) bad.push(`--${k}: no picture matches "${n}" (${what})`);
+    return e => names.some(n => is(e, n));
+  };
+  const only = match('only', (e, n) => ids.has(n) ? e.article === n : `${e.article}-${e.shot}` === n, "an article's id, or its id and a picture's number: invite-a-user-2");
+  const module = match('module', (e, n) => e.sources.some(s => s.endsWith(`/modules/${n}`)), "a module's folder in the app that has pictures: users");
+  if (bad.length) throw new Error(bad.join('\n✗ '));
+  return new Set(all.filter(w => only(w.entry) && module(w.entry)).map(w => w.file));
+}
+/**
+ * The shared folders that changed since the oldest commit the manifest lists, for the one line that says so. Information
+ * only: null when nothing changed, the apps have no module folders, or git or the commits are not there (a shallow copy).
+ */
+function sharedChanged() {
+  const shots = Object.values(readManifest().shots), apps = [...new Set(shots.map(e => e.app))].filter(a => SHARED[a] && moduleRoot(a));
+  const folders = apps.flatMap(a => SHARED[a].map(d => `${moduleRoot(a)}/${d}`));
+  const commits = [...new Set(shots.map(e => e.commit))].filter(c => /^[0-9a-f]{40,64}$/.test(c));
+  if (!folders.length || !commits.length) return null;
+  const git = (...a) => execFileSync('git', ['-C', SRC_ROOT, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 });
+  try {
+    const since = git('log', '--no-walk=sorted', '--ignore-missing', '--format=%H', ...commits).trim().split('\n').pop();   // newest first
+    if (!since) return null;
+    const files = git('diff', '--name-only', '--no-renames', '--relative', '-z', since, '--', ...folders).split('\0').filter(f => f && !skipped(f));
+    const changed = folders.filter(d => files.some(f => f.startsWith(d + '/')));
+    return changed.length ? { since, changed } : null;
+  } catch (e) { return null; }
+}
 function report(list) {
+  reportList(list);
+  const s = sharedChanged();
+  if (s) console.log(`  Shared parts changed since ${s.since.slice(0, 7)} (${s.changed.join(', ')}): pictures may show the older look; retake any by article, picture or module (--only <id>, --only <id>-<number>, --module <name>)`);
+}
+function reportList(list) {
   if (!list.length) { console.log('✓ Every help picture is up to date (P171)'); return; }
   const n = k => list.filter(x => x.kind === k).length;
   console.log(`Help pictures to retake (P171, not a failure): ${n('stale')} out of date, ${n('missing')} missing, ${n('unused')} unused`);
@@ -399,6 +449,8 @@ async function shoot(arts, want = () => true, taken = []) {
 (async () => {
   let arts;
   try { arts = readArticles(); } catch (e) { console.error('✗ ' + e.message); process.exit(1); }
+  let asked;
+  if (SHOTS) try { asked = picked(arts); } catch (e) { console.error('✗ ' + e.message); process.exit(1); }
   const outs = outputs(arts);
   const errors = [];
   if (STALE) { report(staleList(arts)); return; }
@@ -414,12 +466,12 @@ async function shoot(arts, want = () => true, taken = []) {
   }
   if (SHOTS) {
     const before = staleList(arts), redo = new Set(before.filter(x => x.kind !== 'unused').map(x => x.file));
-    const pick = ONLY_STALE ? (a, s, c) => redo.has(shotFile(a, s, c).slice(6)) : (a) => !ONLY.length || ONLY.includes(a.id);
+    const pick = (a, s, c) => { const f = shotFile(a, s, c).slice('shots/'.length); return asked.has(f) && (!ONLY_STALE || redo.has(f)); };
     const taken = [];
     errors.push(...await shoot(arts, pick, taken));
     const m = readManifest(), now = commitNow(), byFile = new Map(wanted(arts).map(w => [w.file, w.entry]));
     for (const f of taken) m.shots[f] = { ...byFile.get(f), commit: now };
-    if (!ONLY.length) for (const x of before.filter(x => x.kind === 'unused')) {   // a picture no shot uses any more goes
+    if (!NARROWED) for (const x of before.filter(x => x.kind === 'unused')) {   // a picture no shot uses any more goes
       delete m.shots[x.file]; const f = path.join(OUT, 'shots', x.file); if (fs.existsSync(f)) fs.unlinkSync(f);
     }
     writeManifest(m);

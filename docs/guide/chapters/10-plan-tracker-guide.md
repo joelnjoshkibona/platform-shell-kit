@@ -78,8 +78,11 @@ node tools/help/build.js --check               # what CI runs: fails if an outpu
                                                # finds its element; lists the pictures to retake, never fails on them
 node tools/help/build.js --stale               # only that list: pictures out of date, missing or unused
 node tools/help/build.js --shots --only-stale  # retake only those: opens each screen, finds each element, draws the numbers
+node tools/help/build.js --only invite-a-user    # retake one article's pictures
+node tools/help/build.js --only invite-a-user-2  # retake one picture, in its sizes and themes
+node tools/help/build.js --module users          # retake the pictures of one module's screens
 ```
 
-When you change a screen, change its articles' text in the same pull request. `tools/guide/check.sh` fails otherwise, unless a commit message has a line `Help: no change` saying why (for example, only colors changed). The pictures are not part of that pull request: a picture records what it was taken from in `shots/index.json` (the route, the app, a fingerprint of the files that draw the screen, the commit), so the tool knows which ones a change left behind. The help writer retakes them on its own schedule in a **Help pictures** pull request that changes only pictures and the manifest. Until a new shot's picture lands, the article shows "The picture for this step is coming."
+When you change a screen, change its articles' text in the same pull request. `tools/guide/check.sh` fails otherwise, unless a commit message has a line `Help: no change` saying why (for example, only colors changed). The pictures are not part of that pull request: a picture records what it was taken from in `shots/index.json` (the route, the app, a fingerprint of its own module's files, the commit), so the tool knows which ones a change left behind. A change to shared parts (components, the frame, the styles) lists no picture: one line says they changed, and you retake the ones that matter by name. A full retake is never required. The help writer retakes them on its own schedule in a **Help pictures** pull request that changes only pictures and the manifest. Until a new shot's picture lands, the article shows "The picture for this step is coming."
 
 > **Watch out**: Give every button a name a user would read (its text, or an `aria-label` for an icon button). The guide's markers, the tests and screen readers all find it by that name.
