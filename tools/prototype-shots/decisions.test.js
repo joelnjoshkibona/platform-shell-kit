@@ -855,6 +855,22 @@ const TESTS = {
     await says(() => G.openForm('Locations', {})); ok(await dlg.count() === 0, 'P100: a form opens while viewing as someone');
     await done('P101'); console.log('✓ P100, P101');
   },
+  /* P171: a picture not taken yet shows the article's words for it, never a broken image; a taken one shows as before */
+  async P171(b) {
+    const { ctx, p, done } = await open(b, 'help');
+    await ctx.route('**/shots/restore-from-trash-1__*', r => r.fulfill({ status: 404, body: '' }));
+    const article = async (id) => { await go(p, (id) => { G.helpId = id; nav('help-article'); }, id); await p.waitForTimeout(600); };
+    await article('restore-from-trash');
+    const fig = p.locator('[data-testid=help-article] .help-shot').first();
+    ok(await fig.evaluate(f => f.classList.contains('coming')), 'P171: a missing picture does not show the placeholder');
+    const said = await fig.evaluate(f => getComputedStyle(f, '::before').content);
+    ok(said.includes('The picture for this step is coming.'), `P171: the placeholder says ${said}`);
+    ok(!(await fig.locator('img').isVisible()), 'P171: the broken picture still shows');
+    await article('export-a-list');
+    const figs = p.locator('[data-testid=help-article] .help-shot');
+    ok(await figs.count() === 2 && await figs.evaluateAll(fs => fs.every(f => !f.classList.contains('coming') && f.querySelector('img').naturalWidth > 0)), 'P171: a taken picture shows the placeholder or does not load');
+    await done('P171'); console.log('✓ P171');
+  },
 };
 
 (async () => {

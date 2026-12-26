@@ -50,7 +50,7 @@ The session that builds the product plans each step, writes its design, codes, f
 | Agent | Writes | From |
 | --- | --- | --- |
 | `guide-writer` | the step's chapter, as built (`docs/guide/` only) | the step's design and the code |
-| `help-writer` | an article for each task the step's **Users can** names, with its pictures (`docs/help/`, a module's `Help/`) | the screens, in the running app |
+| `help-writer` | an article for each task the step's **Users can** names (`docs/help/`, a module's `Help/`); on its own schedule, the pictures out of date, in a Help pictures pull request (P171) | the screens, in the running app |
 | `tester` | the tests that prove the step's **Rule** (test folders only), then runs the checks | the rule, not the code |
 | `reviewer` | nothing: a list of findings, each with how it fails | the change, without the builder's reasoning |
 
@@ -70,13 +70,16 @@ An article is a Markdown file, `docs/help/articles/en/<id>.md`. Its front matter
 :::
 ```
 
-Then run the tool. It opens the screen, finds each element, draws the numbers and saves a desktop and a phone picture:
+Then run the tool. The words and the pictures go on two tracks (P171):
 
 ```bash
-node tools/help/build.js            # pictures, docs/help/index.html, help.json and the prototype's Help
-node tools/help/build.js --check    # what CI runs: fails if a marker no longer finds its element
+node tools/help/build.js                       # the text: docs/help/index.html, help.json and the prototype's Help
+node tools/help/build.js --check               # what CI runs: fails if an output is out of date or a marker no longer
+                                               # finds its element; lists the pictures to retake, never fails on them
+node tools/help/build.js --stale               # only that list: pictures out of date, missing or unused
+node tools/help/build.js --shots --only-stale  # retake only those: opens each screen, finds each element, draws the numbers
 ```
 
-When you change a screen, change its articles in the same pull request. `tools/guide/check.sh` fails otherwise, unless a commit message has a line `Help: no change` saying why (for example, only colors changed).
+When you change a screen, change its articles' text in the same pull request. `tools/guide/check.sh` fails otherwise, unless a commit message has a line `Help: no change` saying why (for example, only colors changed). The pictures are not part of that pull request: a picture records what it was taken from in `shots/index.json` (the route, the app, a fingerprint of the files that draw the screen, the commit), so the tool knows which ones a change left behind. The help writer retakes them on its own schedule in a **Help pictures** pull request that changes only pictures and the manifest. Until a new shot's picture lands, the article shows "The picture for this step is coming."
 
 > **Watch out**: Give every button a name a user would read (its text, or an `aria-label` for an icon button). The guide's markers, the tests and screen readers all find it by that name.

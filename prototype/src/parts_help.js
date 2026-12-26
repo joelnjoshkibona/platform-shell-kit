@@ -11,6 +11,7 @@
     .help-body .mk{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:9999px;background:#ea580c;color:#fff;font-size:11px;font-weight:700;vertical-align:1px;margin:0 2px}
     .help-body .help-shot{margin:1rem 0;border:1px solid hsl(var(--border));border-radius:12px;overflow:hidden;background:hsl(var(--muted)/.4)}
     .help-body .help-shot img{display:block;width:100%;height:auto;min-height:120px;background:hsl(var(--muted))}
+    .help-body .help-shot.coming picture,.help-body .help-shot.coming>img{display:none}.help-body .help-shot.coming::before{content:attr(data-coming);display:block;padding:2rem 1rem;text-align:center;font-size:.875rem;color:hsl(var(--muted-foreground))}
     .help-body .help-marks{list-style:none;padding:.6rem .85rem;margin:0;display:grid;gap:.35rem;border-top:1px solid hsl(var(--border));font-size:.875rem}.help-body .help-marks li{display:flex;gap:.5rem;align-items:flex-start;margin:0}`;
     document.head.appendChild(st); })();
   const helpLang = () => 'en';   /* the user's language once the product has more than one (docs/help/articles/<lang>) */
@@ -46,7 +47,9 @@
     setup() {
       const a = computed(() => helpById(G.helpId) || helpArts()[0]);
       const onClick = (e) => { const l = e.target.closest('[data-help]'); if (l) { e.preventDefault(); openHelp(l.dataset.help); } };
-      return { G, a, helpHtml, helpById, openHelp, onClick, nav };
+      /* P171: a picture not taken yet shows the figure's own words ("The picture for this step is coming.", in the article's language) */
+      const onPicError = (e) => { const f = e.target.tagName === 'IMG' && e.target.closest('.help-shot'); if (f) f.classList.add('coming'); };
+      return { G, a, helpHtml, helpById, openHelp, onClick, onPicError, nav };
     },
     template: `<div v-if="a" class="mx-auto grid max-w-[860px] grid-cols-[minmax(0,1fr)] gap-4">
       <nav class="flex min-w-0 items-center gap-2 text-sm" aria-label="Breadcrumb"><Button variant="outline" size="sm" @click="nav('help')"><Icon name="ArrowLeft" :size="14"/>Back</Button><button type="button" class="hidden shrink-0 text-muted-foreground hover:text-foreground sm:inline" @click="nav('help')">Help and guides</button><Icon name="ChevronRight" :size="14" class="hidden shrink-0 text-muted-foreground sm:block"/><span class="truncate font-medium">{{ a.title }}</span></nav>
@@ -54,7 +57,7 @@
         <p class="text-xs font-semibold uppercase tracking-wide text-primary">{{ a.module }}</p>
         <h2 class="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">{{ a.title }}</h2>
         <p class="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Icon name="ShieldCheck" :size="14"/>Who can do this: {{ a.who }}</p>
-        <div class="help-body mt-3 text-[15px]" v-html="helpHtml(a)" @click="onClick"></div>
+        <div class="help-body mt-3 text-[15px]" v-html="helpHtml(a)" @click="onClick" @error.capture="onPicError"></div>
         <div v-if="a.related.length" class="mt-6 border-t pt-4"><p class="mb-2 text-sm font-medium">See also</p><div class="flex flex-wrap gap-2"><Button v-for="r in a.related.filter(helpById)" :key="r" variant="outline" size="sm" @click="openHelp(r)"><Icon name="BookOpen" :size="14"/>{{ helpById(r).title }}</Button></div></div>
       </article></Card>
     </div>`

@@ -2,12 +2,26 @@
 /*
  * P98 · The user guide: articles in Markdown → marked screenshots → the in-app Help data, help.json and an HTML page.
  *
- *   node tools/help/build.js                 everything: screenshots, help.json, index.html, the prototype's parts_help_data.js
- *   node tools/help/build.js --text          only the text outputs (no browser), e.g. after fixing a typo
- *   node tools/help/build.js --only a,b      screenshots of these articles only (text outputs are always rebuilt)
- *   node tools/help/build.js --check         fail if a marker's element is missing, a marker is off screen, a screenshot
- *                                            file is missing, or an output is out of date. Writes nothing. Run in CI.
+ *   node tools/help/build.js                 the text outputs: help.json, index.html, the prototype's parts_help_data.js.
+ *                                            No browser, no pictures (P171: pictures are not part of a feature's change)
+ *   node tools/help/build.js --check         fail if an article cannot be read, a marker's element is missing or off
+ *                                            screen, or an output is out of date. Then list the pictures that are out
+ *                                            of date or missing, without failing (P171). Writes nothing. Run in CI.
+ *   node tools/help/build.js --stale         only the list of pictures out of date, missing or unused; exits 0 unless an
+ *                                            article cannot be read. No browser. The release notes print it.
+ *   node tools/help/build.js --shots         retake every picture and write shots/index.json, the manifest (P171);
+ *                                            pictures no shot uses any more are removed
+ *     --only-stale                           only the pictures --stale lists (and remove the unused ones)
+ *     --only a,b                             only these articles' pictures (implies --shots)
  *   --articles DIR --out DIR --data FILE     other folders (the tool's own test uses these)
+ *   --src-root DIR                           read the screens' sources from another repository (the test's)
+ *   --text                                   the same as no option (kept for older scripts)
+ *
+ * The manifest, <out>/shots/index.json, says for each picture what it was taken from (P171): the route, the app (web or
+ * phone), the source files that draw the screen, their fingerprint and the commit. A picture is out of date when the
+ * fingerprint of its screen's sources today is not the one it was taken with. The definition is in
+ * docs/platform/P171-help-pictures-have-their-own-track.md and in sourcesFor() and fingerprint() below; a product's tool
+ * computes the same thing.
  *
  * Needs tools/prototype-shots installed (npm ci there): it serves the prototype the same way the screenshot tool does.
  *
@@ -34,9 +48,14 @@
  *   Marker lines are "N = <Playwright selector><two or more spaces><what it is>". Options on the ::: line:
  *   phone=no (desktop only), desktop=no (phone only), phone-route=… (another route on a phone).
  *   A selector may differ on a phone: "1 = <desktop selector> || <phone selector>  Text".
+ *
+ *   Until a picture exists the article shows "The picture for this step is coming." in its language (P171): the figure
+ *   carries the words (data-coming) and the reader swaps them in when the picture does not load.
  */
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 
 const SH = path.resolve(__dirname, '../prototype-shots');
 const L = require(path.join(SH, 'layout.js'));
@@ -47,9 +66,12 @@ const ART = path.resolve(opt('articles', path.join(L.ROOT, 'docs/help/articles')
 const OUT = path.resolve(opt('out', path.join(L.ROOT, 'docs/help')));
 const DATA = path.resolve(opt('data', path.join(L.SRC, 'parts_help_data.js')));
 const ONLY = (opt('only', '') || '').split(',').filter(Boolean);
-const CHECK = has('check'), TEXT = has('text');
+const CHECK = has('check'), STALE = has('stale'), ONLY_STALE = has('only-stale');
+const SHOTS = !CHECK && !STALE && (has('shots') || ONLY_STALE || ONLY.length > 0);
 const COMBOS = { desktop: { viewport: { width: 1280, height: 900 }, colorScheme: 'light', minH: 420 }, phone: { viewport: { width: 390, height: 844 }, colorScheme: 'dark', minH: 560 } };
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨';
+// P171: what an article shows where a picture is not taken yet, in the article's language (English when there is none)
+const COMING = { en: 'The picture for this step is coming.', sw: 'Picha ya hatua hii inakuja.' };
 
 /* ------------------------------------------------------------------ reading articles */
 function readArticles() {
@@ -132,7 +154,7 @@ function figure(a, s) {
   const alt = esc(`${a.title}: the screen with markers 1 to ${s.marks.length}`);
   const src = c => '@help/' + shotFile(a, s, c);
   const pic = s.combos.length === 2 ? `<picture><source media="(max-width: 640px)" srcset="${src('phone')}"><img src="${src('desktop')}" alt="${alt}" loading="lazy"></picture>` : `<img src="${src(s.combos[0])}" alt="${alt}" loading="lazy">`;
-  return `<figure class="help-shot">${pic}<ol class="help-marks">${s.marks.map(m => `<li>${mk(m.n)}<span>${inline(m.text)}</span></li>`).join('')}</ol></figure>`;
+  return `<figure class="help-shot" data-coming="${esc(COMING[a.lang] || COMING.en)}">${pic}<ol class="help-marks">${s.marks.map(m => `<li>${mk(m.n)}<span>${inline(m.text)}</span></li>`).join('')}</ol></figure>`;
 }
 function render(a) {
   const html = [], para = [];
@@ -198,12 +220,16 @@ a{color:var(--accent)}.related{font-size:14px;color:var(--muted)}
 .mk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--mk);color:#fff;font-size:12px;font-weight:700;vertical-align:1px;margin:0 2px}
 .help-shot{margin:16px 0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card)}
 .help-shot img{display:block;width:100%;height:auto}
+.help-shot.coming picture,.help-shot.coming>img{display:none}.help-shot.coming::before{content:attr(data-coming);display:block;padding:32px 16px;text-align:center;color:var(--muted);font-size:14px}
 .help-marks{list-style:none;margin:0;padding:10px 14px;display:grid;gap:6px;border-top:1px solid var(--border);font-size:14px}.help-marks li{display:flex;gap:8px;align-items:flex-start}
 .empty{color:var(--muted)}
 </style></head><body>
 <header><div class="in"><h1>Help and guides</h1><input type="search" placeholder="Search the guides" aria-label="Search the guides"></div></header>
 <div class="wrap">${toc}<main>${arts}<p class="empty" hidden>No guide matches. Try fewer words.</p></main></div>
 <script>
+const coming=i=>{const f=i.closest('.help-shot');if(f)f.classList.add('coming')};
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')coming(e.target)},true);
+document.querySelectorAll('.help-shot img').forEach(i=>{if(i.complete&&!i.naturalWidth)coming(i)});
 const q=document.querySelector('input[type=search]');
 q.addEventListener('input',()=>{const w=q.value.toLowerCase().split(/\\s+/).filter(Boolean);let n=0;
 document.querySelectorAll('article').forEach(a=>{const on=w.every(x=>a.dataset.text.includes(x));a.hidden=!on;n+=on;document.querySelectorAll('.toc li[data-art="'+a.dataset.art+'"]').forEach(l=>l.hidden=!on)});
@@ -212,12 +238,105 @@ document.querySelector('.empty').hidden=n>0});
 `;
 }
 
+/* ------------------------------------------------------------------ P171: what each picture was taken from */
+const MANIFEST = path.join(OUT, 'shots/index.json');
+const SRC_ROOT = path.resolve(opt('src-root', L.ROOT));   // the repository the sources are read from (the tool's test points it elsewhere)
+const posix = p => p.split(path.sep).join('/');
+/** The app a picture is taken from. The kit's pictures are all of the prototype, a web app (its phone pictures are the web at 390px). */
+const appOf = () => 'web';
+/** The routes a shot shows: its route (the phone route for a phone picture) and every "> hash" step's, by their first segment. */
+function routesOf(s, c) {
+  const first = r => r.replace(/^#?\/?/, '').split(/[/?#]/)[0];
+  return [...new Set([first(c === 'phone' ? s.phoneRoute : s.route), ...s.steps.filter(st => st.act === 'hash').map(st => first(st.arg))].filter(Boolean))];
+}
+/**
+ * The folders and files that draw a screen, relative to the repository (P171):
+ *   an app with module folders (<app root>/modules/<m>/routes.ts): every module whose routes.ts declares a path whose first
+ *   segment is one of the shot's routes, plus the shared folders below;
+ *   an app without (the kit's prototype, one bundle): its whole source folder.
+ * The app's root is web/src or src (web), phone/ui/src or ui/src (phone).
+ */
+const SHARED = { web: ['components', 'app/frame', 'app/styles'], phone: ['components', 'app/layout', 'app/styles'] };
+function sourcesFor(routes, app) {
+  const root = (app === 'phone' ? ['phone/ui/src', 'ui/src'] : ['web/src', 'src']).find(d => fs.existsSync(path.join(SRC_ROOT, d, 'modules')));
+  if (!root) return [posix(path.relative(SRC_ROOT, L.SRC))];
+  const mods = fs.readdirSync(path.join(SRC_ROOT, root, 'modules')).sort().filter(m => {
+    const f = path.join(SRC_ROOT, root, 'modules', m, 'routes.ts');
+    if (!fs.existsSync(f)) return false;
+    const src = fs.readFileSync(f, 'utf8');
+    return routes.some(r => new RegExp(`path:\\s*['"\`]/?${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(['"\`/])`).test(src));
+  });
+  return [...mods.map(m => `${root}/modules/${m}`), ...SHARED[app].map(d => `${root}/${d}`).filter(d => fs.existsSync(path.join(SRC_ROOT, d)))];
+}
+/** Left out of a fingerprint: tests, dotfiles, what this tool writes (the prototype's help data) and the kit's version. */
+const GENERATED = [DATA, path.join(L.SRC, 'parts_help_data.js'), path.join(L.SRC, 'kit.json')].map(f => posix(path.relative(SRC_ROOT, f)));
+const skipped = f => /(^|\/)(tests|__tests__|node_modules)\//.test(f) || /(^|\/)\./.test(f) || /\.(test|spec)\.[^./]+$/.test(f) || GENERATED.includes(f);
+function filesUnder(rel) {
+  const abs = path.join(SRC_ROOT, rel);
+  if (!fs.existsSync(abs)) return [];
+  if (fs.statSync(abs).isFile()) return [rel];
+  return fs.readdirSync(abs).flatMap(n => filesUnder(rel + '/' + n));
+}
+/**
+ * sha256 over one line per file, "<sha256 of the file, CRLF read as LF>  <path>\n", the files sorted by the bytes of
+ * their UTF-8 path (LC_ALL=C sort). The same files give the same fingerprint on any machine and in any product's tool.
+ */
+const fpCache = new Map();
+function fingerprint(sources) {
+  const key = sources.join('\n');
+  if (fpCache.has(key)) return fpCache.get(key);
+  const files = [...new Set(sources.flatMap(filesUnder))].filter(f => !skipped(f)).sort((x, y) => Buffer.compare(Buffer.from(x), Buffer.from(y)));
+  const lines = files.map(f => crypto.createHash('sha256').update(fs.readFileSync(path.join(SRC_ROOT, f), 'latin1').replace(/\r\n/g, '\n'), 'latin1').digest('hex') + '  ' + f + '\n').join('');
+  const fp = 'sha256:' + crypto.createHash('sha256').update(lines, 'utf8').digest('hex');
+  fpCache.set(key, fp); return fp;
+}
+function commitNow() {
+  try { return execFileSync('git', ['-C', L.ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return 'unknown'; }
+}
+const readManifest = () => fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : { format: 1, shots: {} };
+function writeManifest(m) {
+  const shots = Object.fromEntries(Object.keys(m.shots).sort().map(k => [k, m.shots[k]]));
+  fs.mkdirSync(path.dirname(MANIFEST), { recursive: true });
+  fs.writeFileSync(MANIFEST, JSON.stringify({ format: 1, shots }, null, 2) + '\n');
+}
+/** Every picture the articles ask for, with what it would be taken from today. */
+function wanted(arts) {
+  const out = [];
+  for (const a of arts) for (const s of a.shots) for (const c of s.combos) {
+    const app = appOf(a, s, c), routes = routesOf(s, c), sources = sourcesFor(routes, app);
+    out.push({ a, s, c, file: shotFile(a, s, c).slice('shots/'.length), entry: { article: a.id, lang: a.lang, shot: s.k, view: c, app, route: c === 'phone' ? s.phoneRoute : s.route, sources, fingerprint: fingerprint(sources) } });
+  }
+  return out;
+}
+/** stale: taken from sources that changed since (or never recorded); missing: no picture yet; unused: no shot uses it. */
+function staleList(arts) {
+  const m = readManifest(), want = wanted(arts), names = new Set(want.map(w => w.file)), list = [];
+  for (const w of want) {
+    const e = m.shots[w.file];
+    if (!fs.existsSync(path.join(OUT, 'shots', w.file))) list.push({ ...w, kind: 'missing', why: 'no picture yet' });
+    else if (!e) list.push({ ...w, kind: 'stale', why: 'not in the manifest' });
+    else if (e.route !== w.entry.route || e.app !== w.entry.app) list.push({ ...w, kind: 'stale', why: `the shot now shows ${w.entry.route}` });
+    else if (e.fingerprint !== w.entry.fingerprint) list.push({ ...w, kind: 'stale', why: `its screen changed since ${String(e.commit).slice(0, 7)}` });
+  }
+  const pics = fs.existsSync(path.join(OUT, 'shots')) ? fs.readdirSync(path.join(OUT, 'shots')).filter(f => f.endsWith('.png')) : [];
+  for (const f of [...new Set([...pics, ...Object.keys(m.shots)])].sort()) if (!names.has(f)) list.push({ file: f, kind: 'unused', why: 'no shot uses it' });
+  return list;
+}
+function report(list) {
+  if (!list.length) { console.log('✓ Every help picture is up to date (P171)'); return; }
+  const n = k => list.filter(x => x.kind === k).length;
+  console.log(`Help pictures to retake (P171, not a failure): ${n('stale')} out of date, ${n('missing')} missing, ${n('unused')} unused`);
+  for (const x of list) console.log(`  ${x.kind.padEnd(8)} ${x.file}  ${x.entry ? `(${x.entry.route}, ${x.entry.app}) ` : ''}${x.why}`);
+  console.log('  Retake them in their own pull request: node tools/help/build.js --shots --only-stale');
+}
+
 /* ------------------------------------------------------------------ screenshots with numbered markers */
-async function shoot(arts) {
+async function shoot(arts, want = () => true, taken = []) {
   const { chromium } = require(path.join(SH, 'node_modules/playwright'));
   const { routeProto } = require(path.join(SH, 'serve.js'));
   const b = await chromium.launch(); const errors = [];
   for (const a of arts) for (const s of a.shots) for (const c of s.combos) {
+    if (!want(a, s, c)) continue;
     const where = `${rel(a.file)} shot ${s.k} (${c})`;
     const ctx = await b.newContext({ viewport: COMBOS[c].viewport, colorScheme: COMBOS[c].colorScheme, reducedMotion: 'reduce' });
     const p = await ctx.newPage(); const pageErrs = [];
@@ -268,6 +387,7 @@ async function shoot(arts) {
       fs.mkdirSync(path.dirname(file), { recursive: true });
       await p.screenshot({ path: file, clip: { x: 0, y: Math.round(y0), width: vp.width, height: Math.round(y1 - y0) } });
       console.log('shot', path.relative(OUT, file));
+      taken.push(shotFile(a, s, c).slice('shots/'.length));
     }
     await ctx.close();
   }
@@ -281,17 +401,30 @@ async function shoot(arts) {
   try { arts = readArticles(); } catch (e) { console.error('✗ ' + e.message); process.exit(1); }
   const outs = outputs(arts);
   const errors = [];
+  if (STALE) { report(staleList(arts)); return; }
   if (CHECK) {
     for (const [name, body] of Object.entries(outs)) {
       const f = path.isAbsolute(name) ? name : path.join(OUT, name);
-      if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== body) errors.push(`${rel(f)} is out of date: run node tools/help/build.js --text`);
+      if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== body) errors.push(`${rel(f)} is out of date: run node tools/help/build.js`);
     }
-    for (const a of arts) for (const s of a.shots) for (const c of s.combos) if (!fs.existsSync(path.join(OUT, shotFile(a, s, c)))) errors.push(`${rel(a.file)} shot ${s.k} (${c}): no screenshot yet: run node tools/help/build.js --only ${a.id}`);
+    errors.push(...await shoot(arts));   // finds every marker; takes no picture
   } else {
     fs.mkdirSync(OUT, { recursive: true });
     for (const [name, body] of Object.entries(outs)) fs.writeFileSync(path.isAbsolute(name) ? name : path.join(OUT, name), body);
   }
-  if (!TEXT) errors.push(...await shoot(arts.filter(a => !ONLY.length || ONLY.includes(a.id))));
+  if (SHOTS) {
+    const before = staleList(arts), redo = new Set(before.filter(x => x.kind !== 'unused').map(x => x.file));
+    const pick = ONLY_STALE ? (a, s, c) => redo.has(shotFile(a, s, c).slice(6)) : (a) => !ONLY.length || ONLY.includes(a.id);
+    const taken = [];
+    errors.push(...await shoot(arts, pick, taken));
+    const m = readManifest(), now = commitNow(), byFile = new Map(wanted(arts).map(w => [w.file, w.entry]));
+    for (const f of taken) m.shots[f] = { ...byFile.get(f), commit: now };
+    if (!ONLY.length) for (const x of before.filter(x => x.kind === 'unused')) {   // a picture no shot uses any more goes
+      delete m.shots[x.file]; const f = path.join(OUT, 'shots', x.file); if (fs.existsSync(f)) fs.unlinkSync(f);
+    }
+    writeManifest(m);
+  }
+  if (CHECK || SHOTS) report(staleList(arts));
   if (errors.length) { errors.forEach(e => console.error('✗ ' + e)); process.exit(1); }
   console.log(`✓ ${arts.length} help articles, ${arts.reduce((n, a) => n + a.shots.length, 0)} marked shots${CHECK ? ': every marker found, outputs up to date' : ''} (P98)`);
 })();

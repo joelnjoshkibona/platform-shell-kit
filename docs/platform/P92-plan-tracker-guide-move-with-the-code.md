@@ -1,6 +1,6 @@
 # P92 · Plan, tracker and guide move with the code
 
-Status: **decided** (kit 1.12.0); amended by P159 (kit 2.15.0): who writes it, and a chapter describes the system as it is now. The owner, 2026-11-07.
+Status: **decided** (kit 1.12.0); amended by P159 (kit 2.15.0): who writes it, and a chapter describes the system as it is now; by P171 (kit 2.36.0): pictures have their own track. The owner, 2026-11-07.
 
 ## Decision
 
@@ -17,3 +17,9 @@ A plan that is not updated stops being true, and a tracker no one fills in says 
 ## Extension point
 
 `templates/IMPLEMENTATION_PLAN.md`, `templates/PROGRESS.md`, `tools/guide/check.sh`.
+
+## Amended (2.36.0, 2026-12-26): help pictures are not a merge check (P171)
+
+A pull request that changes a screen still carries its help article's text, or a `Help: no change` line with why. Its
+pictures are not part of it: `tools/guide/check.sh` runs `build.js --check`, which lists the pictures out of date or
+missing and never fails on them. They are retaken in a Help pictures pull request of their own.
