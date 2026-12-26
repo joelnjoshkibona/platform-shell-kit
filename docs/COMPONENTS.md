@@ -1327,6 +1327,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Spec | Value |
 | --- | --- |
 | Width | designed at 390; checked at 360, 390, 768 and 1280. The layout is the web shell’s: the phone shows its own header and sheets below 640px |
+| Lists (P170) | the phone app’s list rows never cut text: the name, the sub line, badges and amounts wrap, a long word breaks; no truncate or line clamp in a row (a notification or a guide’s summary shows whole); nothing scrolls sideways |
 | Header (P56) | below 640px only the menu, the title, search and the avatar; Notifications, View as and the theme live in the avatar menu, with a dot on the avatar when something is unread |
 | Safe areas (P62) | one contract: --sa-top / -bottom / -left / -right = the injected inset in px, env(safe-area-inset-*) behind it. Everything fixed to an edge adds its inset: header, bottom bar, sheets, toasts |
 | Keyboard (P62) | the view shrinks (100dvh); the focused field is scrolled to about 30% from the top after 300 ms; the primary action sits in a BottomBar above the keyboard |

@@ -60,8 +60,24 @@ At 390px the card is tight (P40): the identity takes what is left (`minmax(0,1fr
 and the other columns fold. P112 still decides whether the status and hero stack under the title. The title, the meta
 line and the "+N more" strip wrap; nothing is cut.
 
-The **phone app's lists** are not `ListCard`s (a row with a title and a sub line, P93, P166); this decision does not
-change them.
+### 6. The phone app's lists
+
+The owner extended the decision the same day: **the phone app's lists never cut text either.** They are not
+`ListCard`s (a row with an icon or avatar, a name, a sub line, badges and an amount; P93, P166), but the rule is the same:
+
+- the name, the sub line, badges and amounts wrap instead of ending in "…", and a long word breaks where it must;
+- no `truncate` and no line clamp in a row: a notification's body and a guide's summary show whole (a long body is still
+  the record's to show; a module that does not want it in the row leaves it out);
+- nothing scrolls sideways.
+
+Only lists: a one-line header bar is not a list and keeps its line (the Till's top bar is a fixed 56px with its
+actions; a sheet's title and a record card's name sit in headers too).
+
+### 7. A yes/no column keeps "+N more"
+
+Decided with this, so nobody moves it by accident: a yes/no column (and a code or a hash) keeps `fold: 'more'` (P40
+amended 1.58.0). It waits in the "+N more" strip beside its label and never joins the meta line bare, where "Yes · No ·
+Yes" reads as noise. Words are moved, never cut, but not every value belongs on the meta line.
 
 ## Extension point
 
@@ -74,9 +90,11 @@ column that wants more than its `min` gets it from the free width, without decla
   the folded status, the tight hero and the actions beside the title, and no `truncate` anywhere.
 - The List rows spec on the Design system page, `docs/components_api.json`, `docs/FRONTEND_RULES.md`.
 - `docs/platform/p40-priority-columns.html` shows P40 as first decided; `ListRows` is the current layout.
+- The phone prototype's list rows (`prototype-phone/src`): `truncate` and `line-clamp` replaced with wrapping; the
+  Phone foundations spec and the phone section of `docs/FRONTEND_RULES.md`.
 
 Bootbox builds it in `web/src/components/app/list-card/fold.ts` (the floor, the spare width, the cap) and `ListRows.vue`
-(no `truncate`, the header's minimum height).
+(no `truncate`, the header's minimum height), and the phone app's list rows wrap (`phone/ui`).
 
 ## The prototype
 
@@ -97,5 +115,8 @@ short, so the Module column takes the spare width: "Stock transfers between bran
 - Every header cell starts where its column's cells start, on every row.
 - No list scrolls sideways, and no header cell or row cell reaches past the card's edge.
 - `ListCard` and `ListRows` have no `truncate` or `line-clamp` in their source.
+- The phone prototype at 390px, on its lists (Sales, Payments, Customers, Suppliers, Products, Stock, Deliveries,
+  Expenses, Accounts, Alerts and reminders, Users, Locations, Approvals, Messages, Help): no element in the screen's
+  content has an ellipsis or a line clamp, no text overflows its box, and nothing scrolls sideways.
 
 `tools/prototype-shots/decisions.test.js` runs them in the browser.

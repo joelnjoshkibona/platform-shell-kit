@@ -250,6 +250,39 @@ const TESTS = {
       await done('P170 ' + w);
     }
   },
+  /* P170 on the phone app: its lists never cut text either; long names wrap, nothing scrolls sideways */
+  async P170phone(b) {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto('file://' + path.resolve(__dirname, '../../prototype-phone/index.html')); await p.waitForTimeout(1500);
+    const LONG = 'Mwanaisha Abdallah Kilimanjaro-Mwakyusa General Traders and Hardware Suppliers';
+    await p.evaluate((L) => { S.role = 'owner'; CUSTOMERS[1].name = L; SUPPLIERS[0].name = L; }, LONG);
+    for (const r of ['home', 'sales', 'payments', 'customers', 'suppliers', 'products', 'movements', 'deliveries', 'expenses', 'accounts', 'alerts', 'users', 'locations', 'messages', 'help', 'sync', 'profile']) {
+      await p.evaluate((r) => { S.stack = []; S.sheet = null; S.dialog = null; S.drawer = false; S.route = r; }, r); await p.waitForTimeout(600);
+      const o = await p.evaluate(() => {
+        const app = document.querySelector('.app'), edge = app.getBoundingClientRect().right, out = { cut: [], over: [], wide: [] };
+        for (const e of app.querySelectorAll('*')) {
+          if (e.closest('header, [role=dialog], aside')) continue;   // a one-line header bar is not a list (P170)
+          const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+          if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+          const t = e.textContent.trim().slice(0, 40);
+          if (cs.textOverflow === 'ellipsis' || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none')) out.cut.push(t);
+          if (cs.display !== 'inline' && e.scrollWidth > e.clientWidth + 1) out.over.push(t);
+          const q = e.getBoundingClientRect(); let s = e.parentElement, strip = false;
+          while (s && s !== app) { if (/(auto|scroll)/.test(getComputedStyle(s).overflowX)) { strip = true; break; } s = s.parentElement; }   // a chip strip scrolls in its own row
+          if (!strip && q.width && q.right > edge + 1) out.wide.push(t + ' +' + Math.round(q.right - edge));
+        }
+        return out;
+      });
+      ok(o.cut.length === 0, `P170 phone ${r}: text cut with "…" (${o.cut.slice(0, 3).join(' | ')})`);
+      ok(o.over.length === 0, `P170 phone ${r}: text runs out of its box (${o.over.slice(0, 3).join(' | ')})`);
+      ok(o.wide.length === 0, `P170 phone ${r}: reaches past the screen's edge (${o.wide.slice(0, 3).join(' | ')})`);
+    }
+    await p.evaluate(() => { S.stack = []; S.route = 'customers'; }); await p.waitForTimeout(600);
+    ok((await p.locator('.app').innerText()).includes(LONG), 'P170 phone: a long customer name is not shown whole in Customers');
+    ok(!errs.length, 'P170 phone: page errors: ' + errs.join(' | '));
+    await p.close(); console.log('✓ P170 phone');
+  },
   /* P161: an Owner switches an action's approval on, with no code: its delete then asks, and runs once approved (or says why it was not run) */
   async P161(b) {
     const { p, done } = await open(b, 'request-types');

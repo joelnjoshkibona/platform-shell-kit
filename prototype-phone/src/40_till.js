@@ -52,7 +52,7 @@ const Till = { components: { Icon, Tile, Av, Pill, Btn, Stepper, Sheet, FooterBa
         <div class="h-1" :style="{ background: p.c }"></div>
         <button type="button" class="press block w-full p-3.5 text-left" :disabled="p.stock <= 0" :aria-label="'Add ' + p.name" @click="addP(p)">
           <span class="flex items-start justify-between"><Tile :p="p" :size="36"/><span v-if="qtyOf(p.id)" class="grid h-7 min-w-7 place-items-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground tnum">{{ qtyOf(p.id) }}</span></span>
-          <span class="mt-2.5 block truncate text-sm font-semibold">{{ p.name }}</span>
+          <span class="mt-2.5 block break-words text-sm font-semibold">{{ p.name }}</span>
           <span class="block text-base font-bold tnum">{{ perText(p) }}</span>
           <span :class="['mt-0.5 block text-xs', level(p) === 'ok' ? 'text-muted-foreground' : level(p) === 'low' ? 'font-medium text-warning' : 'font-medium text-destructive']">{{ stockText(p) }}</span></button>
         <div v-if="qtyOf(p.id)" class="border-t p-2"><Stepper full size="sm" :q="qtyOf(p.id)" :step="p.step" :max="p.stock" @sub="subP(p)" @add="addP(p)"/></div></div></div>
@@ -60,15 +60,15 @@ const Till = { components: { Icon, Tile, Av, Pill, Btn, Stepper, Sheet, FooterBa
 
     <FooterBar><button v-if="cartUnits" type="button" class="press flex w-full py-2.5 items-center gap-3 rounded-xl bg-primary px-4 text-primary-foreground" @click="S.cartOpen = true">
         <span class="relative grid h-9 w-9 place-items-center rounded-full bg-white/20"><Icon name="ShoppingCart" :size="19"/><span class="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-[11px] font-bold text-primary">{{ S.cart.length }}</span></span>
-        <span class="min-w-0 flex-1 text-left"><span class="block truncate text-sm font-medium opacity-90">{{ c.walkin ? 'Walk-in customer' : c.name }}</span></span><span class="text-base font-bold tnum">{{ money(cartTotal) }}</span><Icon name="ChevronUp" :size="20"/></button>
+        <span class="min-w-0 flex-1 text-left"><span class="block break-words text-sm font-medium opacity-90">{{ c.walkin ? 'Walk-in customer' : c.name }}</span></span><span class="text-base font-bold tnum">{{ money(cartTotal) }}</span><Icon name="ChevronUp" :size="20"/></button>
       <p v-else class="grid h-9 place-items-center rounded-xl bg-muted text-sm text-muted-foreground">Tap a product to start a sale</p></FooterBar>
 
     <Sheet :open="S.cartOpen && !S.sheet" tall title="Cart" :sub="(c.walkin ? 'Walk-in customer' : c.name) + ' · ' + cartUnits + ' items'" @close="S.cartOpen = false">
       <div class="px-4 pb-4">
         <button type="button" class="press mb-3 flex w-full py-2.5 items-center gap-3 rounded-xl border bg-muted/40 px-3 text-left" @click="S.sheet = 'cust'"><Av :c="c" :size="36"/>
-          <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ c.walkin ? 'Walk-in customer' : c.name }}</span><span class="block truncate text-xs text-muted-foreground">{{ c.walkin ? 'Pays now, no account' : (c.owes > 0 ? 'Owes ' + money(c.owes) : 'Settled') + ' · limit ' + money(c.limit) }}</span></span><span class="text-sm font-semibold text-primary">Change</span></button>
+          <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ c.walkin ? 'Walk-in customer' : c.name }}</span><span class="block break-words text-xs text-muted-foreground">{{ c.walkin ? 'Pays now, no account' : (c.owes > 0 ? 'Owes ' + money(c.owes) : 'Settled') + ' · limit ' + money(c.limit) }}</span></span><span class="text-sm font-semibold text-primary">Change</span></button>
         <div class="divide-y rounded-xl border bg-card"><div v-for="l in lines" :key="l.p.id" class="flex items-center gap-3 p-3"><Tile :p="l.p" :size="36"/>
-          <div class="min-w-0 flex-1"><p class="truncate text-sm font-medium">{{ l.p.name }}</p><p class="text-xs text-muted-foreground tnum">{{ perText(l.p) }} · oldest batch first</p></div>
+          <div class="min-w-0 flex-1"><p class="break-words text-sm font-medium">{{ l.p.name }}</p><p class="text-xs text-muted-foreground tnum">{{ perText(l.p) }} · oldest batch first</p></div>
           <div class="flex flex-col items-end gap-1.5"><span class="text-sm font-semibold tnum">{{ money(l.p.price * l.q) }}</span><Stepper size="sm" :q="l.q" :step="l.p.step" :max="l.p.stock" @sub="subP(l.p)" @add="addP(l.p)"/></div></div></div>
 
         <p class="mb-2 mt-5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">How is it paid</p>
@@ -91,7 +91,7 @@ const Till = { components: { Icon, Tile, Av, Pill, Btn, Stepper, Sheet, FooterBa
       <div class="px-4 pb-4"><label class="flex h-9 items-center gap-2.5 rounded-md border bg-muted/50 px-3.5"><Icon name="Search" :size="18" class="text-muted-foreground"/><input v-model="S.custQ" type="search" placeholder="Name or phone" aria-label="Find a customer" class="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"></label>
         <button type="button" class="press mt-2 flex w-full py-2.5 items-center gap-3 text-left text-primary" @click="toast('New customer: name and phone, then back here')"><span class="grid h-9 w-9 place-items-center rounded-full bg-primary/10"><Icon name="UserPlus" :size="19"/></span><span class="text-sm font-semibold">Add a new customer</span></button>
         <button v-for="x in picks" :key="x.id" type="button" :class="['press flex w-full py-2 items-center gap-3 rounded-md px-1 text-left', S.customer === x.id ? 'bg-primary/10' : '']" @click="pickCustomer(x.id)"><Av :c="x" :size="36"/>
-          <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ x.name }}</span><span class="block truncate text-xs text-muted-foreground">{{ x.walkin ? 'Pays now' : (x.phone || 'No phone') }}</span></span>
+          <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ x.name }}</span><span class="block break-words text-xs text-muted-foreground">{{ x.walkin ? 'Pays now' : (x.phone || 'No phone') }}</span></span>
           <span v-if="S.customer === x.id" class="mr-1 text-primary"><Icon name="Check" :size="20"/></span><span v-else-if="x.owes > 0" class="mr-1 text-xs font-medium text-warning tnum">Owes {{ num(x.owes) }}</span></button></div></Sheet>
 
     <Sheet :open="S.sheet === 'acct'" title="Paid into" @close="S.sheet = null"><div class="px-4 pb-4"><button v-for="a in [['Cash drawer','Banknote'],['Lipa Namba','Smartphone'],['M-Pesa wallet','Wallet'],['CRDB bank','Landmark']]" :key="a[0]" type="button" class="press flex w-full py-2.5 items-center gap-3 text-left" @click="S.account = a[0]; S.sheet = null">

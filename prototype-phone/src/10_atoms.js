@@ -110,7 +110,7 @@ function onChange(module, handler) { (CHANGE_HANDLERS[module] = CHANGE_HANDLERS[
 function announceChange(c) { CHANGES.unshift({ ...c, at: Date.now() }); [...(CHANGE_HANDLERS[c.module] || [])].forEach(h => h(c)); }
 /* a field the form was opened with, fixed: its value and a lock, never a control */
 const LockedField = { props: { label: String, value: String, why: { type: String, default: 'Fixed for this form' } }, components: { Icon },
-  template: `<div><p class="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ label }}</p><div class="flex items-center gap-3 rounded-xl border bg-muted/50 p-3" :aria-label="label + ': ' + value + ', ' + why"><slot/><span class="min-w-0 flex-1 truncate text-sm font-medium">{{ value }}</span><span class="flex items-center gap-1 text-xs text-muted-foreground"><Icon name="Lock" :size="13"/>{{ why }}</span></div></div>` };
+  template: `<div><p class="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ label }}</p><div class="flex items-center gap-3 rounded-xl border bg-muted/50 p-3" :aria-label="label + ': ' + value + ', ' + why"><slot/><span class="min-w-0 flex-1 break-words text-sm font-medium">{{ value }}</span><span class="flex items-center gap-1 text-xs text-muted-foreground"><Icon name="Lock" :size="13"/>{{ why }}</span></div></div>` };
 function back() {
   if (S.dialog) { S.dialog = null; return; } if (S.sheet) { S.sheet = null; return; } if (S.drawer) { S.drawer = false; return; } if (S.search) { S.search = false; return; }
   if (S.cartOpen) { S.cartOpen = false; return; }

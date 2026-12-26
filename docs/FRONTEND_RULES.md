@@ -381,6 +381,7 @@ The phone app is the web shell inside a product's Android app (NativePHP web vie
 - **A hidden space (P121)**: no menu, setting or notification shows it; search tries every query as its passphrase first at the same cost, and a wrong one is an ordinary search; it locks on leaving its pages, in the background and when idle; setup comes at the first action that needs it and that action runs after; the recovery key is shown once; Android backup is off in a product that has one. A question with one choice is a `ChoiceSheet`; a message's times are `MessageDetails`.
 - **Releases (P68)**: signing key outside the repo and the app; channels with their own id, name and badge; version code read from the APK; plugins shared, never forked.
 - **Debugging and tests (P69, P70)**: web debugging off in release builds; a checklist per movement; a harness that drives a real web view.
+- **Lists never cut text (P170)**: in the phone app's lists, a row's name, sub line, badges and amounts wrap instead of ending in "…", and a long word breaks where it must; no `truncate` or line clamp in a row, so a notification's body and a guide's summary show whole. Nothing scrolls sideways. A one-line header bar (the Till's top bar, a sheet's or a record card's title) is not a list.
 - Sizes: phone pieces use 48px buttons, 52px rows, 56px keys; the web shell's own controls keep the sizes they are drawn at.
 
 ## Locked: modules and code structure (P80–P90)

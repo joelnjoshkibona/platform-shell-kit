@@ -90,8 +90,8 @@ const TrustedDevices = { components: { Header, Icon, Btn, Pill },
       <p v-if="!DEVICES.length" class="rounded-xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground">No trusted devices. Choose “Remember this device for 30 days” when you sign in to skip the code there.</p>
       <div v-else class="divide-y overflow-hidden rounded-xl border bg-card"><div v-for="d in DEVICES" :key="d.id" class="flex items-center gap-3 px-4 py-3" :data-device="d.id">
         <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted"><Icon :name="d.icon" :size="18" class="text-muted-foreground"/></span>
-        <span class="min-w-0 flex-1"><span class="flex items-center gap-2"><span class="truncate text-sm font-medium">{{ d.name }}</span><Pill v-if="d.me" tone="primary">This phone</Pill></span>
-          <span class="block truncate text-xs text-muted-foreground">{{ d.what }} · {{ d.where }} · {{ d.me ? 'In use now' : 'Last used ' + d.when }}</span><span class="block font-mono text-[11px] text-muted-foreground">{{ d.ip }}</span></span>
+        <span class="min-w-0 flex-1"><span class="flex items-center gap-2"><span class="break-words text-sm font-medium">{{ d.name }}</span><Pill v-if="d.me" tone="primary">This phone</Pill></span>
+          <span class="block break-words text-xs text-muted-foreground">{{ d.what }} · {{ d.where }} · {{ d.me ? 'In use now' : 'Last used ' + d.when }}</span><span class="block font-mono text-[11px] text-muted-foreground">{{ d.ip }}</span></span>
         <Btn v="ghost" size="md" class="text-destructive" @click="forget(d)">Forget</Btn></div></div>
       <Btn v-if="others.length" v="destructive-outline" full @click="forgetOthers"><Icon name="LogOut" :size="16"/>Forget all others</Btn></div></div></div>` };
 
