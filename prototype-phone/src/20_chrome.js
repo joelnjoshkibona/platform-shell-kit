@@ -51,7 +51,7 @@ const Header = { props: { title: String, pushed: Boolean, hideSearch: Boolean },
   template: `<header class="relative z-20 flex shrink-0 items-center gap-1 border-b bg-background px-2" :style="{ paddingTop: 'var(--sa-top)', height: 'calc(56px + var(--sa-top))' }">
     <button v-if="!pushed" type="button" class="press grid h-9 w-9 place-items-center rounded-full" aria-label="Open menu" @click="S.drawer = true"><Icon name="Menu" :size="22"/></button>
     <button v-else type="button" class="press grid h-9 w-9 place-items-center rounded-full" aria-label="Back" @click="back()"><Icon name="ChevronLeft" :size="24"/></button>
-    <h1 class="min-w-0 flex-1 break-words px-1 text-base font-semibold tracking-tight">{{ title }}</h1>
+    <h1 class="min-w-0 flex-1 truncate px-1 text-base font-semibold tracking-tight">{{ title }}</h1>
     <slot name="right"/>
     <button v-if="!hideSearch" type="button" class="press grid h-9 w-9 place-items-center rounded-full" aria-label="Search" @click="S.search = true"><Icon name="Search" :size="21"/></button>
     <button type="button" class="press ml-0.5 mr-1 grid h-9 w-9 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-label="Your profile" @click="go('profile')">{{ ME.ini }}</button></header>` };

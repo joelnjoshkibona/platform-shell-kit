@@ -324,6 +324,15 @@
     if (!PERMS.some(x => x.module === P170_GROUP)) PERMS.unshift({ name: 'Transfers.list', label: 'See transfers', module: P170_GROUP }, { name: 'Transfers.create', label: 'Send transfers', module: P170_GROUP }, { name: 'Counts.adjust', label: 'Adjust stock', module: P170_LONG });
     nav('permissions'); setTimeout(() => { G.search = 'Stock'; }, 50);   // after nav, which starts a page with an empty search
   };
+  /* P170 (2.35.0): a picture grid is a list too. A file with a long name in the Media page's grid: its caption wraps under
+     the picture and the card grows; nothing ends in "…". The Forms cards and the Media library caption the same way. */
+  const P170_FILE = 'arusha-branch-front-entrance-after-the-renovation-of-the-shop-floor-and-the-new-signboard-2026.jpg';
+  G.p170grid = () => {
+    G.switchOrg('k', { instant: true });
+    if (!MEDIA.some(m => m.name === P170_FILE)) MEDIA.unshift({ id: 'm170', name: P170_FILE, type: 'image', size: 1240000, by: 'Amina Juma', at: daysAgo(0), art: 2, w: 1600, h: 1067 });
+    nav('media');
+  };
+  G.p170cards = (title) => { G.search = ''; FORMS[0].title = title; nav('forms'); };   // the Forms cards with a long title (decisions.test.js)
   /* ---------------------------------------------------------------- Permissions: every permission, who has it and why */
   const PermissionsPage = {
     setup() {
