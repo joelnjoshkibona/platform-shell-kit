@@ -161,24 +161,29 @@
       const why = (k) => (ctx.disable || {})[k];
       function save(after) {
         N.tried = true; err.value = ''; if (!ok.value) return false;
-        const bad = checkContext('Locations', ctx, { name: N.name, code: N.code, type: N.type, parent: N.parent }); if (bad) { err.value = bad; return false; }   // the server's 422
+        const bad = checkContext('Locations', ctx, { name: N.name, code: N.code, type: N.type, parent: N.parent }) || (locsOf().some(l => l.code.toUpperCase() === N.code.trim().toUpperCase()) ? 'Another location has the code ' + N.code.trim().toUpperCase() + '.' : ''); if (bad) { err.value = bad; return false; }   // the server's 422
         const par = locById(N.parent);
         if (G.approvalNeeded('Locations.create', N.parent)) {   /* P161: there is no record yet: the request holds the form */
           const data = { name: N.name.trim(), code: N.code.trim().toUpperCase(), type: N.type, parent: N.parent };
-          G.approvalGate('Locations.create', { kind: 'location', id: ulid('new'), label: data.name, loc: N.parent, data, changes: [['Name', null, data.name], ['Code', null, data.code], ['Type', null, LTYPES[N.type].label], ['Parent', null, par.name]], onSent: () => { draft.onSuccess(); DIALOGS.includes(p.dialog) ? closeDialog(p.dialog, true) : goBack(); } }, () => {});
+          G.approvalGate('Locations.create', { kind: 'location', id: ulid('new'), label: data.name, loc: N.parent, data, sentLine: ctx.after === 'pick' ? data.name + ' can be picked once it is approved; the field stays as it was.' : '', changes: [['Name', null, data.name], ['Code', null, data.code], ['Type', null, LTYPES[N.type].label], ['Parent', null, par.name]], onSent: () => { draft.onSuccess(); DIALOGS.includes(p.dialog) ? closeDialog(p.dialog, true) : goBack(); } }, () => {});
           return;
         }
         const id = ulid('loc');
         locsOf().push(L(id, N.name.trim(), N.code.trim().toUpperCase(), N.type, N.parent, { region: par.region, district: par.district, ward: '', address: '', phone: '', email: '' }));
         draft.onSuccess(); toast('Location created', N.name.trim() + ' under ' + par.name, 'MapPin');
+        announceChange({ module: 'Locations', id, change: 'created', by: p.dialog && p.dialog.id });   /* P169: lists, pages and the picker that asked hear it */
         if (after === 'stay') { Object.assign(N, { name: '', code: '', tried: false, ...ctx.prefill, ...fixed }); nextTick(() => draft.arm()); return false; }
         if ((after || ctx.after) === 'open') setTimeout(() => openLoc(id), 50);
         return true;
       }
-      useDialogFooter(p.dialog, { status: () => draftLine(draft), actions: () => G.approvalNeeded('Locations.create', N.parent) ? [{ label: 'Request to create', primary: true, keepOpen: true, run: () => save('') }] : [{ label: 'Create and add another', run: () => save('stay') }, { label: 'Create location', primary: true, run: () => save(ctx.after) }] });
+      useDialogFooter(p.dialog, { status: () => draftLine(draft), actions: () => G.approvalNeeded('Locations.create', N.parent) ? [{ label: 'Request to create', primary: true, keepOpen: true, run: () => save('') }] : [...(ctx.after === 'pick' ? [] : [{ label: 'Create and add another', run: () => save('stay') }]), { label: 'Create location', primary: true, run: () => save(ctx.after) }] });
       if (p.dialog) keepDraftOnClose(draft, p.dialog);
-      const createParent = (q) => toast('Opens New location for the parent', q ? 'Prefilled with "' + q + '".' : '', 'Info');
-      return { N, types, ok, draft, err, is, why, createParent, locById, LTYPES };
+      /* P169: a branch sits in a zone or right in the organization, so its parent picker lists those. A location made from that
+         picker must be one it can pick: the picker states it, a zone in this organization (fixed, never guessed from the filter) */
+      const root = computed(() => locsOf().find(l => !l.parent));
+      const parentFilters = computed(() => N.type === 'branch' ? { type: 'zone,org' } : {});
+      const parentLock = computed(() => N.type === 'branch' ? { type: 'zone', parent: root.value.id } : null);
+      return { N, types, ok, draft, err, is, why, locById, LTYPES, parentFilters, parentLock };
     },
     template: `<form class="grid grid-cols-[minmax(0,1fr)] gap-3" @submit.prevent data-testid="location-form">
       <p class="text-sm text-muted-foreground">It inherits users and roles from its parent. Add address and contacts after.</p>
@@ -191,11 +196,31 @@
       <LockedField v-if="is('type', 'lock')" label="Type" :value="LTYPES[N.type].label"/>
       <div v-else-if="!is('type', 'hide')" class="grid gap-1.5"><span class="text-sm font-medium">Type</span><Select v-model="N.type" :options="types" :disabled="!!why('type')"/><p v-if="why('type')" class="text-xs text-muted-foreground">{{ why('type') }}</p></div>
       <LockedField v-if="is('parent', 'lock')" label="Parent" :value="(locById(N.parent) || {}).name" :sub="(locById(N.parent) || {}).code" data-testid="locked-parent"/>
-      <ApiSelect v-else-if="!is('parent', 'hide')" v-model="N.parent" module="locations" label="Parent" required placeholder="Choose a parent" :error="N.tried && !N.parent ? 'Choose where it sits.' : ''" @create="createParent"/>
+      <ApiSelect v-else-if="!is('parent', 'hide')" v-model="N.parent" module="locations" label="Parent" required placeholder="Choose a parent" :filters="parentFilters" :create-lock="parentLock" :help="N.type === 'branch' ? 'A branch sits in a zone, or right in the organization.' : ''" :error="N.tried && !N.parent ? 'Choose where it sits.' : ''" data-testid="parent-picker"/>
     </form>`
   };
-  defineForm('Locations', { title: 'New location', perm: 'Locations.manage', size: 'md', component: LocationForm, labels: { name: 'Name', code: 'Code', type: 'Type', parent: 'Parent' },
+  defineForm('Locations', { title: 'New location', perm: 'Locations.manage', size: 'md', component: LocationForm, nameField: 'name', labels: { name: 'Name', code: 'Code', type: 'Type', parent: 'Parent' },
     check: (ctx) => { const pid = (ctx.lock || {}).parent || (ctx.hide || {}).parent; if (pid && (!locById(pid) || !inScope(pid))) return { refused: "You can't add locations under that one." }; return null; } });
+  /* P169: create from a picker, each state opened from Screens. The first form is New location; its Parent picker's create row
+     opens New location on top: row (the row, a name typed) · top (the form on top) · picked (saved and picked) · wait (the
+     Owner made creating a location wait) · nested (the form on top offers no create row in its own picker) */
+  G.p169 = async (k) => {
+    G.switchOrg('k', { instant: true }); G.viewAs = null;
+    const t = (G.requestTypes ? G.requestTypes() : []).find(x => x.action === 'Locations.create'); if (t) t.active = false;
+    if (k === 'wait') G.switchApprovalOn('Locations.create');
+    while (DIALOGS.length) await closeDialog(DIALOGS[DIALOGS.length - 1], true);
+    nav('locations'); await wait(400);
+    openForm('locations.create', k === 'nested' ? { prefill: { type: 'warehouse' } } : {}); await wait(200);
+    const q = (sel, root) => (root || document).querySelector(sel);
+    const typeIn = async (text) => { const b = [...document.querySelectorAll('[data-testid=parent-picker] [role=combobox]')].pop(); if (!b) return; b.click(); await wait(250); const i = q('[aria-label="Choose locations"] input'); if (i && text) { i.value = text; i.dispatchEvent(new Event('input')); } await wait(700); };
+    await typeIn('Southern Highlands');
+    if (k === 'row') return;
+    const row = q('[data-testid=picker-create]'); if (row) row.click(); await wait(500);
+    const code = [...document.querySelectorAll('[data-testid=app-dialog]')].pop().querySelector('#nl-c'); if (code) { code.value = 'SHZ'; code.dispatchEvent(new Event('input')); }
+    if (k === 'nested') { await wait(200); await typeIn(''); return; }
+    if (k === 'top' || k === 'wait') return;
+    const top = [...document.querySelectorAll('[data-testid=app-dialog]')].pop(); const save = [...top.querySelectorAll('[data-testid=dialog-footer] button')].pop(); if (save) save.click();
+  };
   const NewLocationDialog = { template: `` };   /* kept so pages that mount it still build; G.newLoc now opens the form (P100) */
 
   /* ---------- Locations list: tree table (cards on phones) */

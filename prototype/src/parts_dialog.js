@@ -10,7 +10,7 @@
        confirmText a word to type before the main action works (YES for deletes, P26)
      Fixed for every dialog: the footer (Close left · status · actions right); no × and clicking outside does nothing; Esc and
      the phone's Back close the top dialog only; dialogs stack, each at its own size; on a phone every dialog is full screen.
-     P101 opens another record's tab with openRecordTab(module, id, tab). Forms with a context (openForm) come with P100. */
+     P101 opens another record's tab with openRecord(module, id, tab) (P169: openRecordTab renamed). Forms with a context (openForm) come with P100. */
   const DIALOGS = reactive([]);
   const DLG_W = { sm: 'sm:max-w-[420px]', md: 'sm:max-w-[560px]', lg: 'sm:max-w-[760px]', xl: 'sm:max-w-[1100px]' };
   const DLG_KINDS = { confirm: { size: 'sm', fullscreen: false, closeLabel: 'Cancel' }, form: { size: 'md', fullscreen: true }, record: { size: 'xl', fullscreen: true }, info: { size: 'md', fullscreen: false } };
@@ -29,7 +29,7 @@
     if (!force && d.beforeClose) { try { if ((await d.beforeClose(d)) === false) return false; } catch (e) { return false; } }
     /* motion: the dialog plays its way out (120ms; 200ms sliding down on a phone) before it leaves the stack */
     const out = motionMs(window.innerWidth < 640 ? 200 : 120); if (out) { d.leaving = true; await wait(out); }
-    const i = DIALOGS.indexOf(d); if (i > -1) DIALOGS.splice(i, 1); return true;
+    const i = DIALOGS.indexOf(d); if (i > -1) DIALOGS.splice(i, 1); if (d.onClosed) d.onClosed(); return true;
   }
   async function closeDialogsAbove(j) { while (DIALOGS.length - 1 > j) { if (!(await closeDialog(DIALOGS[DIALOGS.length - 1]))) return false; } return true; }
   const closeTopDialog = () => DIALOGS.length ? closeDialog(DIALOGS[DIALOGS.length - 1]) : Promise.resolve(false);
@@ -37,7 +37,7 @@
 
   /* P101: another record's tab, in a dialog. The module's page draws only that tab (embed mode); the tabs sit in the header. */
   const tabLabelOf = (m, key) => { const t = ((MODULES[m] || {}).tabs || []).find(x => x.key === key); return t ? t.label : key; };
-  function openRecordTab(module, id, tab) {
+  function openRecord(module, id, tab) {
     const m = MODULES[module]; if (!m || !m.page) { if (m) m.open(id, tab); return; }
     if (!mayOpen(m)) { toast("You can't open " + m.plural, 'Ask an administrator if you need them.', 'Lock'); return; }
     if (!seesRecord(module, id)) { noRecord(); return; }
@@ -45,7 +45,7 @@
     return openDialog({ kind: 'record', module, title: rec ? rec.label : String(id), sub: m.label, component: RecordTabView, props: { module, id }, tab: tab || 'overview', link: { module, id },
       fullPage: (d) => m.open(id, d.tab) });
   }
-  G.openRecordTab = openRecordTab;
+  G.openRecord = openRecord;
   const RecordTabView = {
     props: { module: String, id: [String, Number], dialog: Object },
     setup(p) { const m = MODULES[p.module]; return { page: m.page, onTabs: (t) => { p.dialog.tabs = t; } }; },
@@ -68,6 +68,7 @@
       }
       async function full() { const go = p.d.fullPage; const d = p.d; d.goingFull = true; if (!(await closeDialogsAbove(-1))) { d.goingFull = false; return; } go(d); }
       function toggleFull() { p.d.full = !p.d.full; dlgPrefs[p.d.prefKey] = p.d.full; try { localStorage.setItem('kit.dialogFull', JSON.stringify(dlgPrefs)); } catch (e) {} }
+      provide('kitDialog', p.d);   /* P169: what a dialog holds can ask which dialog it is in (a picker inside a form opened from a picker) */
       const id = Symbol('dialog');
       const onKey = (e) => { if (e.key !== 'Escape' || e.__popClosed || e.defaultPrevented || OVERLAYS[OVERLAYS.length - 1] !== id) return; e.preventDefault(); closeDialog(p.d); };
       const root = ref(null);
@@ -125,16 +126,55 @@
   var FORM_DEFS;   // var, not const: parts loaded before this one (parts_loc.js) register their forms too
   function defineForm(module, f) { (FORM_DEFS || (FORM_DEFS = {}))[module] = f; return f; }
   function ctxClean(ctx) { const c = ctx || {}; return { mode: c.mode || 'create', prefill: c.prefill || {}, lock: c.lock || {}, hide: c.hide || {}, disable: c.disable || {}, title: c.title || '', after: c.after || '', draft: c.draft || '' }; }
-  function openForm(module, ctx0) {
-    const f = (FORM_DEFS || {})[module]; if (!f) return null;
+  /* P169: a form is named as in the link, 'locations.create'; the module's key alone ('Locations') still finds it */
+  function formKey(name) { const n = String(name || ''); if ((FORM_DEFS || {})[n]) return n; const path = n.split('.')[0]; return Object.keys(FORM_DEFS || {}).find(k => (MODULES[k] ? MODULES[k].path : k.toLowerCase()) === path) || null; }
+  function openForm(name, ctx0) {
+    const module = formKey(name); const f = module && FORM_DEFS[module]; if (!f) return null;
     if (G.viewAs) { readOnly(); return null; }
     if (f.perm && !myPerms.value.includes(f.perm)) { toast("You can't open this form", 'Ask an administrator if you need it.', 'Lock'); return null; }
     let ctx = ctxClean(ctx0);
     const r = f.check ? f.check(ctx) : null;
     if (r && r.refused) { toast("That form's settings were refused", r.refused, 'ShieldAlert'); ctx = ctxClean({ title: '' }); }
-    return openDialog({ kind: 'form', module, size: f.size || 'md', title: ctx.title || f.title, component: f.component, props: { ctx }, formLink: { module, ctx }, prefKey: 'form:' + module,
-      fullPage: (d) => { G.formPage = { module, ctx: { ...ctx, draft: d.draftKey || '' } }; nav('form'); } });
+    /* P169: forms stack like every dialog. The link holds the first form; a form opened from a picker (after: 'pick') stays out
+       of the link and has no Open full page, since it belongs to the form under it */
+    const pick = ctx.after === 'pick';
+    return openDialog({ kind: 'form', module, size: f.size || 'md', title: ctx.title || f.title, component: f.component, props: { ctx }, formLink: pick ? null : { module, ctx }, prefKey: 'form:' + module, fromPicker: pick,
+      fullPage: pick ? null : (d) => { G.formPage = { module, ctx: { ...ctx, draft: d.draftKey || '' } }; nav('form'); } });
   }
+  G.formDef = (name) => { const k = formKey(name); return k ? { key: k, ...FORM_DEFS[k] } : null; };
+
+  /* ================================================================ P169: one signal for every change
+     announceChange({ module, id, change: 'created' | 'updated' | 'deleted', by? })   after a save, create, edit, delete or restore,
+       an approval decided, a waiting request carried out (and, on the phone, records the sync brought)
+     onChange(module, handler) -> stop()   every open list, record page, record dialog and picker of the module refreshes quietly
+     A module that belongs to another names it (defineModule({ refreshes: ['Clients'] })): a change to it is announced to its
+     parent too. Other tabs of the same app hear it (BroadcastChannel), for the same user and organization only. `by` is the
+     dialog that saved, so the picker that opened it knows the new record is its own. */
+  var CHANGE_HANDLERS; var CHANGE_LOG;
+  function onChange(module, handler) { const H = CHANGE_HANDLERS || (CHANGE_HANDLERS = {}); (H[module] = H[module] || []).push(handler); return () => { const a = H[module] || []; const i = a.indexOf(handler); if (i > -1) a.splice(i, 1); }; }
+  function hearChange(c) { (CHANGE_LOG || (CHANGE_LOG = reactive([]))).unshift({ ...c, at: Date.now() }); if (CHANGE_LOG.length > 20) CHANGE_LOG.pop(); [...((CHANGE_HANDLERS || {})[c.module] || [])].forEach(h => { try { h(c); } catch (e) { console.error(e); } }); }
+  let changeChannel = null; try { changeChannel = new BroadcastChannel('kit-changes'); changeChannel.onmessage = (e) => { const c = e.data || {}; if (c.org === G.org.id && c.user === ME.email) hearChange({ ...c, by: null, elsewhere: true }); }; } catch (e) {}
+  function announceChange(c) {
+    hearChange(c);
+    ((MODULES[c.module] || {}).refreshes || []).forEach(parent => hearChange({ module: parent, id: null, change: 'updated', from: c }));
+    try { if (changeChannel) changeChannel.postMessage({ module: c.module, id: c.id, change: c.change, org: G.org.id, user: ME.email }); } catch (e) {}
+  }
+  G.announceChange = announceChange; G.onChange = onChange; G.changes = () => CHANGE_LOG || [];
+
+  /* P169: the same thing as a link, for notifications, emails and buttons. One shape on the web and the phone:
+     linkTo({ form: 'locations.create', prefill, lock, hide, disable, title, after })  -> /{org}/{path}?form=…&lock[…]=…
+     linkTo({ record: 'Locations', id, tab })                                          -> /{org}/{path}?open={path}/{id}/{tab}
+     A record opens in its dialog over the module's list (P101's ?open=), so Close leaves the user on that list. */
+  function linkTo(o) {
+    const enc = encodeURIComponent; const base = '/' + G.org.slug + '/';
+    if (o.record) { const m = MODULES[o.record] || {}; const path = m.path || String(o.record).toLowerCase(); return base + path + '?open=' + enc(path + '/' + (m.linkId ? m.linkId(o.id) : o.id) + '/' + (o.tab || 'overview')); }
+    const key = formKey(o.form); const m = MODULES[key] || {}; const [path, mode] = String(o.form).includes('.') ? String(o.form).split('.') : [m.path || String(o.form).toLowerCase(), 'create'];
+    const qs = ['form=' + enc(path + '.' + (mode || 'create'))];
+    ['prefill', 'lock', 'hide', 'disable'].forEach(g => Object.entries(o[g] || {}).forEach(([k, v]) => qs.push(g + '[' + enc(k) + ']=' + enc(v))));
+    if (o.title) qs.push('ftitle=' + enc(o.title)); if (o.after) qs.push('after=' + enc(o.after));
+    return base + path + '?' + qs.join('&');
+  }
+  G.linkTo = linkTo;
   G.openForm = openForm;
   /* the server's check on save (in the app: the API's 422) */
   function checkContext(module, ctx, payload) {

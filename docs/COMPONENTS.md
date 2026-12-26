@@ -335,6 +335,8 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `error` | `string` | – | Marks the control aria-invalid (P151) and shows the message under it |
 | `disabled` | `boolean` | `false` |  |
 | `presentation` | `'popover' \| 'dialog'` | `apiSelectDefaults.presentation` | P157: the dialog by default; a product that wants the list sets apiSelectDefaults.presentation = 'popover' once, before the app mounts; one picker can differ with its own |
+| `create` | `boolean \| string` | `true` | P169: the create row at the foot of the panel, for whoever holds the create form's perm; false switches it off; a form's name ('suppliers.create') opens another form |
+| `createLock` | `Record<string, unknown>` | `–` | P169: the fields a record made from this picker is fixed to, so it fits the filters (status, location, the parent it follows); stated, never guessed. Filters without it: no create row |
 
 **Emits:** `update:modelValue` (id | id[]), `create` (query string)
 
@@ -349,10 +351,14 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Let a single pick wrap its chosen value and its options' labels and sub lines, never cut them short (P149)
 - Do: As a dialog (P157): several choices are one change, made by Save; Clear waits for Save too; closing it any other way changes nothing
 - Do: In the dialog, count the choices ("20 selected") and offer Show selected; never list their names in the footer (P157)
+- Do: Create from the picker (P169): '+ New {noun}', or '+ Create "{text}"' with text typed, a fixed row above Clear and Save; the last arrow stop
+- Do: Open the module's create form on top with openForm(…, { after: 'pick' }), the text in its nameField, the createLock fields locked; only the field that asked picks the new record, by the form it opened
 - Don't: Load a whole table into a static Select
 - Don't: Clear a value silently because it is no longer listed
 - Don't: One lookup request per picker
 - Don't: Mix the list and the dialog from screen to screen: the product chooses one, and an exception has a reason (P157)
+- Don't: Offer the create row for users, while viewing as someone, or inside a form that was opened from a picker (P169)
+- Don't: Pick 'the latest record' after a create, or refresh or reset the form underneath (P169)
 
 ### Rich text
 
@@ -822,7 +828,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 ### AppDialog · Record dialog
 
-`src/app/dialogs/AppDialog.vue, DialogStack.vue, openDialog.ts, openForm.ts, useDialogFooter.ts; src/components/app/RecordTabView.vue`
+`src/app/dialogs/AppDialog.vue, DialogStack.vue, openDialog.ts, openForm.ts, openRecord.ts, linkTo.ts, changes.ts, useDialogFooter.ts; src/components/app/RecordTabView.vue`
 
 | Spec | Value |
 | --- | --- |
@@ -847,16 +853,19 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `beforeClose` | `(d) => Promise<boolean \| void>` | – | Runs on every close; false keeps it open (P100: a form saves its draft here) |
 | `confirmText` | `string` | – | A word to type before the main action works |
 
-- Do: Open another record's tab with RecordLink tab= or openRecordTab()
+- Do: Open another record's tab with RecordLink tab= or openRecord(module, id, tab?)
 - Do: Let dialogs stack; close the top one with Close, Esc or Back
 - Do: Give each dialog the size its content needs
-- Do: Open forms with openForm(module, ctx) and give their buttons to the host with useDialogFooter
+- Do: Open forms with openForm('locations.create', ctx), on top of whatever is open (P169) and give their buttons to the host with useDialogFooter
 - Do: Save the draft before a changed form closes (keepDraftOnClose)
+- Do: Build links to a form or a record with linkTo({ form, … }) or linkTo({ record, id, tab }): P100's ?form= and P101's ?open= (P169)
+- Do: After a save, create, edit, delete or restore call announceChange({ module, id, change }); open lists, pages, record dialogs and pickers listen with onChange(module, handler) and refresh quietly (P169)
 - Don't: Add a corner × or close on an outside click
 - Don't: Shrink a dialog because it is deeper in the stack
 - Don't: Build a dialog without AppDialog
 - Don't: Draw buttons inside a form: the footer or the page's save bar has them
 - Don't: Trust a locked or hidden field from the browser: the server checks it
+- Don't: Ask the user to press Refresh after a dialog on top saved; overwrite an open form's values because its record changed (P169)
 
 ## Feedback
 

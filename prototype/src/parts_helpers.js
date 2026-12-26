@@ -1,4 +1,4 @@
-const { markRaw, watchEffect, createApp, reactive, ref, computed, watch, nextTick, h, onMounted, onBeforeUnmount } = Vue;
+const { markRaw, watchEffect, createApp, reactive, ref, computed, watch, nextTick, h, onMounted, onBeforeUnmount, provide, inject } = Vue;
 
 /* ---------------------------------------------------------------- helpers */
 const ulid = (p) => p + '_' + (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).toUpperCase();

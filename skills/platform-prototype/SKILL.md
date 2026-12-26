@@ -73,7 +73,7 @@ Keep the user's standing habits: plan before execution, terse decision-keyed ans
 - Register each record type with `defineModule({ key, route, path, label, plural, perm, get, set, linkId, find, preview, backParent, tabs, page, resolve })` and show every related record with `RecordLink`.
 - Use the kit's building blocks instead of writing new ones; the table "Where a module plugs in" in the kit README is the full list:
   - lists: `ListCard` + `ListRows` + `useList({ scope, query })` + `registerUrlList` (P39, P40); bulk actions with `useBatch` (P99)
-  - forms: `defineForm` / `openForm` / `useDialogFooter` (P100); record dialogs and tabs with `openRecordTab` / `openDialog` (P101)
+  - forms: `defineForm` / `openForm` / `useDialogFooter` (P100); record dialogs and tabs with `openRecord` / `openDialog` (P101); create from a picker (the row above Clear and Save, the form on top, only the field that asked picks it), `linkTo`, and `announceChange` / `onChange` so what is open refreshes (P169)
   - documents with lines: `DocLines`, `DocFlow` and `DocTrail` (P115), never a hand-rolled line editor
   - approvals: `ACTIONS[action] = { label, icon, effect, apply, reject }` and `approvalGate(action, { kind, id, label, loc, note? })` (P107, P108)
   - reports: an entry in `REPORTS` with its `quick` and `sorts` (P96, P109); slow work with `startJobRun` (P95)

@@ -58,3 +58,7 @@ Status: **decided** (kit 1.18.0). The owner, 2026-11-07, approved in `docs/propo
 - **A page being left does not judge the next page's tab.** It stays on show for a moment while the next page opens, and it said "You can't see notifications on this record" about a tab of the page being opened.
 
 Tests: a role without the permission gets no dialog for a real or an invented record, with the same words; a location outside the viewed user's reach and an invented one get the same words; going from a role to a request's Notifications tab shows no toast, and `?tab=costs` still does.
+
+## Amended (2.33.0, 2026-12-26): openRecord (P169)
+
+`openRecordTab(module, id, tab)` is renamed `openRecord(module, id, tab?)`, one of the open helpers with `openForm` and `linkTo`, the same names on the web and the phone. `linkTo({ record, id, tab })` builds this decision's `?open={path}/{id}/{tab}` link over the module's list.

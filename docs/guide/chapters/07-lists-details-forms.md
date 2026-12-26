@@ -38,13 +38,26 @@ Every screen of a product is one of a few shapes. Each shape is decided once (th
 A form is often opened from somewhere that already knows part of the answer: "New location under Arusha" knows the parent. Instead of a new dialog for each place, every module registers its form once (`defineForm`) and any screen opens it with a context:
 
 ```js
-openForm('Locations', { title: 'New branch in Arusha', lock: { parent: 'aru' }, hide: { type: 'branch' },
+openForm('locations.create', { title: 'New branch in Arusha', lock: { parent: 'aru' }, hide: { type: 'branch' },
   prefill: { code: 'ARU-02' }, disable: { code: 'Codes are given by head office' }, after: 'open' })
 ```
 
 The form also names the permission that opens it (`perm: 'Locations.manage'` in `defineForm`): without it the form does not open, from a button or from a pasted link.
 
 The server checks the context twice: when the form opens (a lock to something you can't see is refused) and when it saves (a locked or hidden field that changed is a 422). The form gives its buttons to its host with `useDialogFooter`, so the same form works in a dialog and, after **Open full page**, as a page. Closing a form you changed saves your draft at once ("Kept as a draft"); if that can't happen, the form stays open.
+
+## Create from a picker, and what refreshes (P169)
+
+A picker never leaves the user stuck when the record isn't there. Its panel ends with one fixed row, **+ New client**, or **+ Create "Safari Ltd"** once something is typed. It opens the module's own create form on top of the form the user is filling in, with the typed name in it; the form underneath keeps everything as typed. Save picks the new record in the one field that asked: the picker holds the form it opened, so another client picker on the screen only sees the new client in its list. Closing without saving, or a create that waits for approval, leaves the field as it was.
+
+You write nothing for it: the row comes with every picker, for whoever holds the create form's permission. A picker that filters says what a record made from it is fixed to, so the new record is one it can pick:
+
+```vue
+<ApiSelect v-model="form.client_id" module="clients" :filters="{ status: 'active', location_id: loc }"
+  :create-lock="{ status: 'active', location_id: loc }"/>
+```
+
+The same names open things everywhere, on the web and on the phone: `openForm('clients.create', { … })`, `openRecord('clients', id, 'invoices')` and, for a notification, an email or a button, `linkTo({ form: 'clients.create', lock: { … } })` or `linkTo({ record: 'clients', id, tab: 'invoices' })`, which give the links the app opens. After a save, call `announceChange({ module: 'clients', id, change: 'updated' })` (a module's services already do); open lists, record pages and pickers of that module listen with `onChange` and refresh themselves, so nobody presses Refresh. A module that belongs to another names it (`refreshes: ['clients']`), so a saved contact refreshes its client's page. An open form is never refreshed: it keeps the user's values.
 
 ## Reports (P96)
 

@@ -15,6 +15,7 @@
        tabs       [{ key, label, perm? }] the record's tabs (P101): a link may open one, in a dialog, from any module
        page       the details page, which can draw one tab inside a record dialog (embedId, embedTab)   resolve  link id -> record id
        sees       record id -> may this user see it (their locations, their own records); left out, the permission is enough
+       refreshes  ['Clients'] the modules it belongs to (P169): a change to it is announced to them too, so an open parent refreshes
      LINK_DETAIL, LINK_PATHS and BACK_PARENT stay as views of it, so products that write to them directly keep working. */
   const MODULES = {}; const LINK_DETAIL = {}; const LINK_PATHS = {}; const BACK_PARENT = {};
   /* P101: may this user open that record? The permission is asked before the record is looked up, so the answer never tells whether it exists;
@@ -83,7 +84,7 @@
     if (G.tab && G.tab !== 'overview') qs.push('tab=' + enc(G.tab));   // details tabs, and page-level tabs (e.g. the count's History)
     const ds = DIALOGS.filter(d => d.link && MODULES[d.link.module]);   // P101: open record dialogs, bottom first
     if (ds.length) qs.push('open=' + enc(ds.map(d => { const m = MODULES[d.link.module]; return m.path + '/' + (m.linkId ? m.linkId(d.link.id) : d.link.id) + '/' + (d.tab || 'overview'); }).join(',')));
-    const fd = [...DIALOGS].reverse().find(d => d.formLink);   // P100: the open form and its context
+    const fd = DIALOGS.find(d => d.formLink);   // P100: the open form and its context (P169: the first one; a form on top from a picker is not in the link)
     if (fd) { const c = fd.formLink.ctx; const m = MODULES[fd.formLink.module]; qs.push('form=' + enc((m ? m.path : fd.formLink.module.toLowerCase()) + '.' + c.mode));
       ['prefill', 'lock', 'hide', 'disable'].forEach(g => Object.entries(c[g] || {}).forEach(([k, v]) => qs.push(g + '[' + enc(k) + ']=' + enc(v))));
       if (c.title) qs.push('ftitle=' + enc(c.title)); if (c.after) qs.push('after=' + enc(c.after)); }
@@ -114,7 +115,7 @@
     const have = DIALOGS.filter(d => d.link); let n = 0;
     while (n < have.length && n < want.length && have[n].link.module === want[n].key && String(have[n].link.id) === String(want[n].id)) { if (want[n].tab) have[n].tab = want[n].tab; n++; }
     for (let i = have.length - 1; i >= n; i--) { if (!(await closeDialog(have[i]))) return; }
-    for (let i = n; i < want.length; i++) if (want[i].id) openRecordTab(want[i].key, want[i].id, want[i].tab);
+    for (let i = n; i < want.length; i++) if (want[i].id) openRecord(want[i].key, want[i].id, want[i].tab);
     const fo = DIALOGS.find(d => d.formLink);   // P100: a form in the link opens with its context; a link without one closes it (its draft is kept)
     if (form && !fo) { const [path, mode] = form.split('.'); const key = Object.keys(FORM_DEFS || {}).find(k => (MODULES[k] ? MODULES[k].path : k.toLowerCase()) === path); if (key) openForm(key, { ...fctx, mode: mode || 'create' }); }
     else if (!form && fo) await closeDialog(fo);

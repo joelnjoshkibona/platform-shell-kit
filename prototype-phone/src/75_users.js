@@ -2,7 +2,7 @@
    a request's page, and delegations (someone approves for you, P135)
    What the Owner made wait for approval (P161) says "Request to …" here too, and a request is sent with a toast. The
    Owner's own actions never wait. Asking needs a connection, as deciding does. */
-const APPR = reactive({ remove: false, location: false, reset: false });   /* which actions the Owner made wait (Approval workflows, on the web) */
+const APPR = reactive({ remove: false, location: false, reset: false, supplier: false });   /* which actions the Owner made wait (Approval workflows, on the web) */
 const waits = (k) => APPR[k] && S.role !== 'owner';
 const APPROVER = 'Amina Mushi';   /* a workflow's first step is the Owner (P161) */
 const userOf = (id) => USERS.find(u => u.id === id);
