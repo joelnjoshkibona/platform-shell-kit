@@ -271,7 +271,10 @@ Every screen is built against these rules. Where code and the prototype disagree
 - A chosen value that is archived shows grayed with "(archived)"; one the user cannot see shows a lock and "Restricted record"; a deleted one shows "Deleted record". A warning sits under the field. Values are never cleared silently.
 - With nothing to choose, the picker says so: "No locations yet" with an empty search, "No locations match \"aru\"" only once words are typed.
 - Results for the same module, filters and search are cached for 60 seconds: reopening shows them at once and refreshes in the background.
-- Pickers open as a dialog (P157, the default): the middle of the screen, the bottom on phones, with the search focused, Clear and Save; footer "Create new …" when the user has `Module.create`. Several choices are one change, made by Save, and closing it any other way changes nothing; the footer counts them ("20 selected", with Show selected to list them alone) and never grows; one choice is saved on the click. A product may choose the list under the field instead (`apiSelectDefaults.presentation = 'popover'`, set once before the app mounts): a popover on desktop, a bottom sheet on phones, each choice saved as it is made. A picker differs with its own `presentation` only for a reason.
+- Pickers open as a dialog (P157, the default): the middle of the screen, the bottom on phones, with the search focused, Clear and Save. Several choices are one change, made by Save, and closing it any other way changes nothing; the footer counts them ("20 selected", with Show selected to list them alone) and never grows; one choice is saved on the click. A product may choose the list under the field instead (`apiSelectDefaults.presentation = 'popover'`, set once before the app mounts): a popover on desktop, a bottom sheet on phones, each choice saved as it is made. A picker differs with its own `presentation` only for a reason.
+- Create from a picker (P169): a fixed row at the foot of the picker panel, just above Clear and Save (dialog, list and the phone's sheet), never scrolled away and shown whether or not anything matched: **+ New {noun}** with nothing typed, **+ Create "{text}"** with text typed. It is the last stop in the arrow order, so Enter on a result still picks the result. Only for a user with the create form's permission (the server checks again on Save); never while viewing as someone; never for users. It opens the module's create form with `openForm(…, { after: 'pick' })` on top of the first form, the text in its name field (`nameField`, default `name`). In the dialog the picker closes first and the focus comes back to the field. One level deep: a form opened from a picker has no create row in its pickers.
+- The create belongs to the one field that asked, by a handle the picker holds (the form on top), never "the latest record": after Save only that field picks the new record (added to the choices when several); other pickers of the module only see it in their lists. The form underneath keeps every value as typed: it is not refreshed or reset. Closing the form on top without saving, or a create that waits for approval (a message says the request was sent), leaves the field as it was; a refusal keeps the form on top open with why.
+- A picker that filters states the fields a record made from it is fixed to (`createLock`: the status, the location, the parent it follows), never guessed from the filters; a filter that can't be a fixed field means no create row. `create: false` switches the row off, `create: 'suppliers.create'` names another form, and a form's own `@create` handler wins.
 
 **Rich text (WYSIWYG)**
 
@@ -400,11 +403,19 @@ Guide: `docs/architecture/MODULES.md`.
 
 ## Locked: forms with settings and AppDialog (P100)
 
-- Open a form with `openForm(module, ctx)`, never by building a one-off dialog. Prefill, lock, hide and disable come from the context; the server checks the context and rejects a changed locked or hidden field (422). The phone app does the same in its own sheet (P153): the phone's copy checks a lock when there is no server, and in sync the server checks the settings again when the create arrives.
+- Open a form with `openForm('locations.create', ctx)`, never by building a one-off dialog. It opens on top of whatever is open, a form included (P169); the link holds the first form, and a form opened from a picker is out of the link and has no Open full page. Prefill, lock, hide and disable come from the context; the server checks the context and rejects a changed locked or hidden field (422). The phone app does the same in its own sheet (P153): the phone's copy checks a lock when there is no server, and in sync the server checks the settings again when the create arrives.
 - Declare the permission that opens a form (`perm` in `defineForm`); without it, or while viewing as someone, the form does not open.
 - A form never draws its own buttons: it gives them to its host with `useDialogFooter`, so it works in a dialog and as a page.
 - Closing a changed form saves its draft at once; if that fails the form stays open. Never close a changed form without a draft or the user's explicit "Close without saving".
 - Save as draft (a record with the status Draft) is a workflow button, not the autosaved draft.
+
+## Locked: changes refresh what is open (P169)
+
+- Every save, create, edit, delete or restore, a decided approval and a carried-out request call `announceChange({ module, id, change: 'created' | 'updated' | 'deleted' })`. On the phone, the records the sync brings are announced too.
+- Every open list, record page, record dialog and picker listens with `onChange(module, handler)` and refreshes quietly, keeping its scroll, selection, open tab and filters; the counts in the menu and in tabs update too. Never ask the user to press Refresh after something on top saved.
+- A module that belongs to another names it (`refreshes` in `defineModule`), so a change to it refreshes the open parent.
+- The signal refreshes lists and record pages, never the values of an open form. A form with unsaved changes whose record changed says so in a short note and keeps the user's values; Save keeps the version check (409).
+- Other tabs of the same app hear it (BroadcastChannel), for the same user and organization only.
 
 ## Locked: notifications (P97)
 
@@ -418,7 +429,8 @@ Guide: `docs/architecture/MODULES.md`.
 
 ## Locked: tabs and record dialogs (P101)
 
-- To show another record (on Overview) or one of its tabs without leaving the page, use `RecordLink` (with `tab` for a tab, P111), or `openRecordTab(module, id, tab)`. Never copy the tab's content into another module.
+- To show another record (on Overview) or one of its tabs without leaving the page, use `RecordLink` (with `tab` for a tab, P111), or `openRecord(module, id, tab?)`. Never copy the tab's content into another module.
+- A link to a form or a record (a notification, an email, a button) is built with `linkTo({ form, … })` or `linkTo({ record, id, tab })` (P169): P100's `?form=` and P101's `?open=`, never by hand.
 - Every module with a details page declares its `tabs` and its `page` in `defineModule`; the page draws one tab when given `embedId`.
 - Ask the module's permission before looking the record up, and declare `sees(id)` when a user sees only some records: one outside their reach and one that does not exist get the same words.
 - Dialogs go through AppDialog only (`openDialog`): they stack, each at its own size; the footer has Close on the left; there is no × and clicking outside does nothing; Esc and Back close the top one.

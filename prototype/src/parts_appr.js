@@ -30,6 +30,7 @@
     const d = req.subject.data; if (!locById(d.parent)) return 'the location it belongs under is gone.';
     if (locsOf().some(l => l.code === d.code)) return 'another location has the code ' + d.code + ' now.';
     const id = ulid('loc'); locsOf().push(L(id, d.name, d.code, d.type, d.parent, { ward: '', address: '', phone: '', email: '' })); req.subject.id = id;
+    announceChange({ module: 'Locations', id, change: 'created' });   /* P169: a waiting request carried out is announced like a save */
   };
   /* P168: once approved the link is sent then; a user who left, or who has no email now, is said so */
   ACTIONS['Users.forceResetPassword'].apply = (req) => {
@@ -301,7 +302,7 @@
         tried.value = true; if (!NR.subject && !picked.value) return;
         const f = picked.value; const no = 'RQ-2026-' + String(Math.max(0, ...reqsOf().map(r => +r.no.slice(-4))) + 1).padStart(4, '0');
         const r = reactive({ id: ulid('rq'), no, type: NR.type, status: 'submitted', step: 0, requester: ME.email, loc: reqLoc.value, subject: NR.subject ? { ...NR.subject } : { kind: pick.value.kind, id: NR.pickId, label: f.label }, note: NR.note.trim(), at: Date.now(), approvals: [] });
-        r.log = reactive([]); reqsOf().unshift(r); notifyStep(r); NR.open = false; if (NR.subject && NR.subject.onSent) NR.subject.onSent(); toast('Request sent', no + ' goes to ' + preview.value[0].users.map(p => p.name).join(', ') + '. You can keep working; we notify you when it is decided.', 'Send');
+        r.log = reactive([]); reqsOf().unshift(r); notifyStep(r); NR.open = false; if (NR.subject && NR.subject.onSent) NR.subject.onSent(); toast('Request sent', (NR.subject && NR.subject.sentLine ? NR.subject.sentLine + ' ' : '') + no + ' goes to ' + preview.value[0].users.map(p => p.name).join(', ') + '. You can keep working; we notify you when it is decided.', 'Send');
         if (!NR.subject) openReq(r.id);
       }
       return { NR, types, t, pick, preview, submit, tried, ruleText, ACTIONS, locName, reqLoc, locById };

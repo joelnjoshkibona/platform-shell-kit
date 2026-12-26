@@ -28,6 +28,10 @@ default".
   one that is unticked there stays in view, so it can be ticked again. **Show all**, or a search, brings every option back.
 - **Clear** empties several choices and waits for Save; with one choice it empties the field and closes.
 - Save with nothing changed only closes the dialog.
-- Everything else is the API select's: search, paging, "Selected" first, archived and restricted values, "Create new …".
+- Everything else is the API select's: search, paging, "Selected" first, archived and restricted values, and the create row (P169).
 
 The web app only: the phone app's pickers are sheets already.
+
+## Amended (2.33.0, 2026-12-26): the create row (P169)
+
+The footer's "Create new …" is now P169's create row: a fixed row just above Clear and Save, in the dialog, the list and the phone's sheet; **+ New {noun}** or **+ Create "{text}"**; the last stop in the arrow order. It opens the module's create form on top of the form the picker is in, and Save picks the new record. The phone app's pickers have it too.

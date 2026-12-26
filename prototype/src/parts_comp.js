@@ -179,10 +179,12 @@
   const DISTRICTS = ['Arusha City', 'Moshi Municipal', 'Nyamagana', 'Ilala', 'Kinondoni', 'Temeke', 'Ubungo', 'Bagamoyo', 'Kibaha', 'Tanga City'];
   const WARDS = WARD_NAMES.flatMap((w, i) => [{ value: w, label: w, sub: DISTRICTS[i % DISTRICTS.length] + ' district' }, { value: w + ' Kusini', label: w + ' Kusini', sub: DISTRICTS[(i + 3) % DISTRICTS.length] + ' district' }]);
   const SELECT_SOURCES = {
-    /* all(): every row the server knows (incl. archived / out of scope), so the ids[] lookup can describe them */
-    locations: { noun: 'locations', perm: 'Locations.create', create: 'New location', paging: 'page', all: () => locsOf().map(l => ({ value: l.id, label: l.name, sub: LTYPES[l.type].label + ' · ' + l.code + (l.parent ? ' · in ' + (locById(l.parent) || {}).name : ''), status: l.status === 'inactive' ? 'archived' : 'active', restricted: !inScope(l.id) })) },
-    users: { noun: 'users', perm: 'Users.create', create: 'Invite someone', paging: 'page', all: () => USERS.map(m => ({ value: m.email, label: m.name, sub: ROLE[m.role] + ' · ' + (m.email || m.phone), status: 'active' })) },
-    forms: { noun: 'forms', perm: 'Forms.create', paging: 'page', all: () => FORMS.map(f => ({ value: f.id, label: f.title, sub: (STAT[f.status] || {}).label + ' · ' + f.responses + ' responses', status: f.status === 'archived' ? 'archived' : 'active', restricted: !formVisible(f) })) },
+    /* all(): every row the server knows (incl. archived / out of scope), so the ids[] lookup can describe them.
+       P169: key = the module (what announceChange names); form = the module's create form the picker's create row opens (its permission decides who sees the row); one = the noun for one.
+       Users have none: inviting needs an email, a role and a location, so a user is never created from a picker. */
+    locations: { key: 'Locations', noun: 'locations', one: 'location', perm: 'Locations.manage', form: 'locations.create', paging: 'page', all: () => locsOf().map(l => ({ value: l.id, type: l.type, label: l.name, sub: LTYPES[l.type].label + ' · ' + l.code + (l.parent ? ' · in ' + (locById(l.parent) || {}).name : ''), status: l.status === 'inactive' ? 'archived' : 'active', restricted: !inScope(l.id) })) },
+    users: { key: 'Users', noun: 'users', one: 'user', paging: 'page', all: () => USERS.map(m => ({ value: m.email, label: m.name, sub: ROLE[m.role] + ' · ' + (m.email || m.phone), status: 'active' })) },
+    forms: { key: 'Forms', noun: 'forms', one: 'form', perm: 'Forms.create', paging: 'page', all: () => FORMS.map(f => ({ value: f.id, label: f.title, sub: (STAT[f.status] || {}).label + ' · ' + f.responses + ' responses', status: f.status === 'archived' ? 'archived' : 'active', restricted: !formVisible(f) })) },
     wards: { noun: 'wards', paging: 'cursor', all: () => WARDS.map(w => ({ ...w, status: 'active' })) },
   };
   const API_FAIL = ref(false);
@@ -192,7 +194,8 @@
     const src = SELECT_SOURCES[module]; const full = src.all();
     const s = (q.search || '').trim().toLowerCase();
     const rank = (r) => { const l = r.label.toLowerCase(); return !s ? 0 : l === s ? 0 : l.startsWith(s) ? 1 : (l + ' ' + (r.sub || '')).toLowerCase().includes(s) ? 2 : 9; };
-    let rows = full.filter(r => !r.restricted && r.status !== 'archived' && !(q.exclude || []).includes(r.value) && (s.length < 2 || rank(r) < 9));
+    const filt = Object.entries(q).filter(([k]) => k.startsWith('filter[')).map(([k, v]) => [k.slice(7, -1), String(v).split(',')]);   /* filter[type]=zone,org */
+    let rows = full.filter(r => !r.restricted && r.status !== 'archived' && !(q.exclude || []).includes(r.value) && (s.length < 2 || rank(r) < 9) && filt.every(([k, vs]) => vs.includes(String(r[k]))));
     rows.sort((a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label) || String(a.value).localeCompare(String(b.value)));
     const per = q.per_page ?? 20; let data, meta;
     if (per === 0) { data = []; meta = { has_more: false }; } else
@@ -223,9 +226,15 @@
   const SELECT_CACHE = new Map();
 
   const ApiSelect = {
-    props: { modelValue: [String, Array], module: String, multiple: Boolean, placeholder: { default: 'Select' }, exclude: { type: Array, default: () => [] }, filters: { type: Object, default: () => ({}) }, selectedOptions: { type: Array, default: () => [] }, label: String, required: Boolean, help: String, error: String, disabled: Boolean, perPage: { default: 20 }, presentation: { default: 'dialog' } },
-    emits: ['update:modelValue', 'create'],
+    /* P169: create  true (the module's create form) · false (no create row) · 'suppliers.create' (another form)
+       createLock    the fields the new record is fixed to, so it fits this picker's filters: stated, never guessed from them.
+                     A picker with filters and no createLock shows no create row.
+       onCreate      (@create) a form that handles create itself: it wins over all of the above */
+    props: { modelValue: [String, Array], module: String, multiple: Boolean, placeholder: { default: 'Select' }, exclude: { type: Array, default: () => [] }, filters: { type: Object, default: () => ({}) }, selectedOptions: { type: Array, default: () => [] }, label: String, required: Boolean, help: String, error: String, disabled: Boolean, perPage: { default: 20 }, presentation: { default: 'dialog' },
+      create: { type: [Boolean, String], default: true }, createLock: { type: Object, default: null }, onCreate: Function },
+    emits: ['update:modelValue'],
     setup(p, { emit }) {
+      const inDialog = inject('kitDialog', null);   /* one level deep: a form opened from a picker offers no create row in its own pickers */
       const pop = usePopover(() => 'start', true);
       const A = reactive({ q: '', rows: [], pinned: [], page: 1, cursor: null, hasMore: false, loading: false, more: false, failed: false, hi: 0, seq: 0 });
       const src = computed(() => SELECT_SOURCES[p.module]);
@@ -272,17 +281,36 @@
       function saveDraft() { if (draft.value.length !== vals.value.length || draft.value.some(v => !vals.value.includes(v))) emit('update:modelValue', [...draft.value]); close(); }
       function clearDraft() { if (p.multiple) { draft.value = []; only.value = null; return; } clear(); close(); }
       const options = computed(() => only.value ? only.value.map(v => ({ value: v, ...(LABELS[lkey(p.module, v)] || { label: String(v) }) })) : [...A.pinned, ...A.rows]);
-      function onKey(e) { const n = options.value.length; if (e.key === 'ArrowDown') { e.preventDefault(); A.hi = Math.min(n - 1, A.hi + 1); nextTick(() => { const el = listEl.value && listEl.value.querySelectorAll('[role=option]')[A.hi]; el && el.scrollIntoView({ block: 'nearest' }); }); } if (e.key === 'ArrowUp') { e.preventDefault(); A.hi = Math.max(0, A.hi - 1); } if (e.key === 'Enter' && options.value[A.hi]) { e.preventDefault(); choose(options.value[A.hi]); } if (e.key === 'Escape') close(); }
-      const canCreate = computed(() => src.value.create && !G.viewAs && myPerms.value.includes(src.value.perm));
-      function create() { close(); emit('create', A.q.trim()); }
+      function onKey(e) { const n = options.value.length + (canCreate.value ? 1 : 0); if (e.key === 'Enter' && canCreate.value && A.hi === rowIdx.value) { e.preventDefault(); create(); return; } if (e.key === 'ArrowDown') { e.preventDefault(); A.hi = Math.min(n - 1, A.hi + 1); nextTick(() => { const el = listEl.value && listEl.value.querySelectorAll('[role=option]')[A.hi]; el && el.scrollIntoView({ block: 'nearest' }); }); } if (e.key === 'ArrowUp') { e.preventDefault(); A.hi = Math.max(0, A.hi - 1); } if (e.key === 'Enter' && options.value[A.hi]) { e.preventDefault(); choose(options.value[A.hi]); } if (e.key === 'Escape') close(); }
+      const formOf = computed(() => p.onCreate ? null : G.formDef(typeof p.create === 'string' ? p.create : src.value.form));
+      const canCreate = computed(() => {
+        if (p.create === false || G.viewAs || (inDialog && inDialog.fromPicker)) return false;
+        if (Object.keys(p.filters || {}).length && !p.createLock && !p.onCreate) return false;   /* a filter it can't fix: no row */
+        if (p.onCreate) return !src.value.perm || myPerms.value.includes(src.value.perm);
+        return !!formOf.value && (!formOf.value.perm || myPerms.value.includes(formOf.value.perm));
+      });
+      const rowIdx = computed(() => options.value.length);   /* the create row is the last stop in the arrow order */
+      const btn = ref(null);
+      function create() {
+        const q = A.q.trim(); const base = p.multiple ? [...(asDialog.value && sheet.value ? draft.value : vals.value)] : null;   /* ticks not yet saved are kept */
+        close();
+        if (p.onCreate) { p.onCreate(q); return; }
+        const f = formOf.value; const nameField = f.nameField || 'name';
+        const d = G.openForm(f.key, { prefill: q ? { [nameField]: q } : {}, lock: { ...(p.createLock || {}) }, after: 'pick' }); if (!d) return;
+        const stop = G.onChange(f.key, (c) => { if (c.change !== 'created' || c.by !== d.id) return; emit('update:modelValue', p.multiple ? [...base.filter(v => v !== c.id), c.id] : c.id); });
+        d.onClosed = () => { stop(); nextTick(() => btn.value && btn.value.focus()); };   /* focus comes back to the field */
+      }
+      /* P169: a change to this module refreshes the picker quietly: the short cache goes, and an open picker loads again */
+      const stopHearing = G.onChange(src.value.key || p.module, () => { [...SELECT_CACHE.keys()].filter(k => k.startsWith(p.module + '|')).forEach(k => SELECT_CACHE.delete(k)); if (sheet.value || pop.open.value) load(false); });
+      onBeforeUnmount(stopHearing);
       const mark = (s) => { const q = A.q.trim(); if (q.length < 2 || !s) return [s]; const i = s.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? [s] : [s.slice(0, i), s.slice(i, i + q.length), s.slice(i + q.length)]; };
       const STALE = { archived: '(archived)', restricted: '', missing: '' };
-      return { ...pop, asDialog, draft, current, only, showOnly, saveDraft, clearDraft, A, src, vals, selected, stale, STALE, sheet, search, listEl, sentinel, openIt, choose, clear, onKey, canCreate, create, mark, load, close, options, uid: ulid('as') };
+      return { ...pop, asDialog, draft, current, only, showOnly, saveDraft, clearDraft, A, src, vals, selected, stale, STALE, sheet, search, listEl, sentinel, openIt, choose, clear, onKey, canCreate, create, rowIdx, btn, mark, load, close, options, uid: ulid('as') };
     },
     template: `<div class="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       <span v-if="label" :id="uid" :class="['text-sm font-medium', required && 'after:ml-0.5 after:text-destructive after:content-[\\'*\\']']">{{ label }}</span>
       <div class="relative" ref="root">
-        <button type="button" :disabled="disabled" @click="open ? close() : openIt()" role="combobox" :aria-expanded="open || sheet" :aria-invalid="error ? 'true' : null" :aria-labelledby="label ? uid : null" :class="['flex min-h-9 w-full items-center gap-1.5 rounded-md border bg-transparent py-1 pl-3 pr-2 text-left text-sm shadow-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50', stale.length ? 'border-warning/60' : 'border-input']">
+        <button ref="btn" type="button" :disabled="disabled" @click="open ? close() : openIt()" role="combobox" :aria-expanded="open || sheet" :aria-invalid="error ? 'true' : null" :aria-labelledby="label ? uid : null" :class="['flex min-h-9 w-full items-center gap-1.5 rounded-md border bg-transparent py-1 pl-3 pr-2 text-left text-sm shadow-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50', stale.length ? 'border-warning/60' : 'border-input']">
           <span v-if="!selected.length" class="flex-1 truncate text-muted-foreground">{{ placeholder }}</span>
           <span v-else-if="!multiple" class="flex min-w-0 flex-1 items-center gap-1.5">
             <span v-if="selected[0].status==='loading'" class="h-3.5 w-28 animate-pulse rounded bg-muted" aria-label="Loading"></span>
@@ -316,7 +344,7 @@
                 <p v-else-if="!only && options.length && !A.hasMore && !A.loading" class="px-2 py-1.5 text-center text-[11px] text-muted-foreground">That's all {{ options.length }}</p>
               </template>
             </div>
-            <button v-if="canCreate" type="button" @click="create" class="flex items-center gap-2 border-t px-3 py-2.5 text-left text-sm font-medium text-primary hover:bg-accent"><Icon name="Plus" :size="15"/>{{ src.create }}<template v-if="A.q.trim()"> "{{ A.q.trim() }}"</template></button>
+            <button v-if="canCreate" type="button" @click="create" @mouseenter="A.hi=rowIdx" data-testid="picker-create" :data-active="A.hi===rowIdx ? 'true' : null" :class="['flex shrink-0 items-center gap-2 border-t px-3 py-2.5 text-left text-sm font-medium text-primary hover:bg-accent', A.hi===rowIdx && 'bg-accent']"><Icon name="Plus" :size="15" class="shrink-0"/><span class="min-w-0 break-words">{{ A.q.trim() ? 'Create "' + A.q.trim() + '"' : 'New ' + (src.one || src.noun) }}</span></button>
             <div v-if="sheet && asDialog" class="border-t">
               <div class="flex items-center gap-2 px-4 py-3"><Button variant="outline" :disabled="!current.length" @click="clearDraft">Clear</Button>
                 <template v-if="multiple"><div class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-2 text-sm"><span class="text-muted-foreground tnum" aria-live="polite">{{ draft.length }} selected</span><button v-if="only || draft.length" type="button" :aria-pressed="!!only" @click="showOnly" class="font-medium text-primary hover:underline">{{ only ? 'Show all' : 'Show selected' }}</button></div><Button @click="saveDraft">Save</Button></template></div>
@@ -535,7 +563,7 @@
       const allowed = computed(() => !def.value || !def.value.perm || myPerms.value.includes(def.value.perm));
       const href = computed(() => def.value ? '#/' + def.value.path + '/' + encodeURIComponent(def.value.linkId ? def.value.linkId(p.id) : p.id) + (p.tab ? '?tab=' + encodeURIComponent(p.tab) : '') : null);
       const why = computed(() => def.value ? "You can't open " + def.value.plural + ' (' + def.value.perm + ')' : '');
-      function click(e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return; e.preventDefault(); if (def.value.page) { G.openRecordTab(p.module, p.id, p.tab || 'overview'); return; } open.value = true; }   // P111: the record's details page in a record dialog (P101); the sheet only when there is no page
+      function click(e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return; e.preventDefault(); if (def.value.page) { G.openRecord(p.module, p.id, p.tab || 'overview'); return; } open.value = true; }   // P111: the record's details page in a record dialog (P101); the sheet only when there is no page
       function full() { open.value = false; def.value.open(p.id, p.tab); }
       // the icon stays on the line of the label's first word: a long name wraps after it, never between them
       const words = computed(() => { const i = text.value.indexOf(' '); return i < 0 ? [text.value, ''] : [text.value.slice(0, i), text.value.slice(i)]; });

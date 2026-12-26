@@ -87,3 +87,9 @@ A form opened from a button or a `?form=` link without anyone asking whether the
 - The server's check when the form opens and when it saves stays as it was.
 
 Test: a role without the permission gets no dialog, from `openForm()` and from a `?form=` link.
+
+## Amended (2.33.0, 2026-12-26): forms stack, and one from a picker (P169)
+
+- `openForm` opens on top of whatever is open, a form included, as every dialog stacks. The link (`?form=`) holds the first form.
+- A form is named as in the link: `openForm('locations.create', ctx)`.
+- `after: 'pick'`: the form was opened from a picker's create row. It is not in the link, has no Open full page and no Create and add another, and Save hands the new record back to the picker (through `announceChange`). `defineForm` takes `nameField` (default `name`), the field the picker's typed text fills.

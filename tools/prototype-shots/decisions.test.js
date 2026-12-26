@@ -518,6 +518,95 @@ const TESTS = {
     ok(!errs.length, 'P168 phone: page errors: ' + errs.join(' | '));
     await ph.close(); console.log('✓ P168');
   },
+  /* P169: create from a picker: the row (with the permission, the last arrow stop), the form on top with the name and the fixed
+     fields, out of the link, Save picks it in the field that asked only, the form underneath untouched, the list behind refreshed,
+     one level deep, a refusal keeps it open, a waiting create leaves the field; linkTo; and the phone's sheet */
+  async P169(b) {
+    const { p, done } = await open(b, 'locations');
+    const dlg = p.locator('[data-testid=app-dialog]'), top = () => dlg.last(), panel = p.locator('[aria-label="Choose locations"]');
+    const row = p.locator('[data-testid=picker-create]');
+    const pick = async (n = 0) => { await dlg.nth(n).locator('[data-testid=parent-picker] [role=combobox]').click(); await p.waitForTimeout(500); };
+    const type = async (t) => { await panel.locator('input').fill(t); await p.waitForTimeout(800); };
+    await go(p, () => G.openForm('locations.create', {}));
+    await p.locator('#nl-n').fill('Mbeya Branch');
+    await pick();
+    ok((await row.innerText()).trim() === 'New location', 'P169: with nothing typed the row does not say New location: ' + await row.innerText());
+    await type('zone');
+    const n = await panel.locator('[role=option]').count();
+    ok(n > 0 && (await panel.locator('[role=option]').allInnerTexts()).every(t => /Zone|Organization/.test(t)), 'P169: a branch\'s parent picker lists more than zones and the organization');
+    for (let i = 0; i < n; i++) await panel.locator('input').press('ArrowDown');
+    ok(await row.getAttribute('data-active') === 'true', `P169: ${n} presses of ↓ from the first result do not reach the create row`);
+    await panel.locator('input').press('ArrowUp'); await panel.locator('input').press('Enter'); await p.waitForTimeout(400);
+    ok(await panel.count() === 0 && await dlg.count() === 1, 'P169: Enter on a result did not pick the result');
+    await pick(); await type('Southern Highlands');
+    ok((await row.innerText()).trim() === 'Create "Southern Highlands"', 'P169: with text typed the row does not say Create "…": ' + await row.innerText());
+    await row.click(); await p.waitForTimeout(700);
+    ok(await panel.count() === 0 && await dlg.count() === 2, 'P169: the row does not close the picker and open the form on top of the first');
+    ok(await top().locator('#nl-n').inputValue() === 'Southern Highlands', 'P169: the typed name is not in the form on top');
+    const tt = await top().innerText();
+    ok(tt.includes('Zone') && await top().locator('[data-testid=locked-parent]').count() === 1 && await top().locator('[data-testid=parent-picker]').count() === 0, 'P169: the form on top does not lock Type Zone and the parent: ' + tt.slice(0, 200));
+    ok(await top().locator('button:has-text("Open full page")').count() === 0 && await dlg.first().locator('button:has-text("Open full page")').count() === 1, 'P169: the form on top has Open full page, or the first form lost it');
+    ok(await top().locator('button:has-text("Create and add another")').count() === 0, 'P169: the form on top offers Create and add another');
+    const hash = decodeURIComponent(await p.evaluate(() => location.hash));
+    ok(hash.includes('form=locations.create') && !hash.includes('Southern') && !hash.includes('lock[type]'), 'P169: the link does not hold the first form only: ' + hash);
+    const save = () => top().locator('[data-testid=dialog-footer] button:has-text("Create location")').click();
+    await top().locator('#nl-c').fill('NZ'); await save(); await p.waitForTimeout(500);
+    ok(await dlg.count() === 2 && (await top().locator('[data-testid=form-error]').innerText()).includes('Another location has the code NZ'), 'P169: a refused save does not keep the form on top open with why');
+    await top().locator('#nl-c').fill('SHZ'); await save(); await p.waitForTimeout(800);
+    ok(await dlg.count() === 1, 'P169: Save did not close the form on top');
+    ok((await dlg.first().locator('[data-testid=parent-picker] [role=combobox]').innerText()).includes('Southern Highlands'), 'P169: the new location was not picked in the field that asked');
+    ok(await dlg.first().locator('#nl-n').inputValue() === 'Mbeya Branch', 'P169: the form underneath was reset or refreshed');
+    const ch = await p.evaluate(() => G.changes()[0]); ok(ch && ch.module === 'Locations' && ch.change === 'created', 'P169: the create was not announced: ' + JSON.stringify(ch));
+    ok((await p.locator('main').innerText()).includes('Southern Highlands'), 'P169: the Locations list behind does not show the new location without a Refresh');
+    /* Close without saving: the field stays */
+    await pick(); await type('Rukwa Zone'); await row.click(); await p.waitForTimeout(600);
+    await top().locator('[data-testid=dialog-footer] button:has-text("Close")').click(); await p.waitForTimeout(600);
+    ok(await dlg.count() === 1 && (await dlg.first().locator('[data-testid=parent-picker] [role=combobox]').innerText()).includes('Southern Highlands'), 'P169: closing the form on top without saving changed the field');
+    /* one level deep: a warehouse (no filter) opens a form on top whose own picker has no row */
+    await go(p, async () => { while (G.dialogs.length) await G.closeTopDialog(); G.openForm('locations.create', { prefill: { type: 'warehouse' } }); });
+    await pick(); ok(await row.count() === 1, 'P169: a picker without filters has no create row'); await type('Iringa Store'); await row.click(); await p.waitForTimeout(600);
+    await pick(1); ok(await panel.count() === 1 && await row.count() === 0, 'P169: the form on top offers a create row in its own picker');
+    await panel.locator('[aria-label=Close]').click(); await p.waitForTimeout(300);
+    /* waits for approval: the message, and the field stays */
+    await go(p, () => G.p169('wait')); await p.waitForTimeout(2600);
+    const before = await dlg.first().locator('[data-testid=parent-picker] [role=combobox]').innerText();
+    await top().locator('#nl-c').fill('SHW'); await top().locator('[data-testid=dialog-footer] button:has-text("Request to create")').click(); await p.waitForTimeout(500);
+    await p.locator('[role=dialog] button:has-text("Send for approval")').last().click(); await p.waitForTimeout(700);
+    ok((await p.locator('body').innerText()).includes('can be picked once it is approved; the field stays as it was'), 'P169: a waiting create does not say the request was sent and the field stays');
+    ok(await dlg.count() === 1 && await dlg.first().locator('[data-testid=parent-picker] [role=combobox]').innerText() === before, 'P169: a waiting create changed the field');
+    /* only the field that asked picks it: two location pickers on one page */
+    await go(p, async () => { while (G.dialogs.length) await G.closeTopDialog(); const t = (G.requestTypes() || []).find(x => x.action === 'Locations.create'); if (t) t.active = false; nav('design'); });
+    await p.locator('main [role=tab]:has-text("Components")').first().click(); await p.waitForTimeout(900);
+    const field = (l) => p.locator('main .grid', { has: p.locator(`span:text-is("${l}")`) }).filter({ has: p.locator('[role=combobox]') }).last().locator('[role=combobox]').first();
+    await field('Parent location').scrollIntoViewIfNeeded(); await field('Parent location').click(); await p.waitForTimeout(500); await type('Ruvuma Branch'); await row.click(); await p.waitForTimeout(600);
+    await top().locator('#nl-c').fill('RVM-01'); await save(); await p.waitForTimeout(800);
+    ok((await field('Parent location').innerText()).includes('Ruvuma Branch') && !(await field('Locations').innerText()).includes('Ruvuma'), 'P169: the new location was picked by a picker that did not ask, or not by the one that did');
+    /* no row without the permission, nor while viewing as someone */
+    await go(p, () => { G.org.role = 'auditor'; }); await field('Parent location').click(); await p.waitForTimeout(500);
+    ok(await panel.count() === 1 && await row.count() === 0, 'P169: the row shows without the create form\'s permission'); await panel.locator('[aria-label=Close]').click();
+    await go(p, () => { G.org.role = 'owner'; G.viewAs = { email: 'rehema.mrema@kilimaretail.example', name: 'Rehema Mrema', role: 'editor', back: 'dashboard' }; });
+    await field('Parent location').click(); await p.waitForTimeout(500); ok(await row.count() === 0, 'P169: the row shows while viewing as someone'); await panel.locator('[aria-label=Close]').click();
+    await go(p, () => { G.viewAs = null; });
+    /* linkTo builds P100's and P101's links */
+    const links = await p.evaluate(() => [G.linkTo({ form: 'locations.create', lock: { parent: 'aru' } }), decodeURIComponent(G.linkTo({ record: 'Locations', id: 'aru', tab: 'users' }))]);
+    ok(links[0].endsWith('/locations?form=locations.create&lock[parent]=aru') && links[1].endsWith('/locations?open=locations/ARU-01/users'), 'P169: linkTo does not give the ?form= and ?open= links: ' + links.join(' | '));
+    await done('P169');
+    /* the phone: Receive stock › From › Which supplier?: the row, New supplier on top with the name, Save picks it; a cashier has no row */
+    const ph = await b.newPage({ viewport: { width: 1100, height: 900 } }); const errs = [];
+    ph.on('pageerror', e => errs.push(e.message));
+    await ph.goto('file://' + path.resolve(__dirname, '../../prototype-phone/index.html')); await ph.waitForTimeout(1500);
+    const app = ph.locator('.app');
+    const receive = async (role) => { await ph.evaluate((r) => { S.sheet = null; S.dialog = null; S.form = null; S.role = r; APPR.supplier = false; S.stack = ['deliveries']; S.route = 'receive'; }, role); await ph.waitForTimeout(400); await app.locator('[data-testid=rec-from]').click(); await ph.waitForTimeout(300); };
+    await receive('owner'); await app.locator('[data-testid=sup-picker] input').fill('Mbeya traders'); await ph.waitForTimeout(200);
+    ok((await app.locator('[data-testid=picker-create]').innerText()).trim() === 'Create "Mbeya traders"', 'P169 phone: the sheet lacks Create "…"');
+    await app.locator('[data-testid=picker-create]').click(); await ph.waitForTimeout(300);
+    ok(await app.locator('[data-testid=newsup-name]').inputValue() === 'Mbeya traders', 'P169 phone: New supplier does not have the typed name');
+    await app.locator('[data-testid=newsup-save]').click(); await ph.waitForTimeout(400);
+    ok((await app.locator('[data-testid=rec-from]').innerText()).includes('Mbeya traders'), 'P169 phone: Save did not pick the new supplier');
+    await receive('cashier'); ok(await app.locator('[data-testid=picker-create]').count() === 0, 'P169 phone: a cashier sees the create row');
+    ok(!errs.length, 'P169 phone: page errors: ' + errs.join(' | '));
+    await ph.close(); console.log('✓ P169');
+  },
   /* P115 (2.32.0): VAT beside the amount adds up; a business without VAT never shows the word */
   async P115(b) {
     const { p, done } = await open(b, 'design', { w: 1500 });
@@ -571,9 +660,9 @@ const TESTS = {
     const dlg = p.locator('[data-testid=app-dialog]');
     const says = async (fn, arg) => { await p.evaluate(fn, arg); await p.waitForTimeout(900); return await p.locator('body').innerText(); };
     const LOST = "We couldn't find that record";
-    await says(() => G.openRecordTab('Roles', 'editor', 'perms')); ok(await dlg.count() === 1, 'P101: the owner cannot open a role in a dialog'); await go(p, () => G.closeTopDialog());
+    await says(() => G.openRecord('Roles', 'editor', 'perms')); ok(await dlg.count() === 1, 'P101: the owner cannot open a role in a dialog'); await go(p, () => G.closeTopDialog());
     await says(() => G.openForm('Locations', {})); ok(await dlg.count() === 1, 'P100: the owner cannot open the location form'); await go(p, () => G.closeTopDialog());
-    ok((await says(() => G.openRecordTab('Roles', 'no-such-role'))).includes(LOST), 'P101: a record that does not exist is not said to be missing');
+    ok((await says(() => G.openRecord('Roles', 'no-such-role'))).includes(LOST), 'P101: a record that does not exist is not said to be missing');
     /* a page being left does not judge the next page's tab; an invented tab is still told */
     await says(() => { location.hash = '/roles/editor?tab=perms'; }); await p.waitForTimeout(700);
     let seen = false; await p.evaluate(() => { location.hash = '/requests/RQ-2026-0013?tab=notifications'; });
@@ -582,7 +671,7 @@ const TESTS = {
     ok((await says(() => { location.hash = '/roles/editor?tab=costs'; })).includes("You can't see costs"), 'P101: a tab that does not exist is not told');
     /* no permission: no dialog, and the same words whether or not the record exists */
     await go(p, () => { G.org.role = 'auditor'; nav('dashboard'); }); await p.waitForTimeout(4500);
-    const real = await says(() => G.openRecordTab('Roles', 'editor', 'perms')), made = await says(() => G.openRecordTab('Roles', 'no-such-role'));
+    const real = await says(() => G.openRecord('Roles', 'editor', 'perms')), made = await says(() => G.openRecord('Roles', 'no-such-role'));
     ok(await dlg.count() === 0 && real.includes("You can't open roles") && !made.includes(LOST), 'P101: without the permission a record opens, or the words tell whether it exists');
     await says(() => G.openForm('Locations', {})); ok(await dlg.count() === 0, 'P100: the form opens without its permission');
     await says(() => { location.hash = '/reports?form=locations.create'; }); await p.waitForTimeout(700); ok(await dlg.count() === 0, 'P100: a link opens the form without its permission');
@@ -590,9 +679,9 @@ const TESTS = {
     /* outside the viewed user's locations = does not exist; and no form opens while viewing as someone */
     await go(p, () => { G.org.role = 'owner'; nav('dashboard'); }); await p.waitForTimeout(4500);
     await go(p, () => { G.viewAs = { email: 'rehema.mrema@kilimaretail.example', name: 'Rehema Mrema', role: 'editor', back: 'dashboard' }; });
-    const far = await says(() => G.openRecordTab('Locations', 'aru')), none = await says(() => G.openRecordTab('Locations', 'no-such-location'));
+    const far = await says(() => G.openRecord('Locations', 'aru')), none = await says(() => G.openRecord('Locations', 'no-such-location'));
     ok(await dlg.count() === 0 && far.includes(LOST) && none.includes(LOST), "P101: a location outside the viewed user's reach opens, or is not said like one that does not exist");
-    await says(() => G.openRecordTab('Locations', 'mwz')); ok(await dlg.count() === 1, "P101: the viewed user's own location does not open"); await go(p, () => G.closeTopDialog());
+    await says(() => G.openRecord('Locations', 'mwz')); ok(await dlg.count() === 1, "P101: the viewed user's own location does not open"); await go(p, () => G.closeTopDialog());
     await says(() => G.openForm('Locations', {})); ok(await dlg.count() === 0, 'P100: a form opens while viewing as someone');
     await done('P101'); console.log('✓ P100, P101');
   },

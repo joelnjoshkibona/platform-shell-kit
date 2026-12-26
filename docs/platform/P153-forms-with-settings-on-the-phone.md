@@ -42,3 +42,7 @@ disabled for a cashier (why: "Amina pays deliveries from this supplier"), the ti
 (Save opens the delivery). The states menu has **Form opened with settings** and **Form with a lock refused** (a supplier
 not on this phone: the toast, then the plain form). Screenshots: `form-with-settings`, `form-with-settings-dark`,
 `form-lock-refused`.
+
+## Amended (2.33.0, 2026-12-26): from a picker's sheet (P169)
+
+A picker's sheet has the create row at its foot. It closes the picker's sheet and opens the module's form as a sheet over the screen underneath, with the typed name and the picker's fixed fields locked (`after: 'pick'`); Save picks the new record, and Back leaves the screen as it was. `openRecord` and `linkTo` are the web's names; the link is the web's shape with the product's scheme and host (P66).
