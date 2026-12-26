@@ -77,7 +77,7 @@ The kit is the design and the decisions; **[Bootbox](https://github.com/joelnjos
 | User guide (P98) | `docs/help/articles/<lang>/<id>.md` (front matter: title, module, screens, who, related; `::: shot` specs) → `node tools/help/build.js` | Six core articles: lists, exports, reports (2), trash, notifications |
 | Reports (P96, P109) | `parts_reports.js` → `REPORTS` (id, name, module, desc, rows, fields, views, `quick`, `sorts`); `loadHighcharts()` | Sales lines, Sales by cashier (quick tabs by payment, three sorts) |
 | Background work (P95) | `parts_jobs.js` → `startJobRun({ kind, title, format, params, rows, columns, preview, file, download })`; `ListShare`'s Export uses it | the Location page's Users export; Logs export |
-| Lists that show rows (P39, P40) | `parts_listcard.js` → `ListCard` + `ListRows` (priority columns) + `useList({ scope, query })` + `registerUrlList` | Roles, Users, Approvals, Locations, Location › Users tab |
+| Lists that show rows (P39, P40, P170) | `parts_listcard.js` → `ListCard` + `ListRows` (priority columns; nothing cut, the free width to the columns whose words need it) + `useList({ scope, query })` + `registerUrlList` | Roles, Users, Approvals, Locations, Location › Users tab; Screens › Lists never cut text (P170): Permissions with a long group name |
 
 ## Rules of the kit
 
