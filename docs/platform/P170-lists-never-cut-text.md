@@ -1,9 +1,10 @@
 # P170 · Lists never cut text
 
-Status: **decided** (kit 2.34.0). Amends P40 (priority columns: the identity's 40% floor, columns at their `min`),
+Status: **decided** (kit 2.34.0; bars and picture grids made explicit in 2.35.0). Amends P40 (priority columns: the identity's 40% floor, columns at their `min`),
 P112 (tight rows) and P148 (long values: `wrap` was the way to show a value whole). Owner, 2026-12-26: "lists never cut
 text while the row has room", then sharpened the same day: never cut text with "…" at all, anywhere in a list. Tried
-first in a product's copy of `ListRows` and `fold.ts`, and ported here.
+first in a product's copy of `ListRows` and `fold.ts`, and ported here. Kit 2.35.0 says outright which bars keep one
+line (section 7) and that a list shown as pictures is a list too (section 8).
 
 ## Why
 
@@ -70,10 +71,30 @@ The owner extended the decision the same day: **the phone app's lists never cut 
   the record's to show; a module that does not want it in the row leaves it out);
 - nothing scrolls sideways.
 
-Only lists: a one-line header bar is not a list and keeps its line (the Till's top bar is a fixed 56px with its
-actions; a sheet's title and a record card's name sit in headers too).
+### 7. Bars keep one line
 
-### 7. A yes/no column keeps "+N more"
+A bar is not a list. **The top bar, a sheet's title and a dialog's title bar keep one line, cut with "…"**, because the
+bar has a fixed height with its actions beside the title:
+
+- the phone app's top bar (56px: Menu or Back, the title, Search and the profile; the Till's top bar the same), and the
+  web app's top bar (56px: Menu, the title, the module search and the actions; the title truncates first);
+- a phone sheet's title and its sub line, beside the Close button;
+- the web's record and form dialog (`AppDialog`): its title, beside the full-screen button, and the trail of the dialogs
+  under it.
+
+The words are never lost: the title is the page's, the sheet's or the record's name, shown whole in the page or the list
+that opened it. A confirming dialog's question (Delete this sale?) is not a bar: it has no actions beside it, so it
+wraps, as its text does. A record card's name on its page (P163) is the page's first text, not a bar, and wraps.
+
+### 8. A picture grid is a list too
+
+A list shown as pictures (a gallery, `"list": "grid"`, P133: web `CardGrid`, phone `PhotoGrid`; in the kit the Media page,
+the Media library and the Till's product tiles) or as cards (the example's Forms in Cards view) follows section 1: **the
+caption under each picture, its name and its sub line, wraps** (`block break-words`), and a long word breaks where it must.
+No `truncate`, no ellipsis, no line clamp in a caption. A long name makes its card taller; the grid's columns keep their
+width, and nothing scrolls sideways.
+
+### 9. A yes/no column keeps "+N more"
 
 Decided with this, so nobody moves it by accident: a yes/no column (and a code or a hash) keeps `fold: 'more'` (P40
 amended 1.58.0). It waits in the "+N more" strip beside its label and never joins the meta line bare, where "Yes · No ·
@@ -92,9 +113,13 @@ column that wants more than its `min` gets it from the free width, without decla
 - `docs/platform/p40-priority-columns.html` shows P40 as first decided; `ListRows` is the current layout.
 - The phone prototype's list rows (`prototype-phone/src`): `truncate` and `line-clamp` replaced with wrapping; the
   Phone foundations spec and the phone section of `docs/FRONTEND_RULES.md`.
+- Kit 2.35.0: the phone's top bar title is `truncate` again (2.34.0 had let it wrap, beside its fixed 56px); the Media
+  page's and the Media library's captions and the Forms cards wrap (they were `truncate` and `line-clamp-2`); the File
+  picker · Media library spec says so.
 
 Bootbox builds it in `web/src/components/app/list-card/fold.ts` (the floor, the spare width, the cap) and `ListRows.vue`
-(no `truncate`, the header's minimum height), and the phone app's list rows wrap (`phone/ui`).
+(no `truncate`, the header's minimum height), the phone app's list rows wrap (`phone/ui`), its top bar and sheet titles
+keep one line, and the captions of `CardGrid` and `PhotoGrid` wrap.
 
 ## The prototype
 
@@ -118,5 +143,10 @@ short, so the Module column takes the spare width: "Stock transfers between bran
 - The phone prototype at 390px, on its lists (Sales, Payments, Customers, Suppliers, Products, Stock, Deliveries,
   Expenses, Accounts, Alerts and reminders, Users, Locations, Approvals, Messages, Help): no element in the screen's
   content has an ellipsis or a line clamp, no text overflows its box, and nothing scrolls sideways.
+- Bars: the phone's top bar title is one line, cut with "…", with a long title; the web's top bar title and an
+  `AppDialog`'s title are one line too.
+- Picture grids: with a long file name, at 1200px and 390px, the Media page's and the Media library's captions, and the
+  Forms cards with a long title, have no ellipsis or clamp, no text out of its box, the long name is shown whole, and
+  nothing scrolls sideways; on the phone, the Till's tiles with a long product name the same.
 
 `tools/prototype-shots/decisions.test.js` runs them in the browser.

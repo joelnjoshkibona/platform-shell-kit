@@ -140,7 +140,7 @@
         <div v-if="types.length > 2" class="flex flex-wrap gap-1.5"><button v-for="t in types" :key="t.value" type="button" :aria-pressed="M.type===t.value" @click="M.type=t.value" :class="['h-7 rounded-full border px-3 text-xs font-medium', M.type===t.value ? 'border-primary bg-primary/10' : 'text-muted-foreground hover:bg-accent']">{{ t.label }}</button></div></div>
       <div class="grid max-h-[50vh] grid-cols-2 gap-2 overflow-y-auto overscroll-contain p-0.5 sm:grid-cols-3" role="listbox" :aria-multiselectable="multiple" aria-label="Files">
         <button v-for="m in list" :key="m.id" type="button" role="option" :aria-selected="M.sel.includes(m.id)" @click="toggle(m)" :class="['relative grid gap-1.5 rounded-lg border p-1.5 text-left transition-colors', M.sel.includes(m.id) ? 'border-primary ring-2 ring-primary/30' : 'hover:bg-muted/50']">
-          <MediaThumb :m="m"/><span class="truncate px-0.5 text-xs font-medium">{{ m.name }}</span><span class="px-0.5 text-[11px] text-muted-foreground">{{ fmtSize(m.size) }}</span>
+          <MediaThumb :m="m"/><span class="block break-words px-0.5 text-xs font-medium">{{ m.name }}</span><span class="px-0.5 text-[11px] text-muted-foreground">{{ fmtSize(m.size) }}</span>
           <span v-if="M.sel.includes(m.id)" class="absolute right-2.5 top-2.5 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground shadow"><Icon name="Check" :size="12"/></span></button>
         <p v-if="!list.length" class="col-span-full flex h-32 flex-col items-center justify-center gap-1 text-center text-sm text-muted-foreground"><Icon name="FolderSearch" :size="24" class="text-muted-foreground/60"/>No files match.</p>
       </div>
@@ -164,7 +164,7 @@
       <ListToolbar :list="LS"><Button v-if="canManage()" size="sm" @click="U.open=true"><Icon name="Upload" :size="15"/>Upload</Button></ListToolbar>
       <div v-if="LS.rows.value.length" :class="['grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 lg:grid-cols-5 [&>*]:min-w-0', LS.S.loading && 'pointer-events-none opacity-60']">
         <button v-for="(m, i) in LS.rows.value" :key="m.id" type="button" @click="U.view=m" class="kpi grid gap-2 rounded-xl border bg-card p-2 text-left shadow-sm transition-shadow hover:shadow-md" :style="{ animationDelay: (i*30)+'ms' }">
-          <MediaThumb :m="m"/><span class="min-w-0 px-0.5"><span class="block truncate text-sm font-medium">{{ m.name }}</span><span class="block truncate text-xs text-muted-foreground">{{ fmtSize(m.size) }} · {{ fmtDay(m.at) }}</span></span></button></div>
+          <MediaThumb :m="m"/><span class="min-w-0 px-0.5"><span class="block break-words text-sm font-medium">{{ m.name }}</span><span class="block break-words text-xs text-muted-foreground">{{ fmtSize(m.size) }} · {{ fmtDay(m.at) }}</span></span></button></div>
       <div v-else class="flex h-32 flex-col items-center justify-center gap-1 rounded-xl border border-dashed text-center"><Icon name="FolderSearch" :size="24" class="text-muted-foreground/60"/><p class="text-sm text-muted-foreground">No files match.</p></div>
       <Dialog v-model:open="U.open"><div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Upload files</h2><p class="text-sm text-muted-foreground">Files go into the library straight away.</p></div>
         <FilePicker v-model="U.files" multiple :max-files="10" :max-size="25"/>

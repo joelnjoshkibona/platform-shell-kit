@@ -250,6 +250,52 @@ const TESTS = {
       await done('P170 ' + w);
     }
   },
+  /* P170 (2.35.0): a picture grid is a list too, its captions wrap; bars (the top bar, an AppDialog's title) keep one line */
+  async P170grid(b) {
+    const FILE = 'arusha-branch-front-entrance-after-the-renovation-of-the-shop-floor-and-the-new-signboard-2026.jpg';
+    const TITLE = 'Customer Service Assessment for every branch, warehouse and delivery route in the fourth quarter';
+    const look = (sel) => {
+      const out = { cut: [], over: [], sx: document.documentElement.scrollWidth - window.innerWidth, n: 0, text: '' };
+      for (const grid of document.querySelectorAll(sel)) {
+        out.n++; out.text += grid.innerText + ' | ';
+        for (const e of grid.querySelectorAll('*')) {
+          const cs = getComputedStyle(e); if (cs.display === 'none') continue;
+          if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+          const t = e.textContent.trim().slice(0, 50);
+          if (cs.textOverflow === 'ellipsis' || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none')) out.cut.push(t);
+          if (cs.display !== 'inline' && e.scrollWidth > e.clientWidth + 1) out.over.push(t + ' (' + e.scrollWidth + '>' + e.clientWidth + ')');
+        }
+      }
+      return out;
+    };
+    const check = (o, tag, whole) => {
+      ok(o.n > 0, `P170 ${tag}: the grid is not there`);
+      ok(o.cut.length === 0, `P170 ${tag}: a caption is cut with "…" (${o.cut.slice(0, 3).join(' | ')})`);
+      ok(o.over.length === 0, `P170 ${tag}: a caption runs out of its box (${o.over.slice(0, 3).join(' | ')})`);
+      ok(o.text.replace(/\s+/g, '').includes(whole.replace(/\s+/g, '')), `P170 ${tag}: the long name is not shown whole`);
+      ok(o.sx <= 0, `P170 ${tag}: scrolls sideways by ${o.sx}px`);
+    };
+    for (const w of [1200, 390]) {
+      const { p, done } = await open(b, 'dashboard', { w, h: 900, phone: w < 500 });
+      await go(p, () => G.p170grid()); await p.waitForTimeout(400);
+      check(await p.evaluate(look, 'main .kpi'), w + 'px Media page', FILE);
+      // the Media library: Upload, then Media library, a grid of the same captions in a dialog
+      await p.locator('main').getByRole('button', { name: 'Upload', exact: true }).click(); await p.waitForTimeout(400);
+      await p.locator('[role=dialog]').getByRole('button', { name: 'Media library', exact: true }).click(); await p.waitForTimeout(500);
+      check(await p.evaluate(look, '[role=listbox][aria-label=Files]'), w + 'px Media library', FILE);
+      await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      // the Forms cards (the example module's Cards view): a long title wraps, never clamped to two lines
+      await go(p, (t) => G.p170cards(t), TITLE); await p.waitForTimeout(400);
+      check(await p.evaluate(look, 'main article.kpi'), w + 'px Forms cards', TITLE);
+      // bars keep one line: the top bar's title and an AppDialog's title truncate
+      const bar = await p.evaluate(() => { const h = document.querySelector('header h1'); const cs = h && getComputedStyle(h); return cs ? cs.textOverflow + ' ' + cs.whiteSpace : ''; });
+      ok(bar === 'ellipsis nowrap', `P170 ${w}px: the top bar's title is not one line (${bar})`);
+      await go(p, () => G.openRecord('Roles', 'editor', 'overview'));
+      const dt = await p.evaluate(() => { const h = document.querySelector('[data-testid=app-dialog] header h2'); const cs = h && getComputedStyle(h); return cs ? cs.textOverflow + ' ' + cs.whiteSpace : 'none'; });
+      ok(dt === 'ellipsis nowrap', `P170 ${w}px: an AppDialog's title is not one line (${dt})`);
+      await done('P170grid ' + w);
+    }
+  },
   /* P170 on the phone app: its lists never cut text either; long names wrap, nothing scrolls sideways */
   async P170phone(b) {
     const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const errs = [];
@@ -280,6 +326,34 @@ const TESTS = {
     }
     await p.evaluate(() => { S.stack = []; S.route = 'customers'; }); await p.waitForTimeout(600);
     ok((await p.locator('.app').innerText()).includes(LONG), 'P170 phone: a long customer name is not shown whole in Customers');
+    // 2.35.0: a picture grid is a list too: the Till's product tiles wrap a long name, whole, nothing past the edge
+    const PLONG = 'Sunlight washing powder, the family bag of five kilograms with the free measuring scoop';
+    await p.evaluate((L) => { PRODUCTS[2].name = L; S.stack = []; S.sheet = null; S.cart = []; S.route = 'home'; }, PLONG); await p.waitForTimeout(300);
+    await p.evaluate(() => { S.route = 'till'; }); await p.waitForTimeout(700);
+    const till = await p.evaluate((L) => {
+      const app = document.querySelector('.app'), edge = app.getBoundingClientRect().right, out = { cut: [], over: [], wide: [], whole: false };
+      const tile = [...app.querySelectorAll('button[aria-label^="Add "]')].find(x => x.getAttribute('aria-label') === 'Add ' + L);
+      if (!tile) return null;
+      const grid = tile.closest('.grid'); out.whole = grid.innerText.includes(L);
+      for (const e of grid.querySelectorAll('*')) {
+        const cs = getComputedStyle(e); if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+        const t = e.textContent.trim().slice(0, 40);
+        if (cs.textOverflow === 'ellipsis' || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none')) out.cut.push(t);
+        if (cs.display !== 'inline' && e.scrollWidth > e.clientWidth + 1) out.over.push(t);
+        if (e.getBoundingClientRect().right > edge + 1) out.wide.push(t);
+      }
+      return out;
+    }, PLONG);
+    ok(till && till.whole, 'P170 phone Till: the long product name is not shown whole in its tile');
+    ok(till && !till.cut.length && !till.over.length && !till.wide.length, `P170 phone Till: a tile's caption is cut or runs out (${till && [...till.cut, ...till.over, ...till.wide].slice(0, 3).join(' | ')})`);
+    // bars keep one line: a pushed page's top bar with a long name, and a sheet's title, truncate on one line
+    await p.evaluate(() => { S.stack = []; S.route = 'customers'; S.sheet = null; }); await p.waitForTimeout(300);
+    await p.evaluate(() => go('customer', CUSTOMERS[1].id)); await p.waitForTimeout(700);
+    const bar = await p.evaluate(() => { const h = document.querySelector('.app header h1'); if (!h) return null; const cs = getComputedStyle(h); return { t: h.textContent.trim(), cut: cs.textOverflow, ws: cs.whiteSpace, lines: h.getBoundingClientRect().height / (parseFloat(cs.lineHeight) || 24) }; });
+    ok(bar && bar.t === LONG && bar.cut === 'ellipsis' && bar.ws === 'nowrap' && bar.lines < 1.6, `P170 phone: the top bar's title with a long name is not one line cut with "…" (${JSON.stringify(bar)})`);
+    await p.evaluate(() => { S.stack = []; S.route = 'sales'; S.sheet = 'filter'; }); await p.waitForTimeout(600);
+    const sh = await p.evaluate(() => { const h = document.querySelector('.app [role=dialog] h2'); if (!h) return null; const cs = getComputedStyle(h); return cs.textOverflow + ' ' + cs.whiteSpace; });
+    ok(sh === 'ellipsis nowrap', `P170 phone: a sheet's title is not one line (${sh})`);
     ok(!errs.length, 'P170 phone: page errors: ' + errs.join(' | '));
     await p.close(); console.log('✓ P170 phone');
   },
