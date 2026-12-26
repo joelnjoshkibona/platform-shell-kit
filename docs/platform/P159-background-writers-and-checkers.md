@@ -1,6 +1,6 @@
 # P159 · A product is built by one session, with writers and checkers in the background
 
-Status: **decided** (kit 2.15.0). Amends P91, P92 and P98, which say what a product delivers, not who writes it. The owner,
+Status: **decided** (kit 2.15.0); amended by P171 (kit 2.36.0): the help writer retakes pictures in their own pull request. Amends P91, P92 and P98, which say what a product delivers, not who writes it. The owner,
 2026-12-21: the session that builds a product codes, fixes and plans; the help, the build guide, the tests and the review are
 written by agents working in the background on a smaller model (Sonnet), for every product made from Bootbox.
 
@@ -49,3 +49,13 @@ written by agents working in the background on a smaller model (Sonnet), for eve
 
 The builder's attention stays on the plan and the code. Docs written in the same pull request never fall behind, and tests
 and a review that start from the step, not from the builder's code or reasoning, catch what the builder would not.
+
+## Amended (2.36.0, 2026-12-26): the help writer's two jobs (P171)
+
+- **With a step**, the help writer writes and changes the articles' text and shot specs (`::: shot`), and takes no
+  pictures: a new shot's picture is listed as missing and its article shows a placeholder until it lands.
+- **On its own schedule** (daily, or when `node tools/help/build.js --stale` lists anything and the machine is free), it
+  retakes only the listed pictures from seeded demo data (`--shots --only-stale`) and opens a **Help pictures** pull
+  request that changes only pictures and `shots/index.json`, merged when its help check passes. A marker that finds nothing
+  is reported to the builder, not fixed there: the words belong to a feature's pull request.
+- In Bootbox the same tool is run by the maintainer's session.

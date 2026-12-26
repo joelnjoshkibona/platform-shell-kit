@@ -448,6 +448,7 @@ Guide: `docs/architecture/MODULES.md`.
 - Every task a user does on a screen has an article in `docs/help/articles/`, and the screen is in its `screens:` so How do I… offers it.
 - Pictures are never drawn by hand: write the shot spec and run `tools/help/build.js`. A marker points at a selector a user would recognize (a label, an aria-label), not at a position.
 - Changing a screen changes its articles in the same pull request (or the commit says `Help: no change` and why).
+- **Pictures have their own track (P171)**: a feature's pull request never retakes them. `shots/index.json` records what each was taken from; `build.js --check` lists the ones out of date or missing without failing, and a Help pictures pull request retakes them (`--shots --only-stale`). A shot with no picture yet shows "The picture for this step is coming." in the user's language, never a broken image.
 - Give every control a name (text or aria-label): the guide, tests and screen readers all find it by that name.
 
 ## Locked: reports (P96)

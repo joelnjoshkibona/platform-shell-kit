@@ -1,6 +1,6 @@
 # P98 · The user guide (Help and guides)
 
-Status: **decided** (kit 1.17.0); amended by P159 (kit 2.15.0): who writes it, and a chapter describes the system as it is now. The owner, 2026-11-07: "We could also have a user guide too since the system needs to document its features and steps and actions on how to complete something with screenshots markers 1, 2, 3 etc. that are explained in text." Then: in the app **and** as HTML. Proposal `docs/proposals/P94-P98.md`.
+Status: **decided** (kit 1.17.0); amended by P159 (kit 2.15.0): who writes it, and a chapter describes the system as it is now; by P171 (kit 2.36.0): pictures have their own track. The owner, 2026-11-07: "We could also have a user guide too since the system needs to document its features and steps and actions on how to complete something with screenshots markers 1, 2, 3 etc. that are explained in text." Then: in the app **and** as HTML. Proposal `docs/proposals/P94-P98.md`.
 
 The build guide (P91) is for the developers who **build** the product. This guide is for the users who **use** it.
 
@@ -66,3 +66,13 @@ Deleted records wait in the trash for 30 days …
   a light article, or a light one glaring in a dark article, was the review's complaint.
 - A picture whose top would fall in the screen's top third starts at the top of the screen, so its edge never cuts
   through the header, the breadcrumb or the sidebar's organization.
+
+## Amended (2.36.0, 2026-12-26): pictures have their own track (P171)
+
+- The words still move with the screen; the pictures do not. `node tools/help/build.js` alone builds the text outputs;
+  pictures are taken by `--shots` (all) or `--shots --only-stale` (only those out of date), in a Help pictures pull
+  request of their own.
+- `shots/index.json` beside the pictures records each one's route, app, sources, fingerprint and commit.
+- `--check` no longer fails on a missing or out-of-date picture: it still fails when an output is out of date, an article
+  cannot be read or a marker finds nothing, then lists the pictures to retake. `--stale` prints that list alone.
+- Until its picture lands, a shot shows "The picture for this step is coming." in the article's language.

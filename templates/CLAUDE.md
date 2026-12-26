@@ -45,7 +45,7 @@ docs/    product, design (prototype, screenshots, screens), frontend rules, comp
          BUILD_PLAN.md, IMPLEMENTATION_PLAN.md, PROGRESS.md
 tools/prototype-shots/   screenshots of the prototype + side-by-side compare with the app
 tools/guide/             build.py (chapters → index.html), check.sh (P92, P98), build.args
-tools/help/              build.js (articles → marked pictures, help.json, index.html; --check in CI), test/
+tools/help/              build.js (articles → help.json, index.html; --check in CI; --stale, --shots --only-stale: the pictures, P171), test/
 .claude/agents/          guide-writer, help-writer, tester, reviewer: the background agents (P159)
 ```
 
@@ -87,7 +87,7 @@ tools/help/              build.js (articles → marked pictures, help.json, inde
   - names its step in `docs/IMPLEMENTATION_PLAN.md` and corrects the step if the work differed;
   - updates its row in `docs/PROGRESS.md` (status, PR, date, how it was verified);
   - carries the chapter in `docs/guide/chapters/` that explains it, as it is now (the guide writer's, P159), and `docs/guide/index.html` rebuilt with `python3 tools/guide/build.py`;
-  - for a screen it adds or changes, carries its help articles (the help writer's) with `node tools/help/build.js` run (P98), or says `Help: no change` and why in the commit;
+  - for a screen it adds or changes, carries its help articles' text (the help writer's) with `node tools/help/build.js` run (P98), or says `Help: no change` and why in the commit; never its pictures: the help writer retakes the ones `node tools/help/build.js --stale` lists in a Help pictures pull request of its own (P171);
   - runs `tools/guide/check.sh` (CI runs it too).
 - **Backend:**
   - its list/select/drafts/media/approvals contracts, and the endpoint shapes in `FRONTEND_RULES.md` → "Backend contract";
