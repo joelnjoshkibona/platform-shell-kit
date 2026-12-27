@@ -145,9 +145,12 @@
                 P170 (amends P40, P112, P148): nothing is cut (nothing ends in an ellipsis or is clamped; everything wraps). Measured once per
                 page of rows: the identity's floor is min(40%, its longest name + icon tile); the free width goes to the columns whose
                 longest text or header is wider than their min, up to LR_WIDEST each, in proportion; every column has a fixed width.
-     slots      #icon="{ row }" (40px tile), #cell-<key>="{ row }" (grid cell when unfolded), #actions="{ row }" (own column; on tight rows in the chevron's place while the identity keeps 140px, else on a line under the meta line, P50)
-     emits      open(row): the whole row and the chevron open the record. Reference: docs/platform/p40-priority-columns.html */
-  const LR_GAP = 16, LR_PADX = 32, LR_CHEV = 16, ACT_TOP_MIN_ID = 140, STACK_MIN_ID = 170, LR_WIDEST = 300, LR_SIDE = 110;   // P170: a column grows to its longest text up to LR_WIDEST; LR_SIDE: a tight hero / folded status   // P50: actions go level with the title only while the identity keeps 140px (icon tile + a readable name); P112: below 170px beside the hero, the hero moves under the title
+                P172 (amends P40, P50, P112, P170): no arrow at the end of a row, at any width: the whole row opens the record. On a
+                phone (a card under PHONE_W) and on any tight card the hero sits under the title at the right edge: beside the
+                status, or beside the meta line when the list has no status. A folded status counts in what the title has beside it.
+     slots      #icon="{ row }" (40px tile), #cell-<key>="{ row }" (grid cell when unfolded), #actions="{ row }" (own column; on tight rows level with the title while the identity keeps 140px, else on a line under the meta line, P50)
+     emits      open(row): the whole row opens the record. Reference: docs/platform/p40-priority-columns.html */
+  const LR_GAP = 16, LR_PADX = 32, PHONE_W = 480, LR_FIG = 150, ACT_TOP_MIN_ID = 140, STACK_MIN_ID = 170, LR_WIDEST = 300, LR_SIDE = 110;   // P170: a column grows to its longest text up to LR_WIDEST; LR_SIDE: a tight hero / folded status   // P50: actions go level with the title only while the identity keeps 140px (icon tile + a readable name); P112: below 170px beside the hero, the hero moves under the title
   let _lrCtx = null;
   function lrMeasure(t) { try { if (!_lrCtx) { _lrCtx = document.createElement('canvas').getContext('2d'); _lrCtx.font = '12px Geist, ui-sans-serif, system-ui, sans-serif'; } return _lrCtx.measureText(t).width; } catch (e) { return t.length * 6.3; } }
   const ListRows = {
@@ -164,25 +167,26 @@
         const actW = slots.actions ? p.actionsWidth + LR_GAP : 0;
         const minOf = (c) => c.min || (c.identity ? 200 : 100);
         // P170: measured once per page of rows, so every row shares one template and lines up with the header
-        const rows = (p.rows || []).slice(0, 60), K = 14 / 12 * 1.06, txt = (c, r) => { try { return String(c.text(r) || ''); } catch (e) { return ''; } };
+        const rows = (p.rows || []).slice(0, 60), K = 14 / 12 * 1.06, KN = (idc.mono ? 14 : 16) / 12 * 1.04 /* a title is drawn at 16px; a mono one at 13px, counted as 14 because its letters are wider than the font measured with */, txt = (c, r) => { try { return String(c.text(r) || ''); } catch (e) { return ''; } };
         const widest = (c, scale, extra) => Math.ceil(Math.max(0, ...rows.map(r => lrMeasure(txt(c, r)) * scale)) + extra);
-        // P170: the identity keeps 40% of the card, or only its longest name (with the icon tile) when that is less
-        const named = rows.length ? Math.ceil(Math.max(lrMeasure(idc.label) + 20, ...rows.map(r => lrMeasure(txt(idc, r)) * K + (idc.indent ? idc.indent(r) : 0))) + 8 + (slots.icon ? 52 : 0)) : Infinity;
-        const floor = Math.min(Math.round(w * 0.4), named);
+        // P170, P172: the identity keeps up to half of the card, or only its longest name (with the icon tile) when that is less
+        const named = rows.length ? Math.ceil(Math.max(lrMeasure(idc.label) + 20, ...rows.map(r => lrMeasure(txt(idc, r)) * KN + (idc.indent ? idc.indent(r) : 0))) + 8 + (slots.icon ? 52 : 0)) : Infinity;
+        const floor = Math.min(Math.round(w * 0.5), named);
         // a status folded with no hero beside it takes a right-hand column of its own (the widest pill): the identity gives it the room
         const statusCol = cols.find(c => c.status), heroCol = cols.find(c => c.hero);
         const statusRight = () => (statusCol && !live.has(statusCol.key) && !(heroCol && live.has(heroCol.key)) ? (rows.length ? Math.max(48, widest(statusCol, 1, 30)) : LR_SIDE) + LR_GAP : 0);
-        const need = () => LR_PADX + LR_CHEV + LR_GAP + actW + cols.filter(c => live.has(c.key)).reduce((s, c) => s + (c.identity ? Math.max(minOf(c), floor) : minOf(c)), 0) + (live.size - 1) * LR_GAP;
-        while (need() > w) { const cand = cols.filter(c => live.has(c.key) && !c.identity && !c.hero).sort((a, b) => b.priority - a.priority)[0]; if (!cand) break; live.delete(cand.key); }
+        const need = () => LR_PADX + actW + statusRight() + cols.filter(c => live.has(c.key)).reduce((s, c) => s + (c.identity ? Math.max(minOf(c), floor) : minOf(c)), 0) + (live.size - 1) * LR_GAP;
+        const phoneFig = w < PHONE_W && !!heroCol;   // P172: every phone list with a hero looks the same, whether or not its titles would fit beside it
+        while (need() > w || phoneFig) { const cand = cols.filter(c => live.has(c.key) && !c.identity && !c.hero).sort((a, b) => b.priority - a.priority)[0]; if (!cand) break; live.delete(cand.key); }
         const liveCols = cols.filter(c => live.has(c.key)); const folded = cols.filter(c => !live.has(c.key)).sort((a, b) => a.priority - b.priority);
-        const others = liveCols.filter(c => !c.identity).reduce((s, c) => s + minOf(c), 0) + (liveCols.length - 1) * LR_GAP + LR_PADX + LR_CHEV + LR_GAP + actW;
+        const others = liveCols.filter(c => !c.identity).reduce((s, c) => s + minOf(c), 0) + (liveCols.length - 1) * LR_GAP + LR_PADX + actW;
         const othersAll = others + statusRight();   // what the identity has beside it, the status's own column too
-        const tight = w - others < minOf(idc);
+        const tight = phoneFig || w - othersAll < minOf(idc);
         const actCol = !!slots.actions && !tight;
         const hero = liveCols.find(c => c.hero); const statusF = folded.find(c => c.status);
-        const idTop = w - LR_PADX - p.actionsWidth - LR_GAP * 2 - (hero || statusF ? 110 : 0);   // identity width if the actions sat level with the title
-        const actTop = !!slots.actions && tight && idTop >= ACT_TOP_MIN_ID;   // P50: actions take the chevron's place, level with the title
-        const actBelow = !!slots.actions && tight && !actTop;                 // P50 amended: when that would squeeze the name, they keep a line under the meta line
+        const idTop = w - LR_PADX - p.actionsWidth - LR_GAP - (statusF && !hero ? LR_GAP + 110 : 0);   // identity width if the actions sat level with the title
+        let actTop = !!slots.actions && tight && idTop >= ACT_TOP_MIN_ID;   // P50: actions sit level with the title, at the right
+        let actBelow = !!slots.actions && tight && !actTop;                 // P50 amended: when that would squeeze the name, they keep a line under the meta line
         // P170: what the identity can spare goes to the columns whose longest text (or header) is wider than their min, up
         // to LR_WIDEST each, in proportion when there is not enough for all; what still does not fit wraps, never cut
         const grow = {};
@@ -196,29 +200,36 @@
         const tpl = liveCols.map(c => c.identity ? (tight ? 'minmax(0,1fr)' : 'minmax(' + Math.round(idMin) + 'px,1fr)') : (c.hero && tight ? (rows.length ? Math.min(LR_SIDE, widest(c, K, 2)) : LR_SIDE) + 'px' : (minOf(c) + (grow[c.key] || 0)) + 'px'));
         if (statusF && !hero) tpl.push((rows.length ? Math.max(48, widest(statusF, 1, 30)) : LR_SIDE) + 'px');   // fixed: a max-content column takes each row's own width, and the rows drift from the header
         if (actCol) tpl.push(p.actionsWidth + 'px');   // fixed: each row is its own grid, so rows with and without actions line up
-        tpl.push(actTop ? p.actionsWidth + 'px' : LR_CHEV + 'px');   // fixed, as every other column (P170: the rows line up with the header)
-        const heroW = hero ? (tight ? 110 : minOf(hero)) : 0;
-        let identW = tight ? w - LR_PADX - (actTop ? p.actionsWidth : LR_CHEV) - LR_GAP * 2 - (hero || statusF ? 110 : 0) : w - (othersAll - (hero ? minOf(hero) - heroW : 0)) - grown;   // P170: the meta line's cap less what was given away
-        // P112: on a tight card the hero (and the folded status) leave the right and sit on a line under the title, so the name keeps the width
-        let stack = tight && !!(hero || statusF) && identW < STACK_MIN_ID;
-        if (tight && !stack && (hero || statusF) && p.rows && p.rows.length) {   // measured: the widest name must fit beside the widest status / hero
-          const k = K;
-          let nameW = 0, rightW = 0;
-          for (const r of rows) { nameW = Math.max(nameW, lrMeasure(txt(idc, r)) * k); rightW = Math.max(rightW, statusF ? lrMeasure(txt(statusF, r)) + 30 : 0, hero ? lrMeasure(txt(hero, r)) * k : 0); }
-          const room = w - LR_PADX - (actTop ? p.actionsWidth : LR_CHEV) - LR_GAP * 2 - rightW - (slots.icon ? 52 : 0);
-          stack = room < nameW;
+        if (actTop) tpl.push(p.actionsWidth + 'px');   // fixed, as every other column (P170: the rows line up with the header)
+        let actR = actTop ? p.actionsWidth + LR_GAP : 0;
+        let identW = tight ? w - LR_PADX - actR - (statusF ? LR_GAP + 110 : 0) : w - othersAll - grown;   // P170: the meta line's cap less what was given away
+        // P172: on a tight card the hero sits under the title at the right edge, so the name keeps the width and the numbers line up
+        const fig = { on: tight && !!hero, share: tight && !!hero && !statusF, w: 0, out: null };
+        // P112: so does a folded status with no hero, when the title keeps too little room or the widest title does not fit beside the widest pill
+        const actFits = !!slots.actions && w - LR_PADX - p.actionsWidth - LR_GAP >= ACT_TOP_MIN_ID;   // with nothing else beside the title
+        let stack = fig.on || (tight && !!statusF && (identW < STACK_MIN_ID || (actBelow && actFits)));
+        if (tight && !stack && statusF && rows.length) {
+          const nameW = Math.max(...rows.map(r => lrMeasure(txt(idc, r)) * KN)), rightW = widest(statusF, 1, 30);
+          stack = w - LR_PADX - actR - LR_GAP - rightW - (slots.icon ? 52 : 0) < nameW;
         }
         let gridCols = liveCols, tplS = tpl;
-        if (stack) { gridCols = liveCols.filter(c => !c.hero); tplS = gridCols.map(c => c.identity ? 'minmax(0,1fr)' : minOf(c) + 'px'); if (actCol) tplS.push(p.actionsWidth + 'px'); tplS.push(actTop ? p.actionsWidth + 'px' : LR_CHEV + 'px'); identW = w - LR_PADX - (actTop ? p.actionsWidth : LR_CHEV) - LR_GAP; }
-        return { stack, gridCols, actCol, actTop, actBelow, liveCols, folded, tight, hero, statusF, badgeF: folded.filter(c => c.fold === 'badge' && !c.status), metaF: folded.filter(c => c.fold !== 'badge' && !c.status), tpl: tplS.join(' '), cap: Math.max(80, (identW - 52) * 2 - 76) };
+        if (stack) {
+          if (actFits && !actTop) { actTop = true; actBelow = false; actR = p.actionsWidth + LR_GAP; }   // P50
+          gridCols = liveCols.filter(c => !c.hero); tplS = gridCols.map(c => c.identity ? 'minmax(0,1fr)' : minOf(c) + 'px'); if (actCol) tplS.push(p.actionsWidth + 'px'); if (actTop) tplS.push(p.actionsWidth + 'px');
+          identW = w - LR_PADX - actR;
+          if (fig.share) { fig.w = Math.min(LR_FIG, widest(hero, K, 6)); identW -= fig.w + LR_GAP; }
+          if (fig.on && actTop) { fig.out = { marginRight: -actR + 'px' }; identW += actR; }   // the lines under the title reach the card's edge, under the actions
+        }
+        return { fig, stack, gridCols, actCol, actTop, actBelow, liveCols, folded, tight, hero, statusF, badgeF: folded.filter(c => c.fold === 'badge' && !c.status), metaF: folded.filter(c => c.fold !== 'badge' && !c.status), tpl: tplS.join(' '), cap: Math.max(80, (identW - 52) * 2 - 76) };
       });
       // greedy meta fill: folded meta columns join the meta line in priority order while two lines hold them
       // P148: where a column folds it shows foldText (no header beside it), else its text; the first folded part joins an
       // empty line whole, and a `wrap` column always joins whole; each part keeps its column, so a foldSlot column draws its slot
       const ft = (c, r) => (c.foldText ? c.foldText(r) : c.text(r));
       function meta(r) {
-        const base = p.baseMeta(r) || ''; const shown = []; const rest = []; let line = base;
-        for (const c of P.value.metaF) { const t = ft(c, r); if (t === '' || t == null) continue; const nx = line ? line + ' · ' + t : t; if (!rest.length && (!line || c.wrap || lrMeasure(nx) <= P.value.cap)) { shown.push({ t, c }); line = nx; } else rest.push(c); }
+        const base = p.baseMeta(r) || ''; const F = P.value.fig; const cap = P.value.cap + (F.share ? 2 * Math.max(0, F.w - lrMeasure(ft(P.value.hero, r)) * 14 / 12 * 1.06 - 6) : 0);   // one very large number takes room only from its own row
+        const shown = []; const rest = []; let line = base;
+        for (const c of P.value.metaF) { const t = ft(c, r); if (t === '' || t == null) continue; const nx = line ? line + ' · ' + t : t; if (!rest.length && (!line || c.wrap || lrMeasure(nx) <= cap)) { shown.push({ t, c }); line = nx; } else rest.push(c); }
         const k = p.rowKey(r); const isOpen = rest.length > 0 && !!open[k];
         const parts = (base ? [{ t: base, c: null }] : []).concat(isOpen ? [] : shown);
         return { parts, rest, isOpen, k };
@@ -241,7 +252,7 @@
             <span class="min-w-0 break-words">{{ P.tight && c.short ? c.short : c.label }}</span><Icon v-if="list.S.sort === c.sort" :name="list.S.dir === 'asc' ? 'ChevronUp' : 'ChevronDown'" :size="12"/></button>
           <span v-else :class="['min-w-0 break-words', c.hero && 'text-right']">{{ P.tight && c.short ? c.short : c.label }}</span>
         </template>
-        <span v-if="P.statusF && !P.hero && !P.stack" class="min-w-0 break-words text-right">{{ P.statusF.label }}</span><span v-if="P.actCol"></span><span></span>
+        <span v-if="P.statusF && !P.hero && !P.stack" class="min-w-0 break-words text-right">{{ P.statusF.label }}</span><span v-if="P.actCol"></span><span v-if="P.actTop"></span>
       </div>
       <p v-if="!rows.length" class="grid h-32 place-items-center px-4 text-center text-sm text-muted-foreground">{{ empty || 'Nothing matches.' }}</p>
       <TransitionGroup tag="div" name="lr" :css="LM.M.live" @leave="LM.leave">
@@ -258,11 +269,11 @@
                   <span :class="['min-w-0 break-words font-medium', c.mono && 'font-mono text-[13px]']"><slot :name="'cell-' + c.key" :row="r">{{ c.text(r) }}</slot></span>
                   <template v-for="b in P.badgeF" :key="b.key"><template v-if="ft(b, r)"><slot v-if="b.foldSlot" :name="'cell-' + b.key" :row="r" :folded="true"/><Badge v-else :variant="b.variant ? b.variant(r) : 'outline'" :class="['max-w-full !whitespace-normal break-words', b.mono && 'font-mono font-medium']">{{ ft(b, r) }}</Badge></template></template>
                 </div>
-                <div v-if="P.stack && ((P.statusF && P.statusF.text(r)) || P.hero)" class="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" data-testid="lr-stack">
+                <div v-if="P.stack && ((P.statusF && P.statusF.text(r)) || (P.hero && !P.fig.share))" class="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" :style="P.fig.out" data-testid="lr-stack">
                   <slot v-if="P.statusF && P.statusF.text(r)" :name="'cell-' + P.statusF.key" :row="r"><Badge :variant="P.statusF.variant ? P.statusF.variant(r) : 'secondary'" class="max-w-full !whitespace-normal break-words">{{ P.statusF.text(r) }}</Badge></slot>
-                  <span v-if="P.hero" class="tnum break-words text-sm font-semibold"><slot :name="'cell-' + P.hero.key" :row="r">{{ P.hero.text(r) }}</slot></span></div>
-                <p v-if="m.parts.length || m.rest.length" class="lr-meta mt-0.5 text-xs leading-[1.5] text-muted-foreground [overflow-wrap:anywhere]"><span v-for="(x, i) in m.parts" :key="i"><span v-if="i" class="text-muted-foreground/60"> · </span><slot v-if="x.c && x.c.foldSlot" :name="'cell-' + x.c.key" :row="r" :folded="true"/><template v-else>{{ x.t }}</template></span>
-                  <button v-if="m.rest.length" type="button" class="relative z-10 ml-1.5 inline-flex min-h-[22px] items-center rounded-full border bg-card px-2 text-[11px] font-medium text-foreground hover:bg-accent" :aria-expanded="m.isOpen" @click.stop="toggle(m.k)">{{ m.isOpen ? 'Show less' : '+' + m.rest.length + ' more' }}</button></p>
+                  <span v-if="P.hero" class="tnum ml-auto break-words text-right text-sm font-semibold" data-fig><slot :name="'cell-' + P.hero.key" :row="r">{{ P.hero.text(r) }}</slot></span></div>
+                <div :style="P.fig.out" :class="P.fig.share && 'flex items-end justify-between gap-4'"><p v-if="m.parts.length || m.rest.length" class="lr-meta mt-0.5 text-xs leading-[1.5] text-muted-foreground [overflow-wrap:anywhere]"><span v-for="(x, i) in m.parts" :key="i"><span v-if="i" class="text-muted-foreground/60"> · </span><slot v-if="x.c && x.c.foldSlot" :name="'cell-' + x.c.key" :row="r" :folded="true"/><template v-else>{{ x.t }}</template></span>
+                  <button v-if="m.rest.length" type="button" class="relative z-10 ml-1.5 inline-flex min-h-[22px] items-center rounded-full border bg-card px-2 text-[11px] font-medium text-foreground hover:bg-accent" :aria-expanded="m.isOpen" @click.stop="toggle(m.k)">{{ m.isOpen ? 'Show less' : '+' + m.rest.length + ' more' }}</button></p><span v-if="P.fig.share" class="tnum ml-auto shrink-0 text-right text-sm font-semibold leading-[1.5]" data-fig><slot :name="'cell-' + P.hero.key" :row="r">{{ P.hero.text(r) }}</slot></span></div>
                 <div v-if="P.actBelow && !bOn" class="relative z-10 mt-2 flex flex-wrap items-center gap-1" data-stop><slot name="actions" :row="r"/></div>
               </div>
             </div>
@@ -277,7 +288,7 @@
           <div v-if="P.statusF && !P.hero && !P.stack" class="text-right"><slot :name="'cell-' + P.statusF.key" :row="r"><Badge v-if="P.statusF.text(r)" :variant="P.statusF.variant ? P.statusF.variant(r) : 'secondary'" class="max-w-full !whitespace-normal break-words">{{ P.statusF.text(r) }}</Badge></slot></div>
           <div v-if="P.actCol" class="relative z-10 flex items-center justify-end gap-1" data-stop><slot v-if="!bOn" name="actions" :row="r"/></div>
           <div v-if="P.actTop" class="relative z-10 -mr-2 -mt-1 flex items-center justify-end gap-1" data-stop><slot v-if="!bOn" name="actions" :row="r"/></div>
-          <Icon v-else-if="clickable" name="ChevronRight" :size="16" :class="['justify-self-end text-muted-foreground/70', P.tight && 'mt-3']"/><span v-else></span>
+          
         </div>
         <Collapse><div v-if="meta(r).isOpen" class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-6 border-b bg-accent/60 px-4 pb-3 pt-1 text-xs" :class="!P.tight && slots.icon && 'pl-[68px]'">
           <div v-for="c in meta(r).rest" :key="c.key" class="flex min-w-0 justify-between gap-3 border-b border-dashed py-1"><span class="text-muted-foreground">{{ c.label }}</span><span class="tnum min-w-0 break-words text-right"><slot v-if="c.foldSlot" :name="'cell-' + c.key" :row="r" :folded="true"/><template v-else>{{ c.text(r) }}</template></span></div>

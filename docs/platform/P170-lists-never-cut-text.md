@@ -6,6 +6,8 @@ text while the row has room", then sharpened the same day: never cut text with "
 first in a product's copy of `ListRows` and `fold.ts`, and ported here. Kit 2.35.0 says outright which bars keep one
 line (section 7) and that a list shown as pictures is a list too (section 8).
 
+**Amended by P172 (kit 2.38.0)**: the identity floor is up to half of the card, measured at 16px.
+
 ## Why
 
 Every column but the identity got exactly its `min` in pixels, and the identity kept at least 40% of the card and took

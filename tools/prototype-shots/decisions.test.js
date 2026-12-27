@@ -176,10 +176,10 @@ const TESTS = {
       if (w <= 390) {
         ok(rows > 0 && stacked === rows, `P112 ${w}px: Scheduled tasks stacked ${stacked} of ${rows} rows (want all)`);
         const right = await p.locator('main [role=link]').first().evaluate(r => getComputedStyle(r).gridTemplateColumns.split(' ').length);
-        ok(right === 2, `P112 ${w}px: a stacked row still has a right-hand column (${right} grid columns, want title + chevron)`);
+        ok(right === 2, `P112 ${w}px: a stacked row still has a right-hand column (${right} grid columns, want title + actions)`);
       }
       if (w === 1280) ok(stacked === 0, 'P112 1280px: a wide list stacked');
-      if (w === 390) { await go(p, () => nav('queue')); ok(await p.locator('main [data-testid=lr-stack]').count() === 0, 'P112 390px: Queue, whose titles fit, stacked'); }
+      if (w === 390) { await go(p, () => nav('roles')); ok(await p.locator('main [data-testid=lr-stack]').count() === 0, 'P112 390px: Roles, whose titles fit, stacked'); }
       for (const r of ['scheduled-tasks', 'locations', 'approvals', 'users', 'queue', 'trash', 'my-jobs']) {
         await go(p, (r) => nav(r), r);
         const sx = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -871,6 +871,38 @@ const TESTS = {
     ok(await figs.count() === 2 && await figs.evaluateAll(fs => fs.every(f => !f.classList.contains('coming') && f.querySelector('img').naturalWidth > 0)), 'P171: a taken picture shows the placeholder or does not load');
     for (let i = errs.length - 1; i >= 0; i--) if (/status of 404/.test(errs[i])) errs.splice(i, 1);   // the picture taken away above
     await done('P171'); console.log('✓ P171');
+  },
+  /* P172: no arrow on a row; on a phone the hero sits under the title, at one right edge; a name is never squeezed by a status */
+  async P172(b) {
+    for (const w of [390, 1280]) {
+      const { p, done } = await open(b, 'logs', { w, h: 844, phone: w < 500 });
+      const heroes = [];
+      for (const r of ['Errors', 'Requests', 'roles', 'users', 'locations', 'approvals', 'scheduled-tasks', 'trash', 'queue', 'my-jobs']) {
+        const tab = /^[A-Z]/.test(r);   // the Logs tabs whose lists have a number
+        await go(p, (r) => { G.search = ''; nav(r); }, tab ? 'logs' : r); if (tab) await p.locator('main [role=tab]', { hasText: r }).first().click(); await p.waitForTimeout(400);
+        const o = await p.evaluate(() => {
+          const out = { arrows: 0, figs: [], squeezed: [] };
+          for (const row of document.querySelectorAll('main [data-lr-item] > div:first-child')) {
+            const last = row.lastElementChild; if (last && last.tagName.toLowerCase() === 'svg') out.arrows++;
+            const t = row.querySelector('.font-medium.break-words'), f = row.querySelector('[data-fig]');
+            if (f) out.figs.push({ right: Math.round(f.getBoundingClientRect().right), under: f.getBoundingClientRect().top >= t.getBoundingClientRect().bottom - 1 });
+            if (t) { const rg = document.createRange(); rg.selectNodeContents(t); const two = rg.getBoundingClientRect().height > 30;
+              const c = t.cloneNode(true); c.style.cssText = 'position:absolute;white-space:nowrap;visibility:hidden'; t.parentElement.appendChild(c); const one = c.getBoundingClientRect().width; c.remove();
+              if (innerWidth < 500 && two && one < row.clientWidth * 0.5) out.squeezed.push(t.textContent.trim()); }
+          }
+          return out;
+        });
+        ok(o.arrows === 0, `P172 ${w}px ${r}: ${o.arrows} rows end with an arrow`);
+        ok(o.squeezed.length === 0, `P172 ${w}px ${r}: a name broke though the row had room (${o.squeezed.slice(0, 3).join(' | ')})`);
+        if (o.figs.length) { heroes.push(r); ok(o.figs.every(f => f.under) && new Set(o.figs.map(f => f.right)).size === 1, `P172 ${w}px ${r}: the numbers are not under the title at one right edge (${JSON.stringify(o.figs.slice(0, 4))})`); }
+      }
+      ok(w === 390 ? heroes.length === 2 : heroes.length === 0, `P172 ${w}px: lists with a number under the title: ${heroes.join(', ') || 'none'}`);
+      await go(p, () => nav('roles')); await p.waitForTimeout(400);
+      await p.locator('main [data-lr-item] [role=link]').first().click({ position: { x: w - 60 > 900 ? 900 : 300, y: 30 } }); await p.waitForTimeout(500);
+      ok(await p.evaluate(() => G.view) === 'role', `P172 ${w}px: a tap at the right of a row does not open the record`);
+      await done('P172 ' + w);
+    }
+    console.log('✓ P172');
   },
 };
 

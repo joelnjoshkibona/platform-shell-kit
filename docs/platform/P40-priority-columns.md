@@ -4,6 +4,8 @@ Status: **decided 2026-10-15**, explored in the reference prototype `docs/platfo
 Supersedes the table/row-cards switch in P6, P24 and P39. Builds on P5 (row opens on click, actions above the link), P22 (contextual search), P24 (toolbar, filters, URL state), P25 (Refresh), P31 (filter controls), P39 (one card, scoped lists, links).
 Sources: an existing product's row list (its module patterns doc, "avatar + primary line + meta line + right-aligned meta + chevron, no `<table>`") and the kit's ListCard.
 
+**Amended by P172 (kit 2.38.0)**: rows have no chevron, the identity keeps up to half of the card, and a tight row puts the hero under the title at the right.
+
 ## Why
 
 The P39 ListCard switches between two components at 700px of card width: a table with every column above, row cards below. Just above the cliff a seven-column table is squashed into 720px; just below it the list becomes a different thing with no header, no alignment and no column sort. The pain on tablets and small laptops is not tables, it is a **fixed column count**. A row list avoids the cliff by never being a table, and pays for it with no vertical scanning of numbers or dates; that product itself fell back to a real table for Logs and Queue.

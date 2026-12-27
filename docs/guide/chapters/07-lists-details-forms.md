@@ -6,7 +6,7 @@ Every screen of a product is one of a few shapes. Each shape is decided once (th
 
 - One `ListCard` per list: toolbar (Refresh, Filters, Sort, then New on the right), quick tabs, search, filter chips, the rows.
 - Rows are `ListRows` with **priority columns**: as the card gets narrower, the least important columns fold into the line under the title, so nothing ever scrolls sideways.
-- On a phone, when the titles would not fit beside the status and the main number, those move to a line under the title, on every row of the list (P112), so a record number never breaks in the middle.
+- On a phone the title keeps the whole line, and the main number sits under it at the right edge, beside the status or the details (P112, P172), so names stay whole and the numbers line up. A row has no arrow: tapping anywhere on it opens the record.
 - Nothing in a list is cut with "…" (P170): every text wraps. A column's `min` is the width it needs before it folds; when the names are short, the room they leave goes to the columns whose words are longer (up to 300px each), so a long group name sits whole on one line. Keep long free text (descriptions, notes) for the record's page. A list shown as pictures (`"list": "grid"`) is a list too: its captions wrap. Only bars keep one line: the top bar's title, a sheet's and a dialog's title, which truncate.
 - Search, filters, sort and the page are in the address, so a copied link opens the same view.
 - The API side is the **list contract**: filters as `{ operator, value }` on allowlisted fields, allowlisted sorts, at most 100 per page, bulk actions, export.

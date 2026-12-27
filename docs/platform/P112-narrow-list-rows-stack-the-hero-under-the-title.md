@@ -2,6 +2,8 @@
 
 Status: **decided** (kit 1.26.0). Amends P40. The owner's review of a product's prototype on a phone, 2026-11-11 ("this display looks worse"). Tested in a product's copy of `parts_listcard.js` (`ListRows`) and ported here with P107–P111.
 
+**Amended by P172 (kit 2.38.0)**: the hero sits at the right edge, every phone list with a hero stacks, and there is no chevron.
+
 ## Why
 
 P40 folds columns as a list gets narrower, but the **hero** (for example the total) and the folded **status** always kept a column on the right. On a phone, and more so in a list card inside a details tab, that column (a pill such as "Awaiting payment" over "TZS 22,500,000") takes about 130px. The title was left with about 110px, so a record number broke mid-word (`MXOR261` / `0-0003`) and the meta line broke inside a code (`MXPF2610-0` / `003`).
