@@ -1002,12 +1002,12 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 | Spec | Value |
 | --- | --- |
-| Grid | one CSS grid per row, one template per page; identity minmax(the smaller of 40% of card and its longest name, 1fr), other columns at their min plus their share of the free width (P170), 16px gaps, chevron column 16px |
+| Grid | one CSS grid per row, one template per page; identity minmax(the smaller of half of the card and its longest name, 1fr), other columns at their min plus their share of the free width (P170), 16px gaps, no arrow (P172) |
 | Header | 12px / 500 muted, at least 36px tall (a label wraps), bottom border; unfolded columns only; sortable headers clickable |
 | Row | 16px x · 8px y, min 56px, hover accent/60, whole row clickable; identity cell = 40px icon tile + title line + meta line |
 | Numbers | hero right-aligned, 600, tabular; one-word sub-label when not tight |
 | Folding | by the card's own width (ResizeObserver), highest priority number first: status → badge over the hero; identity badges → title line; meta → meta line (two lines) then +N more |
-| Tight | identity minmax(0,1fr), hero the widest number on the page (up to 110px), row actions under the meta line, identity cell top-aligned, toolbar icon-only |
+| Tight | a card under 480px with a hero, or any card too narrow for the title: title line at full width, then the status and the hero at the right edge, then the meta line (no status: the hero at the right of the meta line) (P172); actions level with the title; identity cell top-aligned; toolbar icon-only |
 | Long values (P148) | the first folded meta value joins an empty meta line whole; the +N more strip wraps; a wrap column is shown whole everywhere; foldText is its text where it folds; a foldSlot column draws its cell slot where it folds |
 | Nothing cut (P170) | no truncate, ellipsis or line clamp: header, title, badges, meta line, status, hero, cells and chips wrap, a long word breaks; a column whose longest text or header is wider than its min grows up to 300px, in proportion when the free width is short; measured once per page of rows |
 | Variants | full table, partly folded, folded row, expanded (+N more strip), long name (wrap), empty state |
@@ -1020,7 +1020,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `list` | `useList() object` | – | Header sort; folded columns stay sortable through the Sort control |
 | `rowKey` | `(row) => string` | `r => r.id` |  |
 | `baseMeta` | `(row) => string` | `() => ''` | The module's always-on meta text (unit, customer, job); folded meta columns follow it |
-| `clickable` | `boolean` | `true` | false for lists with no record page (Users): no link role, no chevron |
+| `clickable` | `boolean` | `true` | false for lists with no record page (Users): no link role |
 | `rowClass` | `(row) => string` | `() => ''` | Extra classes per row (dimmed tree matches, inherited rows) |
 | `actionsWidth` | `number` | `40` | Width of the #actions column, the same on every row whether or not it has actions (each row is its own grid); when tight the actions sit level with the title or wait behind one ⋮ (P50 amended 1.58.0) |
 | `empty` | `string` | `'Nothing matches.'` | Empty-state line when no slot is used |
@@ -1029,9 +1029,9 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 **Slots:** `#icon` 40px tile or avatar per row (#icon="{ row }"), `#cell-<key>` Grid cell for one column; a status column's slot is reused where it folds; with foldSlot also where the column folds (title line, meta line, +N more strip), with folded: true, `#actions` Row actions above the link; behind one ⋮ when tight
 
-- Do: One identity column (never folds; its floor is the smaller of 40% and its longest name, P170) and at most one hero (never folds, right-aligned, tabular)
+- Do: One identity column (never folds; its floor is the smaller of half of the card and its longest name, P170, P172) and at most one hero (never folds, right-aligned, tabular)
 - Do: Fold by the card's own width, highest priority number first; status folds right above the hero; identity badges fold to the title line; meta columns fill two lines then a +N more chip
-- Do: On a tight card, let the status and hero stack under the title when the widest title would not fit beside them (P112); one decision per list
+- Do: On a phone and on any tight card, let the hero sit under the title at the right edge, beside the status or the meta line (P112, P172); one decision per list
 - Do: Header shows unfolded columns only; header click sorts
 - Do: Top-align the identity cell when the title can wrap; keep the icon level with the first line
 - Do: Status columns: give them a #cell-<key> slot if they use a custom pill; it renders in the column and in the folded position
@@ -1044,6 +1044,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Don't: A column that hides without folding (every value stays reachable: meta line, strip or details)
 - Don't: Expand state in the URL
 - Don't: Let a record number or code break mid-word beside a right-hand status or hero column (P112)
+- Don't: Put an arrow at the end of a row: the whole row opens the record (P172)
 - Don't: Set foldSlot on a cell slot that holds block content or reads only under its header (P148)
 - Don't: Cut a text with truncate, an ellipsis or a line clamp anywhere in a ListCard (P170); fold a column that does not fit instead
 - Don't: Size a column max-content: each row would take its own width and drift from the header (P170)

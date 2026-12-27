@@ -3,6 +3,8 @@
 Status: **decided** (kit 1.5.0). Amends P40. Raised by the owner: on phones every row ended in a line holding
 only the ⋮ button.
 
+**Amended by P172 (kit 2.38.0)**: rows have no chevron at any width; the actions still sit level with the title.
+
 ## Decision
 
 - When a ListRows card is tight (its own width; phones), the row's `#actions` slot takes the chevron's place: top
