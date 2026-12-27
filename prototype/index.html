@@ -6507,7 +6507,7 @@ const ShellMod = (() => {
         const actW = slots.actions ? p.actionsWidth + LR_GAP : 0;
         const minOf = (c) => c.min || (c.identity ? 200 : 100);
         // P170: measured once per page of rows, so every row shares one template and lines up with the header
-        const rows = (p.rows || []).slice(0, 60), K = 14 / 12 * 1.06, KN = (idc.mono ? 14 : 16) / 12 * 1.04 /* a title is drawn at 16px */, txt = (c, r) => { try { return String(c.text(r) || ''); } catch (e) { return ''; } };
+        const rows = (p.rows || []).slice(0, 60), K = 14 / 12 * 1.06, KN = (idc.mono ? 14 : 16) / 12 * 1.04 /* a title is drawn at 16px; a mono one at 13px, counted as 14 because its letters are wider than the font measured with */, txt = (c, r) => { try { return String(c.text(r) || ''); } catch (e) { return ''; } };
         const widest = (c, scale, extra) => Math.ceil(Math.max(0, ...rows.map(r => lrMeasure(txt(c, r)) * scale)) + extra);
         // P170, P172: the identity keeps up to half of the card, or only its longest name (with the icon tile) when that is less
         const named = rows.length ? Math.ceil(Math.max(lrMeasure(idc.label) + 20, ...rows.map(r => lrMeasure(txt(idc, r)) * KN + (idc.indent ? idc.indent(r) : 0))) + 8 + (slots.icon ? 52 : 0)) : Infinity;
