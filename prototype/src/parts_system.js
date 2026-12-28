@@ -219,7 +219,7 @@
       <ListCard :list="LS">
         <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="t => t.id" :base-meta="t => t.cmd" empty="No tasks match." @open="t => open = t">
           <template #icon="{ row: t }"><span :class="['grid h-9 w-9 place-items-center rounded-lg', !t.on ? 'bg-muted text-muted-foreground' : t.last==='failed' ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary']"><Icon :name="t.on ? 'CalendarClock' : 'Pause'" :size="16"/></span></template>
-          <template #cell-last="{ row: t }"><span class="inline-flex items-center gap-1.5 whitespace-nowrap"><Badge :variant="t.last==='ok' ? 'success' : 'destructive'">{{ t.last==='ok' ? 'Worked' : 'Failed' }}</Badge><span class="text-xs text-muted-foreground tnum">{{ t.lastAt }} · {{ t.took }}</span></span></template>
+          <template #cell-last="{ row: t }"><span class="inline-flex items-center gap-1.5 whitespace-nowrap"><Badge :variant="t.last==='ok' ? 'success' : 'destructive'">{{ t.last==='ok' ? 'Worked' : 'Failed' }}</Badge><span class="text-muted-foreground tnum">{{ t.lastAt }} · {{ t.took }}</span></span></template>
           <template #actions="{ row: t }"><div v-if="can()" class="flex items-center gap-1"><Tooltip content="Run now"><Button variant="ghost" size="icon-sm" :aria-label="'Run now: ' + t.name" @click="runNow(t)"><Icon name="Play" :size="15"/></Button></Tooltip></div></template>
         </ListRows>
       </ListCard>
@@ -339,11 +339,11 @@
       const rolesWith = (p) => ROLES.filter(r => r.perms.includes(p.name));
       const usersWith = (p) => USERS.filter(m => !m.invited && (roleById(m.role) || { perms: [] }).perms.includes(p.name));
       const mods = [...new Set(PERMS.map(p => p.module))];
-      const LS = useList({ noun: 'permissions', rows: () => PERMS, search: (p, s) => (p.name + ' ' + p.label + ' ' + p.module).toLowerCase().includes(s), sorts: [{ value: 'module', label: 'By module', get: p => p.module + p.name }, { value: 'roles', label: 'Fewest roles', get: p => rolesWith(p).length }],
+      const LS = useList({ noun: 'permissions', compact: true, rows: () => PERMS, search: (p, s) => (p.name + ' ' + p.label + ' ' + p.module).toLowerCase().includes(s), sorts: [{ value: 'module', label: 'By module', get: p => p.module + p.name }, { value: 'roles', label: 'Fewest roles', get: p => rolesWith(p).length }],
         fields: () => [{ key: 'module', label: 'Module', type: 'select', options: mods.map(m => ({ value: m, label: m })), get: p => p.module }] });
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });
       const open = ref(null);
-      const cols = [{ key: 'label', label: 'Permission', identity: true, priority: 1, text: p => p.label }, { key: 'name', label: 'Name', priority: 4, fold: 'badge', mono: true, text: p => p.name }, { key: 'module', label: 'Module', priority: 5, text: p => p.module }, { key: 'roles', label: 'Roles', priority: 2, text: p => rolesWith(p).length + ' roles' }, { key: 'users', label: 'Users', priority: 3, text: p => usersWith(p).length + ' users' }];
+      const cols = [{ key: 'label', label: 'Permission', identity: true, priority: 1, text: p => p.label }, { key: 'name', label: 'Name', priority: 4, fold: 'badge', mono: true, text: p => p.name }, { key: 'module', label: 'Module', priority: 5, text: p => p.module }, { key: 'roles', label: 'Roles', priority: 2, right: true, text: p => rolesWith(p).length }, { key: 'users', label: 'Users', priority: 3, right: true, text: p => usersWith(p).length }];
       return { G, LS, cols, open, rolesWith, usersWith, PERMS, roleById };
     },
     template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">

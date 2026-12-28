@@ -4,9 +4,10 @@
        full     Full table: every column as wide as its longest text; wider than the card, it scrolls inside the card, with the
                 header, the name and the actions in sight.
        fit      Fit table: the columns that fit whole; the others wait behind "+N more", which opens them under the row.
-       cards    Cards: the name, then the status (left) and the number (right), three labeled lines, and Show more.
+       cards    Cards: the name with the status at its right, two labeled lines, and Show more. In a list with a number, the
+                status (left) and the number (right) have a line of their own.
      Rows are comfortable (the name with its line under it: 61px, 56px without a line) or compact (one line, 28px). In the
-     Columns panel each user chooses that, and shows, hides and orders the columns of the list. All of it is remembered per list;
+     Columns panel each user chooses that (a plain list starts compact: useList({ compact: true })), and shows, hides and orders the columns of the list. All of it is remembered per list;
      the view for phones apart. A phone starts on Cards, a wider screen on Fit; useList({ view: 'cards' }) sets another start.
      Nothing is cut (P170): a column goes behind "+N more" before its text would break; only a text over LT_LONG wraps.
      column     { key, label, identity?, hero?, status?, priority, fold: 'badge'?, flag?, sort?, text(row), variant?(row), mono?, right?,
@@ -16,7 +17,7 @@
      slots      #icon, #cell-<key>="{ row, folded }" (folded: under the row or on a card, beside its label), #actions, #card (a
                 module's own card)
      emits      open(row): the whole row opens the record; the name is its link for the keyboard. No arrow (P172). */
-  const LT_LONG = 420, LC_LINES = 3;
+  const LT_LONG = 420, LC_LINES = 2;
   const LIST_VIEWS = [{ id: 'full', label: 'Full table', icon: 'Table2', hint: 'Every column; scrolls sideways' }, { id: 'fit', label: 'Fit table', icon: 'Rows3', hint: 'The columns that fit; the rest behind the arrow' }, { id: 'cards', label: 'Cards', icon: 'LayoutGrid', hint: 'A card per record' }];
   const LV_KEY = PRODUCT.storageKey + '-list-views';
   const LV = reactive((() => { try { return JSON.parse(localStorage.getItem(LV_KEY) || '{}'); } catch (e) { return {}; } })());
@@ -37,7 +38,8 @@
       return [id, ...cols.filter(c => c !== id).sort((a, b) => at(a) - at(b))]; };
     /* once a user has ordered the columns, the last ones are the first to go behind More; until then the module's priorities decide */
     const mine = (cols) => { const off = pref.value.off || []; const L = ordered(cols).filter(c => c.identity || c.flag || !off.includes(c.key)); return pref.value.order ? L.map((c, i) => c.identity || c.hero ? c : { ...c, priority: i + 2 }) : L; };
-    return { pref, save, reset, ordered, mine }; };
+    const compact = computed(() => pref.value.compact ?? !!(list && list.compact));   // the list's own start, until the user chooses
+    return { pref, save, reset, ordered, mine, compact }; };
   const ColumnsPanel = {
     props: { list: Object, columns: Array, dialog: Object },
     setup(p) {
@@ -49,7 +51,7 @@
       const down = (e, c) => { drag.value = c.key; e.currentTarget.setPointerCapture(e.pointerId); };
       const over = (e) => { if (!drag.value) return; const li = [...root.value.querySelectorAll('li[data-col]')]; const i = li.findIndex(x => { const b = x.getBoundingClientRect(); return e.clientY >= b.top && e.clientY <= b.bottom; }); if (i >= 0) move(drag.value, i); };
       const up = () => { drag.value = null; };
-      const compact = computed({ get: () => !!C.pref.value.compact, set: v => C.save({ compact: v }) });
+      const compact = computed({ get: () => C.compact.value, set: v => C.save({ compact: v }) });
       return { ...C, rows, shown, flip, move, down, over, up, drag, root, compact };
     },
     template: `<div ref="root" class="grid gap-4 text-sm" data-testid="columns-panel">
@@ -76,8 +78,8 @@
   const LT_PROPS = { list: Object, rows: Array, columns: Array, rowKey: { type: Function, default: (r) => r.id }, baseMeta: { type: Function, default: null }, metaLabel: { type: String, default: 'Details' }, empty: { type: String, default: '' }, clickable: { type: Boolean, default: true }, rowClass: { type: Function, default: () => '' }, compact: Boolean };
   const ltRight = (c) => c.hero || c.right;
   const ltHas = (c, r) => { const t = c.text(r); return t !== '' && t != null; };
-  /* compact rows have no line under the name: it is a column then, the first to go */
-  const ltCols = (p) => computed(() => { const has = p.compact && p.baseMeta && (p.rows || []).some(r => p.baseMeta(r)); return has ? p.columns.flatMap(c => c.identity ? [c, { key: '__meta', label: p.metaLabel, priority: 50, muted: true, text: r => p.baseMeta(r) || '' }] : c.flag ? [] : [c]) : p.columns.filter(c => !c.flag); });
+  /* compact rows and a phone's tables have no line under the name: it is a column then, the first to go */
+  const ltCols = (p) => computed(() => { const has = (p.compact || LV_PHONE.value) && p.baseMeta && (p.rows || []).some(r => p.baseMeta(r)); return has ? p.columns.flatMap(c => c.identity ? [c, { key: '__meta', label: p.metaLabel, priority: 50, muted: true, text: r => p.baseMeta(r) || '' }] : c.flag ? [] : [c]) : p.columns.filter(c => !c.flag); });
   function ltRows(p, emit) {   // what a press does: the same in every view
     const bOn = computed(() => !!(p.list && p.list.batch && p.list.batch.on));
     const onRow = (e, r) => { if (bOn.value) { if (e.target.closest('a,[data-stop]')) return; p.list.batch.tick(r); return; } if (!p.clickable || e.target.closest('button,a,input,select,textarea,label,[role=combobox],[data-stop]')) return; emit('open', r); };
@@ -116,13 +118,17 @@
         const fixed = () => (p.compact && live.size < all.length ? 32 : 0) + (n.__act || 0) + (n.__tick || 0);
         const idW = Math.min(w(id), Math.max(160, W.value * .45));   // a very long name wraps before it takes the other columns' room
         const sum = () => fixed() + all.filter(c => live.has(c.key)).reduce((s, c) => s + (c === id ? idW : w(c)), 0);
-        while (sum() > W.value) { const c = all.filter(c => live.has(c.key) && !c.identity && !c.hero).sort((a, b) => b.priority - a.priority)[0]; if (!c) break; live.delete(c.key); }
+        const drop = () => { const c = all.filter(c => live.has(c.key) && !c.identity && !c.hero).sort((a, b) => b.priority - a.priority)[0]; if (c) live.delete(c.key); return !!c; };
+        while (sum() > W.value && drop());
+        /* on a phone a long name comes first: a column beside it goes before the name would need a third line */
+        const icon = slots.icon ? 82 : 30, lines = () => (w(id) - icon) / Math.max(1, W.value - sum() + idW - icon);
+        if (LV_PHONE.value) while (lines() > 1.8 && drop());
         return { live: all.filter(c => live.has(c.key)), folded: all.filter(c => !live.has(c.key)).sort((a, b) => a.priority - b.priority), idMax: Math.max(90, W.value - sum() + idW - 30) };
       });
       const allOpen = computed(() => (p.rows || []).length > 0 && p.rows.every(r => R.open[p.rowKey(r)]));
       const toggleAll = () => { const v = !allOpen.value; p.rows.forEach(r => { R.open[p.rowKey(r)] = v; }); };
       const isOpen = (r) => P.value.folded.length > 0 && !!R.open[p.rowKey(r)];
-      const sub = (r) => (!p.compact && p.baseMeta && p.baseMeta(r)) || '';
+      const sub = (r) => (!p.compact && !LV_PHONE.value && p.baseMeta && p.baseMeta(r)) || '';
       const span = computed(() => P.value.live.length + 1 + (R.bOn.value ? 1 : 0) + (slots.actions ? 1 : 0));
       /* a table row cannot collapse its height: a deleted one fades, then the rest move up */
       const leave = (el, done) => { if (!R.LM.M.live || !el.animate) return done(); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in' }).onfinish = done; };
@@ -171,11 +177,11 @@
           <div class="flex items-start gap-3">
             <span v-if="bOn" class="mt-1">${LT_TICK}</span>
             <div v-if="slots.icon" class="shrink-0"><slot name="icon" :row="r"/></div>
-            <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-x-1.5 gap-y-1"><span :class="['lt-name min-w-0 break-words font-medium', idc.mono && 'font-mono text-[13px]']" ${LT_NAME}><slot :name="'cell-' + idc.key" :row="r">{{ idc.text(r) }}</slot></span><template v-for="c in V.badges" :key="c.key"><template v-if="ltHas(c, r)">${LT_FOLDED}</template></template><template v-for="c in flags" :key="c.key"><template v-if="ltHas(c, r)">${LT_FOLDED}</template></template></div>
+            <div class="min-w-0 flex-1"><div class="lc-top"><span :class="['lt-name min-w-0 break-words font-medium', idc.mono && 'font-mono text-[13px]']" ${LT_NAME}><slot :name="'cell-' + idc.key" :row="r">{{ idc.text(r) }}</slot></span><template v-for="c in V.badges" :key="c.key"><template v-if="ltHas(c, r)">${LT_FOLDED}</template></template><template v-for="c in flags" :key="c.key"><template v-if="ltHas(c, r)">${LT_FOLDED}</template></template><template v-if="V.status && !V.hero && ltHas(V.status, r)"><div v-for="c in [V.status]" :key="c.key" class="lc-status">${LT_FOLDED}</div></template></div>
               <p v-if="V.meta && V.meta(r)" class="mt-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">{{ V.meta(r) }}</p></div>
             <div v-if="slots.actions && !bOn" class="-mr-2 -mt-1 flex shrink-0 items-center justify-end gap-1" data-stop><slot name="actions" :row="r"/></div>
           </div>
-          <div v-if="(V.status && ltHas(V.status, r)) || V.hero" class="mt-2 flex items-center justify-between gap-3"><span><template v-for="c in V.status ? [V.status] : []" :key="c.key">${LT_FOLDED}</template></span><span v-if="V.hero" class="tnum ml-auto text-right font-semibold" data-fig><slot :name="'cell-' + V.hero.key" :row="r">{{ V.hero.text(r) }}</slot></span></div>
+          <div v-if="V.hero" class="mt-2 flex items-center justify-between gap-3"><span><template v-for="c in V.status && ltHas(V.status, r) ? [V.status] : []" :key="c.key">${LT_FOLDED}</template></span><span v-if="V.hero" class="tnum ml-auto text-right font-semibold" data-fig><slot :name="'cell-' + V.hero.key" :row="r">{{ V.hero.text(r) }}</slot></span></div>
           <template v-for="L in [lines(r)]" :key="'l'"><dl v-if="L.shown.length" class="lc-lines"><div v-for="c in L.shown" :key="c.key"><dt>{{ c.label }}</dt><dd :class="(c.right) && 'tnum'">${LT_FOLDED}</dd></div></dl>
           <button v-if="L.more" type="button" class="lc-more" :aria-expanded="L.isOpen" @click.stop="toggle(rowKey(r))">{{ L.isOpen ? 'Show less' : 'Show ' + L.more + ' more' }}<Icon :name="L.isOpen ? 'ChevronUp' : 'ChevronDown'" :size="13"/></button></template>
         </article>
@@ -186,7 +192,7 @@
     components: { ListTable, ListCards }, inheritAttrs: false,
     props: LT_PROPS, emits: ['open'],
     setup(p, { slots }) { const { view } = useListView(p.list), C = useListCols(p.list); const card = inject('listCard', null); if (card) { card.n++; card.cols = () => p.columns; onBeforeUnmount(() => { card.n--; }); }
-      const pass = computed(() => ({ ...p, columns: C.mine(p.columns), compact: !!C.pref.value.compact })); return { view, slots, pass }; },
+      const pass = computed(() => ({ ...p, columns: C.mine(p.columns), compact: C.compact.value })); return { view, slots, pass }; },
     template: `<component :is="view === 'cards' ? 'ListCards' : 'ListTable'" :key="view" v-bind="pass" :fit="view === 'cards' ? undefined : view === 'fit'" @open="r => $emit('open', r)"><template v-for="(_, n) in slots" #[n]="s"><slot :name="n" v-bind="s"/></template></component>`
   };
 

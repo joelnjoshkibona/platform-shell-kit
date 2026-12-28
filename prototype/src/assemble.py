@@ -237,12 +237,14 @@ extra_css = '''
 .lt-full th{top:0}
 .lt-full .lt-id{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 hsl(var(--border))}.lt-full th.lt-id{z-index:3}
 .lt-full .lt-act{position:sticky;right:0;z-index:1;box-shadow:-1px 0 0 hsl(var(--border))}.lt-full th.lt-act{z-index:3}
-@media (max-width:639px){.lt-full .lt-id>div{max-width:44vw!important}.lt-full .lt-act{position:static;box-shadow:none}.lt .lt-detail>td.lt-under{padding-left:16px}}
+@media (max-width:639px){.lt :is(th,td){padding-inline:8px}.lt :is(th,td):first-child{padding-left:12px}.lt :is(th,td):last-child{padding-right:12px}.lt-full .lt-id>div{max-width:44vw!important}.lt-full .lt-act{position:static;box-shadow:none}.lt .lt-detail>td.lt-under{padding-left:16px}}
 .lc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;padding:12px}
 .lc-card{border:1px solid hsl(var(--border));border-radius:calc(var(--radius) + 2px);background:hsl(var(--card));padding:16px;min-width:0;outline-offset:-2px;font-size:14px;display:flex;flex-direction:column}
+.lc-more::after{content:'';position:absolute;inset:-6px 0}
 .lc-ticked{border-color:hsl(var(--primary));background:hsl(var(--primary) / .06)}
-.lc-lines{margin-top:12px;padding-top:8px;border-top:1px solid hsl(var(--border));font-size:13px}
-.lc-more{display:inline-flex;align-items:center;gap:4px;margin-top:6px;min-height:32px;align-self:flex-start;font-size:12px;font-weight:500;color:hsl(var(--primary))}
+.lc-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.lc-status{margin-left:auto;flex-shrink:0;max-width:100%}
+.lc-lines{margin-top:10px;padding-top:6px;border-top:1px solid hsl(var(--border));font-size:13px}
+.lc-lines>div{padding-block:3px}.lc-more{position:relative;display:inline-flex;align-items:center;gap:4px;margin-top:2px;margin-bottom:-6px;min-height:28px;align-self:flex-start;font-size:12px;font-weight:500;color:hsl(var(--primary))}
 @media (max-width:639px){.lc-grid{gap:10px;padding:10px;background:hsl(var(--canvas, var(--muted)) / .5)}}
 [data-list-card]:has(.lt-fit){overflow:clip}
 /* tabs: the active pill slides; a tab's content fades in */

@@ -1050,10 +1050,10 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Views | Full table: every column, scrolls inside the card with the header, the name and the actions in sight. Fit table: the columns that fit, the rest behind +N more. Cards: one per record, 300px and up, side by side |
 | Start | Cards under 640px, else Fit; useList({ view }) sets another start; the user's choice is remembered per list, for phones apart |
 | Header | 12px / 500 muted, 36px, sticky; sortable headers clickable |
-| Row | comfortable: 14px, 16px x · 8px y, 61px with the line under the name, 56px without. Compact: 13px, one line, 28px (31px with a badge); the line under the name is a column |
+| Row | comfortable: 14px, 16px x · 8px y, 61px with the line under the name, 56px without. Compact: 13px, one line, 28px (31px with a badge); the line under the name is a column (on a phone in both). Every value has the table's size |
 | Numbers | hero 600, right-aligned, tabular; never broken over two lines (P172) |
 | +N more | after the line under the name (compact: an arrow before the name); opens under the row, label and value, 210 to 280px columns; many rows can be open |
-| Card | 16px padding, 12px apart (phone 10px): icon, name and badges, line, actions; status left and hero right; three labeled lines, then Show N more |
+| Card | 16px padding, 12px apart (phone 10px): icon, name and badges, line, actions; the status at the right of the name, or with a hero on a line of their own (status left, hero right); two labeled lines, then Show N more |
 | Flag | a column with flag: true is a notice few rows have: a badge beside the name in every view, never a column, never behind +N more |
 | Columns panel | tick to show, drag or arrows to order, the name first and locked, Reset; row height. Once ordered by the user, the last columns go behind +N more first |
 | Nothing cut (P170) | no truncate, ellipsis or line clamp; a column goes behind +N more before its text would break; only a text over 420px wraps, and a long name |
