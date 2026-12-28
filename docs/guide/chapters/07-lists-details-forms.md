@@ -48,6 +48,16 @@ The form also names the permission that opens it (`perm: 'Locations.manage'` in 
 
 The server checks the context twice: when the form opens (a lock to something you can't see is refused) and when it saves (a locked or hidden field that changed is a 422). The form gives its buttons to its host with `useDialogFooter`, so the same form works in a dialog and, after **Open full page**, as a page. Closing a form you changed saves your draft at once ("Kept as a draft"); if that can't happen, the form stays open.
 
+### A form that opens as a page (P174)
+
+A form of a few fields belongs in a dialog. An invoice with its lines does not: the user works in it for minutes and wants the width. Such a form says so once, where it is defined:
+
+```js
+defineForm('Invoices', { title: 'New invoice', perm: 'Invoices.create', opens: 'page', width: 'xl', component: InvoiceForm })
+```
+
+Nothing else changes. Every screen still calls `openForm('invoices.create', { … })`; it now goes to `/invoices/create`, with the settings in the address, so a reload or a pasted link opens the same form. The page has Back, the save bar with Cancel, and keeps a draft when the user leaves. Opened from a picker, the same form is a dialog on top, so the user does not lose the form underneath.
+
 ## Create from a picker, and what refreshes (P169)
 
 A picker never leaves the user stuck when the record isn't there. Its panel ends with one fixed row, **+ New client**, or **+ Create "Safari Ltd"** once something is typed. It opens the module's own create form on top of the form the user is filling in, with the typed name in it; the form underneath keeps everything as typed. Save picks the new record in the one field that asked: the picker holds the form it opened, so another client picker on the screen only sees the new client in its list. Closing without saving, or a create that waits for approval, leaves the field as it was.

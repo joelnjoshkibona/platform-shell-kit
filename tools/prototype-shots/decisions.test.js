@@ -816,6 +816,49 @@ const TESTS = {
     await says(() => G.openForm('Locations', {})); ok(await dlg.count() === 0, 'P100: a form opens while viewing as someone');
     await done('P101'); console.log('✓ P100, P101');
   },
+  /* P174: a form declared as a page opens at its own address with its settings, keeps its draft, and stays a dialog from a picker */
+  async P174(b) {
+    const { p, done } = await open(b, 'invoices');
+    const page = p.locator('[data-testid=form-page]'), dlg = p.locator('[data-testid=app-dialog]'), hash = () => p.evaluate(() => location.hash);
+    await p.locator('[data-testid=new-invoice]').click(); await p.waitForTimeout(900);
+    ok(await page.count() === 1 && await dlg.count() === 0 && (await hash()).startsWith('#/invoices/create'), 'P174: New does not open the page at /invoices/create, or a dialog shows: ' + await hash());
+    ok(await p.evaluate(() => G.navRoute) === 'invoices', "P174: the page is not its module's entry in the menu");
+    /* an incomplete save stays and says what is missing; leaving keeps the draft; Cancel goes back to the list */
+    await p.locator('[data-testid=form-savebar] button:has-text("Create invoice")').click(); await p.waitForTimeout(500);
+    ok(await page.count() === 1 && (await page.innerText()).includes('Choose a customer.'), 'P174: an incomplete save leaves the page or says nothing');
+    await p.fill('#inv-note', 'Deliver on Monday'); await p.waitForTimeout(300);
+    await p.locator('[data-testid=form-cancel]').click(); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => G.route) === 'invoices' && (await p.locator('body').innerText()).includes('Kept as a draft'), 'P174: Cancel does not go back to the list with the draft kept');
+    await p.locator('[data-testid=new-invoice]').click(); await p.waitForTimeout(900);
+    ok((await page.innerText()).includes('1 draft for this form'), 'P174: the kept draft is not offered on the page');
+    /* the link: made by linkTo, opened with its settings, and written back whole; the ?form= shape opens the page too */
+    const link = await p.evaluate(() => G.linkTo({ form: 'invoices.create', lock: { who: 'Safari Lodge' }, title: 'For the lodge' }));
+    ok(link.includes('/invoices/create?lock[who]=Safari%20Lodge') && !link.includes('form='), 'P174: linkTo does not build the page address: ' + link);
+    for (const h of [link.replace(/^\/[^/]+/, ''), '/invoices?form=invoices.create&lock[who]=Safari%20Lodge&ftitle=For%20the%20lodge']) {
+      await go(p, () => nav('dashboard')); await p.evaluate((h) => { location.hash = h; }, h); await p.waitForTimeout(2300);
+      const text = await page.count() ? await page.innerText() : '';
+      ok(text.includes('For the lodge') && text.includes('Safari Lodge') && await page.locator('[aria-label=Customer]').count() === 0 && (await hash()).includes('/invoices/create?lock[who]=Safari%20Lodge'), 'P174: a link loses the form or its settings: ' + h + ' → ' + await hash());
+    }
+    /* from a picker it is a dialog, over the form in use */
+    await go(p, () => G.openForm('locations.create', {})); await go(p, () => G.openForm('invoices.create', { after: 'pick' }));
+    ok(await dlg.count() === 2, 'P174: from a picker the form is not a dialog on top');
+    /* opened while a dialog is closing: that dialog finishes and the page opens (this used to hang the browser) */
+    await go(p, () => { while (G.dialogs.length) G.dialogs.pop(); nav('invoices'); });
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await p.evaluate(() => { G.openForm('locations.create', {}); }); await p.waitForTimeout(600);
+    const alive = await Promise.race([p.evaluate(async () => { G.closeTopDialog(); G.openForm('invoices.create'); await new Promise(r => setTimeout(r, 1200)); return G.route === 'form' && !G.dialogs.length; }), new Promise(r => setTimeout(() => r('hung'), 6000))]);
+    ok(alive === true, 'P174: a page opened while a dialog closes: ' + alive);
+    if (alive !== 'hung') await p.emulateMedia({ reducedMotion: 'reduce' });
+    /* no form while viewing as someone */
+    await go(p, () => { nav('invoices'); }); await go(p, () => { G.viewAs = { email: 'rehema.mrema@kilimaretail.example', name: 'Rehema Mrema', role: 'editor', back: 'dashboard' }; }); await go(p, () => G.openForm('invoices.create'));
+    ok(await page.count() === 0, 'P174: the page opens while viewing as someone');
+    await done('P174');
+    const ph = await open(b, 'invoices', { w: 390, h: 800, phone: true, dark: true });
+    await go(ph.p, () => G.openForm('invoices.create')); await ph.p.waitForTimeout(600);
+    ok(await ph.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'P174: the page scrolls sideways at 390px');
+    await ph.p.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/p174-phone.png' : '/dev/null', type: 'png' }).catch(() => {});
+    await ph.done('P174 phone'); console.log('✓ P174');
+  },
   /* P171: a picture not taken yet shows the article's words for it, never a broken image; a taken one shows as before */
   async P171(b) {
     const { ctx, p, errs, done } = await open(b, 'help');

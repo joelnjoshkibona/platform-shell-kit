@@ -41,7 +41,7 @@
       case 'eq': return typeof v === 'number' ? v === +value : s === q; case 'neq': return typeof v === 'number' ? v !== +value : s !== q;
       case 'gt': return v > (typeof v === 'number' ? +value : value); case 'gte': return v >= +value; case 'lt': return v < (typeof v === 'number' ? +value : value); case 'lte': return v <= +value;
       case 'between': return typeof v === 'number' ? v >= +value[0] && v <= +value[1] : v >= value[0] && v <= value[1];
-      case 'in': return value.includes(v); case 'nin': return !value.includes(v);
+      case 'in': return Array.isArray(v) ? v.some(x => value.includes(x)) : value.includes(v); case 'nin': return Array.isArray(v) ? !v.some(x => value.includes(x)) : !value.includes(v);
     }
     return true;
   }

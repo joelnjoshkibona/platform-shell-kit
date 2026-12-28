@@ -838,6 +838,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Footer | Close · Open full page (left) · status · actions (right, main furthest right, More) |
 | Closing | only the footer, Esc or Back, top dialog first; no ×; outside clicks do nothing |
 | Forms (P100) | openForm(module, { prefill, lock, hide, disable, title, after }); useDialogFooter; a changed form keeps its draft when it closes |
+| As a page (P174) | defineForm({ opens: 'page', width, bare }): openForm goes to /invoices/create instead of the dialog, with the settings in the address; from a picker still a dialog |
 | Link | ?open=locations/ARU-01/users keeps the stack; ?form=locations.create&lock[parent]=… keeps a form |
 | Variants | record · confirm · form · info |
 | Used in | Requests (Its users), Locations (parent) |
@@ -858,6 +859,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Let dialogs stack; close the top one with Close, Esc or Back
 - Do: Give each dialog the size its content needs
 - Do: Open forms with openForm('locations.create', ctx), on top of whatever is open (P169) and give their buttons to the host with useDialogFooter
+- Do: Declare opens: 'page' on a document with lines or a long form (P174); callers still use openForm
 - Do: Save the draft before a changed form closes (keepDraftOnClose)
 - Do: Build links to a form or a record with linkTo({ form, … }) or linkTo({ record, id, tab }): P100's ?form= and P101's ?open= (P169)
 - Do: After a save, create, edit, delete or restore call announceChange({ module, id, change }); open lists, pages, record dialogs and pickers listen with onChange(module, handler) and refresh quietly (P169)

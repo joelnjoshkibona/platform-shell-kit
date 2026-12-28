@@ -49,7 +49,8 @@ A document with lines is built from three library components and one page patter
 - Lots: `lots: true` adds a **Lots** section to the line form, filled **oldest first (FIFO)** with an "Oldest first" reset; the user may
   change it, and the list shows "n of m picked" per line. An action that moves stock (issue, record) refuses a line that is not fully
   picked and says which.
-- A document's forms open as AppDialog `xl` when priced (the columns need it), `lg` for quantities only (P100).
+- A document's forms open as a page (P174), `xl` when priced (the columns need it), `lg` for quantities only. Until kit 2.41.0 they
+  opened as an AppDialog of that size (P100), and from a picker they still do.
 - Status changes are actions in the header (primary for the next step, the rest under More); those that cancel ask for a reason; those
   behind approval say so in the confirm dialog and their button reads **Send for approval** (P107).
 - Conversions (offer → order → invoice) copy the lines and link both records; the trail shows the chain.

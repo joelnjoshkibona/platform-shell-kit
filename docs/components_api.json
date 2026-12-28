@@ -2311,6 +2311,7 @@
    "Let dialogs stack; close the top one with Close, Esc or Back",
    "Give each dialog the size its content needs",
    "Open forms with openForm('locations.create', ctx), on top of whatever is open (P169) and give their buttons to the host with useDialogFooter",
+   "Declare opens: 'page' on a document with lines or a long form (P174); callers still use openForm",
    "Save the draft before a changed form closes (keepDraftOnClose)",
    "Build links to a form or a record with linkTo({ form, … }) or linkTo({ record, id, tab }): P100's ?form= and P101's ?open= (P169)",
    "After a save, create, edit, delete or restore call announceChange({ module, id, change }); open lists, pages, record dialogs and pickers listen with onChange(module, handler) and refresh quietly (P169)"

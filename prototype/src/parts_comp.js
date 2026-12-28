@@ -472,9 +472,9 @@
   }
   const DraftBanner = {
     props: { draft: Object },
-    setup() { return { agoLong, P: reactive({ open: false }) }; },
-    template: `<div v-if="!draft.isEdit && draft.list.value.length" class="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
-        <Icon name="History" :size="15" class="shrink-0 text-muted-foreground"/><span class="min-w-0 flex-1 truncate">You have {{ draft.list.value.length }} {{ draft.list.value.length === 1 ? 'draft' : 'drafts' }} for this form.</span>
+    setup(p) { return { agoLong, P: reactive({ open: false }), others: computed(() => p.draft.list.value.filter(d => d.key !== p.draft.D.key).length) }; },   // the draft being typed now is not one of them
+    template: `<div v-if="!draft.isEdit && others" class="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+        <Icon name="History" :size="15" class="shrink-0 text-muted-foreground"/><span class="min-w-0 flex-1 truncate">You have {{ others }} {{ others === 1 ? 'draft' : 'drafts' }} for this form.</span>
         <Button type="button" size="sm" variant="outline" class="h-7" @click="P.open=true">View drafts</Button></div>
       <div v-else-if="draft.isEdit && draft.D.pendingRestore" class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm" role="status">
         <Icon name="History" :size="15" class="shrink-0 text-warning"/><span class="min-w-0 flex-1">You have unsaved changes from {{ agoLong(draft.D.pendingRestore.at) }}.</span>

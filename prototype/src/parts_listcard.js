@@ -105,7 +105,7 @@
             const run = startJobRun({ kind: 'bulk', title: a.name + ': ' + title, format: '—', params: [['Action', a.name], ['Rows', String(go.length)], ['Approved', req.no]], rows: go.length - skipped.length, skipped }); req.job = run.id; }) }, () => {});
         return;
       }
-      if (a.danger || a.confirm) openDialog({ kind: 'confirm', title: a.label + ': ' + what + '?', text: a.confirm || 'This applies to ' + what + '.' + (a.typeYes ? ' It cannot be undone.' : ''), confirmText: a.typeYes ? 'YES' : '', actions: [{ label: a.label, primary: true, danger: !!a.danger, run: () => exec() }] });
+      if (a.danger || a.confirm) openDialog({ kind: 'confirm', title: a.label + ': ' + what + '?', text: (typeof a.confirm === 'function' ? a.confirm(rows) : a.confirm) || 'This applies to ' + what + '.' + (a.typeYes ? ' It cannot be undone.' : ''), confirmText: a.typeYes ? 'YES' : '', actions: [{ label: a.label, primary: true, danger: !!a.danger, run: () => exec() }] });
       else exec();
     };
     return B;
