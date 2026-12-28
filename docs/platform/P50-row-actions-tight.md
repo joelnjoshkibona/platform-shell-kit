@@ -1,5 +1,7 @@
 # P50 · Row actions on tight rows sit level with the title
 
+**Amended by P173 (kit 2.40.0)**: row actions have their own column in a table and sit at the top right of a card.
+
 Status: **decided** (kit 1.5.0). Amends P40. Raised by the owner: on phones every row ended in a line holding
 only the ⋮ button.
 

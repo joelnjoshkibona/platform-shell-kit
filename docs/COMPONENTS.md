@@ -998,56 +998,51 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 ### List rows
 
-`app ListRows (prototype/src/parts_listcard.js) inside ListCard (P40)`
+`app ListRows, ListViewSwitch, ColumnsPanel (prototype/src/parts_listviews.js) inside ListCard (P40, P173)`
 
 | Spec | Value |
 | --- | --- |
-| Grid | one CSS grid per row, one template per page; identity minmax(the smaller of half of the card and its longest name, 1fr), other columns at their min plus their share of the free width (P170), 16px gaps, no arrow (P172) |
-| Header | 12px / 500 muted, at least 36px tall (a label wraps), bottom border; unfolded columns only; sortable headers clickable |
-| Row | 16px x · 8px y, min 56px, hover accent/60, whole row clickable; identity cell = 40px icon tile + title line + meta line |
-| Numbers | hero right-aligned, 600, tabular; one-word sub-label when not tight |
-| Folding | by the card's own width (ResizeObserver), highest priority number first: status → badge over the hero; identity badges → title line; meta → meta line (two lines) then +N more |
-| Tight | a card under 480px with a hero, or any card too narrow for the title: title line at full width, then the status and the hero at the right edge, then the meta line (no status: the hero at the right of the meta line) (P172); actions level with the title; identity cell top-aligned; toolbar icon-only |
-| Long values (P148) | the first folded meta value joins an empty meta line whole; the +N more strip wraps; a wrap column is shown whole everywhere; foldText is its text where it folds; a foldSlot column draws its cell slot where it folds |
-| Nothing cut (P170) | no truncate, ellipsis or line clamp: header, title, badges, meta line, status, hero, cells and chips wrap, a long word breaks; a column whose longest text or header is wider than its min grows up to 300px, in proportion when the free width is short; measured once per page of rows |
-| Variants | full table, partly folded, folded row, expanded (+N more strip), long name (wrap), empty state |
+| Views | Full table: every column, scrolls inside the card with the header, the name and the actions in sight. Fit table: the columns that fit, the rest behind +N more. Cards: one per record, 300px and up, side by side |
+| Start | Cards under 640px, else Fit; useList({ view }) sets another start; the user's choice is remembered per list, for phones apart |
+| Header | 12px / 500 muted, 36px, sticky; sortable headers clickable |
+| Row | comfortable: 14px, 16px x · 8px y, 61px with the line under the name, 56px without. Compact: 13px, one line, 28px (31px with a badge); the line under the name is a column |
+| Numbers | hero 600, right-aligned, tabular; never broken over two lines (P172) |
+| +N more | after the line under the name (compact: an arrow before the name); opens under the row, label and value, 210 to 280px columns; many rows can be open |
+| Card | 16px padding, 12px apart (phone 10px): icon, name and badges, line, actions; status left and hero right; three labeled lines, then Show N more |
+| Flag | a column with flag: true is a notice few rows have: a badge beside the name in every view, never a column, never behind +N more |
+| Columns panel | tick to show, drag or arrows to order, the name first and locked, Reset; row height. Once ordered by the user, the last columns go behind +N more first |
+| Nothing cut (P170) | no truncate, ellipsis or line clamp; a column goes behind +N more before its text would break; only a text over 420px wraps, and a long name |
+| Variants | full · fit · cards · comfortable · compact · a row open · batch · empty |
 | Used in | Every list that shows rows: Users, Roles, Locations, Approvals, product modules. Not Logs or Queue (report tables). |
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `columns` | `ListColumn[]` | – | key, label, short?, identity?, hero?, status?, priority, fold: 'badge' | 'meta' | 'more', metaLabel? (P40 amended 1.58.0 and 1.59.0: 'more' goes straight to "+N more", labelled; metaLabel puts the label before a number or date on the meta line), min (px; P170: the width it needs before it folds, it grows from the free width up to 300px when its longest text or header is wider), sort? (a list.sorts value), text(row), variant?(row), mono?, right?, muted?, sub?, indent?(row) for trees; wrap? (P148, P170: folded to the meta line, it joins the line whole; every title and cell wraps anyway), foldText?(row) (P148: its text where it folds, no header beside it), foldSlot? (P148: its #cell-<key> slot is drawn where it folds, with folded: true) |
+| `columns` | `ListColumn[]` | – | key, label, text(row), priority (2 and up; the highest goes behind +N more first), identity? (exactly one), hero? (at most one), status?, fold: 'badge'? (a short code; on a card beside the name), flag? (a notice few rows have: beside the name in every view, never a column), sort? (a list.sorts value), variant?(row), mono?, right?, muted?, indent?(row) for trees (P173) |
 | `rows` | `array` | – | From useList() |
-| `list` | `useList() object` | – | Header sort; folded columns stay sortable through the Sort control |
+| `list` | `useList() object` | – | Header sort, batch mode, the view switch; useList({ view }) sets where the list starts |
 | `rowKey` | `(row) => string` | `r => r.id` |  |
-| `baseMeta` | `(row) => string` | `() => ''` | The module's always-on meta text (unit, customer, job); folded meta columns follow it |
+| `baseMeta` | `(row) => string` | `() => ''` | The line under the name (unit, customer, job); in compact rows it is a column |
+| `metaLabel` | `string` | `'Details'` | The label of the line under the name where it is a column (compact rows) |
 | `clickable` | `boolean` | `true` | false for lists with no record page (Users): no link role |
 | `rowClass` | `(row) => string` | `() => ''` | Extra classes per row (dimmed tree matches, inherited rows) |
-| `actionsWidth` | `number` | `40` | Width of the #actions column, the same on every row whether or not it has actions (each row is its own grid); when tight the actions sit level with the title or wait behind one ⋮ (P50 amended 1.58.0) |
 | `empty` | `string` | `'Nothing matches.'` | Empty-state line when no slot is used |
 
 **Emits:** `open` (row)
 
-**Slots:** `#icon` 40px tile or avatar per row (#icon="{ row }"), `#cell-<key>` Grid cell for one column; a status column's slot is reused where it folds; with foldSlot also where the column folds (title line, meta line, +N more strip), with folded: true, `#actions` Row actions above the link; behind one ⋮ when tight
+**Slots:** `##icon` 40px tile or avatar per row (#icon="{ row }"), `##cell-<key>` A column's cell, wherever it shows: { row, folded }; folded is true under the row and on a card, beside its label, `##actions` Row actions: the last column of a table, the top right of a card, `##card` A module's own card in the Cards view (#card="{ row }")
 
-- Do: One identity column (never folds; its floor is the smaller of half of the card and its longest name, P170, P172) and at most one hero (never folds, right-aligned, tabular)
-- Do: Fold by the card's own width, highest priority number first; status folds right above the hero; identity badges fold to the title line; meta columns fill two lines then a +N more chip
-- Do: On a phone and on any tight card, let the hero sit under the title at the right edge, beside the status or the meta line (P112, P172); one decision per list
-- Do: Header shows unfolded columns only; header click sorts
-- Do: Top-align the identity cell when the title can wrap; keep the icon level with the first line
-- Do: Status columns: give them a #cell-<key> slot if they use a custom pill; it renders in the column and in the folded position
-- Do: Show the first folded meta value whole, and wrap values in the +N more strip (P148)
-- Do: Set wrap on a column whose names decide an action, and foldText where a folded value needs its label (P148)
-- Do: Set foldSlot on a column whose cell is a related record's link (P85), so it stays a link where it folds; a convention test checks it (P148)
-- Do: Let every text wrap: header, title, badges, meta line, status, hero and cells; give the free width to the columns whose words need it, measured once per page so rows line up with the header (P170)
-- Don't: A table/cards switch, a view toggle or per-user view memory
-- Don't: Sideways scroll inside a ListCard (report tables with no identity are not ListCards)
-- Don't: A column that hides without folding (every value stays reachable: meta line, strip or details)
-- Don't: Expand state in the URL
-- Don't: Let a record number or code break mid-word beside a right-hand status or hero column (P112)
-- Don't: Put an arrow at the end of a row: the whole row opens the record (P172)
-- Don't: Set foldSlot on a cell slot that holds block content or reads only under its header (P148)
-- Don't: Cut a text with truncate, an ellipsis or a line clamp anywhere in a ListCard (P170); fold a column that does not fit instead
-- Don't: Size a column max-content: each row would take its own width and drift from the header (P170)
+- Do: One identity column and at most one hero; both always show (P40)
+- Do: Give every other column a priority: the highest number goes behind +N more first (P173)
+- Do: Make a notice few rows have a flag, not a column (P173)
+- Do: Let every text wrap (P170)
+- Do: Keep the row height comfortable; compact is the user's choice (P173)
+- Do: Check a list in all three views, at 1280, 820 and 390px (P173)
+- Don't: Put a value the work depends on only in a column: a user can hide it (P173)
+- Don't: Sideways scroll of the page, or of a fit table (P173)
+- Don't: The view, the columns or the open rows in the URL
+- Don't: An arrow at the end of a row: the whole row opens the record (P172)
+- Don't: truncate, an ellipsis or a line clamp anywhere in a ListCard (P170)
+- Don't: A second list for phones: the Cards view is the same list (P173)
 
 ### Charts
 
@@ -1136,7 +1131,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | --- | --- |
 | Rows | toolbar (filters, clear, sort / actions) · quick tabs (own scrollable row, only when declared) · search (own row) · chips · summary · header · rows · footer, in that order at every width (P40) |
 | Card | one card for controls and rows; rounded-xl, border, shadow-sm |
-| Width | one row shape; columns fold by priority as the card narrows (its own width, not the screen), see List rows (P40) |
+| Views | at the right of the toolbar: Columns, then Full table, Fit table and Cards (P173); on a phone one button with a menu. Shown when the card holds ListRows; see List rows |
 | Search | own search box when scoped or on page-level tabs; otherwise the top bar (P22) shows as a chip |
 | Scoped | parent filter, column and search removed; no Refresh (page header has it); create opens the form with the parent locked |
 | Variants | list page · scoped details tab · page-level tab · with summary strip |

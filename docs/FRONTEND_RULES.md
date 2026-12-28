@@ -112,7 +112,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 2. Filters, with the active count: `Filters (2)`
 3. Clear 2 (only when filters are active)
 4. Sort: `Name ↑`
-5. Right side: Export, and Import when the module declares an `import` block (P152: the Upload, Map, Values, Check wizard, then a job), then the primary New button. There is no cards/table toggle (P40).
+5. Right side: Export, and Import when the module declares an `import` block (P152: the Upload, Map, Values, Check wizard, then a job), then Columns and the view switch (P173), then the primary New button.
 
 - Every primary action has an icon and visible text on desktop. On phones the toolbar shows icons with counts, and the New button keeps its text.
 - Quick-filter tabs (status) sit under the toolbar on their own scrollable row, above the search field (P40), and stay in sync with the Filters dialog.
@@ -125,23 +125,25 @@ Every screen is built against these rules. Where code and the prototype disagree
 4. Active-filter chips, then an optional summary strip.
 5. Column header (unfolded columns only), rows or the empty state, footer.
 
-**Priority columns (P40).** The rows are a grid driven by the module's column list; the card measures its own width (never the viewport) and folds columns instead of switching layouts:
+**Three views of one list (P173).** `ListRows` draws the module's column list in the view the user chose. Columns, search, filters, sort, batch mode and row actions are the same in all three:
 
-- One `identity` column (name or number with its icon tile) never folds and keeps the smaller of half of the card and its longest name on the page (with the icon tile; never below its `min`) while anything else is unfolded (P170, P172). At most one `hero` number never folds: right-aligned, `tabular-nums`, one-word sub-label when there is room.
-- **Nothing in a list is cut (P170).** Header labels, the title, badges, the meta line, the status, the hero and its sub, every cell, the `+N more` strip and the filter chips wrap; a long word breaks where it must. No `truncate`, ellipsis or line clamp in `ListCard` or `ListRows`; the header has a minimum height (36px), not a fixed one. Long free text (descriptions, notes) is the record page's; a list shows it only when the module chooses, and it wraps.
-- **A picture grid is a list too (P170).** A list shown as pictures (`"list": "grid"`, P133: `CardGrid`; the Media page, the Media library) or as cards: each caption's name and sub line wrap (`block break-words`), a long word breaks; no `truncate`, ellipsis or line clamp. A long name makes its card taller; nothing scrolls sideways.
+- **Full table**: every column, as wide as its longest text. Wider than the card, it scrolls inside the card, never the page; the header, the name and the actions stay in sight (on a phone the header and the name).
+- **Fit table**: the columns that fit whole; the others wait behind `+N more` after the line under the name, which opens them under the row as label and value. Many rows can be open at once. It never scrolls sideways.
+- **Cards**: one card per record, as many beside each other as fit at 300px. The icon, the name with its badges, the line under it and the actions; then the status at the left and the hero at the right edge; then three labeled lines and `Show N more`.
+- **Where it starts**: Cards under 640px, Fit from there up; a module sets another start with `useList({ view })`. The switch sits at the right of the toolbar; on a phone it is one button with a menu.
+- **Row height**: comfortable, 61px with the line under the name and 56px without; or compact, one line at 28px (31px with a badge), where the line under the name becomes a column. Compact is the user's choice, never a module's.
+- **Columns panel**: each user ticks the columns to show, orders them by dragging or with the arrows, and chooses the row height. The name is first and locked. Reset brings the module's columns back. A hidden column shows nowhere in the list; the record's page still has it.
+- **Remembered per user and per list**: the view (for phones apart), the columns and the row height. They are not in the URL: a copied link opens the same records in the reader's own view.
+- **Columns**: exactly one `identity` and at most one `hero` (right-aligned, 600, `tabular-nums`); both always show. Every other column has a `priority` (2 and up); the highest number goes behind `+N more` first. Once a user has ordered the columns, the last ones go first. `fold: 'badge'` is a short code (a record number) drawn as a badge, on a card beside the name. A badge that reads only under its header ("On", "Off") is not one: leave `fold` out, so a card shows it on a labeled line.
+- **A `flag` is a notice few rows have** ("Waiting for a new password"): a badge beside the name in every view, never a column and never behind `+N more`.
+- **Nothing in a list is cut (P170).** Every text wraps; no `truncate`, ellipsis or line clamp in `ListCard` or the views. A column goes behind `+N more` before its text would break; only a text over 420px wraps, and a long name.
+- **A picture grid is a list too (P170).** A list shown as pictures (`"list": "grid"`, P133: `CardGrid`; the Media page, the Media library): each caption's name and sub line wrap (`block break-words`), a long word breaks; no `truncate`, ellipsis or line clamp. A long name makes its card taller; nothing scrolls sideways.
 - **Bars keep one line (P170).** The top bar's title and an `AppDialog`'s title (beside the full-screen button) are not lists: they stay on one line and truncate, because the bar has a fixed height with its actions. A confirming dialog's question wraps.
-- **The free width goes where the words are (P170)**, measured once per page of rows: the columns whose longest text or header is wider than their `min` grow, up to 300px each, in proportion when there is not enough for all; the identity takes the rest. Every column has a fixed width on the page (a folded status the widest pill, a tight hero the widest number, the actions their width), so every row lines up with the header. The meta line's cap is two lines of the identity as it is after that.
-- Every other column has a `priority` (2 and up) and a `fold` target. The highest number folds first, until identity + hero + the rest fit with no sideways scroll.
-- Status folds right: a badge level with the title, the hero number directly under it, both top-anchored. Once folded it shows on every row, including the default state, so the numbers line up.
-- **On a phone (a card under 480px), and on any tight card, a row stacks (P112, P172)**: the title and its badges at full width with the actions at the right; then the status at the left and the hero at the right edge; then the meta line. With no status, the hero sits at the right of the meta line. The numbers line up down the list, and the header shows only the identity's heading. A list with a status and no hero stacks when its widest title does not fit beside the widest pill.
-- **No arrow at the end of a row, at any width (P172)**: the whole row opens the record.
-- **A number is never broken over two lines (P172)**: a hero or right-aligned column is at least its longest number on the page, so another column folds first.
-- Identity badges (SKU, record number; `fold: 'badge'`) fold onto the title line. Meta columns (`fold: 'meta'`) fill the row's meta line after the module's base meta, in priority order, while they fit on two lines; the rest is a `+N more` chip that opens a label/value strip under the row. The chip sits above the row link; the row always opens the record. Which rows are open is page state, not link state.
-- Tight (identity's own minimum and the hero cannot both be met): identity takes the whole line, the hero sits under it at the right (P172), row actions wait behind one ⋮ at the right, level with the title (P50 amended 1.58.0), the toolbar goes icon-only, the title may wrap and the identity cell top-aligns so the icon stays level with the first line.
-- Header click sorts an unfolded column; the Sort control lists every sortable column, folded or not.
-- Report tables with no identity (Logs, Queue) are not `ListCard`s and may scroll inside their own card. Card grids (forms in cards view, media, delegations) keep the separate `ListToolbar`: cards inside a card read badly.
-- The reference is `docs/platform/p40-priority-columns.html`; check a list by dragging the card from 1280 to 360 with the sidebar open.
+- **No arrow at the end of a row, in any view (P172)**: a press anywhere on the row or card opens the record. The name is its link for the keyboard and for screen readers; in batch mode the tick is a checkbox.
+- **A number is never broken over two lines, and no action lies over it (P172)**; on cards the numbers share one right edge.
+- Which rows are open is page state, not link state. Header click sorts; the Sort control lists every sortable column, shown or not.
+- A module with its own card (Forms) gives `ListRows` a `#card` slot; the tables stay the shared ones.
+- Report tables with no identity (Logs, Queue) are not `ListCard`s and may scroll inside their own card. Picture grids (media, delegations) keep the separate `ListToolbar`.
 
 **Filters dialog**
 
@@ -160,10 +162,9 @@ Every screen is built against these rules. Where code and the prototype disagree
 
 **Shape (prototype wins, D27)**
 
-- One row shape at every width: the table at the top of the range and the folded row (icon tile, title, badges, meta line, status and hero under the title) at the bottom are the same component (P40). No cards/table choice, nothing remembered per user.
-- A row opens on click with a stretched link; its actions menu and the `+N more` chip sit above it (`relative z-10`) (D10).
+- A press on a row or card opens the record; its actions menu and `+N more` do their own work and never open it (D10).
 - Empty list: centered icon (`size-6`, muted 60%), one specific line ("No forms match."), and Clear filters when filters are active. Never a second New button.
-- No horizontal page scroll at 360px, and no sideways scroll inside a `ListCard`: columns fold (P40). Only report tables with no identity column scroll inside their own card.
+- No horizontal page scroll at 360px, in any view. Only a full table and report tables scroll sideways, inside their own card.
 
 ## Locked: details pages
 
@@ -173,7 +174,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 - Header buttons, row 1: Refresh, and View full page when shown as a preview. Row 2: the record's actions. Refresh stays a visible button (owner 2026-11-23, P133). Only Edit is promoted to a visible button; delete and rare actions live in the More menu, which hides itself when empty.
 - One exception: a module may promote its single defining action beside Edit (Add child on a location, Preview this role on a role). Everything else stays in More (D39).
 - That defining action is the page's one primary button; Edit is `outline`. A page without one has no primary button in its header (kit 1.59.0).
-- Page widths (kit 1.59.0): a page's column is `page-wide` (lists, reports) or `page-detail` (a record's page), both 1200px and 1600px from 1920px wide, or `page-narrow` (860px: help, notifications, forms on a page). Never a page's own `max-w-[…]`.
+- Page widths (P173): `page-wide` (lists, reports) takes the whole width beside the sidebar; `page-detail` (a record's page, the dashboard) stops at 1600px; `page-narrow` is 860px (help, notifications, forms on a page). Never a page's own `max-w-[…]`.
 - The sidebar opens the dropdown that holds the current page, on navigation and on a reload or a shared link; a panel group (System) stays a marked parent (kit 1.59.0).
 - The sidebar's list scrolls on its own above the pinned footer and fades at its bottom edge while items sit below the fold (kit 1.60.0). A down arrow opens a group in place; a right arrow pushes the group's own panel (D14).
 - Back returns to `?back=` if present, else to the module list. Never browser history.
@@ -558,9 +559,9 @@ Guide: `docs/architecture/MODULES.md`.
 - [ ] Looked at as a design, not only as working (P133): grouped sections, no rows of empty values, every field labelled, a real module icon, numbers formatted, tabs as wide as the Overview, nothing cut off; reviewed by someone who did not build it
 - [ ] Zero console errors and zero console warnings (e2e asserts it)
 - [ ] Every menu, select, popover and tooltip is portalled and stays on screen
-- [ ] Toolbar order is Refresh, Filters, Clear, Sort, then Export / Copy link / New; no cards/table toggle; Refresh keeps content visible
+- [ ] Toolbar order is Refresh, Filters, Clear, Sort, then Export / Copy link / Columns and the view switch (P173) / New; Refresh keeps content visible
 - [ ] Filters, sort, page and tab are in the URL and survive a reload
-- [ ] Lists that show rows are one ListCard stacked toolbar · tabs · search · chips · header · rows · footer; columns fold by priority as the card narrows (dragged from 1280 to 360 with the sidebar open): identity and hero never fold, status folds right above the hero (on a phone under the title, the hero at the right edge, P112, P172), no arrow at the end of a row, `+N more` only when the meta line would overflow two lines, nothing scrolls sideways; no text in the card ends in "…" at 1200 or 390px, and a long value beside short names takes the free width instead of wrapping (P170)
+- [ ] Lists that show rows are one ListCard stacked toolbar · tabs · search · chips · rows · footer, and work in all three views (P173) at 1280, 820 and 390px: every column is shown, behind `+N more` or on the card; the page never scrolls sideways; no text ends in "…" (P170); numbers stay on one line, no arrow ends a row (P172); a notice few rows have is a `flag`, beside the name
 - [ ] Tabs that show records use the module list with a scope (parent filter/column/search removed, own search, Export, Copy link, create with the parent locked)
 - [ ] Top-bar search filters this module; "Search everywhere" works; top-bar actions sit at the right edge with or without search
 - [ ] Activity, KPIs and lists show only the current organization after a switch

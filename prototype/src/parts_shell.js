@@ -569,7 +569,7 @@ const ShellMod = (() => {
   const ALL_LEAVES = computed(() => MENU.flatMap(leaves));
   const findLeaf = (route) => ALL_LEAVES.value.find(l => l.route === route);
   const parentOf = (route) => MENU.find(m => m.groups && leaves(m).some(l => l.route === route));
-  const isShell = (r) => r === 'design' || r === 'user' || r === 'location' || r === 'request' || r === 'role' || r === 'job' || r === 'my-jobs' || r === 'report' || r === 'help' || r === 'help-article' || r === 'form' || !!detailOf(r) || ALL_LEAVES.value.some(l => l.route === r);   // 'form': P100's form as a page
+  const isShell = (r) => r === 'design' || r === 'user' || r === 'location' || r === 'request' || r === 'role' || r === 'job' || r === 'my-jobs' || r === 'report' || r === 'help' || r === 'help-article' || r === 'form' || r === 'invoices' || !!detailOf(r) || ALL_LEAVES.value.some(l => l.route === r);   // 'form': P100's form as a page
   G.isShell = isShell;
 
   /* ---------- Access: permission catalog, roles, OR rule (spatie-style) */
@@ -1023,16 +1023,16 @@ const ShellMod = (() => {
       }
       // P40 columns: identity = role; type folds to a title badge; permissions, users and menus fold into the meta line
       const cols = [
-        { key: 'name', label: 'Role', identity: true, priority: 1, min: 240, sort: 'name', text: r => r.name },
-        { key: 'type', label: 'Type', priority: 4, min: 90, fold: 'badge', text: r => r.system ? 'Main' : 'Custom', variant: r => r.system ? 'secondary' : 'outline' },
-        { key: 'perms', label: 'Permissions', priority: 2, min: 200, fold: 'meta', sort: 'perms', text: r => r.perms.length + '/' + PERMS.length + ' permissions' },
-        { key: 'menus', label: 'Menus', priority: 5, min: 80, fold: 'meta', right: true, text: r => menusFor(r) + '/' + MENU.length + ' menus' },
-        { key: 'users', label: 'Users', priority: 3, min: 110, fold: 'meta', sort: 'users', text: r => { const n = roleHolders(r.id).length; return n + (n === 1 ? ' user' : ' users'); } },
+        { key: 'name', label: 'Role', identity: true, priority: 1, sort: 'name', text: r => r.name },
+        { key: 'type', label: 'Type', priority: 4, fold: 'badge', text: r => r.system ? 'Main' : 'Custom', variant: r => r.system ? 'secondary' : 'outline' },
+        { key: 'perms', label: 'Permissions', priority: 2, sort: 'perms', text: r => r.perms.length + '/' + PERMS.length + ' permissions' },
+        { key: 'menus', label: 'Menus', priority: 5, right: true, text: r => menusFor(r) + '/' + MENU.length + ' menus' },
+        { key: 'users', label: 'Users', priority: 3, sort: 'users', text: r => { const n = roleHolders(r.id).length; return n + (n === 1 ? ' user' : ' users'); } },
       ];
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
       return { G, LS, cols, typeTabs, quick, kpi, menu, onMenu, openRole, roleHolders, roleIcon, menusFor, PERMS, MENU, canEditRole, newRole, initials };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Roles</h2><p class="text-sm text-muted-foreground">Bundles of permissions. Everyone has one main role; custom roles are given at a location and add to it.</p></div>
       <div class="grid grid-cols-2 gap-2 lg:grid-cols-4 [&>*]:min-w-0">
         <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Roles</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Shield" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.total"/></p><p class="mt-1 text-[11px] text-muted-foreground">{{ kpi.total - kpi.custom }} main · {{ kpi.custom }} custom</p></div>
@@ -1042,7 +1042,7 @@ const ShellMod = (() => {
       </div>
       <ListCard :list="LS" :tabs="typeTabs" v-model:quick="quick">
         <template #actions><Button v-if="canEditRole()" size="sm" @click="newRole"><Icon name="Plus" :size="15"/>New<span class="hidden sm:inline"> role</span></Button></template>
-        <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="r => r.id" :base-meta="r => r.desc" @open="r => openRole(r.id)">
+        <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="r => r.id" :base-meta="r => r.desc" meta-label="Description" @open="r => openRole(r.id)">
           <template #icon="{ row: r }"><span :class="['grid h-10 w-10 place-items-center rounded-lg', r.locked ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary']"><Icon :name="roleIcon(r)" :size="17"/></span></template>
           <template #cell-name="{ row: r }"><span class="inline-flex items-center gap-1.5">{{ r.name }}<Icon v-if="r.locked" name="Lock" :size="11" class="text-muted-foreground" aria-label="Locked"/></span></template>
           <template #cell-perms="{ row: r }"><div class="flex items-center gap-2"><div class="h-1.5 flex-1 overflow-hidden rounded-full" style="background:color-mix(in oklab,var(--c1) 18%,hsl(var(--card)))"><Meter :value="r.perms.length / PERMS.length * 100" class="rounded-full bg-c1"/></div><span class="w-12 shrink-0 text-right text-xs tnum text-muted-foreground">{{ r.perms.length }}/{{ PERMS.length }}</span></div></template>
@@ -1151,7 +1151,7 @@ const ShellMod = (() => {
         PERMS, MENU, leaves, menuVisibleFor, leafVisible, permLabel, roleIcon, canViewAs, canEditRole, initials, locById, openLoc, nav, ROLES };
     },
     template: `<div v-if="!role" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><Icon name="ShieldOff" :size="22" class="text-muted-foreground"/></span><h2 class="text-lg font-semibold">Role not found</h2><p class="text-sm text-muted-foreground">It may have been deleted.</p><Button class="mt-2" variant="outline" @click="nav('roles')"><Icon name="ArrowLeft" :size="14"/>All roles</Button></div>
-    <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto max-w-[1200px]']">
+    <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto w-full max-w-[1600px]']">
       <nav v-if="!embedId" class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><button type="button" class="hover:text-foreground" @click="nav('roles')">Roles</button><Icon name="ChevronRight" :size="12"/><span class="font-medium text-foreground">{{ role.name }}</span></nav>
       <div v-if="!embedId" class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3"><span :class="['grid h-11 w-11 shrink-0 place-items-center rounded-lg', role.locked ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary']"><Icon :name="roleIcon(role)" :size="20"/></span>
@@ -1357,7 +1357,7 @@ const ShellMod = (() => {
         <Sheet v-model:open="s.sheet"><div class="border-b p-5 pr-12"><h2 class="font-semibold">Response detail</h2><p class="mt-1 text-sm text-muted-foreground">Sheets hold long detail without leaving the page.</p></div><div class="p-5 text-sm text-muted-foreground">Content scrolls here.</div></Sheet>` },
     { name: 'Tooltip · Toast', ui: 'Tooltip, Sonner', tag: 'Feedback', specs: [['Tooltip', 'primary fill, 12px text, 12px x · 6px y, 300ms delay, portal'], ['Toast', 'max-width 384px, 14px padding, title 14px/500, description 12px, icon 16px, 3.4s'], ['Position', 'toasts bottom-center on phones, bottom-right from lg']], variants: 'default, danger (timer)', used: 'Icon buttons, confirmations after every action.',
       demo: `<div class="flex flex-wrap items-center gap-2"><Tooltip content="Copy responder link"><Button variant="outline" size="icon" aria-label="Copy link"><Icon name="Link"/></Button></Tooltip><Button variant="outline" @click="G.toast('Link copied','https://' + PRODUCT.domain + '/f/cs-assessment-q4','Link')">Show toast</Button></div>` },
-    { name: 'List rows', ui: 'ListRows inside ListCard (P40)', tag: 'Data', specs: [['Grid', 'one CSS grid per row, one template per page; identity minmax(the smaller of half of the card and its longest name, 1fr), other columns at their min plus their share of the free width (P170), 16px gaps, no arrow (P172)'], ['Header', '12px / 500 muted, at least 36px tall (a label wraps), bottom border; unfolded columns only; sortable headers clickable'], ['Row', '16px x · 8px y, min 56px, hover accent/60, whole row clickable; identity cell = 40px icon tile + title line + meta line'], ['Numbers', 'hero right-aligned, 600, tabular; one-word sub-label when not tight'], ['Folding', 'by the card\'s own width (ResizeObserver), highest priority number first: status → badge over the hero; identity badges → title line; meta → meta line (two lines) then +N more'], ['Tight', 'a card under 480px with a hero, or any card too narrow for the title: title line at full width, then the status and the hero at the right edge, then the meta line (no status: the hero at the right of the meta line) (P172); actions level with the title; identity cell top-aligned; toolbar icon-only'], ['Long values (P148)', 'the first folded meta value joins an empty meta line whole; the +N more strip wraps; a wrap column is shown whole everywhere; foldText is its text where it folds; a foldSlot column draws its cell slot where it folds'], ['Nothing cut (P170)', 'no truncate, ellipsis or line clamp: header, title, badges, meta line, status, hero, cells and chips wrap, a long word breaks; a column whose longest text or header is wider than its min grows up to 300px, in proportion when the free width is short; measured once per page of rows']], variants: 'full table, partly folded, folded row, expanded (+N more strip), long name (wrap), empty state', used: 'Every list that shows rows: Users, Roles, Locations, Approvals, product modules. Not Logs or Queue (report tables).',
+    { name: 'List rows', ui: 'ListRows, ListViewSwitch, ColumnsPanel (prototype/src/parts_listviews.js) inside ListCard (P40, P173)', tag: 'Data', specs: [['Views', 'Full table: every column, scrolls inside the card with the header, the name and the actions in sight. Fit table: the columns that fit, the rest behind +N more. Cards: one per record, 300px and up, side by side'], ['Start', 'Cards under 640px, else Fit; useList({ view }) sets another start; the user\'s choice is remembered per list, for phones apart'], ['Header', '12px / 500 muted, 36px, sticky; sortable headers clickable'], ['Row', 'comfortable: 14px, 16px x · 8px y, 61px with the line under the name, 56px without. Compact: 13px, one line, 28px (31px with a badge); the line under the name is a column'], ['Numbers', 'hero 600, right-aligned, tabular; never broken over two lines (P172)'], ['+N more', 'after the line under the name (compact: an arrow before the name); opens under the row, label and value, 210 to 280px columns; many rows can be open'], ['Card', '16px padding, 12px apart (phone 10px): icon, name and badges, line, actions; status left and hero right; three labeled lines, then Show N more'], ['Flag', 'a column with flag: true is a notice few rows have: a badge beside the name in every view, never a column, never behind +N more'], ['Columns panel', 'tick to show, drag or arrows to order, the name first and locked, Reset; row height. Once ordered by the user, the last columns go behind +N more first'], ['Nothing cut (P170)', 'no truncate, ellipsis or line clamp; a column goes behind +N more before its text would break; only a text over 420px wraps, and a long name']], variants: 'full · fit · cards · comfortable · compact · a row open · batch · empty', used: 'Every list that shows rows: Users, Roles, Locations, Approvals, product modules. Not Logs or Queue (report tables).',
       demo: `<div class="overflow-hidden rounded-xl border bg-card"><ListRows :list="s.list" :rows="s.list.rows.value" :columns="s.cols" :row-key="r => r.n" :base-meta="r => 'Sample ' + r.k.toUpperCase()"><template #icon="{ row: r }"><span class="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="Box" :size="17"/></span></template></ListRows></div><p class="text-xs text-muted-foreground">Resize the window: columns fold into the row by priority. Reference: docs/platform/p40-priority-columns.html.</p>` },
     { name: 'Charts', ui: 'Chart card (app pattern, SVG/HTML)', tag: 'Data', specs: [['Bars', '≤ 20px thick, 4px rounded end, square at baseline, 700ms grow, 40ms stagger'], ['Palette', 'c1 teal, c2 amber, c3 blue, c4 rose, c5 violet; max 5 then gray "Other" (validated)'], ['Text', 'labels and values in text tokens, never series color'], ['Hover', 'tooltip on every mark; table view always available']], variants: 'bars, donut, columns, 100% stacked, heatmap, rating summary, table', used: 'Results summary, sparklines in KPI tiles and form cards.',
       demo: `<div class="grid max-w-md gap-2"><div v-for="(r, i) in [['M-Pesa',93],['Cash',99],['Bank card',65],['Cheque',10]]" :key="r[0]" class="grid grid-cols-[6rem_minmax(0,1fr)_3rem] items-center gap-3 text-sm"><span class="truncate text-muted-foreground">{{ r[0] }}</span><span class="relative h-5 rounded-r bg-muted/50"><Meter :value="s.grow ? r[1] : 0" :delay="Math.min(i, 12) * 40" class="absolute inset-y-0 left-0 rounded-r-[4px] bg-c1"/></span><span class="text-right tabular-nums">{{ r[1] }}%</span></div><Button size="sm" variant="ghost" class="justify-self-start" @click="s.grow=false; setTimeout(()=>s.grow=true, 60)"><Icon name="RotateCcw" :size="13"/>Replay</Button></div>` },
@@ -1374,7 +1374,7 @@ const ShellMod = (() => {
     { name: 'Document flow · trail', ui: 'DocFlow, DocTrail (P115)', tag: 'Data', specs: [['Flow', 'the main road of statuses as steps; done, now, next; a side exit (cancelled, rejected, expired) shows as its status pill'], ['Trail', 'the documents before and after this one, numbered, each a RecordLink; the current one is plain text'], ['Where', 'top of the Overview tab of every document']], variants: 'in progress · ended early',
       used: 'Every document details page',
       demo: `<div class="grid gap-4"><DocFlow workflow="request" code="in_review" :path="['draft','submitted','in_review','approved']" :exits="['rejected','cancelled']"/><DocFlow workflow="request" code="rejected" :path="['draft','submitted','in_review','approved']" :exits="['rejected','cancelled']"/><div class="max-w-sm"><DocTrail :items="[{ module: 'Requests', id: 'rq13', label: 'RQ-2026-0013', sub: 'Came from' }, { module: 'Requests', id: 'rq14', label: 'RQ-2026-0014', sub: 'This one', current: true }, { module: 'Requests', id: 'rq11', label: 'RQ-2026-0011', sub: 'Led to' }]"/></div></div>` },
-    { name: 'List card', ui: 'ListCard + ListRows, ListShare (P39, P40)', tag: 'Data', specs: [['Rows', 'toolbar (filters, clear, sort | actions) · quick tabs (own scrollable row, only when declared) · search (own row) · chips · summary · header · rows · footer, in that order at every width (P40)'], ['Card', 'one card for controls and rows; rounded-xl, border, shadow-sm'], ['Width', 'one row shape; columns fold by priority as the card narrows (its own width, not the screen), see List rows (P40)'], ['Search', 'own search box when scoped or on page-level tabs; otherwise the top bar (P22) shows as a chip'], ['Scoped', 'parent filter, column and search removed; no Refresh (page header has it); create opens the form with the parent locked']], variants: 'list page · scoped details tab · page-level tab · with summary strip', used: 'Roles, Users, Approvals, Locations, Location › Users',
+    { name: 'List card', ui: 'ListCard + ListRows, ListShare (P39, P40)', tag: 'Data', specs: [['Rows', 'toolbar (filters, clear, sort | actions) · quick tabs (own scrollable row, only when declared) · search (own row) · chips · summary · header · rows · footer, in that order at every width (P40)'], ['Card', 'one card for controls and rows; rounded-xl, border, shadow-sm'], ['Views', 'at the right of the toolbar: Columns, then Full table, Fit table and Cards (P173); on a phone one button with a menu. Shown when the card holds ListRows; see List rows'], ['Search', 'own search box when scoped or on page-level tabs; otherwise the top bar (P22) shows as a chip'], ['Scoped', 'parent filter, column and search removed; no Refresh (page header has it); create opens the form with the parent locked']], variants: 'list page · scoped details tab · page-level tab · with summary strip', used: 'Roles, Users, Approvals, Locations, Location › Users',
       demo: `<ListCard :list="s.list2" :tabs="[{ value: 'all', label: 'All' }, { value: 'a', label: 'Kind A' }, { value: 'b', label: 'Kind B' }, { value: 'c', label: 'Kind C' }]" :quick="s.lq" @update:quick="v => { s.lq = v; s.list2.S.filters = v === 'all' ? {} : { k: { op: 'in', value: [v] } }; }" v-model:search="s.q2" :refresh="false" placeholder="Search samples"><template #actions><ListShare :export-fn="() => exportList(s.list2, [['Name', r => r.n], ['Kind', r => r.k], ['Value', r => r.v]], 'samples', 'Demo')"/><Button size="sm"><Icon name="Plus" :size="15"/>New</Button></template><ListRows :list="s.list2" :rows="s.list2.rows.value" :columns="s.cols" :row-key="r => r.n" empty="No samples match."/></ListCard>` },
     { name: 'Locked field', ui: 'LockedField (P39)', tag: 'Forms', specs: [['Use', 'a parent value set by the page you came from (create from a scoped tab)'], ['Look', 'muted box, value + optional sub line, lock icon; not focusable, not editable'], ['Label', 'same label as the field it replaces']], variants: 'with sub line · without', used: 'Create from a details tab (for example New sale, Take payment, Receive stock, Move money)',
       demo: `<div class="grid max-w-sm gap-4"><LockedField label="Location" value="Head Office" sub="HO · set by the page you came from"/><LockedField label="Customer" value="Peter Ngowi"/></div>` },
@@ -1468,7 +1468,7 @@ const ShellMod = (() => {
       const demoState = reactive({ fieldName: '', fieldErr: true, dl: markRaw(DL_DEMO), dlSale: DL_DEMO.sale(), dlNoVat: DL_DEMO.sale(), dlSaleInc: DL_DEMO.saleInc(), dlStock: DL_DEMO.stock(), text: '', sel: 'single_choice', sel2: 'a', cb: true, sw: true, rd: 'a', tab: 'r', dlg: false, sheet: false, grow: true, files: [], file1: 'm2', api1: 'aru', api3: ['Kati', 'Unga Limited', 'Sombetini', 'Kaloleni', 'Levolosi', 'Themi', 'Sekei', 'Olorien', 'Mawenzi', 'Kiusa', 'Majengo', 'Pasua', 'Bondeni', 'Pamba', 'Mirongo', 'Isamilo', 'Nyamagana', 'Igogo', 'Mkuyuni', 'Kambarage'], api4: '', api2: ['kko', 'mlc'], ward: 'Kati', rich: '<p>Entrance faces <strong>Sokoine Road</strong>.</p><ul><li>Parking behind the building</li></ul>', date: '2026-10-12', del: false, fail: false, req: REQS.k[0], log: SELECT_LOG,
         loadRecord() { ['mwz', 'kko', 'shy', 'zz9'].forEach(id => delete LABELS[lkey('locations', id)]); delete LABELS[lkey('wards', 'Mawenzi')]; demoState.api1 = ''; demoState.api2 = []; demoState.ward = ''; setTimeout(() => { demoState.api1 = 'mwz'; demoState.api2 = ['kko', 'shy', 'zz9']; demoState.ward = 'Mawenzi'; }, 50); },
         list: markRaw(useList({ noun: 'samples', rows: () => [{ n: 'Alpha', k: 'a', v: 12 }, { n: 'Bravo', k: 'b', v: 40 }, { n: 'Charlie', k: 'a', v: 7 }, { n: 'Delta', k: 'c', v: 88 }, { n: 'Echo', k: 'b', v: 23 }, { n: 'Foxtrot', k: 'c', v: 61 }, { n: 'Golf, Sokoine Road Wholesale and Retail Depot Number 2', k: 'b', v: 74 }], search: (r, q) => r.n.toLowerCase().includes(q), sorts: [{ value: 'n', label: 'Name', get: r => r.n }, { value: 'v', label: 'Value', get: r => r.v }], fields: [{ key: 'k', label: 'Kind', type: 'select', options: [{ value: 'a', label: 'Kind A' }, { value: 'b', label: 'Kind B' }, { value: 'c', label: 'Kind C' }], get: r => r.k }, { key: 'v', label: 'Value', type: 'number', get: r => r.v }] })),
-        cols: [{ key: 'n', label: 'Name', identity: true, wrap: true, priority: 1, min: 180, sort: 'n', text: r => r.n }, { key: 'k', label: 'Kind', priority: 3, min: 90, fold: 'badge', text: r => 'Kind ' + r.k.toUpperCase() }, { key: 'note', label: 'Note', priority: 4, min: 160, fold: 'meta', text: r => r.v > 50 ? 'Above target' : 'Within range' }, { key: 'state', label: 'State', status: true, priority: 2, min: 100, text: r => r.v > 50 ? 'High' : 'Normal', variant: r => r.v > 50 ? 'warning' : 'secondary' }, { key: 'v', label: 'Value', hero: true, priority: 1, min: 90, sort: 'v', sub: 'units', text: r => String(r.v) }],
+        cols: [{ key: 'n', label: 'Name', identity: true, priority: 1, sort: 'n', text: r => r.n }, { key: 'k', label: 'Kind', priority: 3, fold: 'badge', text: r => 'Kind ' + r.k.toUpperCase() }, { key: 'note', label: 'Note', priority: 4, text: r => r.v > 50 ? 'Above target' : 'Within range' }, { key: 'state', label: 'State', status: true, priority: 2, text: r => r.v > 50 ? 'High' : 'Normal', variant: r => r.v > 50 ? 'warning' : 'secondary' }, { key: 'v', label: 'Value', hero: true, priority: 1, sort: 'v', text: r => String(r.v) }],
         q2: '', lq: 'all', list2: markRaw(useList({ noun: 'samples', query: () => demoState.q2, rows: () => [{ n: 'Alpha', k: 'a', v: 12 }, { n: 'Bravo', k: 'b', v: 40 }, { n: 'Charlie', k: 'a', v: 7 }, { n: 'Delta', k: 'c', v: 88 }, { n: 'Echo', k: 'b', v: 23 }, { n: 'Foxtrot', k: 'c', v: 61 }], search: (r, q) => r.n.toLowerCase().includes(q), sorts: [{ value: 'n', label: 'Name', get: r => r.n }, { value: 'v', label: 'Value', get: r => r.v }], fields: [{ key: 'k', label: 'Kind', type: 'select', options: [{ value: 'a', label: 'Kind A' }, { value: 'b', label: 'Kind B' }, { value: 'c', label: 'Kind C' }], get: r => r.k }, { key: 'v', label: 'Value', type: 'number', get: r => r.v }] })) });
       watch(() => demoState.fail, v => { API_FAIL.value = v; });
       const demos = Object.fromEntries(DS_COMPONENTS.map(c => [c.name, markRaw({ template: c.demo, setup() { return { s: demoState, G, exportList, setTimeout: (f, t) => setTimeout(f, t) }; } })]));
@@ -1693,7 +1693,7 @@ const ShellMod = (() => {
       function onPhoneUser(it) { if (it.id === '__notifs') nav('notifications'); else if (it.id === '__viewas') G.viewAsPick = true; else if (it.id.startsWith('__theme-')) G.theme = it.id.slice(8); else onUser(it); }
       function onUser(it) { if (it.id === 'jobs') { nav('my-jobs'); return; } if (it.id === 'notifs') { G.myNotifs = true; return; } if (it.id === 'drafts') { G.myDrafts = true; return; } if (it.id === 'out') { G.route = 'login'; G.toast('Signed out', '', 'LogOut'); } else G.toast(it.label, 'Profile screens come later.', 'Info'); }
       function toggleMenu() { if (window.matchMedia('(min-width: 1024px)').matches) G.navCollapsed = !G.navCollapsed; else G.mobileNav = true; }
-      const titles = new Proxy({}, { get: (_, r) => r === 'design' ? 'Design system' : r === 'settings' ? 'Settings' : r === 'users' ? 'Users' : r === 'location' ? ((locById(G.locId) || {}).name || 'Location') : r === 'request' ? ((reqById(G.reqId) || {}).no || 'Request') : r === 'role' ? ((roleById(G.roleId) || {}).name || 'Role') : r === 'user' ? ((USERS.find(x => userKey(x) === G.userId) || {}).name || 'User') : r === 'approvals' ? 'Approvals' : r === 'my-jobs' ? 'My exports and reports' : r === 'report' ? ((REPORTS.find(x => x.id === G.reportId) || {}).name || 'Report') : r === 'help' ? 'Help and guides' : r === 'form' ? ((G.formPage && (G.formPage.ctx.title || ((FORM_DEFS || {})[G.formPage.module] || {}).title)) || 'Form') : r === 'help-article' ? ((helpById(G.helpId) || {}).title || 'Help') : r === 'job' ? ((jobById(G.jobId) || {}).no || 'Job') : detailOf(r) ? detailOf(r).title(G) : (findLeaf(r) || {}).label || '' });
+      const titles = new Proxy({}, { get: (_, r) => r === 'design' ? 'Design system' : r === 'invoices' ? 'Invoices' : r === 'settings' ? 'Settings' : r === 'users' ? 'Users' : r === 'location' ? ((locById(G.locId) || {}).name || 'Location') : r === 'request' ? ((reqById(G.reqId) || {}).no || 'Request') : r === 'role' ? ((roleById(G.roleId) || {}).name || 'Role') : r === 'user' ? ((USERS.find(x => userKey(x) === G.userId) || {}).name || 'User') : r === 'approvals' ? 'Approvals' : r === 'my-jobs' ? 'My exports and reports' : r === 'report' ? ((REPORTS.find(x => x.id === G.reportId) || {}).name || 'Report') : r === 'help' ? 'Help and guides' : r === 'form' ? ((G.formPage && (G.formPage.ctx.title || ((FORM_DEFS || {})[G.formPage.module] || {}).title)) || 'Form') : r === 'help-article' ? ((helpById(G.helpId) || {}).title || 'Help') : r === 'job' ? ((jobById(G.jobId) || {}).no || 'Job') : detailOf(r) ? detailOf(r).title(G) : (findLeaf(r) || {}).label || '' });
       const onKey = (e) => { if (e.altKey && /^Digit[1-9]$/.test(e.code)) { const o = ORGS[+e.code.slice(5) - 1]; if (o) { e.preventDefault(); switchOrg(o.id); } } };
       onMounted(() => document.addEventListener('keydown', onKey));
       onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
@@ -1741,7 +1741,7 @@ const ShellMod = (() => {
           <StaleStamp v-if="G.app.stale && G.view==='dashboard'" class="mx-auto mb-3 max-w-[1200px]" :offline="G.app.stale==='offline'" :ago="G.app.stale==='offline' ? '3 min ago' : 'just now'" @refresh="G.app.stale = 'fresh'"/>
           <ConnectionNotice v-if="G.app.conn==='page'" variant="page"/>
           <Transition v-else name="xfade" mode="out-in">   <!-- motion: the skeleton fades out, the page fades in -->
-          <div v-if="G.switching" key="sk" class="mx-auto grid max-w-[1200px] gap-4" aria-busy="true" aria-label="Loading organization">
+          <div v-if="G.switching" key="sk" class="mx-auto grid w-full gap-4" aria-busy="true" aria-label="Loading organization">
             <div class="flex items-center gap-3"><div class="h-10 w-10 animate-pulse rounded-md bg-muted"></div><div class="grid gap-2"><div class="h-3 w-24 animate-pulse rounded bg-muted"></div><div class="h-5 w-56 animate-pulse rounded bg-muted"></div></div></div>
             <div class="grid grid-cols-2 gap-2 lg:grid-cols-4"><div v-for="n in 4" :key="n" class="h-24 animate-pulse rounded-xl bg-muted/70"></div></div>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"><div v-for="n in 6" :key="n" class="h-40 animate-pulse rounded-xl bg-muted/70"></div></div>
@@ -1776,6 +1776,7 @@ const ShellMod = (() => {
           <QueuePage v-else-if="G.view==='queue'"/>
           <ScheduledTasksPage v-else-if="G.view==='scheduled-tasks'"/>
           <TrashPage v-else-if="G.view==='trash'"/>
+          <InvoicesPage v-else-if="G.view==='invoices'"/>
           <NotificationsPage v-else-if="G.view==='notifications'"/>
           <PermissionsPage v-else-if="G.view==='permissions'"/>
           <PlaceholderPage v-else/>
@@ -1822,9 +1823,7 @@ const ShellMod = (() => {
   /* ---------- Forms list */
   const FormsList = {
     setup() {
-      const L = reactive({ status: 'all', sort: 'edited', view: 'grid' });
-      try { const v = localStorage.getItem(PRODUCT.storageKey + '-forms-view'); if (v) L.view = v; } catch (e) {}
-      watch(() => L.view, v => { try { localStorage.setItem(PRODUCT.storageKey + '-forms-view', v) } catch (e) {} });
+      const L = reactive({ status: 'all', sort: 'edited' });
       const VF = computed(() => FORMS.filter(formVisible));
       const counts = computed(() => ({ all: VF.value.length, live: VF.value.filter(f => f.status === 'live').length, draft: VF.value.filter(f => f.status === 'draft').length, closed: VF.value.filter(f => f.status === 'closed').length, archived: VF.value.filter(f => f.status === 'archived').length }));
       const tabs = computed(() => [{ value: 'all', label: 'All', count: counts.value.all }, { value: 'live', label: STAT.live.label, count: counts.value.live }, { value: 'draft', label: STAT.draft.label, count: counts.value.draft }, { value: 'closed', label: STAT.closed.label, count: counts.value.closed }, { value: 'archived', label: 'Archived', count: counts.value.archived }]);
@@ -1849,8 +1848,6 @@ const ShellMod = (() => {
       const list = computed(() => LS.rows.value);
       watchEffect(() => { if (G.view === 'forms') listCount.value = (G.search || '').trim().length >= 2 ? list.value.length : null; });
       const live = computed(() => VF.value.filter(f => f.status === 'live'));
-      const mq = window.matchMedia('(max-width: 639px)'); const isPhone = ref(mq.matches);
-      const onMq = (e) => { isPhone.value = e.matches; }; mq.addEventListener('change', onMq); onBeforeUnmount(() => mq.removeEventListener('change', onMq));
       const week = computed(() => { const out = Array(7).fill(0); VF.value.forEach(f => (f.spark || []).slice(-7).forEach((v, i) => out[i] += v)); return out; });
       const flagged = computed(() => VF.value.reduce((a, f) => a + (f.flagged || 0), 0));
       const menu = (f) => !canEdit() ? [
@@ -1876,10 +1873,13 @@ const ShellMod = (() => {
       const newItems = [{ id: 'blank', label: 'Blank form', icon: 'FilePlus' }, { id: 'tpl', label: 'From a template', icon: 'LayoutTemplate' }];
       function onNew(it) { if (it.id === 'tpl') G.route = 'templates'; else { nav('builder'); G.toast('Prototype opens the sample form', 'A real blank form starts with one empty question.', 'Info'); } }
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
-      return { isPhone, G, L, tabs, quick, LS, list, STAT, ACCENTS, live, week, flagged, menu, onMenu, newItems, onNew, openForm, FORMS: VF, canEdit, ROLE, locName };
+      const tone = (f) => ({ '--fa-l': ACCENTS[f.accent].l, '--fa-d': ACCENTS[f.accent].d });
+      const metaOf = (f) => [f.questions + ' questions', f.loc && locName(f), f.timed && 'Timed', f.priv && 'Invited only'].filter(Boolean).join(' · ');
+      const cols = [{ key: 'title', label: 'Form', identity: true, priority: 1, sort: 'name', text: f => f.title }, { key: 'status', label: 'Status', status: true, priority: 2, text: f => STAT[f.status].label }, { key: 'responses', label: 'Responses', hero: true, priority: 1, sort: 'responses', text: f => f.responses }, { key: 'spark', label: 'Last 10 days', priority: 5, text: f => f.spark ? 'chart' : '' }, { key: 'closes', label: 'Schedule', muted: true, priority: 3, text: f => f.closes }, { key: 'owner', label: 'Owner', muted: true, priority: 4, text: f => f.owner }];
+      return { tone, metaOf, cols, G, L, tabs, quick, LS, list, STAT, ACCENTS, live, week, flagged, menu, onMenu, newItems, onNew, openForm, FORMS: VF, canEdit, ROLE, locName };
     },
     template: `
-    <div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    <div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="flex items-center gap-3"><OrgAvatar :org="G.org" size="lg"/><div><p class="text-sm text-muted-foreground">{{ G.viewAs ? 'As ' + G.viewAs.name + ' sees it' : 'Good afternoon, Amina · ' + ROLE[G.org.role] }}</p><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">{{ G.org.name }} forms</h2></div></div>
         <p v-if="!canEdit()" class="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1.5 text-xs text-muted-foreground"><Icon name="Eye" :size="13"/>View only: you can see results but not edit</p>
@@ -1893,19 +1893,16 @@ const ShellMod = (() => {
         <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:180ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">To review</p><span class="grid h-6 w-6 place-items-center rounded-md bg-warning/15 text-warning"><Icon name="TriangleAlert" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="flagged"/></p><p class="mt-1 text-[11px] text-muted-foreground">Responses with violations</p></div>
       </div>
 
-      <!-- quick filters + toolbar (D31) -->
-      <div class="-mb-1 max-w-full overflow-x-auto"><Tabs v-model="quick" :items="tabs"/></div>
-      <ListToolbar :list="LS">
-        <div class="hidden rounded-md border bg-background p-0.5 sm:inline-flex" role="radiogroup" aria-label="Layout">
-          <Tooltip content="Cards" side="bottom"><button type="button" role="radio" :aria-checked="L.view==='grid'" @click="L.view='grid'" aria-label="Cards" :class="['grid h-7 w-7 place-items-center rounded', L.view==='grid' ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground']"><Icon name="LayoutGrid" :size="15"/></button></Tooltip>
-          <Tooltip content="Table" side="bottom"><button type="button" role="radio" :aria-checked="L.view==='table'" @click="L.view='table'" aria-label="Table" :class="['grid h-7 w-7 place-items-center rounded', L.view==='table' ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground']"><Icon name="Rows3" :size="15"/></button></Tooltip>
-        </div>
-        <DropdownMenu v-if="canEdit()" :items="newItems" @select="onNew" label="Create"><template #trigger><Button size="sm"><Icon name="Plus" :size="15"/>New form</Button></template></DropdownMenu>
-      </ListToolbar>
-
-      <!-- grid -->
-      <TransitionGroup v-if="(L.view==='grid' || isPhone) && list.length" name="q" tag="div" :class="['grid grid-cols-1 gap-3 transition-opacity sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0', LS.S.loading && 'pointer-events-none opacity-60']">
-        <article v-for="(f, i) in list" :key="f.id" class="kpi form-theme group relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md" :style="{ '--fa-l': ACCENTS[f.accent].l, '--fa-d': ACCENTS[f.accent].d, animationDelay: (i*40)+'ms' }">
+      <ListCard v-if="FORMS.length" :list="LS" :tabs="tabs" v-model:quick="quick">
+        <template v-if="canEdit()" #actions><DropdownMenu :items="newItems" @select="onNew" label="Create"><template #trigger><Button size="sm"><Icon name="Plus" :size="15"/>New form</Button></template></DropdownMenu></template>
+        <ListRows v-if="list.length" :list="LS" :rows="list" :columns="cols" :base-meta="metaOf" meta-label="About" @open="openForm">
+          <template #icon="{ row: f }"><span class="form-theme block h-8 w-1 rounded-full" :style="tone(f)"><span class="block h-full w-full rounded-full bg-fa"></span></span></template>
+          <template #cell-status="{ row: f }"><span :class="['inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium', STAT[f.status].cls]"><span :class="['h-1.5 w-1.5 rounded-full', STAT[f.status].dot]"></span>{{ STAT[f.status].label }}</span></template>
+          <template #cell-responses="{ row: f }">{{ f.responses }}<span v-if="f.flagged" class="ml-1 text-xs font-normal text-warning">({{ f.flagged }})</span></template>
+          <template #cell-spark="{ row: f }"><span v-if="f.spark" class="form-theme inline-block align-middle" :style="tone(f)"><Spark :data="f.spark" color="hsl(var(--form-accent))" class="h-6 w-20"/></span><span v-else class="text-muted-foreground">–</span></template>
+          <template #actions="{ row: f }"><DropdownMenu :items="menu(f)" @select="it => onMenu(f, it)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + f.title"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu></template>
+          <template #card="{ row: f }">
+        <article class="kpi form-theme group relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md" :style="{ '--fa-l': ACCENTS[f.accent].l, '--fa-d': ACCENTS[f.accent].d }">
           <div class="h-1 bg-fa"></div>
           <div class="flex flex-1 flex-col p-3.5">
             <div class="relative z-10 flex items-center gap-1.5">
@@ -1927,36 +1924,23 @@ const ShellMod = (() => {
             </div>
           </div>
         </article>
-      </TransitionGroup>
+          </template>
+        </ListRows>
+        <div v-else class="grid place-items-center p-10 text-center"><Icon name="SearchX" :size="22" class="text-muted-foreground"/><p class="mt-2 font-medium">No forms match</p><p class="text-sm text-muted-foreground">Try another status or clear the search.</p><Button class="mt-3" variant="outline" size="sm" @click="G.search=''; LS.clearAll()">Clear search and filters</Button></div>
+      </ListCard>
 
-      <!-- table -->
-      <div v-else-if="list.length" :class="['kpi overflow-hidden rounded-xl border bg-card shadow-sm transition-opacity', LS.S.loading && 'pointer-events-none opacity-60']">
-        <div class="overflow-x-auto"><table class="w-full min-w-[720px] text-sm">
-          <thead><tr class="border-b text-left text-xs text-muted-foreground"><th class="px-4 py-2.5 font-medium">Form</th><th class="px-3 py-2.5 font-medium">Status</th><th class="px-3 py-2.5 text-right font-medium">Responses</th><th class="px-3 py-2.5 font-medium">Last 10 days</th><th class="px-3 py-2.5 font-medium">Schedule</th><th class="px-3 py-2.5 font-medium">Owner</th><th class="w-10"></th></tr></thead>
-          <tbody><tr v-for="f in list" :key="f.id" class="form-theme cursor-pointer border-b last:border-0 hover:bg-muted/50" :style="{ '--fa-l': ACCENTS[f.accent].l, '--fa-d': ACCENTS[f.accent].d }" @click="openForm(f)">
-            <td class="px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="h-8 w-1 shrink-0 rounded-full bg-fa"></span><div class="min-w-0"><p class="truncate font-medium">{{ f.title }}</p><p class="text-xs text-muted-foreground">{{ f.questions }} questions<template v-if="f.loc"> · {{ locName(f) }}</template><template v-if="f.timed"> · Timed</template><template v-if="f.priv"> · Invited only</template></p></div></div></td>
-            <td class="px-3 py-2.5"><span :class="['inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium', STAT[f.status].cls]"><span :class="['h-1.5 w-1.5 rounded-full', STAT[f.status].dot]"></span>{{ STAT[f.status].label }}</span></td>
-            <td class="px-3 py-2.5 text-right tnum">{{ f.responses }}<span v-if="f.flagged" class="ml-1 text-xs text-warning">({{ f.flagged }})</span></td>
-            <td class="px-3 py-2.5"><Spark v-if="f.spark" :data="f.spark" color="hsl(var(--form-accent))" class="h-6 w-20"/><span v-else class="text-muted-foreground">–</span></td>
-            <td class="px-3 py-2.5 text-muted-foreground">{{ f.closes }}</td>
-            <td class="px-3 py-2.5 text-muted-foreground">{{ f.owner }}</td>
-            <td class="px-2" @click.stop><DropdownMenu :items="menu(f)" @select="it => onMenu(f, it)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + f.title"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu></td>
-          </tr></tbody></table></div>
-      </div>
-
-      <div v-else-if="!FORMS.length" class="kpi grid place-items-center rounded-xl border border-dashed bg-card/50 px-6 py-14 text-center">
+      <div v-else class="kpi grid place-items-center rounded-xl border border-dashed bg-card/50 px-6 py-14 text-center">
         <span class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"><Icon name="ClipboardPlus" :size="22"/></span>
         <h3 class="mt-4 text-lg font-semibold">Create the first form for {{ G.org.name }}</h3>
         <p class="mt-1 max-w-sm text-sm text-muted-foreground">Start blank or from a template. Timers, integrity rules and sharing are set per form.</p>
         <div class="mt-5 flex flex-wrap justify-center gap-2"><Button @click="onNew({id:'blank'})"><Icon name="Plus"/>Blank form</Button><Button variant="outline" @click="G.route='templates'"><Icon name="LayoutTemplate"/>Browse templates</Button></div>
       </div>
-      <div v-else class="grid place-items-center rounded-xl border border-dashed p-10 text-center"><Icon name="SearchX" :size="22" class="text-muted-foreground"/><p class="mt-2 font-medium">No forms match</p><p class="text-sm text-muted-foreground">Try another status or clear the search.</p><Button class="mt-3" variant="outline" size="sm" @click="G.search=''; LS.clearAll()">Clear search and filters</Button></div>
     </div>`
   };
 
   const TemplatesPage = {
     setup() { function use(t) { nav('builder'); G.toast('Template applied', t.name + ' (prototype opens the sample form).', 'LayoutTemplate'); } const shown = computed(() => { const q = (G.search || '').trim().toLowerCase(); return TEMPLATES.filter(t => !q || (t.name + ' ' + t.desc).toLowerCase().includes(q)); }); watchEffect(() => { if (G.view === 'templates') listCount.value = (G.search || '').trim().length >= 2 ? shown.value.length : null; }); return { TEMPLATES: shown, ACCENTS, use, G }; },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div><h2 class="text-xl font-semibold tracking-tight">Templates</h2><p class="text-sm text-muted-foreground">Start from a proven layout. Settings like timers and integrity rules come with the template.</p></div>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
         <p v-if="!TEMPLATES.length" class="col-span-full rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">No templates match "{{ G.search }}".</p>
@@ -1988,13 +1972,13 @@ const ShellMod = (() => {
       watchEffect(() => { if (G.view === 'users') listCount.value = (G.search || '').trim().length >= 2 ? LS.rows.value.length : null; });
       // P40 columns: identity = user; main role folds right as status; 2FA folds to a title badge; the rest into the meta line
       const cols = [
-        { key: 'name', label: 'User', identity: true, priority: 1, min: 220, sort: 'name', text: m => m.name },
-        { key: 'ids', label: 'Sign-in IDs', priority: 6, min: 150, fold: 'meta', text: m => [m.username, m.phone].filter(Boolean).join(' · ') || 'Email only' },
-        { key: 'twofa', label: 'Two-step', priority: 4, min: 90, fold: 'badge', text: m => m.twofa ? '2FA on' : m.invited ? 'Invited' : '2FA off', variant: m => m.twofa ? 'secondary' : m.invited ? 'outline' : 'warning' },
-        { key: 'loc', label: 'Primary location', priority: 3, min: 160, fold: 'meta', text: m => (primaryOf(m.email) || {}).name || '' },
-        { key: 'active', label: 'Last active', priority: 5, min: 120, fold: 'meta', sort: 'active', text: m => m.invited ? '' : 'Active ' + m.active.toLowerCase() },
-        { key: 'reset', label: 'Status', priority: 7, min: 220, fold: 'badge', foldSlot: true, text: m => m.reset ? 'Waiting for a new password' : '' },   // P168: beside the name, where the list shows statuses
-        { key: 'role', label: 'Main role', status: true, priority: 2, min: 130, sort: 'role', text: m => ROLE[m.role], variant: () => 'secondary' },
+        { key: 'name', label: 'User', identity: true, priority: 1, sort: 'name', text: m => m.name },
+        { key: 'ids', label: 'Sign-in IDs', priority: 6, text: m => [m.username, m.phone].filter(Boolean).join(' · ') || 'Email only' },
+        { key: 'twofa', label: 'Two-step', priority: 4, text: m => m.twofa ? '2FA on' : m.invited ? 'Invited' : '2FA off', variant: m => m.twofa ? 'secondary' : m.invited ? 'outline' : 'warning' },
+        { key: 'loc', label: 'Primary location', priority: 3, text: m => (primaryOf(m.email) || {}).name || '' },
+        { key: 'active', label: 'Last active', priority: 5, sort: 'active', text: m => m.invited ? '' : 'Active ' + m.active.toLowerCase() },
+        { key: 'reset', label: 'Waiting for a new password', priority: 7, flag: true, text: m => m.reset ? 'Waiting for a new password' : '' },   // P168: beside the name, where the list shows statuses
+        { key: 'role', label: 'Main role', status: true, priority: 2, sort: 'role', text: m => ROLE[m.role], variant: () => 'secondary' },
       ];
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
       /* P99: batch mode. Each action says which rows it can't apply to, and why; those are skipped and listed. */
@@ -2008,11 +1992,11 @@ const ShellMod = (() => {
       const importSpec = usersImport();
       return { LS, cols, openLoc, USERS, roles, M, invite, G, canManage, directOf, primaryOf, canViewAs, startViewAs, ME, exportUsers, importSpec, openUser };
     },
-    template: `<div class="mx-auto grid max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-xl font-semibold tracking-tight">Users</h2><p class="text-sm text-muted-foreground">Users who can build forms and see results in {{ G.org.name }}.</p></div></div>
       <ListCard :list="LS">
         <template #actions><ListShare :export-fn="exportUsers" export-title="Users" :import-spec="importSpec"/><Button v-if="canManage('Users.invite')" size="sm" @click="M.invite=true"><Icon name="UserPlus" :size="15"/>Invite</Button></template>
-        <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="m => m.email + m.phone" :base-meta="m => m.email || m.phone" empty="No users match." @open="openUser">
+        <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="m => m.email + m.phone" :base-meta="m => m.email || m.phone" meta-label="Email or phone" empty="No users match." @open="openUser">
           <template #icon="{ row: m }"><span class="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{{ m.name.split(' ').map(x=>x[0]).join('').slice(0,2) }}</span></template>
           <template #cell-ids="{ row: m }"><div class="text-xs text-muted-foreground"><p v-if="m.username" class="flex items-center gap-1"><Icon name="User" :size="11"/>{{ m.username }}</p><p v-if="m.phone" class="flex items-center gap-1 tnum"><Icon name="Phone" :size="11"/>{{ m.phone }}</p><p v-if="!m.username && !m.phone">Email only</p></div></template>
           <template #cell-twofa="{ row: m }"><Badge v-if="m.twofa" variant="secondary"><Icon name="ShieldCheck" :size="11"/>On</Badge><Badge v-else-if="m.invited" variant="outline">Pending</Badge><Badge v-else variant="warning"><Icon name="ShieldAlert" :size="11"/>Off</Badge></template>

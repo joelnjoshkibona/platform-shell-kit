@@ -1,5 +1,7 @@
 # P170 · Lists never cut text
 
+**Amended by P173 (kit 2.40.0)**: "nothing is cut" stays; the shared-out widths of section 2 are replaced by measured columns.
+
 Status: **decided** (kit 2.34.0; bars and picture grids made explicit in 2.35.0). Amends P40 (priority columns: the identity's 40% floor, columns at their `min`),
 P112 (tight rows) and P148 (long values: `wrap` was the way to show a value whole). Owner, 2026-12-26: "lists never cut
 text while the row has room", then sharpened the same day: never cut text with "…" at all, anywhere in a list. Tried

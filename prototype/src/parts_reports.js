@@ -69,12 +69,12 @@
     setup() {
       const LS = useList({ noun: 'reports', rows: () => REPORTS, search: (r, s) => (r.name + ' ' + r.desc + ' ' + r.module).toLowerCase().includes(s), sorts: [{ value: 'name', label: 'Name', get: r => r.name }], fields: () => [{ key: 'module', label: 'Module', type: 'select', options: [...new Set(REPORTS.map(r => r.module))].map(m => ({ value: m, label: m })), get: r => r.module }] });
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });
-      const cols = [{ key: 'name', label: 'Report', identity: true, priority: 1, min: 240, text: r => r.name }, { key: 'module', label: 'Module', priority: 4, min: 100, fold: 'badge', text: r => r.module, variant: () => 'outline' }, { key: 'views', label: 'Saved views', priority: 2, min: 120, fold: 'meta', text: r => r.views.length + (r.views.length === 1 ? ' view' : ' views') }, { key: 'rows', label: 'Rows', priority: 3, min: 100, fold: 'meta', text: r => r.rows().length.toLocaleString() + ' rows' }];
+      const cols = [{ key: 'name', label: 'Report', identity: true, priority: 1, text: r => r.name }, { key: 'module', label: 'Module', priority: 4, fold: 'badge', text: r => r.module, variant: () => 'outline' }, { key: 'views', label: 'Saved views', priority: 2, text: r => r.views.length + (r.views.length === 1 ? ' view' : ' views') }, { key: 'rows', label: 'Rows', priority: 3, text: r => r.rows().length.toLocaleString() + ' rows' }];
       return { G, LS, cols, openReport };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Reports</h2><p class="text-sm text-muted-foreground">Shape the numbers yourself: columns, totals, grouping and charts. Save a view for yourself or your team.</p></div>
-      <ListCard :list="LS"><ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="r => r.id" :base-meta="r => r.desc" empty="No reports match." @open="r => openReport(r.id)">
+      <ListCard :list="LS"><ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="r => r.id" :base-meta="r => r.desc" meta-label="Description" empty="No reports match." @open="r => openReport(r.id)">
         <template #icon><span class="grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="ChartColumn" :size="16"/></span></template></ListRows></ListCard>
     </div>`
   };
@@ -183,7 +183,7 @@
       return { G, R, rep, view, viewOpts, F, filtered, shown, ordered, left, tableW, aggOf, groups, pages, pageRows, pageGroups, visibleRows, numFields, groupFields, toggleCol, moveCol, togglePin, chooserList, saveView, applyView,
         exportItems, exportTable, openGroup, applyGroup, LS, quick, quickTabs, chartEl, chartItems, exportChart, addY, types, saveChart, rpFmt, AGG, nav, RP_MONEY };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <nav class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><button type="button" class="hover:text-foreground" @click="nav('reports')">Reports</button><Icon name="ChevronRight" :size="12"/><span class="text-foreground">{{ rep.name }}</span></nav>
       <div class="flex flex-wrap items-start gap-3"><div class="min-w-0 flex-1"><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">{{ rep.name }}</h2><p class="text-sm text-muted-foreground">{{ rep.desc }}</p></div>
         <div class="flex w-full flex-wrap gap-2 sm:w-auto"><Select class="min-w-0 flex-1 sm:w-64 sm:flex-none" :model-value="R.viewId" @update:model-value="id => applyView(rep.views.find(v => v.id === id))" :options="viewOpts"/>

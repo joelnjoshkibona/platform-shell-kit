@@ -159,7 +159,7 @@
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
       return { LS, U, fmtSize, FTYPE, fmtDay, G, canManage };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Media</h2><p class="text-sm text-muted-foreground">Every file uploaded in {{ G.org.name }}. Forms, locations and settings pick from here.</p></div>
       <ListToolbar :list="LS"><Button v-if="canManage()" size="sm" @click="U.open=true"><Icon name="Upload" :size="15"/>Upload</Button></ListToolbar>
       <div v-if="LS.rows.value.length" :class="['grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 lg:grid-cols-5 [&>*]:min-w-0', LS.S.loading && 'pointer-events-none opacity-60']">

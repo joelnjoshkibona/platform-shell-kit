@@ -129,17 +129,17 @@
       const tabs = computed(() => [{ value: 'activity', label: 'Activity', count: act.value.length }, { value: 'signins', label: 'Sign-ins', count: SYS.signins.filter(s => s.result === 'failed').length || undefined }, { value: 'errors', label: 'Errors', count: SYS.errors.length }, { value: 'requests', label: 'Requests' }, { value: 'archives', label: 'Archives' }]);
       const err = ref(null);
       const cols = {
-        activity: [{ key: 'text', label: 'What happened', identity: true, priority: 1, min: 260, text: e => e.text }, { key: 'who', label: 'Who', priority: 2, min: 150, fold: 'meta', text: e => e.who }, { key: 'loc', label: 'Location', priority: 4, min: 160, fold: 'meta', text: e => e.loc ? ((locById(e.loc) || {}).name || '') : '' }, { key: 'when', label: 'When', priority: 3, min: 110, fold: 'meta', text: e => e.when }],
-        signins: [{ key: 'who', label: 'User', identity: true, priority: 1, min: 220, text: e => e.who }, { key: 'result', label: 'Result', status: true, priority: 2, min: 130, text: e => SYS_SIGNIN[e.result][0], variant: e => SYS_SIGNIN[e.result][1] }, { key: 'device', label: 'Device', priority: 4, min: 170, fold: 'meta', text: e => e.device }, { key: 'where', label: 'From', priority: 3, min: 170, fold: 'meta', text: e => e.where + ' · ' + e.ip }, { key: 'when', label: 'When', priority: 2, min: 120, fold: 'meta', text: e => e.when }],
-        errors: [{ key: 'message', label: 'Error', identity: true, priority: 1, min: 280, text: e => e.message }, { key: 'kind', label: 'Kind', priority: 5, min: 120, fold: 'badge', mono: true, text: e => e.kind }, { key: 'level', label: 'Level', status: true, priority: 2, min: 90, text: e => e.level, variant: e => e.level === 'error' ? 'destructive' : e.level === 'warning' ? 'warning' : 'secondary' }, { key: 'count', label: 'Times', hero: true, priority: 1, min: 70, text: e => e.count + '×' }, { key: 'last', label: 'Last seen', priority: 3, min: 120, fold: 'meta', text: e => 'Last ' + e.last }],
-        requests: [{ key: 'path', label: 'Request', identity: true, mono: true, priority: 1, min: 300, text: e => e.method + ' ' + e.path }, { key: 'status', label: 'Status', status: true, priority: 2, min: 80, text: e => String(e.status), variant: e => e.status >= 500 ? 'destructive' : e.status >= 400 ? 'warning' : 'success' }, { key: 'ms', label: 'Time', hero: true, priority: 1, min: 80, text: e => (e.ms / 1000).toFixed(1) + ' s' }, { key: 'who', label: 'Who', priority: 3, min: 140, fold: 'meta', text: e => e.who + ' · ' + e.when }],
-        archives: [{ key: 'month', label: 'Month', identity: true, priority: 1, min: 180, text: e => e.month }, { key: 'log', label: 'Log', priority: 2, min: 130, fold: 'badge', text: e => e.log }, { key: 'rows', label: 'Entries', priority: 3, min: 110, fold: 'meta', text: e => e.rows.toLocaleString('en-US') + ' entries' }, { key: 'size', label: 'Size', priority: 4, min: 90, fold: 'meta', text: e => e.size }],
+        activity: [{ key: 'text', label: 'What happened', identity: true, priority: 1, text: e => e.text }, { key: 'who', label: 'Who', priority: 2, text: e => e.who }, { key: 'loc', label: 'Location', priority: 4, text: e => e.loc ? ((locById(e.loc) || {}).name || '') : '' }, { key: 'when', label: 'When', priority: 3, text: e => e.when }],
+        signins: [{ key: 'who', label: 'User', identity: true, priority: 1, text: e => e.who }, { key: 'result', label: 'Result', status: true, priority: 2, text: e => SYS_SIGNIN[e.result][0], variant: e => SYS_SIGNIN[e.result][1] }, { key: 'device', label: 'Device', priority: 4, text: e => e.device }, { key: 'where', label: 'From', priority: 3, text: e => e.where + ' · ' + e.ip }, { key: 'when', label: 'When', priority: 2, text: e => e.when }],
+        errors: [{ key: 'message', label: 'Error', identity: true, priority: 1, text: e => e.message }, { key: 'kind', label: 'Kind', priority: 5, fold: 'badge', mono: true, text: e => e.kind }, { key: 'level', label: 'Level', status: true, priority: 2, text: e => e.level, variant: e => e.level === 'error' ? 'destructive' : e.level === 'warning' ? 'warning' : 'secondary' }, { key: 'count', label: 'Times', hero: true, priority: 1, text: e => e.count + '×' }, { key: 'last', label: 'Last seen', priority: 3, text: e => 'Last ' + e.last }],
+        requests: [{ key: 'path', label: 'Request', identity: true, mono: true, priority: 1, text: e => e.method + ' ' + e.path }, { key: 'status', label: 'Status', status: true, priority: 2, text: e => String(e.status), variant: e => e.status >= 500 ? 'destructive' : e.status >= 400 ? 'warning' : 'success' }, { key: 'ms', label: 'Time', hero: true, priority: 1, text: e => (e.ms / 1000).toFixed(1) + ' s' }, { key: 'who', label: 'Who', priority: 3, text: e => e.who + ' · ' + e.when }],
+        archives: [{ key: 'month', label: 'Month', identity: true, priority: 1, text: e => e.month }, { key: 'log', label: 'Log', priority: 2, fold: 'badge', text: e => e.log }, { key: 'rows', label: 'Entries', priority: 3, text: e => e.rows.toLocaleString('en-US') + ' entries' }, { key: 'size', label: 'Size', priority: 4, text: e => e.size }],
       };
       const download = (e) => toast('Downloading', e.log + ', ' + e.month, 'Download');
       const exportTab = () => startJobRun({ kind: 'export', title: 'Logs: ' + { activity: 'activity', signins: 'sign-ins', errors: 'errors', requests: 'requests' }[tab.value], format: 'Excel', rows: L[tab.value].rows.value.length, params: [['Module', 'Logs'], ['Tab', tab.value], ['Search', q[tab.value] || 'None'], ['Format', 'Excel (.xlsx)']] });
       return { G, tab, tabs, L, q, cols, err, exportTab, download, locById, nouns: { activity: 'activity', signins: 'sign-ins', errors: 'errors', requests: 'requests', archives: 'archives' } };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Logs" sub="Who did what and when, who signed in, what went wrong. Requests, sign-ins and errors move to Archives after 90 days, as do the Queue's and Scheduled tasks' histories."/>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="tab" :items="tabs"/></div>
       <template v-for="k in ['activity','signins','errors','requests','archives']" :key="k">
@@ -176,10 +176,10 @@
       const menu = (j) => [{ id: 'open', label: 'Details', icon: 'PanelRightOpen' }, ...(can() && j.status === 'failed' ? [{ id: 'retry', label: 'Retry', icon: 'RotateCw' }] : []), ...(can() && ['waiting', 'running'].includes(j.status) ? [{ id: 'cancel', label: 'Cancel', icon: 'CircleX' }] : []), ...(can() && ['failed', 'done'].includes(j.status) ? [{ separator: true }, { id: 'cancel', label: 'Delete', icon: 'Trash2' }] : [])];
       const onMenu = (j, it) => { if (it.id === 'open') open.value = j; if (it.id === 'retry') retry(j); if (it.id === 'cancel') cancel(j); };
       const retryAll = () => SYS.jobs.filter(j => j.status === 'failed').forEach(retry);
-      const cols = [{ key: 'name', label: 'Job', identity: true, priority: 1, min: 240, text: j => j.name }, { key: 'status', label: 'Status', status: true, priority: 2, min: 100, text: j => SYS_JOB[j.status][0], variant: j => SYS_JOB[j.status][1] }, { key: 'queue', label: 'Queue', priority: 5, min: 110, fold: 'badge', mono: true, text: j => j.queue }, { key: 'by', label: 'Started by', priority: 4, min: 140, fold: 'meta', text: j => j.by }, { key: 'when', label: 'When', priority: 3, min: 130, fold: 'meta', text: j => j.when }, { key: 'tries', label: 'Tries', priority: 6, min: 70, fold: 'meta', text: j => j.tries + (j.tries === 1 ? ' try' : ' tries') }];
+      const cols = [{ key: 'name', label: 'Job', identity: true, priority: 1, text: j => j.name }, { key: 'status', label: 'Status', status: true, priority: 2, text: j => SYS_JOB[j.status][0], variant: j => SYS_JOB[j.status][1] }, { key: 'queue', label: 'Queue', priority: 5, fold: 'badge', mono: true, text: j => j.queue }, { key: 'by', label: 'Started by', priority: 4, text: j => j.by }, { key: 'when', label: 'When', priority: 3, text: j => j.when }, { key: 'tries', label: 'Tries', priority: 6, text: j => j.tries + (j.tries === 1 ? ' try' : ' tries') }];
       return { G, LS, quick, tabs, kpi, open, can, retry, cancel, menu, onMenu, retryAll, cols, SYS_JOB, openJob };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Queue" sub="Work that runs in the background: exports, reports, imports, notifications, webhooks. Finished jobs move to Logs, Archives after 90 days."/>
       <div class="grid grid-cols-2 gap-2 lg:grid-cols-4 [&>*]:min-w-0"><SysKpi label="Failed" :value="kpi.failed" icon="CircleAlert" tone="bad" sub="Need a retry or a fix"/><SysKpi label="Running" :value="kpi.running" icon="Loader" sub="Right now"/><SysKpi label="Waiting" :value="kpi.waiting" icon="Hourglass" tone="warn" sub="In line"/><SysKpi label="Done today" :value="kpi.done" icon="CircleCheck" sub="Kept for 7 days"/></div>
       <ListCard :list="LS" :tabs="tabs" v-model:quick="quick">
@@ -210,14 +210,14 @@
       const runNow = (t) => { t.runs.unshift(['Just now', 'ok', '0.5 s']); t.last = 'ok'; t.lastAt = 'Just now'; toast('Ran: ' + t.name, 'It worked in 0.5 s.', 'Play'); };
       const toggle = (t) => { t.on = !t.on; toast(t.on ? 'Resumed' : 'Paused', t.name, t.on ? 'Play' : 'Pause'); };
       const failing = computed(() => SYS.tasks.filter(t => t.last === 'failed').length);
-      const cols = [{ key: 'name', label: 'Task', identity: true, priority: 1, min: 260, text: t => t.name }, { key: 'every', label: 'How often', priority: 3, min: 170, fold: 'meta', text: t => t.every }, { key: 'last', label: 'Last run', status: true, priority: 2, min: 210, text: t => (t.last === 'ok' ? 'Worked' : 'Failed'), variant: t => t.last === 'ok' ? 'success' : 'destructive' }, { key: 'next', label: 'Next run', priority: 4, min: 140, fold: 'meta', text: t => t.on ? 'Next ' + t.next : 'Paused' }];
+      const cols = [{ key: 'name', label: 'Task', identity: true, priority: 1, text: t => t.name }, { key: 'every', label: 'How often', priority: 3, text: t => t.every }, { key: 'last', label: 'Last run', status: true, priority: 2, text: t => (t.last === 'ok' ? 'Worked' : 'Failed'), variant: t => t.last === 'ok' ? 'success' : 'destructive' }, { key: 'next', label: 'Next run', priority: 4, text: t => t.on ? 'Next ' + t.next : 'Paused' }];
       return { G, LS, open, can, runNow, toggle, failing, cols };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Scheduled tasks" sub="Work the system does on its own on a timetable (cron). Runs move to Logs, Archives after 90 days."/>
       <div v-if="failing" class="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"><Icon name="CircleAlert" :size="15"/>{{ failing }} task failed on its last run. Open it to see why.</div>
       <ListCard :list="LS">
-        <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="t => t.id" :base-meta="t => t.cmd" :actions-width="44" empty="No tasks match." @open="t => open = t">
+        <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="t => t.id" :base-meta="t => t.cmd" empty="No tasks match." @open="t => open = t">
           <template #icon="{ row: t }"><span :class="['grid h-9 w-9 place-items-center rounded-lg', !t.on ? 'bg-muted text-muted-foreground' : t.last==='failed' ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary']"><Icon :name="t.on ? 'CalendarClock' : 'Pause'" :size="16"/></span></template>
           <template #cell-last="{ row: t }"><span class="inline-flex items-center gap-1.5 whitespace-nowrap"><Badge :variant="t.last==='ok' ? 'success' : 'destructive'">{{ t.last==='ok' ? 'Worked' : 'Failed' }}</Badge><span class="text-xs text-muted-foreground tnum">{{ t.lastAt }} · {{ t.took }}</span></span></template>
           <template #actions="{ row: t }"><div v-if="can()" class="flex items-center gap-1"><Tooltip content="Run now"><Button variant="ghost" size="icon-sm" :aria-label="'Run now: ' + t.name" @click="runNow(t)"><Icon name="Play" :size="15"/></Button></Tooltip></div></template>
@@ -252,14 +252,14 @@
         { key: 'restore', label: 'Restore', icon: 'Undo2', allowed: canRestore, apply: x => { const i = SYS.trash.indexOf(x); if (i > -1) SYS.trash.splice(i, 1); } },
         { key: 'purge', label: 'Delete for good', icon: 'Trash2', danger: true, typeYes: true, allowed: canPurge, apply: x => { const i = SYS.trash.indexOf(x); if (i > -1) SYS.trash.splice(i, 1); } },
       ] });
-      const cols = [{ key: 'label', label: 'Record', identity: true, priority: 1, min: 260, text: x => x.label }, { key: 'module', label: 'Module', priority: 4, min: 110, fold: 'badge', text: x => x.module, variant: () => 'outline' }, { key: 'by', label: 'Deleted by', priority: 3, min: 170, fold: 'meta', text: x => 'By ' + x.by + ' · ' + x.when }, { key: 'left', label: 'Goes for good', status: true, priority: 2, min: 140, text: x => 'In ' + x.left + (x.left === 1 ? ' day' : ' days'), variant: x => x.left <= 7 ? 'warning' : 'secondary' }];
+      const cols = [{ key: 'label', label: 'Record', identity: true, priority: 1, text: x => x.label }, { key: 'module', label: 'Module', priority: 4, fold: 'badge', text: x => x.module, variant: () => 'outline' }, { key: 'by', label: 'Deleted by', priority: 3, text: x => 'By ' + x.by + ' · ' + x.when }, { key: 'left', label: 'Goes for good', status: true, priority: 2, text: x => 'In ' + x.left + (x.left === 1 ? ' day' : ' days'), variant: x => x.left <= 7 ? 'warning' : 'secondary' }];
       return { G, LS, quick, tabs, D, canRestore, canPurge, restore, askPurge, askEmpty, purge, menu, onMenu, cols };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Trash" sub="Deleted records stay here for 30 days, with what was deleted with them. Restore puts everything back."/>
       <ListCard :list="LS" :tabs="tabs" v-model:quick="quick">
         <template #actions><Button v-if="canPurge() && LS.rows.value.length" size="sm" variant="outline" class="text-destructive" @click="askEmpty"><Icon name="Trash2" :size="15"/><span class="hidden sm:inline">Empty trash</span></Button></template>
-        <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="x => x.id" :clickable="false" :actions-width="132" :base-meta="x => x.deps.length ? 'With ' + x.deps.join(', ') : ''" empty="The trash is empty.">
+        <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="x => x.id" :clickable="false" :base-meta="x => x.deps.length ? 'With ' + x.deps.join(', ') : ''" empty="The trash is empty.">
           <template #icon="{ row: x }"><span class="grid h-9 w-9 place-items-center rounded-lg bg-muted text-muted-foreground"><Icon name="Trash2" :size="16"/></span></template>
           <template #actions="{ row: x }"><div class="flex items-center gap-1"><Button v-if="canRestore()" variant="outline" size="sm" class="hidden h-8 sm:inline-flex" @click="restore(x)"><Icon name="Undo2" :size="14"/>Restore</Button><DropdownMenu :items="menu(x)" @select="it => onMenu(x, it)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + x.label"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu></div></template>
         </ListRows>
@@ -283,7 +283,7 @@
       const toggleRole = (id) => { const i = A.roles.indexOf(id); if (i >= 0) A.roles.splice(i, 1); else A.roles.push(id); };
       return { G, SYS, tab, tabs, readAll, A, audience, send, roleOpts, toggleRole, myNotifs, notifWhen, openNotif };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Notifications" sub="What reaches you and how; for admins, who is told about what, and announcements to many users."/>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="tab" :items="tabs"/></div>
       <Card v-if="tab==='inbox'"><div class="flex items-center justify-between border-b px-4 py-2.5"><p class="text-sm font-medium">Inbox</p><Button variant="ghost" size="sm" @click="readAll"><Icon name="CheckCheck" :size="15"/>Mark all read</Button></div>
@@ -343,10 +343,10 @@
         fields: () => [{ key: 'module', label: 'Module', type: 'select', options: mods.map(m => ({ value: m, label: m })), get: p => p.module }] });
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });
       const open = ref(null);
-      const cols = [{ key: 'label', label: 'Permission', identity: true, priority: 1, min: 240, text: p => p.label }, { key: 'name', label: 'Name', priority: 4, min: 170, fold: 'badge', mono: true, text: p => p.name }, { key: 'module', label: 'Module', priority: 5, min: 140, fold: 'meta', text: p => p.module }, { key: 'roles', label: 'Roles', priority: 2, min: 90, fold: 'meta', text: p => rolesWith(p).length + ' roles' }, { key: 'users', label: 'Users', priority: 3, min: 90, fold: 'meta', text: p => usersWith(p).length + ' users' }];
+      const cols = [{ key: 'label', label: 'Permission', identity: true, priority: 1, text: p => p.label }, { key: 'name', label: 'Name', priority: 4, fold: 'badge', mono: true, text: p => p.name }, { key: 'module', label: 'Module', priority: 5, text: p => p.module }, { key: 'roles', label: 'Roles', priority: 2, text: p => rolesWith(p).length + ' roles' }, { key: 'users', label: 'Users', priority: 3, text: p => usersWith(p).length + ' users' }];
       return { G, LS, cols, open, rolesWith, usersWith, PERMS, roleById };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Permissions" sub="Every permission in words, the roles that grant it, and the users who have it. Grant them through roles."/>
       <ListCard :list="LS">
         <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="p => p.name" empty="No permissions match." @open="p => open = p">

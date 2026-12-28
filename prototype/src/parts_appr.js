@@ -349,22 +349,22 @@
       const canCreate = () => !G.viewAs && myPerms.value.includes('Requests.create');
       // P40 columns: identity = what is asked; number folds to a title badge; status folds right; the rest into the meta line
       const cols = [
-        { key: 'what', label: 'Request', identity: true, priority: 1, min: 240, text: r => rtById(r.type).name + ': ' + r.subject.label },
-        { key: 'no', label: 'Number', priority: 4, min: 110, fold: 'badge', mono: true, sort: 'no', text: r => r.no, variant: () => 'outline' },
-        { key: 'who', label: 'Requested by', priority: 3, min: 140, fold: 'meta', text: r => nameOf(r.requester) },
-        { key: 'loc', label: 'Location', priority: 5, min: 130, fold: 'meta', text: r => (locById(r.loc) || {}).name || '' },
-        { key: 'at', label: 'Submitted', priority: 6, min: 120, fold: 'meta', sort: 'at', muted: true, text: r => agoLong(r.at) },
-        { key: 'steps', label: 'Steps', priority: 7, min: 150, fold: 'meta', text: () => '' },
-        { key: 'status', label: 'Status', status: true, priority: 2, min: 120, text: r => RQ_STATUS[r.status].label },
+        { key: 'what', label: 'Request', identity: true, priority: 1, text: r => rtById(r.type).name + ': ' + r.subject.label },
+        { key: 'no', label: 'Number', priority: 4, fold: 'badge', mono: true, sort: 'no', text: r => r.no, variant: () => 'outline' },
+        { key: 'who', label: 'Requested by', priority: 3, text: r => nameOf(r.requester) },
+        { key: 'loc', label: 'Location', priority: 5, text: r => (locById(r.loc) || {}).name || '' },
+        { key: 'at', label: 'Submitted', priority: 6, sort: 'at', muted: true, text: r => agoLong(r.at) },
+        { key: 'steps', label: 'Steps', priority: 7, text: () => '' },
+        { key: 'status', label: 'Status', status: true, priority: 2, text: r => RQ_STATUS[r.status].label },
       ];
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
       return { G, Q, LS, cols, tabs, RQ_STATUS, ACTIONS, rtById, nameOf, initials, locById, openReq, actingFor, agoLong, D, quick, confirm, newRequest, canCreate, waitingForMe };
     },
-    template: `<div class="mx-auto grid max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Approvals</h2><p class="text-sm text-muted-foreground">Requests that need sign-off before they take effect. Approvers come from roles at the request's location and above.</p></div>
       <ListCard :list="LS" :tabs="tabs" v-model:quick="Q.tab">
         <template #actions><Button v-if="canCreate()" size="sm" @click="newRequest()"><Icon name="Plus" :size="15"/>New request</Button></template>
-        <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="r => r.id" :actions-width="72" @open="r => openReq(r.id)">
+        <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="r => r.id" @open="r => openReq(r.id)">
           <template #icon="{ row: r }"><span class="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary"><Icon :name="ACTIONS[rtById(r.type).action].icon" :size="17"/></span></template>
           <template #cell-steps="{ row: r }"><ApprovalSteps :req="r" compact/></template>
           <template #cell-status="{ row: r }"><span :class="['inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium', RQ_STATUS[r.status].cls]"><span :class="['h-1.5 w-1.5 rounded-full', RQ_STATUS[r.status].dot]"></span>{{ RQ_STATUS[r.status].label }}</span></template>
@@ -418,7 +418,7 @@
       return { opener, log, logGroups, nextReminder, CHANNELS, NEVENTS, completable, completeStep, G, req, t, T, act, D, open, confirm, refresh, moreItems, onMore, banner, hist, RQ_STATUS, ACTIONS, nameOf, initials, nav, agoLong, isMine, userByEmail, ROLE };
     },
     template: `<div v-if="!req" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><Icon name="SearchX" :size="24" class="text-muted-foreground/60"/><p class="font-medium">Request not found</p><Button variant="outline" @click="nav('approvals')"><Icon name="ArrowLeft" :size="14"/>Approvals</Button></div>
-    <div v-else class="mx-auto grid max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-4">
+    <div v-else class="mx-auto grid w-full max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-4">
       <nav class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><button type="button" class="hover:text-foreground" @click="nav('approvals')">Approvals</button><Icon name="ChevronRight" :size="12"/><span class="font-mono font-medium text-foreground">{{ req.no }}</span></nav>
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon :name="ACTIONS[t.action].icon" :size="20"/></span>

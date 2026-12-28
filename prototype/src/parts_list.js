@@ -87,7 +87,7 @@
     function chips() { return Object.entries(S.filters).map(([k, f]) => { const fd = fields.value.find(x => x.key === k); const val = noValue(f.op) ? '' : f.op === 'between' ? f.value.map(v => fd.type === 'date' ? fmtDay(v) : v).join(' – ') : Array.isArray(f.value) ? f.value.map(v => fd.type === 'select_paginated' ? ((LABELS[lkey(fd.module, v)] || {}).label || v) : (fd.options.find(op => op.value === v) || { label: v }).label).join(', ') + (fd.type === 'select_paginated' && fd.module === 'locations' && f.below ? ' and below' : '') : fd.type === 'date' ? fmtDay(f.value) : fd.type === 'boolean' ? (f.value === 'yes' ? 'Yes' : 'No') : '"' + f.value + '"'; return { key: k, text: fd.label + ' ' + opLabel(fd.type, f.op) + (val ? ' ' + val : '') }; }); }
     /* motion: what the list is asking for; ListRows animates row changes only while this stays the same */
     const sig = computed(() => JSON.stringify([S.filters, S.sort, S.dir, ((o.query ? o.query() : G.search) || '').trim(), scopeOf()]));
-    return { S, rows, sig, fields, scoped: computed(() => Object.keys(scopeOf()).length > 0), sorts: o.sorts, activeCount, refresh, openFilters, setMode, setOp, canApply, apply, clearAll, setFilter, chips, noun: o.noun || 'records' };
+    return { S, rows, sig, fields, scoped: computed(() => Object.keys(scopeOf()).length > 0), sorts: o.sorts, activeCount, refresh, openFilters, setMode, setOp, canApply, apply, clearAll, setFilter, chips, noun: o.noun || 'records', view: o.view };
   }
 
   /* ---------- Date picker (no native pickers, rules): month + year switchers inside the calendar card; popover on desktop, modal on phones */
@@ -358,7 +358,7 @@
       const userCount = computed(() => { if (!G.viewAs) return USERS.length; const ids = new Set(locsOf().filter(l => inScope(l.id)).map(l => l.id)); return new Set(assignsOf().filter(a => ids.has(a.loc) && a.email !== PREVIEW_EMAIL).map(a => a.email)).size; });
       return { ACCENTS, userCount, G, R, refresh, VF, live, week, byLoc, closing, attention, activityOf, openForm, openLoc, nav, ROLE, root, greeting: hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening', respList };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="flex items-center gap-3"><OrgAvatar :org="G.org" size="lg"/><div><p class="text-sm text-muted-foreground">{{ G.viewAs ? 'As ' + G.viewAs.name + ' sees it' : greeting + ', Amina · ' + ROLE[G.org.role] }}</p><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">{{ G.org.name }}</h2></div></div>
         <div class="flex items-center gap-1"><RefreshButton :loading="R.loading" :updated-at="R.updatedAt" @refresh="refresh"/><Button v-if="!G.viewAs && G.org.role!=='viewer'" @click="nav('forms')"><Icon name="ClipboardList" :size="15"/>Go to forms</Button></div>

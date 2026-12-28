@@ -22,6 +22,7 @@ loc = open(SP + 'parts_loc.js').read()
 loc += open(SP + 'parts_list.js').read()
 loc += open(SP + 'parts_listcard.js').read()   # P39: ListCard, ListShare, LockedField, exportList
 loc += open(SP + 'parts_comp.js').read()
+loc += open(SP + 'parts_listviews.js').read()   # P173: a list's three views (full table, fit table, cards)
 loc += open(SP + 'parts_doclines.js').read()   # P115: DocLines, DocFlow, DocTrail (documents with lines)
 loc += open(SP + 'parts_appr.js').read()
 loc += open(SP + 'parts_jobs.js').read()
@@ -94,7 +95,7 @@ for t,cs in _tags.items():
         if a.get('do'): _md += [''] + ['- Do: '+d for d in a['do']]
         if a.get('dont'): _md += ['- Don\'t: '+d for d in a['dont']]
 open(os.path.join(KIT, 'docs', 'COMPONENTS.md'),'w').write('\n'.join(_md)+'\n')
-shell = shell.replace('  return { AuthView, ShellView, comps: {', loc + '\n  return { AuthView, ShellView, comps: { MotionLab, DemoDonut, DocLines, DocFlow, DocTrail, FormPage, LocationForm, BatchBar, BatchResult, DialogStack, DialogLayer, RecordTabView, HelpPage, HelpArticlePage, HowDoI, ReportsPage, ReportPage, MyJobsPage, JobPage, JobProgress, JobPreview, LogsPage, QueuePage, ScheduledTasksPage, TrashPage, NotificationsPage, PermissionsPage, SysHead, SysKpi, RecordLink, LocationPreview, RolePreview, RequestPreview, ListCard, ListRows, ListShare, ImportWizard, LockedField, BackButton, ConnectionNotice, AppUpdateBanner, AppUpdateRequired, AppNotifsAsk, AppNotifsRow, AppBackHint, AppSplash, AppIcon, PhoneMock, LockScreen, SessionExpired, PermissionCard, ActionSheet, ScanView, PrinterCard, StaleStamp, BottomBar, KeyboardSim, PhoneOverlays, LocationsPage, LocationPage, AssignSheet, ViewAsDialog, ViewAsBanner, NewLocationDialog,', 1)
+shell = shell.replace('  return { AuthView, ShellView, comps: {', loc + '\n  return { AuthView, ShellView, comps: { MotionLab, DemoDonut, DocLines, DocFlow, DocTrail, FormPage, LocationForm, BatchBar, BatchResult, DialogStack, DialogLayer, RecordTabView, HelpPage, HelpArticlePage, HowDoI, ReportsPage, ReportPage, MyJobsPage, JobPage, JobProgress, JobPreview, LogsPage, QueuePage, ScheduledTasksPage, TrashPage, InvoicesPage, ListViewSwitch, NotificationsPage, PermissionsPage, SysHead, SysKpi, RecordLink, LocationPreview, RolePreview, RequestPreview, ListCard, ListRows, ListShare, ImportWizard, LockedField, BackButton, ConnectionNotice, AppUpdateBanner, AppUpdateRequired, AppNotifsAsk, AppNotifsRow, AppBackHint, AppSplash, AppIcon, PhoneMock, LockScreen, SessionExpired, PermissionCard, ActionSheet, ScanView, PrinterCard, StaleStamp, BottomBar, KeyboardSim, PhoneOverlays, LocationsPage, LocationPage, AssignSheet, ViewAsDialog, ViewAsBanner, NewLocationDialog,', 1)
 
 def rep(s, a, b, count=1):
     assert s.count(a) >= 1, ('missing', a[:80])
@@ -200,7 +201,50 @@ extra_css = '''
 @keyframes lrChanged{0%,30%{background-color:hsl(var(--primary) / .08)}to{background-color:transparent}}
 .lr-new{animation:lrNew 1200ms var(--ease-standard) both}.lr-changed{animation:lrChanged 1000ms ease-out both}
 .lr-move{transition:transform var(--dur-base) var(--ease-standard)}
-.lr-item:last-child>:last-child{border-bottom-width:0}
+/* P173: a list's table and cards. Rows are a spreadsheet's height; the page is as wide as the screen */
+.lt{position:relative;font-size:14px}.lt-compact{font-size:13px}
+.lt table{border-collapse:separate;border-spacing:0;width:100%}
+.lt th,.lt td{height:56px;padding:8px 12px;text-align:left;vertical-align:middle;border-bottom:1px solid hsl(var(--border));white-space:nowrap}
+.lt th{height:36px;padding-block:4px}
+.lt.lt-compact :is(th,td){height:28px;padding-block:2px}
+.lt :is(th,td):first-child{padding-left:16px}.lt :is(th,td):last-child{padding-right:16px}
+.lt .text-right{text-align:right}
+.lt th{position:sticky;z-index:2;top:calc(3.5rem + env(safe-area-inset-top,0px));background:hsl(var(--card));font-size:12px;font-weight:500;color:hsl(var(--muted-foreground))}
+.lt-compact th{background:hsl(var(--muted))}.lt-compact .lt-text{line-height:20px}.lt-compact .lt-text>*{vertical-align:middle;padding-block:0;line-height:20px}
+.lt td{background:hsl(var(--card))}
+.lt tbody:last-child>tr:last-child>td{border-bottom-width:0}
+.lt tr.cursor-pointer:hover>td,.lt tr.lt-open>td,.lt .lt-detail>td{background:color-mix(in srgb,hsl(var(--accent)) 60%,hsl(var(--card)))}
+.lt-roomy tr.lt-open>td{border-bottom-color:transparent}
+.lt tr.lt-ticked>td{background:color-mix(in srgb,hsl(var(--primary)) 8%,hsl(var(--card)))}
+.lt-name{outline:none}.lt tbody>tr:has(.lt-name:focus-visible),.lc-card:has(.lt-name:focus-visible){outline:2px solid hsl(var(--ring));outline-offset:-2px}
+.lt .lr-new,.lt .lr-changed{animation:none}.lt .lr-new>tr>td{animation:lrNew 1200ms var(--ease-standard) both}.lt .lr-changed>tr>td{animation:lrChanged 1000ms ease-out both}
+.lt-text,.lt-meta{width:max-content;max-width:100%;white-space:normal;overflow-wrap:break-word;line-height:20px}.lt-roomy .lt-name{line-height:24px}.lt-line{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.lt-id .lt-line{width:max-content;max-width:100%}
+.lt-meta{font-size:12px;line-height:20px;color:hsl(var(--muted-foreground))}.lt-read .lt-meta{max-width:260px}
+.lt-pill{position:relative;vertical-align:top;margin-top:1px;display:inline-flex;align-items:center;height:18px;margin-left:6px;padding:0 8px;border:1px solid hsl(var(--border));border-radius:99px;background:hsl(var(--card));font-size:11px;font-weight:500;color:hsl(var(--foreground))}.lt-pill::after{content:'';position:absolute;inset:-9px 0}.lt-pill:hover{background:hsl(var(--accent))}
+.lt-fit:not(.lt-read) .lt-id :is(.lt-text,.lt-meta){width:auto}
+.lt-read table{width:max-content}
+.lt-text p{display:inline-flex;margin-right:10px}
+.lt-id>div{width:max-content}.lt-roomy .lt-id>div{gap:12px}.lt-compact .lt-icon{zoom:.5}.lt-compact .lt-icon button{zoom:2}
+.lt .lt-more{width:32px;padding:0 0 0 8px}.lt .lt-tick{width:36px;padding-right:0}.lt .lt-act{width:1px;padding-block:0;padding-left:4px}
+.lt-arrow{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;color:hsl(var(--muted-foreground))}.lt-arrow:hover{background:hsl(var(--accent));color:hsl(var(--foreground))}
+.lt-compact td :is(button,[role=combobox]):not(.lt-arrow){min-height:0;height:auto;max-height:24px;padding-block:1px}
+.lt-act *{margin-right:0!important}.lt-compact .lt-act button{height:24px!important}.lt-compact .lt-act button:not(:has(span)){min-width:24px}
+.lt .lt-detail>td{height:auto;padding:2px 16px 14px;white-space:normal}.lt .lt-detail>td.lt-under{padding-left:68px}.lt.lt-compact .lt-detail>td{padding:6px 16px 10px 40px}
+.lt-detail dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),280px));gap:2px 28px;font-size:13px}
+.lt-detail dl>div,.lc-lines>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0;padding-block:4px}
+:is(.lt-detail,.lc-lines) dt{color:hsl(var(--muted-foreground));flex-shrink:0}:is(.lt-detail,.lc-lines) dd{min-width:0;text-align:right;overflow-wrap:anywhere}
+.lt-full{overflow:auto;max-height:calc(100dvh - 11rem);overscroll-behavior-x:contain}
+.lt-full th{top:0}
+.lt-full .lt-id{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 hsl(var(--border))}.lt-full th.lt-id{z-index:3}
+.lt-full .lt-act{position:sticky;right:0;z-index:1;box-shadow:-1px 0 0 hsl(var(--border))}.lt-full th.lt-act{z-index:3}
+@media (max-width:639px){.lt-full .lt-id>div{max-width:44vw!important}.lt-full .lt-act{position:static;box-shadow:none}.lt .lt-detail>td.lt-under{padding-left:16px}}
+.lc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;padding:12px}
+.lc-card{border:1px solid hsl(var(--border));border-radius:calc(var(--radius) + 2px);background:hsl(var(--card));padding:16px;min-width:0;outline-offset:-2px;font-size:14px;display:flex;flex-direction:column}
+.lc-ticked{border-color:hsl(var(--primary));background:hsl(var(--primary) / .06)}
+.lc-lines{margin-top:12px;padding-top:8px;border-top:1px solid hsl(var(--border));font-size:13px}
+.lc-more{display:inline-flex;align-items:center;gap:4px;margin-top:6px;min-height:32px;align-self:flex-start;font-size:12px;font-weight:500;color:hsl(var(--primary))}
+@media (max-width:639px){.lc-grid{gap:10px;padding:10px;background:hsl(var(--canvas, var(--muted)) / .5)}}
+[data-list-card]:has(.lt-fit){overflow:clip}
 /* tabs: the active pill slides; a tab's content fades in */
 .tab-ind{position:absolute;z-index:0;border-radius:calc(var(--radius) - 2px);background:hsl(var(--background));box-shadow:0 1px 3px 0 rgb(0 0 0 / .1),0 1px 2px -1px rgb(0 0 0 / .1);pointer-events:none}
 .tab-ind.tab-ind-anim{transition:left var(--dur-base) var(--ease-standard),top var(--dur-base) var(--ease-standard),width var(--dur-base) var(--ease-standard),height var(--dur-base) var(--ease-standard)}
@@ -321,6 +365,7 @@ const ScreensPill = {
   setup() {
     const open = ref(false), root = ref(null);
     const groups = [
+      { label: 'Three views of a list (P173)', items: [['invoices', 'Full table: every column', 'Table2', 'p173:full'], ['invoices', 'Fit table: the rest behind the arrow', 'Rows3', 'p173:fit'], ['invoices', 'Cards', 'LayoutGrid', 'p173:cards'], ['invoices', 'Columns: show, hide, order', 'SlidersHorizontal', 'p173:columns'], ['forms', 'Forms, with the new table', 'ClipboardList', 'p173:forms']] },
       { label: 'Admin', items: [['login', 'Sign in', 'LogIn'], ['twofa', 'Two-step verification', 'ShieldCheck'], ['tworeq', 'Two-step required (P167)', 'ShieldAlert'], ['orgpick', 'Choose organization', 'Building2'], ['dashboard', 'Dashboard', 'LayoutDashboard'], ['forms', 'Forms list', 'ClipboardList'], ['templates', 'Templates', 'LayoutTemplate'], ['users', 'Users', 'Users'], ['user', 'User page', 'UserRound'], ['locations', 'Locations', 'MapPin'], ['approvals', 'Approvals inbox', 'Stamp'], ['request-types', 'Approval workflows', 'Workflow'], ['location', 'Location detail', 'Store'], ['roles', 'Roles', 'Shield'], ['role', 'Role detail', 'ShieldCheck'], ['settings', 'Settings', 'Settings'], ['menus', 'Menu Management', 'ListTree'], ['design', 'Design system', 'Palette']] },
       { label: 'Send a reset link (P168)', items: [['user', 'Send a reset link: the confirm', 'KeyRound', 'confirm'], ['user', 'Waiting for a new password', 'Hourglass', 'sent'], ['users', 'Users: the status', 'Users', 'list'], ['user', 'The Owner, as an Admin: disabled', 'ShieldOff', 'owner'], ['user', 'No email: disabled', 'MailX', 'noemail'], ['user', 'Request to send (approval on)', 'Stamp', 'ask'], ['newpw', 'Set a new password', 'KeyRound', 'newpw'], ['newpw', 'Set a new password: link used', 'Link2Off', 'newpw-used'], ['newpw', 'Set a new password: link expired', 'Clock', 'newpw-expired'], ['newpw', 'Set a new password: link does not work', 'CircleAlert', 'newpw-invalid']] },
       { label: 'Create from a picker (P169)', items: [['locations', 'The create row, a name typed', 'Plus', 'p169:row'], ['locations', 'The form on top, the name and the zone fixed', 'Layers', 'p169:top'], ['locations', 'Saved: picked, and in the list', 'CircleCheck', 'p169:picked'], ['locations', 'Waits for approval: the message', 'Stamp', 'p169:wait'], ['locations', 'One level deep: no row on top', 'Ban', 'p169:nested']] },
@@ -331,26 +376,29 @@ const ScreensPill = {
     const onDoc = (e) => { if (open.value && root.value && !root.value.contains(e.target)) open.value = false; };
     onMounted(() => document.addEventListener('pointerdown', onDoc));
     onBeforeUnmount(() => document.removeEventListener('pointerdown', onDoc));
-    function go(r, k) { open.value = false; if (k && k.startsWith('p169:')) G.p169(k.slice(5)); else if (k === 'p170') G.p170(); else if (k === 'p170grid') G.p170grid(); else if (k) G.p168(k); else nav(r); }   // k: a P168, P169 or P170 state
+    function go(r, k) { open.value = false; if (k && k.startsWith('p173:')) G.p173(k.slice(5)); else if (k && k.startsWith('p169:')) G.p169(k.slice(5)); else if (k === 'p170') G.p170(); else if (k === 'p170grid') G.p170grid(); else if (k) G.p168(k); else nav(r); }   // k: a P168, P169 or P170 state
     const appItems = [['conn-page', 'No connection: a page', 'WifiOff'], ['conn-banner', 'No connection: a loaded page', 'WifiOff'], ['update', 'Update available', 'Download'], ['update-required', 'Update required', 'CircleArrowUp'], ['notifs', 'Turn on notifications?', 'BellRing'], ['notifs-settings', 'Notifications on this phone', 'Smartphone'], ['back', 'Back on the first screen', 'Undo2'], ['splash', 'Splash screen', 'Sparkles']];
     const moveItems = [['sig-lost', 'Signal lost', 'WifiOff'], ['sig-back', 'Signal back', 'Wifi'], ['resume', 'Back from the background', 'RotateCw'], ['kill', 'Killed, reopened', 'History'], ['expired', 'Session ended by the server', 'LockKeyhole'], ['lock', 'Locked after time away', 'Lock'], ['perm-camera', 'Camera asked', 'Camera'], ['perm-denied', 'Camera denied for good', 'ShieldOff'], ['scan', 'Scan a barcode', 'ScanBarcode'], ['scan-multi', 'Scan several', 'ScanBarcode'], ['printers', 'Choose a printer', 'Printer'], ['printers-none', 'No printer paired', 'Printer'], ['printers-off', 'Bluetooth off', 'BluetoothOff'], ['actions', 'Call · WhatsApp · SMS', 'Phone'], ['keyboard', 'Keyboard open', 'Keyboard']];
     function app(k) { open.value = false; G.appState && G.appState(k); }
     function phone(v) { open.value = false; G.phone = v; }
-    return { open, root, groups, go, G, phone, IN_PHONE, appItems, moveItems, app };
+    /* search: every word typed must be in the screen's name, its group's or its route */
+    const q = ref(''), box = ref(null);
+    const all = [...groups.map(g => ({ label: g.label, items: g.items, run: it => go(it[0], it[3]) })), { label: 'Phone app', items: appItems, app: true, run: it => app(it[0]) }, { label: 'Phone movements', items: moveItems, app: true, run: it => app(it[0]) }];
+    const found = computed(() => { const w = q.value.toLowerCase().split(/\s+/).filter(Boolean); return all.map(g => ({ ...g, items: g.items.filter(it => { const t = (g.label + ' ' + it[1] + ' ' + it[0]).toLowerCase(); return w.every(x => t.includes(x)); }) })).filter(g => g.items.length); });
+    const first = () => { const g = found.value[0]; if (q.value.trim() && g) g.run(g.items[0]); };
+    watch(open, v => { if (v) { q.value = ''; nextTick(() => { if (box.value && !window.matchMedia('(pointer: coarse)').matches) box.value.focus(); }); } });   // on a phone the keyboard waits for a tap
+    return { open, root, q, box, found, first, G, phone, IN_PHONE };
   },
   template: `<div ref="root" data-proto-only :class="['fixed z-[45]', G.route==='builder' ? 'bottom-20 lg:bottom-4' : 'bottom-4', G.isShell(G.route) ? (G.navCollapsed ? 'left-3 lg:left-[76px]' : 'left-3 lg:left-[252px]') : 'left-3']" style="margin-bottom:env(safe-area-inset-bottom,0px)">
     <div v-if="open" class="pop absolute bottom-full left-0 mb-2 w-72 overflow-y-auto overscroll-contain rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-xl" role="menu" :style="{ maxHeight: 'calc(100dvh - ' + (G.route==='builder' ? '10rem' : '5.5rem') + ' - env(safe-area-inset-bottom, 0px))' }">
-      <div v-if="!IN_PHONE" class="hidden p-1 sm:block"><div class="grid grid-cols-2 gap-1 rounded-md bg-muted p-1" role="radiogroup" aria-label="View as">
+      <div class="sticky -top-1.5 z-10 -mx-1.5 -mt-1.5 border-b bg-popover p-2"><div class="relative"><Icon name="Search" :size="14" class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"/><input ref="box" v-model="q" type="search" placeholder="Search screens" aria-label="Search screens" data-testid="screens-search" class="h-8 w-full rounded-md border border-input bg-background pl-8 pr-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring" @keydown.enter.prevent="first" @keydown.esc.stop="q ? q = '' : open = false"></div></div>
+      <div v-if="!IN_PHONE && !q" class="hidden p-1 sm:block"><div class="grid grid-cols-2 gap-1 rounded-md bg-muted p-1" role="radiogroup" aria-label="View as">
         <button type="button" role="radio" :aria-checked="!G.phone" @click="phone(false)" :class="['flex h-7 items-center justify-center gap-1.5 rounded text-xs font-medium', !G.phone ? 'bg-background shadow' : 'text-muted-foreground']"><Icon name="Monitor" :size="13"/>Desktop</button>
         <button type="button" role="radio" :aria-checked="G.phone" @click="phone(true)" :class="['flex h-7 items-center justify-center gap-1.5 rounded text-xs font-medium', G.phone ? 'bg-background shadow' : 'text-muted-foreground']"><Icon name="Smartphone" :size="13"/>Phone</button></div></div>
-      <label class="mx-1 mt-1 flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-accent"><span class="flex items-center gap-2"><Icon name="Columns2" :size="15" class="text-muted-foreground"/>Page transition</span><Switch v-model="G.curtainOn"/></label>
-      <p class="px-2 pb-1 pt-1.5 text-xs text-muted-foreground">Jump to any screen in the prototype.</p>
-      <template v-for="g in groups" :key="g.label"><p class="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ g.label }}</p>
-        <button v-for="it in g.items" :key="it[0]" type="button" role="menuitem" @click="go(it[0], it[3])" :data-p168="it[3]" :class="['flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent', G.route===it[0] && !it[3] ? 'bg-accent font-medium' : '']"><Icon :name="it[2]" :size="15" class="text-muted-foreground"/>{{ it[1] }}</button></template>
-      <p class="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Phone app</p>
-      <button v-for="it in appItems" :key="it[0]" type="button" role="menuitem" @click="app(it[0])" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"><Icon :name="it[2]" :size="15" class="text-muted-foreground"/>{{ it[1] }}</button>
-      <p class="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Phone movements</p>
-      <button v-for="it in moveItems" :key="it[0]" type="button" role="menuitem" @click="app(it[0])" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"><Icon :name="it[2]" :size="15" class="text-muted-foreground"/>{{ it[1] }}</button>
+      <label v-if="!q" class="mx-1 mt-1 flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-accent"><span class="flex items-center gap-2"><Icon name="Columns2" :size="15" class="text-muted-foreground"/>Page transition</span><Switch v-model="G.curtainOn"/></label>
+      <template v-for="g in found" :key="g.label"><p class="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ g.label }}</p>
+        <button v-for="it in g.items" :key="it[0] + (it[3] || '')" type="button" role="menuitem" @click="g.run(it)" :data-p168="it[3]" :class="['flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent', !g.app && G.route===it[0] && !it[3] ? 'bg-accent font-medium' : '']"><Icon :name="it[2]" :size="15" class="shrink-0 text-muted-foreground"/>{{ it[1] }}</button></template>
+      <p v-if="!found.length" class="px-2 py-4 text-center text-sm text-muted-foreground" data-testid="screens-none">No screen matches "{{ q }}".</p>
     </div>
     <button type="button" @click="open=!open" :aria-expanded="open" class="inline-flex items-center gap-2 rounded-full border bg-popover px-3 py-2 text-xs font-medium text-popover-foreground shadow-lg hover:bg-accent"><Icon name="Map" :size="14"/>Screens</button>
   </div>`

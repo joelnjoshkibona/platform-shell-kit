@@ -2,12 +2,13 @@
 
 Every screen of a product is one of a few shapes. Each shape is decided once (the P decisions) and built from the component library, so every product feels the same.
 
-## Lists (P24, P39, P40, P87, P170)
+## Lists (P24, P39, P40, P87, P170, P173)
 
 - One `ListCard` per list: toolbar (Refresh, Filters, Sort, then New on the right), quick tabs, search, filter chips, the rows.
-- Rows are `ListRows` with **priority columns**: as the card gets narrower, the least important columns fold into the line under the title, so nothing ever scrolls sideways.
-- On a phone the title keeps the whole line, and the main number sits under it at the right edge, beside the status or the details (P112, P172), so names stay whole and the numbers line up. A row has no arrow: tapping anywhere on it opens the record.
-- Nothing in a list is cut with "…" (P170): every text wraps. A column's `min` is the width it needs before it folds; when the names are short, the room they leave goes to the columns whose words are longer (up to 300px each), so a long group name sits whole on one line. Keep long free text (descriptions, notes) for the record's page. A list shown as pictures (`"list": "grid"`) is a list too: its captions wrap. Only bars keep one line: the top bar's title, a sheet's and a dialog's title, which truncate.
+- Rows are `ListRows`, which draws your column list in **three views** (P173): a full table that scrolls inside its card, a fit table that puts the least important columns behind `+N more`, and cards. The user switches in the toolbar; a phone starts on cards. You write the columns once.
+- Give every column a `priority`: the highest number goes behind `+N more` first. One column is the `identity` (the name), at most one is the `hero` (the main number); both always show. Users can hide and reorder the rest, so nothing the work depends on may live only in a column.
+- A notice that few rows have ("Waiting for a new password") is a `flag`: a badge beside the name in every view.
+- A press anywhere on a row or card opens the record; there is no arrow (P172). Numbers stay on one line, and nothing is cut with "…" (P170): long text wraps. Keep long free text (descriptions, notes) for the record's page. A list shown as pictures (`"list": "grid"`) is a list too: its captions wrap. Only bars keep one line: the top bar's title, a sheet's and a dialog's title.
 - Search, filters, sort and the page are in the address, so a copied link opens the same view.
 - The API side is the **list contract**: filters as `{ operator, value }` on allowlisted fields, allowlisted sorts, at most 100 per page, bulk actions, export.
 
