@@ -890,6 +890,9 @@ const TESTS = {
     /* a flag is beside the name in every view, never behind more (P168's "Waiting for a new password") */
     await go(p, () => G.p168('list'));
     for (const v of ['fit', 'full', 'cards']) { await setView(p, v); ok(await p.locator('main [data-lr-item]:has-text("Rehema Mrema") [data-testid=user-row-reset]').isVisible(), `P173: ${v}: a flag is not beside the name`); }
+    await p.locator('[data-testid=columns-btn]').click(); await p.waitForTimeout(400);
+    ok(await p.locator('[data-testid=columns-panel] li').count() > 2 && !/new password/i.test(await p.locator('[data-testid=columns-panel]').innerText()), 'P173: the Columns panel offers to hide a flag');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
     await setView(p, 'fit'); await go(p, () => { G.p168('page'); G.p173(); }); await p.waitForTimeout(300);
     /* full: every column; it scrolls inside its card and the name stays */
     await p.locator('[data-testid=list-view] [data-view=full]').click(); await p.waitForTimeout(300);

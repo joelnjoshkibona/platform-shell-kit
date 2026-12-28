@@ -7157,12 +7157,12 @@ const ShellMod = (() => {
     const ordered = (cols) => { const o = pref.value.order; if (!o) return cols; const id = cols.find(c => c.identity), at = (c) => { const i = o.indexOf(c.key); return i < 0 ? 99 : i; };
       return [id, ...cols.filter(c => c !== id).sort((a, b) => at(a) - at(b))]; };
     /* once a user has ordered the columns, the last ones are the first to go behind More; until then the module's priorities decide */
-    const mine = (cols) => { const off = pref.value.off || []; const L = ordered(cols).filter(c => c.identity || !off.includes(c.key)); return pref.value.order ? L.map((c, i) => c.identity || c.hero ? c : { ...c, priority: i + 2 }) : L; };
+    const mine = (cols) => { const off = pref.value.off || []; const L = ordered(cols).filter(c => c.identity || c.flag || !off.includes(c.key)); return pref.value.order ? L.map((c, i) => c.identity || c.hero ? c : { ...c, priority: i + 2 }) : L; };
     return { pref, save, reset, ordered, mine }; };
   const ColumnsPanel = {
     props: { list: Object, columns: Array, dialog: Object },
     setup(p) {
-      const C = useListCols(p.list), rows = computed(() => C.ordered(p.columns)), off = computed(() => C.pref.value.off || []), drag = ref(null), root = ref(null);
+      const C = useListCols(p.list), rows = computed(() => C.ordered(p.columns).filter(c => !c.flag)) /* a flag is never hidden, so it is not offered */, off = computed(() => C.pref.value.off || []), drag = ref(null), root = ref(null);
       const shown = (c) => c.identity || !off.value.includes(c.key);
       const flip = (c) => C.save({ off: shown(c) ? [...off.value, c.key] : off.value.filter(k => k !== c.key) });
       const move = (key, to) => { const o = rows.value.filter(c => !c.identity).map(c => c.key), from = o.indexOf(key); if (to < 0 || to >= o.length || to === from) return; o.splice(to, 0, o.splice(from, 1)[0]); C.save({ order: o }); };
