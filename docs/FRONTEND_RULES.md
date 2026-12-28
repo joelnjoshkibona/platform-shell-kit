@@ -413,6 +413,7 @@ Guide: `docs/architecture/MODULES.md`.
 
 - Open a form with `openForm('locations.create', ctx)`, never by building a one-off dialog. It opens on top of whatever is open, a form included (P169); the link holds the first form, and a form opened from a picker is out of the link and has no Open full page. Prefill, lock, hide and disable come from the context; the server checks the context and rejects a changed locked or hidden field (422). The phone app does the same in its own sheet (P153): the phone's copy checks a lock when there is no server, and in sync the server checks the settings again when the create arrives.
 - Declare the permission that opens a form (`perm` in `defineForm`); without it, or while viewing as someone, the form does not open.
+- A document with lines, a form of several sections, or one that replaces a page of an older system declares `opens: 'page'` (P174): `openForm` goes to its page at `/<module>/create`, with the settings in the address. Callers use the same `openForm`; from a picker it is still a dialog. A form of a few fields stays a dialog.
 - A form never draws its own buttons: it gives them to its host with `useDialogFooter`, so it works in a dialog and as a page.
 - Closing a changed form saves its draft at once; if that fails the form stays open. Never close a changed form without a draft or the user's explicit "Close without saving".
 - Save as draft (a record with the status Draft) is a workflow button, not the autosaved draft.
@@ -485,7 +486,7 @@ Guide: `docs/architecture/MODULES.md`.
 - Delete asks once in a small dialog naming the line (Keep it / Delete line). No YES gate: the line is an unsaved change of the document.
 - Unit price comes from the product's price resolution; overriding needs a permission and the line shows it changed. Totals sit under the list; the server recomputes on save and wins (409 on a difference, P88).
 - Lots (`lots: true`) are picked in the line form, oldest first (FIFO), changeable; the list shows "n of m picked"; stock actions refuse lines not fully picked.
-- Document forms open as AppDialog `xl` when priced, `lg` for quantities only (P100). `DocFlow` and `DocTrail` sit at the top of the Overview.
+- Document forms open as a page (P174): `width: 'xl'` when priced, `'lg'` for quantities only. From a picker they are an AppDialog of the same size (P100). `DocFlow` and `DocTrail` sit at the top of the Overview.
 - Prices including VAT (`pricesIncludeVat`, sale and purchase; off by default): the price entered includes VAT and its field says so, with the excl. figure live; the list shows the unit price excl. and incl. VAT; VAT per line = total × rate / (100 + rate), total and VAT each rounded to 2 decimals (half away from zero), excl. = total − VAT; totals read subtotal excl. VAT, VAT, total incl. VAT; the server uses the same rule and wins. Never add VAT on top of an inclusive price.
 - VAT beside the amount (`vatBeside`, prices before VAT): a line shows its amount before VAT and its own VAT, never the two added together; the totals read total before VAT, VAT, total. A business that charges no VAT uses `noVat`: the word VAT appears nowhere on its documents.
 - On a phone, Add a line opens `ItemCatalog`: a tap opens `QtySheet` (large quantity, − / +, +10 to +100, line total, Add / Update / Remove; limits by stock and by a money ceiling, and it says which limit stopped it); `LinesBar` opens the lines. Lines, draft, save and server rules are the same.
@@ -566,6 +567,7 @@ Guide: `docs/architecture/MODULES.md`.
 - [ ] Top-bar search filters this module; "Search everywhere" works; top-bar actions sit at the right edge with or without search
 - [ ] Activity, KPIs and lists show only the current organization after a switch
 - [ ] Create/edit form has drafts (or is listed as an exception with a reason)
+- [ ] A document with lines opens as a page, and its address survives a reload with its settings (P174)
 - [ ] No native pickers; required asterisks are CSS; errors sit under fields
 - [ ] Buttons and menus respect permissions; a direct URL without permission shows No access
 - [ ] Delete uses the delete check and the YES gate

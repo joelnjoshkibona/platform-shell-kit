@@ -31,7 +31,8 @@
     const out = motionMs(window.innerWidth < 640 ? 200 : 120); if (out) { d.leaving = true; await wait(out); }
     const i = DIALOGS.indexOf(d); if (i > -1) DIALOGS.splice(i, 1); if (d.onClosed) d.onClosed(); return true;
   }
-  async function closeDialogsAbove(j) { while (DIALOGS.length - 1 > j) { if (!(await closeDialog(DIALOGS[DIALOGS.length - 1]))) return false; } return true; }
+  /* a dialog already on its way out answers at once: wait for it, or this loop never lets the browser finish it and the page hangs */
+  async function closeDialogsAbove(j) { while (DIALOGS.length - 1 > j) { const d = DIALOGS[DIALOGS.length - 1]; if (!(await closeDialog(d))) return false; if (DIALOGS.includes(d)) await wait(20); } return true; }
   const closeTopDialog = () => DIALOGS.length ? closeDialog(DIALOGS[DIALOGS.length - 1]) : Promise.resolve(false);
   G.dialogs = DIALOGS; G.closeTopDialog = closeTopDialog;
 
@@ -123,6 +124,34 @@
      (a locked or hidden field sent with another value is a 422), so editing the link changes nothing.
      The form is written once: in a dialog its actions go to the dialog's footer (useDialogFooter); as a page (Open full page)
      the same actions sit in the page's sticky save bar. Closing a changed form saves its draft at once (keepDraftOnClose). */
+  /* P174: a form may open as a page from the start: defineForm({ opens: 'page', width, bare, modes, of }). openForm goes to the page
+     instead of the dialog; from a picker (P169) it stays a dialog. The page has the form's own address, /invoices/create or
+     /invoices/<id>/edit, with P100's settings after it, and its module's entry in the menu.
+       width  'md' 760 (as Open full page) · 'lg' 960 · 'xl' 1100      bare   the form draws its own cards
+       modes  the modes it serves (create, edit)                       of     the module it belongs to, when it is not its own key */
+  const formModule = (k) => { const f = (FORM_DEFS || {})[k] || {}, m = f.of || k; return MODULES[m] || { path: m.toLowerCase(), backParent: m.toLowerCase(), label: m }; };
+  const pageForm = () => { const f = G.formPage && (FORM_DEFS || {})[G.formPage.module]; return f && f.opens === 'page' ? f : null; };
+  const pageFormParent = () => (pageForm() ? formModule(G.formPage.module).backParent : '');
+  function pageFormPath() {
+    if (!pageForm()) return '';
+    const { module, ctx } = G.formPage, m = formModule(module), id = ctx.prefill.id;
+    return '/' + m.path + (id ? '/' + encodeURIComponent(m.linkId ? m.linkId(id) : id) : '') + '/' + ctx.mode;
+  }
+  /* the settings of a form in a link, the same for a dialog and a page */
+  function formSettingsQs(c, page) {
+    const enc = encodeURIComponent, qs = [];
+    ['prefill', 'lock', 'hide', 'disable'].forEach(g => Object.entries(c[g] || {}).forEach(([k, v]) => { if (!(page && g === 'prefill' && k === 'id')) qs.push(g + '[' + enc(k) + ']=' + enc(v)); }));   // a page's record is in its path
+    if (c.title) qs.push('ftitle=' + enc(c.title)); if (c.after) qs.push('after=' + enc(c.after));
+    return qs;
+  }
+  /* the page form a link names, with its settings, or null */
+  function pageFormOf(h) {
+    const seg = String(h || '').replace(/^#/, '').split('?')[0].split('/').filter(Boolean).map(decodeURIComponent); if (seg.length < 2 || seg.length > 3) return null;
+    const mode = seg[seg.length - 1], key = Object.keys(FORM_DEFS || {}).find(k => FORM_DEFS[k].opens === 'page' && formModule(k).path === seg[0] && (FORM_DEFS[k].modes || ['create', 'edit']).includes(mode));
+    if (!key || (mode === 'edit' && seg.length < 3)) return null;
+    const m = formModule(key), id = seg.length === 3 ? (m.resolve ? m.resolve(seg[1]) : seg[1]) : '', c = parseHash(h).fctx;
+    return { key, ctx: { ...c, mode, title: c.title || (mode === 'edit' ? 'Edit ' + m.label.toLowerCase() : ''), prefill: { ...c.prefill, ...(id ? { id } : {}) } } };
+  }
   var FORM_DEFS;   // var, not const: parts loaded before this one (parts_loc.js) register their forms too
   function defineForm(module, f) { (FORM_DEFS || (FORM_DEFS = {}))[module] = f; return f; }
   function ctxClean(ctx) { const c = ctx || {}; return { mode: c.mode || 'create', prefill: c.prefill || {}, lock: c.lock || {}, hide: c.hide || {}, disable: c.disable || {}, title: c.title || '', after: c.after || '', draft: c.draft || '' }; }
@@ -138,6 +167,11 @@
     /* P169: forms stack like every dialog. The link holds the first form; a form opened from a picker (after: 'pick') stays out
        of the link and has no Open full page, since it belongs to the form under it */
     const pick = ctx.after === 'pick';
+    if (f.opens === 'page' && !pick) {   // P174; what is open closes first, each keeping its draft
+      const go = () => { G.formPage = { module, ctx }; G.formSeq = (G.formSeq || 0) + 1; nav('form'); };
+      if (DIALOGS.length) closeDialogsAbove(-1).then(ok => { if (ok) go(); }); else go();
+      return null;
+    }
     return openDialog({ kind: 'form', module, size: f.size || 'md', title: ctx.title || f.title, component: f.component, props: { ctx }, formLink: pick ? null : { module, ctx }, prefKey: 'form:' + module, fromPicker: pick,
       fullPage: pick ? null : (d) => { G.formPage = { module, ctx: { ...ctx, draft: d.draftKey || '' } }; nav('form'); } });
   }
@@ -169,9 +203,8 @@
     const enc = encodeURIComponent; const base = '/' + G.org.slug + '/';
     if (o.record) { const m = MODULES[o.record] || {}; const path = m.path || String(o.record).toLowerCase(); return base + path + '?open=' + enc(path + '/' + (m.linkId ? m.linkId(o.id) : o.id) + '/' + (o.tab || 'overview')); }
     const key = formKey(o.form); const m = MODULES[key] || {}; const [path, mode] = String(o.form).includes('.') ? String(o.form).split('.') : [m.path || String(o.form).toLowerCase(), 'create'];
-    const qs = ['form=' + enc(path + '.' + (mode || 'create'))];
-    ['prefill', 'lock', 'hide', 'disable'].forEach(g => Object.entries(o[g] || {}).forEach(([k, v]) => qs.push(g + '[' + enc(k) + ']=' + enc(v))));
-    if (o.title) qs.push('ftitle=' + enc(o.title)); if (o.after) qs.push('after=' + enc(o.after));
+    if (((FORM_DEFS || {})[key] || {}).opens === 'page') { const id = (o.prefill || {}).id, q = formSettingsQs(o, true); return base + formModule(key).path + (id ? '/' + enc(m.linkId ? m.linkId(id) : id) : '') + '/' + (mode || 'create') + (q.length ? '?' + q.join('&') : ''); }
+    const qs = ['form=' + enc(path + '.' + (mode || 'create')), ...formSettingsQs(o)];
     return base + path + '?' + qs.join('&');
   }
   G.linkTo = linkTo;
@@ -204,17 +237,19 @@
     setup() {
       const host = reactive({ kind: 'form', status: '', actions: [], busy: false });
       const f = computed(() => G.formPage && (FORM_DEFS || {})[G.formPage.module]);
+      const W = computed(() => ({ lg: 'max-w-[960px]', xl: 'max-w-[1100px]' })[f.value && f.value.width] || 'max-w-[760px]');
+      const parent = computed(() => { const m = f.value && (f.value.opens === 'page' ? formModule(G.formPage.module) : MODULES[G.formPage.module]); return m && m.backParent ? { route: m.backParent, label: ROUTE_LABEL[m.backParent] || m.label } : null; });
       const run = async (a) => { if (host.busy) return; host.busy = true; try { const r = await a.run(host); if (r === false) motionInvalid('main'); else if (!a.keepOpen) goBack(); } finally { host.busy = false; } };
       const sorted = computed(() => { const a = [...host.actions]; return [...a.filter(x => !x.primary), ...a.filter(x => x.primary)]; });
       onBeforeUnmount(() => { if (host.beforeClose) host.beforeClose(host); });
-      return { G, host, f, run, sorted, goBack };
+      return { G, host, f, run, sorted, goBack, W, parent, nav };
     },
-    template: `<div v-if="f" class="mx-auto grid max-w-[760px] grid-cols-[minmax(0,1fr)] gap-4 pb-24">
-      <nav class="flex items-center gap-2 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><span class="truncate">{{ G.formPage.ctx.title || f.title }}</span></nav>
+    template: `<div v-if="f" :class="['mx-auto grid grid-cols-[minmax(0,1fr)] gap-4 pb-24', W]" data-testid="form-page">
+      <nav class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><template v-if="parent"><button type="button" class="hover:text-foreground" @click="nav(parent.route)">{{ parent.label }}</button><Icon name="ChevronRight" :size="12"/></template><span class="truncate font-medium text-foreground">{{ G.formPage.ctx.title || f.title }}</span></nav>
       <h2 class="text-xl font-semibold tracking-tight sm:text-2xl">{{ G.formPage.ctx.title || f.title }}</h2>
-      <Card class="p-4 sm:p-6"><component :is="f.component" :ctx="G.formPage.ctx" :dialog="host" page/></Card>
+      <component v-if="f.bare" :is="f.component" :ctx="G.formPage.ctx" :dialog="host" page/><Card v-else class="p-4 sm:p-6"><component :is="f.component" :ctx="G.formPage.ctx" :dialog="host" page/></Card>
       <div class="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 py-3 backdrop-blur lg:left-[240px]" style="padding-bottom:calc(.75rem + env(safe-area-inset-bottom,0px))" data-testid="form-savebar">
-        <div class="mx-auto flex max-w-[760px] flex-wrap items-center gap-2"><p class="mr-auto text-xs text-muted-foreground" role="status">{{ host.status }}</p>
+        <div :class="['mx-auto flex flex-wrap items-center gap-2', W]"><p class="mr-auto text-xs text-muted-foreground" role="status">{{ host.status }}</p><Button v-if="f.opens === 'page'" variant="outline" :disabled="host.busy" @click="goBack()" data-testid="form-cancel">Cancel</Button>
           <Button v-for="a in sorted" :key="a.label" :variant="a.primary ? 'default' : 'outline'" :disabled="host.busy" @click="run(a)">{{ a.label }}</Button></div></div>
     </div>`
   };

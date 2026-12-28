@@ -81,13 +81,13 @@
     const r = G.route || 'dashboard'; const d = LINK_DETAIL[r];
     let path = r === 'dashboard' ? '/' : d ? '/' + d.path + '/' + enc(d.get() || '') : '/' + r;
     const qs = [];
+    if (r === 'form' && pageFormPath()) { path = pageFormPath(); qs.push(...formSettingsQs(G.formPage.ctx, true)); }   // P174
     if (G.tab && G.tab !== 'overview') qs.push('tab=' + enc(G.tab));   // details tabs, and page-level tabs (e.g. the count's History)
     const ds = DIALOGS.filter(d => d.link && MODULES[d.link.module]);   // P101: open record dialogs, bottom first
     if (ds.length) qs.push('open=' + enc(ds.map(d => { const m = MODULES[d.link.module]; return m.path + '/' + (m.linkId ? m.linkId(d.link.id) : d.link.id) + '/' + (d.tab || 'overview'); }).join(',')));
     const fd = DIALOGS.find(d => d.formLink);   // P100: the open form and its context (P169: the first one; a form on top from a picker is not in the link)
     if (fd) { const c = fd.formLink.ctx; const m = MODULES[fd.formLink.module]; qs.push('form=' + enc((m ? m.path : fd.formLink.module.toLowerCase()) + '.' + c.mode));
-      ['prefill', 'lock', 'hide', 'disable'].forEach(g => Object.entries(c[g] || {}).forEach(([k, v]) => qs.push(g + '[' + enc(k) + ']=' + enc(v))));
-      if (c.title) qs.push('ftitle=' + enc(c.title)); if (c.after) qs.push('after=' + enc(c.after)); }
+      qs.push(...formSettingsQs(c)); }
     const L = ACT.value;
     if (L) {
       const q = L.q ? L.q.get() : ''; if (q) qs.push('q=' + enc(q));
@@ -126,6 +126,7 @@
     try { if (push) history.pushState(null, '', '#' + h); else history.replaceState(null, '', '#' + h); } catch (e) { try { applying = true; location.hash = h; setTimeout(() => { applying = false; }, 0); } catch (e2) { applying = false; } }
   }
   function openLink(h) {
+    const pf = pageFormOf(h); if (pf) { openForm(pf.key, pf.ctx); return true; }   // P174
     const st = parseHash(h); if (!st) return false;
     const d = LINK_DETAIL[st.route]; const m = Object.values(MODULES).find(x => x.route === st.route); const moving = G.route !== st.route || (d && d.get() !== (LINK_DETAIL[st.route] && st.id));
     if (d && mayOpen(m) && ((m && m.sees && !m.sees(m.resolve ? m.resolve(st.id) : st.id)) || !d.set(st.id))) { noRecord(); return false; }

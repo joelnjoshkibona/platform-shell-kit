@@ -204,15 +204,45 @@
       const cols = [{ key: 'who', label: 'Customer', identity: true, priority: 1, sort: 'who', text: r => r.who }, { key: 'no', label: 'Number', priority: 3, fold: 'badge', mono: true, text: r => r.no }, { key: 'date', label: 'Date', priority: 4, sort: 'date', text: r => d(r.date) }, { key: 's', label: 'Status', status: true, priority: 2, text: r => r.s, variant: r => tone[r.s] }, { key: 'total', label: 'Total', hero: true, priority: 1, sort: 'total', text: r => f(r.total) },
         { key: 'left', label: 'Balance', right: true, priority: 5, text: r => f(r.left) }, { key: 'due', label: 'Due', priority: 6, text: r => d(r.due) }, { key: 'paid', label: 'Paid', right: true, priority: 7, text: r => f(r.paid) }, { key: 'vat', label: 'VAT', right: true, priority: 8, text: r => f(r.vat) }, { key: 'how', label: 'Method', priority: 9, text: r => r.how }, { key: 'loc', label: 'Location', priority: 10, text: r => r.loc }, { key: 'by', label: 'Created by', priority: 11, text: r => r.by }, { key: 'ref', label: 'Order', mono: true, priority: 12, text: r => r.ref }, { key: 'note', label: 'Note', priority: 13, text: r => r.note }];
       const menu = [{ id: 'print', label: 'Print', icon: 'Printer' }, { id: 'send', label: 'Send', icon: 'Send' }];
-      return { LS, cols, menu, toast };
+      return { LS, cols, menu, toast, openForm };
     },
     template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Invoices" sub="An example with 14 columns. Try the three views in the toolbar."/>
-      <ListCard :list="LS"><template #actions><Button size="sm"><Icon name="Plus" :size="15"/>New</Button></template>
+      <ListCard :list="LS"><template #actions><Button size="sm" @click="openForm('invoices.create')" data-testid="new-invoice"><Icon name="Plus" :size="15"/>New</Button></template>
         <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :base-meta="r => r.how + ' · ' + r.loc" meta-label="Paid by" empty="No invoices match." @open="r => toast('Opens ' + r.no, r.who, 'ArrowUpRight')">
           <template #actions="{ row: r }"><DropdownMenu :items="menu" @select="it => toast(it.label, r.no, it.icon)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + r.no"><Icon name="EllipsisVertical" :size="16"/></Button></template></DropdownMenu></template>
         </ListRows></ListCard></div>`
   };
+  /* P174's example: a document with lines opens as a page. The example list has no permissions of its own, so the form names none. */
+  const InvoiceForm = {
+    props: { ctx: Object, dialog: Object, page: Boolean },
+    setup(p) {
+      const ctx = p.ctx || ctxClean({}), fixed = { ...ctx.lock, ...ctx.hide };
+      const N = reactive({ who: '', note: '', lines: [], tried: false, ...ctx.prefill, ...fixed });
+      const draft = useFormDraft({ module: 'Invoices', title: () => 'New invoice: ' + (N.who || 'no customer yet'), getPayload: () => ({ who: N.who, note: N.note, lines: N.lines }), applyPayload: (q) => Object.assign(N, q, fixed) });
+      watch(() => [N.who, N.note, N.lines], () => draft.touch(), { deep: true });
+      onMounted(() => nextTick(() => { draft.arm(); if (ctx.draft) { const d = DRAFTS.find(x => x.key === ctx.draft); if (d) draft.resume(d); } }));
+      const customers = [...new Set(INV_ROWS.map(r => r.who))].map(v => ({ value: v, label: v }));
+      function save() {
+        N.tried = true; if (!N.who || !N.lines.length) return false;
+        const T = linesTotals(N.lines), no = 'INV-2026-' + String(Math.max(...INV_ROWS.map(r => +r.no.slice(-4))) + 1).padStart(4, '0');
+        INV_ROWS.unshift({ ...INV_ROWS[0], id: ulid('inv'), no, who: N.who, s: 'Draft', total: Math.round(T.total), left: Math.round(T.total), paid: 0, vat: Math.round(T.tax), note: N.note });
+        draft.onSuccess(); toast('Invoice created', no + ' · ' + N.who, 'FileText'); announceChange({ module: 'Invoices', id: no, change: 'created' });
+        return true;
+      }
+      useDialogFooter(p.dialog, { status: () => draftLine(draft), actions: () => [{ label: 'Create invoice', primary: true, run: save }] });
+      if (p.dialog) keepDraftOnClose(draft, p.dialog);
+      return { N, draft, customers, ctx, DL_DEMO };
+    },
+    template: `<form class="grid grid-cols-[minmax(0,1fr)] gap-4" @submit.prevent data-testid="invoice-form"><DraftBanner :draft="draft"/>
+      <Card class="grid gap-4 p-4 sm:grid-cols-2 sm:p-6">
+        <LockedField v-if="'who' in ctx.lock" label="Customer" :value="N.who"/>
+        <div v-else class="grid content-start gap-1.5"><label class="text-sm font-medium">Customer <span class="text-destructive">*</span></label><Select v-model="N.who" :options="customers" placeholder="Choose a customer" aria-label="Customer"/><p v-if="N.tried && !N.who" class="text-xs text-destructive" role="alert">Choose a customer.</p></div>
+        <div class="grid content-start gap-1.5"><label class="text-sm font-medium" for="inv-note">Note</label><Input id="inv-note" v-model="N.note"/></div></Card>
+      <Card class="p-4 sm:p-6"><DocLines v-model="N.lines" kind="sale" item-module="catalog" :item-of="DL_DEMO.itemOf" :price-of="DL_DEMO.priceOf" :error="N.tried && !N.lines.length ? 'Add at least one line.' : ''"/></Card></form>`
+  };
+  defineForm('Invoices', { title: 'New invoice', opens: 'page', width: 'xl', bare: true, modes: ['create'], component: InvoiceForm, labels: { who: 'Customer' } });
+  G.p174 = (v) => openForm('invoices.create', v === 'locked' ? { lock: { who: 'Safari Lodge' }, title: 'New invoice for Safari Lodge' } : {});
   G.p173 = (v) => { if (v === 'forms') return nav('forms'); nav('invoices');
     if (v === 'columns') { setTimeout(() => { const b = document.querySelector('[data-testid=columns-btn]'); if (b) b.click(); }, 500); return; }
     if (v) LV[(LV_PHONE.value ? 'phone:' : '') + 'invoices:invoices'] = v; };
