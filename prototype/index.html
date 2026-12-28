@@ -210,6 +210,43 @@ body{font-family:Geist,ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-seri
 .lr-new{animation:lrNew 1200ms var(--ease-standard) both}.lr-changed{animation:lrChanged 1000ms ease-out both}
 .lr-move{transition:transform var(--dur-base) var(--ease-standard)}
 .lr-item:last-child>:last-child{border-bottom-width:0}
+/* P173: a list's table and cards. Rows are a spreadsheet's height; the page is as wide as the screen */
+.lt{position:relative;font-size:13px}
+.lt table{border-collapse:separate;border-spacing:0;width:100%}
+.lt th,.lt td{height:28px;padding:2px 12px;text-align:left;vertical-align:middle;border-bottom:1px solid hsl(var(--border));white-space:nowrap}
+.lt .text-right{text-align:right}
+.lt th{position:sticky;z-index:2;top:calc(3.5rem + env(safe-area-inset-top,0px));background:hsl(var(--muted));font-size:12px;font-weight:500;color:hsl(var(--muted-foreground))}
+.lt td{background:hsl(var(--card))}
+.lt tbody:last-child>tr:last-child>td{border-bottom-width:0}
+.lt tr.cursor-pointer:hover>td,.lt tr.lt-open>td,.lt .lt-detail>td{background:color-mix(in srgb,hsl(var(--accent)) 60%,hsl(var(--card)))}
+.lt tr.lt-ticked>td{background:color-mix(in srgb,hsl(var(--primary)) 8%,hsl(var(--card)))}
+.lt tbody>tr:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:-2px}
+.lt-text{width:max-content;max-width:100%;white-space:normal;overflow-wrap:break-word;line-height:1.35}
+.lt-fit:not(.lt-read) .lt-id .lt-text{width:auto}
+.lt-read table{width:max-content}
+.lt-text p{display:inline-flex;margin-right:10px}
+.lt-id>div{width:max-content}.lt-icon{zoom:.5}.lt-icon button{zoom:2}
+.lt .lt-more{width:32px;padding:0 0 0 8px}.lt .lt-tick{width:32px;padding:0 0 0 12px}.lt .lt-act{width:1px;padding-block:0}
+.lt-arrow{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;color:hsl(var(--muted-foreground))}.lt-arrow:hover{background:hsl(var(--accent));color:hsl(var(--foreground))}
+.lt td :is(button,[role=combobox]):not(.lt-arrow){min-height:0;height:auto;max-height:24px;padding-block:1px}
+.lt-act *{margin-right:0!important}.lt-act button{height:24px!important}.lt-act button:not(:has(span)){min-width:24px}
+.lt .lt-detail>td{height:auto;padding:6px 12px 10px 40px;white-space:normal}
+.lt-detail dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:2px 28px}
+.lt-detail dl>div,.lc-lines>div{display:flex;justify-content:space-between;gap:12px;min-width:0;padding-block:3px}
+.lt-detail dl>div{justify-content:flex-start}.lt-detail dt{width:84px}.lt .lt-detail dd{text-align:left}
+.lt-detail dt,.lc-lines dt{color:hsl(var(--muted-foreground));flex-shrink:0}.lt-detail dd,.lc-lines dd{min-width:0;text-align:right;overflow-wrap:anywhere}
+.lt-full{overflow:auto;max-height:calc(100dvh - 11rem);overscroll-behavior-x:contain}
+.lt-full th{top:0}
+.lt-full .lt-id{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 hsl(var(--border))}.lt-full th.lt-id{z-index:3}
+.lt-full .lt-act{position:sticky;right:0;z-index:1;box-shadow:-1px 0 0 hsl(var(--border))}.lt-full th.lt-act{z-index:3}
+@media (max-width:639px){.lt-full .lt-id>div{max-width:40vw!important}.lt-full .lt-act{position:static;box-shadow:none}}
+.lc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;padding:12px}
+.lc-card{border:1px solid hsl(var(--border));border-radius:var(--radius);padding:12px 14px;min-width:0;outline-offset:-2px;font-size:14px;display:flex;flex-direction:column}
+.lc-ticked{border-color:hsl(var(--primary));background:hsl(var(--primary) / .06)}
+.lc-lines{margin-top:8px;padding-top:6px;border-top:1px solid hsl(var(--border));font-size:13px}
+.lc-more{display:inline-flex;align-items:center;gap:4px;margin-top:4px;min-height:28px;align-self:flex-start;font-size:12px;font-weight:500;color:hsl(var(--primary))}
+@media (max-width:639px){.lc-grid{gap:0;padding:0}.lc-card{border-width:0 0 1px;border-radius:0}.lc-card:last-child{border-bottom-width:0}}
+[data-list-card]:has(.lt-fit){overflow:clip}
 /* tabs: the active pill slides; a tab's content fades in */
 .tab-ind{position:absolute;z-index:0;border-radius:calc(var(--radius) - 2px);background:hsl(var(--background));box-shadow:0 1px 3px 0 rgb(0 0 0 / .1),0 1px 2px -1px rgb(0 0 0 / .1);pointer-events:none}
 .tab-ind.tab-ind-anim{transition:left var(--dur-base) var(--ease-standard),top var(--dur-base) var(--ease-standard),width var(--dur-base) var(--ease-standard),height var(--dur-base) var(--ease-standard)}
@@ -3605,7 +3642,7 @@ const ShellMod = (() => {
   const ALL_LEAVES = computed(() => MENU.flatMap(leaves));
   const findLeaf = (route) => ALL_LEAVES.value.find(l => l.route === route);
   const parentOf = (route) => MENU.find(m => m.groups && leaves(m).some(l => l.route === route));
-  const isShell = (r) => r === 'design' || r === 'user' || r === 'location' || r === 'request' || r === 'role' || r === 'job' || r === 'my-jobs' || r === 'report' || r === 'help' || r === 'help-article' || r === 'form' || !!detailOf(r) || ALL_LEAVES.value.some(l => l.route === r);   // 'form': P100's form as a page
+  const isShell = (r) => r === 'design' || r === 'user' || r === 'location' || r === 'request' || r === 'role' || r === 'job' || r === 'my-jobs' || r === 'report' || r === 'help' || r === 'help-article' || r === 'form' || r === 'invoices' || !!detailOf(r) || ALL_LEAVES.value.some(l => l.route === r);   // 'form': P100's form as a page
   G.isShell = isShell;
 
   /* ---------- Access: permission catalog, roles, OR rule (spatie-style) */
@@ -4068,7 +4105,7 @@ const ShellMod = (() => {
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
       return { G, LS, cols, typeTabs, quick, kpi, menu, onMenu, openRole, roleHolders, roleIcon, menusFor, PERMS, MENU, canEditRole, newRole, initials };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Roles</h2><p class="text-sm text-muted-foreground">Bundles of permissions. Everyone has one main role; custom roles are given at a location and add to it.</p></div>
       <div class="grid grid-cols-2 gap-2 lg:grid-cols-4 [&>*]:min-w-0">
         <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">Roles</p><span class="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Shield" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="kpi.total"/></p><p class="mt-1 text-[11px] text-muted-foreground">{{ kpi.total - kpi.custom }} main · {{ kpi.custom }} custom</p></div>
@@ -4078,7 +4115,7 @@ const ShellMod = (() => {
       </div>
       <ListCard :list="LS" :tabs="typeTabs" v-model:quick="quick">
         <template #actions><Button v-if="canEditRole()" size="sm" @click="newRole"><Icon name="Plus" :size="15"/>New<span class="hidden sm:inline"> role</span></Button></template>
-        <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="r => r.id" :base-meta="r => r.desc" @open="r => openRole(r.id)">
+        <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="r => r.id" :base-meta="r => r.desc" meta-label="Description" @open="r => openRole(r.id)">
           <template #icon="{ row: r }"><span :class="['grid h-10 w-10 place-items-center rounded-lg', r.locked ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary']"><Icon :name="roleIcon(r)" :size="17"/></span></template>
           <template #cell-name="{ row: r }"><span class="inline-flex items-center gap-1.5">{{ r.name }}<Icon v-if="r.locked" name="Lock" :size="11" class="text-muted-foreground" aria-label="Locked"/></span></template>
           <template #cell-perms="{ row: r }"><div class="flex items-center gap-2"><div class="h-1.5 flex-1 overflow-hidden rounded-full" style="background:color-mix(in oklab,var(--c1) 18%,hsl(var(--card)))"><Meter :value="r.perms.length / PERMS.length * 100" class="rounded-full bg-c1"/></div><span class="w-12 shrink-0 text-right text-xs tnum text-muted-foreground">{{ r.perms.length }}/{{ PERMS.length }}</span></div></template>
@@ -4187,7 +4224,7 @@ const ShellMod = (() => {
         PERMS, MENU, leaves, menuVisibleFor, leafVisible, permLabel, roleIcon, canViewAs, canEditRole, initials, locById, openLoc, nav, ROLES };
     },
     template: `<div v-if="!role" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><Icon name="ShieldOff" :size="22" class="text-muted-foreground"/></span><h2 class="text-lg font-semibold">Role not found</h2><p class="text-sm text-muted-foreground">It may have been deleted.</p><Button class="mt-2" variant="outline" @click="nav('roles')"><Icon name="ArrowLeft" :size="14"/>All roles</Button></div>
-    <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto max-w-[1200px]']">
+    <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto w-full']">
       <nav v-if="!embedId" class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><button type="button" class="hover:text-foreground" @click="nav('roles')">Roles</button><Icon name="ChevronRight" :size="12"/><span class="font-medium text-foreground">{{ role.name }}</span></nav>
       <div v-if="!embedId" class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3"><span :class="['grid h-11 w-11 shrink-0 place-items-center rounded-lg', role.locked ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary']"><Icon :name="roleIcon(role)" :size="20"/></span>
@@ -4729,7 +4766,7 @@ const ShellMod = (() => {
       function onPhoneUser(it) { if (it.id === '__notifs') nav('notifications'); else if (it.id === '__viewas') G.viewAsPick = true; else if (it.id.startsWith('__theme-')) G.theme = it.id.slice(8); else onUser(it); }
       function onUser(it) { if (it.id === 'jobs') { nav('my-jobs'); return; } if (it.id === 'notifs') { G.myNotifs = true; return; } if (it.id === 'drafts') { G.myDrafts = true; return; } if (it.id === 'out') { G.route = 'login'; G.toast('Signed out', '', 'LogOut'); } else G.toast(it.label, 'Profile screens come later.', 'Info'); }
       function toggleMenu() { if (window.matchMedia('(min-width: 1024px)').matches) G.navCollapsed = !G.navCollapsed; else G.mobileNav = true; }
-      const titles = new Proxy({}, { get: (_, r) => r === 'design' ? 'Design system' : r === 'settings' ? 'Settings' : r === 'users' ? 'Users' : r === 'location' ? ((locById(G.locId) || {}).name || 'Location') : r === 'request' ? ((reqById(G.reqId) || {}).no || 'Request') : r === 'role' ? ((roleById(G.roleId) || {}).name || 'Role') : r === 'user' ? ((USERS.find(x => userKey(x) === G.userId) || {}).name || 'User') : r === 'approvals' ? 'Approvals' : r === 'my-jobs' ? 'My exports and reports' : r === 'report' ? ((REPORTS.find(x => x.id === G.reportId) || {}).name || 'Report') : r === 'help' ? 'Help and guides' : r === 'form' ? ((G.formPage && (G.formPage.ctx.title || ((FORM_DEFS || {})[G.formPage.module] || {}).title)) || 'Form') : r === 'help-article' ? ((helpById(G.helpId) || {}).title || 'Help') : r === 'job' ? ((jobById(G.jobId) || {}).no || 'Job') : detailOf(r) ? detailOf(r).title(G) : (findLeaf(r) || {}).label || '' });
+      const titles = new Proxy({}, { get: (_, r) => r === 'design' ? 'Design system' : r === 'invoices' ? 'Invoices' : r === 'settings' ? 'Settings' : r === 'users' ? 'Users' : r === 'location' ? ((locById(G.locId) || {}).name || 'Location') : r === 'request' ? ((reqById(G.reqId) || {}).no || 'Request') : r === 'role' ? ((roleById(G.roleId) || {}).name || 'Role') : r === 'user' ? ((USERS.find(x => userKey(x) === G.userId) || {}).name || 'User') : r === 'approvals' ? 'Approvals' : r === 'my-jobs' ? 'My exports and reports' : r === 'report' ? ((REPORTS.find(x => x.id === G.reportId) || {}).name || 'Report') : r === 'help' ? 'Help and guides' : r === 'form' ? ((G.formPage && (G.formPage.ctx.title || ((FORM_DEFS || {})[G.formPage.module] || {}).title)) || 'Form') : r === 'help-article' ? ((helpById(G.helpId) || {}).title || 'Help') : r === 'job' ? ((jobById(G.jobId) || {}).no || 'Job') : detailOf(r) ? detailOf(r).title(G) : (findLeaf(r) || {}).label || '' });
       const onKey = (e) => { if (e.altKey && /^Digit[1-9]$/.test(e.code)) { const o = ORGS[+e.code.slice(5) - 1]; if (o) { e.preventDefault(); switchOrg(o.id); } } };
       onMounted(() => document.addEventListener('keydown', onKey));
       onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
@@ -4777,7 +4814,7 @@ const ShellMod = (() => {
           <StaleStamp v-if="G.app.stale && G.view==='dashboard'" class="mx-auto mb-3 max-w-[1200px]" :offline="G.app.stale==='offline'" :ago="G.app.stale==='offline' ? '3 min ago' : 'just now'" @refresh="G.app.stale = 'fresh'"/>
           <ConnectionNotice v-if="G.app.conn==='page'" variant="page"/>
           <Transition v-else name="xfade" mode="out-in">   <!-- motion: the skeleton fades out, the page fades in -->
-          <div v-if="G.switching" key="sk" class="mx-auto grid max-w-[1200px] gap-4" aria-busy="true" aria-label="Loading organization">
+          <div v-if="G.switching" key="sk" class="mx-auto grid w-full gap-4" aria-busy="true" aria-label="Loading organization">
             <div class="flex items-center gap-3"><div class="h-10 w-10 animate-pulse rounded-md bg-muted"></div><div class="grid gap-2"><div class="h-3 w-24 animate-pulse rounded bg-muted"></div><div class="h-5 w-56 animate-pulse rounded bg-muted"></div></div></div>
             <div class="grid grid-cols-2 gap-2 lg:grid-cols-4"><div v-for="n in 4" :key="n" class="h-24 animate-pulse rounded-xl bg-muted/70"></div></div>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"><div v-for="n in 6" :key="n" class="h-40 animate-pulse rounded-xl bg-muted/70"></div></div>
@@ -4812,6 +4849,7 @@ const ShellMod = (() => {
           <QueuePage v-else-if="G.view==='queue'"/>
           <ScheduledTasksPage v-else-if="G.view==='scheduled-tasks'"/>
           <TrashPage v-else-if="G.view==='trash'"/>
+          <InvoicesPage v-else-if="G.view==='invoices'"/>
           <NotificationsPage v-else-if="G.view==='notifications'"/>
           <PermissionsPage v-else-if="G.view==='permissions'"/>
           <PlaceholderPage v-else/>
@@ -4915,7 +4953,7 @@ const ShellMod = (() => {
       return { isPhone, G, L, tabs, quick, LS, list, STAT, ACCENTS, live, week, flagged, menu, onMenu, newItems, onNew, openForm, FORMS: VF, canEdit, ROLE, locName };
     },
     template: `
-    <div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    <div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="flex items-center gap-3"><OrgAvatar :org="G.org" size="lg"/><div><p class="text-sm text-muted-foreground">{{ G.viewAs ? 'As ' + G.viewAs.name + ' sees it' : 'Good afternoon, Amina · ' + ROLE[G.org.role] }}</p><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">{{ G.org.name }} forms</h2></div></div>
         <p v-if="!canEdit()" class="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1.5 text-xs text-muted-foreground"><Icon name="Eye" :size="13"/>View only: you can see results but not edit</p>
@@ -4992,7 +5030,7 @@ const ShellMod = (() => {
 
   const TemplatesPage = {
     setup() { function use(t) { nav('builder'); G.toast('Template applied', t.name + ' (prototype opens the sample form).', 'LayoutTemplate'); } const shown = computed(() => { const q = (G.search || '').trim().toLowerCase(); return TEMPLATES.filter(t => !q || (t.name + ' ' + t.desc).toLowerCase().includes(q)); }); watchEffect(() => { if (G.view === 'templates') listCount.value = (G.search || '').trim().length >= 2 ? shown.value.length : null; }); return { TEMPLATES: shown, ACCENTS, use, G }; },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div><h2 class="text-xl font-semibold tracking-tight">Templates</h2><p class="text-sm text-muted-foreground">Start from a proven layout. Settings like timers and integrity rules come with the template.</p></div>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
         <p v-if="!TEMPLATES.length" class="col-span-full rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">No templates match "{{ G.search }}".</p>
@@ -5044,11 +5082,11 @@ const ShellMod = (() => {
       const importSpec = usersImport();
       return { LS, cols, openLoc, USERS, roles, M, invite, G, canManage, directOf, primaryOf, canViewAs, startViewAs, ME, exportUsers, importSpec, openUser };
     },
-    template: `<div class="mx-auto grid max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-xl font-semibold tracking-tight">Users</h2><p class="text-sm text-muted-foreground">Users who can build forms and see results in {{ G.org.name }}.</p></div></div>
       <ListCard :list="LS">
         <template #actions><ListShare :export-fn="exportUsers" export-title="Users" :import-spec="importSpec"/><Button v-if="canManage('Users.invite')" size="sm" @click="M.invite=true"><Icon name="UserPlus" :size="15"/>Invite</Button></template>
-        <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="m => m.email + m.phone" :base-meta="m => m.email || m.phone" empty="No users match." @open="openUser">
+        <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="m => m.email + m.phone" :base-meta="m => m.email || m.phone" meta-label="Email or phone" empty="No users match." @open="openUser">
           <template #icon="{ row: m }"><span class="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{{ m.name.split(' ').map(x=>x[0]).join('').slice(0,2) }}</span></template>
           <template #cell-ids="{ row: m }"><div class="text-xs text-muted-foreground"><p v-if="m.username" class="flex items-center gap-1"><Icon name="User" :size="11"/>{{ m.username }}</p><p v-if="m.phone" class="flex items-center gap-1 tnum"><Icon name="Phone" :size="11"/>{{ m.phone }}</p><p v-if="!m.username && !m.phone">Email only</p></div></template>
           <template #cell-twofa="{ row: m }"><Badge v-if="m.twofa" variant="secondary"><Icon name="ShieldCheck" :size="11"/>On</Badge><Badge v-else-if="m.invited" variant="outline">Pending</Badge><Badge v-else variant="warning"><Icon name="ShieldAlert" :size="11"/>Off</Badge></template>
@@ -5513,7 +5551,7 @@ const ShellMod = (() => {
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
       return { LS, cols, quick, G, S, LTYPES, LSTAT, statusTabs, rows, kpi, toggle, expandAll, allOpen, menu, onMenu, openLoc, usersAt, formsAt, respOf, filtering, canManageLoc, userByEmail, initials };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Locations</h2><p class="text-sm text-muted-foreground">{{ G.viewAs ? 'Only the locations ' + G.viewAs.name.split(' ')[0] + ' is assigned to, and everything under them.' : 'Every place in ' + G.org.name + ', from the organization down to warehouses.' }}</p></div>
       </div>
@@ -5526,7 +5564,7 @@ const ShellMod = (() => {
       <ListCard :list="LS" :tabs="statusTabs" v-model:quick="quick">
         <template #actions><Tooltip :content="allOpen ? 'Collapse all' : 'Expand all'" side="left"><Button variant="ghost" size="sm" class="w-8 px-0" :disabled="filtering" @click="expandAll(!allOpen)" :aria-label="allOpen ? 'Collapse all' : 'Expand all'"><Icon :name="allOpen ? 'ChevronsDownUp' : 'ChevronsUpDown'" :size="15"/></Button></Tooltip>
         <Button v-if="canManageLoc()" size="sm" @click="G.newLoc = true"><Icon name="Plus" :size="15"/>New<span class="hidden sm:inline"> location</span></Button></template>
-        <ListRows v-if="rows.length" :list="LS" :rows="rows" :columns="cols" :row-key="r => r.l.id" :base-meta="r => [r.l.code, r.l.region].filter(Boolean).join(' · ')" :row-class="r => r.dim ? 'opacity-55' : ''" @open="r => openLoc(r.l.id)">
+        <ListRows v-if="rows.length" :list="LS" :rows="rows" :columns="cols" :row-key="r => r.l.id"  meta-label="Code and region" :base-meta="r => [r.l.code, r.l.region].filter(Boolean).join(' · ')" :row-class="r => r.dim ? 'opacity-55' : ''" @open="r => openLoc(r.l.id)">
           <template #icon="{ row: r }"><span class="flex items-center gap-1"><button v-if="r.kids" type="button" @click.stop="toggle(r.l.id)" :disabled="filtering" class="grid h-10 w-6 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-60" :aria-expanded="filtering || !!S.open[r.l.id]" :aria-label="(S.open[r.l.id] ? 'Collapse ' : 'Expand ') + r.l.name"><Icon name="ChevronRight" :size="14" :class="['transition-transform duration-200', (filtering || S.open[r.l.id]) ? 'rotate-90' : '']"/></button><span v-else class="w-6"></span>
             <span :class="['grid h-10 w-10 place-items-center rounded-lg', r.l.type==='org' ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary']"><Icon :name="LTYPES[r.l.type].icon" :size="17"/></span></span></template>
           <template #cell-users="{ row: r }"><div v-if="usersAt(r.l.id).length" class="flex items-center"><span v-for="(a, i) in usersAt(r.l.id).slice(0, 3)" :key="a.id" class="-ml-1.5 grid h-6 w-6 place-items-center rounded-full bg-muted text-[9px] font-semibold uppercase ring-2 ring-card first:ml-0" :title="(userByEmail(a.email)||{}).name">{{ initials((userByEmail(a.email)||{name:'?'}).name) }}</span><span v-if="usersAt(r.l.id).length > 3" class="ml-1.5 text-xs text-muted-foreground">+{{ usersAt(r.l.id).length - 3 }}</span></div><span v-else class="text-muted-foreground">–</span></template>
@@ -5778,7 +5816,7 @@ const ShellMod = (() => {
       return { editAsks, submitEdit, QU, LSU, ucols, uTabs, uQuick, exportUsers, importHere, draft, cancelEdit, coordErr, usePosition, H, HIST, moreHist, X, deps, blocking, doDelete, moreItems, onMore, G, T, D, loc, crumbs, kids, direct, users, forms, tabs, bars, kpi, LTYPES, LSTAT, STAT, ACCENTS, activityOf, ROLE, openLoc, nav, userByEmail, roleById, initials, canEditLoc, canAssign, canViewAs, startEdit, saveEdit, parentOpts, typeOpts, statusOpts, assignable, openAssign, doAssign, userMenu, onUser, customRoles, toggleRole, usersAt, respOf, audienceOf, locName, openForm, newFormHere, refresh, startViewAs, inScope, ME, myPerms, mediaById, subtreeIds, locById };
     },
     template: `<div v-if="!loc || !inScope(loc.id)" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><Icon name="MapPinOff" :size="22" class="text-muted-foreground"/></span><h2 class="text-lg font-semibold">{{ loc ? 'Not one of their locations' : 'Location not found' }}</h2><p class="text-sm text-muted-foreground">{{ loc ? G.viewAs.name + ' is not assigned here or above it, so this page returns 403 for them.' : 'It may have been removed or belong to another organization.' }}</p><Button class="mt-2" variant="outline" @click="nav('locations')"><Icon name="ArrowLeft" :size="14"/>All locations</Button></div>
-    <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto max-w-[1200px]']">
+    <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto w-full']">
       <nav v-if="!embedId" class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><button type="button" class="hover:text-foreground" @click="nav('locations')">Locations</button><template v-for="c in crumbs" :key="c.id"><Icon name="ChevronRight" :size="12"/><button type="button" class="hover:text-foreground disabled:hover:text-muted-foreground" :disabled="!inScope(c.id)" @click="openLoc(c.id)">{{ c.name }}</button></template><Icon name="ChevronRight" :size="12"/><span class="font-medium text-foreground">{{ loc.name }}</span></nav>
       <div v-if="!embedId" class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3"><span :class="['grid h-11 w-11 shrink-0 place-items-center rounded-lg', loc.type==='org' ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary']"><Icon :name="LTYPES[loc.type].icon" :size="20"/></span>
@@ -6033,7 +6071,7 @@ const ShellMod = (() => {
     function chips() { return Object.entries(S.filters).map(([k, f]) => { const fd = fields.value.find(x => x.key === k); const val = noValue(f.op) ? '' : f.op === 'between' ? f.value.map(v => fd.type === 'date' ? fmtDay(v) : v).join(' – ') : Array.isArray(f.value) ? f.value.map(v => fd.type === 'select_paginated' ? ((LABELS[lkey(fd.module, v)] || {}).label || v) : (fd.options.find(op => op.value === v) || { label: v }).label).join(', ') + (fd.type === 'select_paginated' && fd.module === 'locations' && f.below ? ' and below' : '') : fd.type === 'date' ? fmtDay(f.value) : fd.type === 'boolean' ? (f.value === 'yes' ? 'Yes' : 'No') : '"' + f.value + '"'; return { key: k, text: fd.label + ' ' + opLabel(fd.type, f.op) + (val ? ' ' + val : '') }; }); }
     /* motion: what the list is asking for; ListRows animates row changes only while this stays the same */
     const sig = computed(() => JSON.stringify([S.filters, S.sort, S.dir, ((o.query ? o.query() : G.search) || '').trim(), scopeOf()]));
-    return { S, rows, sig, fields, scoped: computed(() => Object.keys(scopeOf()).length > 0), sorts: o.sorts, activeCount, refresh, openFilters, setMode, setOp, canApply, apply, clearAll, setFilter, chips, noun: o.noun || 'records' };
+    return { S, rows, sig, fields, scoped: computed(() => Object.keys(scopeOf()).length > 0), sorts: o.sorts, activeCount, refresh, openFilters, setMode, setOp, canApply, apply, clearAll, setFilter, chips, noun: o.noun || 'records', view: o.view };
   }
 
   /* ---------- Date picker (no native pickers, rules): month + year switchers inside the calendar card; popover on desktop, modal on phones */
@@ -6304,7 +6342,7 @@ const ShellMod = (() => {
       const userCount = computed(() => { if (!G.viewAs) return USERS.length; const ids = new Set(locsOf().filter(l => inScope(l.id)).map(l => l.id)); return new Set(assignsOf().filter(a => ids.has(a.loc) && a.email !== PREVIEW_EMAIL).map(a => a.email)).size; });
       return { ACCENTS, userCount, G, R, refresh, VF, live, week, byLoc, closing, attention, activityOf, openForm, openLoc, nav, ROLE, root, greeting: hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening', respList };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="flex items-center gap-3"><OrgAvatar :org="G.org" size="lg"/><div><p class="text-sm text-muted-foreground">{{ G.viewAs ? 'As ' + G.viewAs.name + ' sees it' : greeting + ', Amina · ' + ROLE[G.org.role] }}</p><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">{{ G.org.name }}</h2></div></div>
         <div class="flex items-center gap-1"><RefreshButton :loading="R.loading" :updated-at="R.updatedAt" @refresh="refresh"/><Button v-if="!G.viewAs && G.org.role!=='viewer'" @click="nav('forms')"><Icon name="ClipboardList" :size="15"/>Go to forms</Button></div>
@@ -6360,7 +6398,8 @@ const ShellMod = (() => {
       const own = computed(() => p.search !== undefined);
       const topQ = computed(() => own.value ? '' : (G.search || '').trim());
       const B = computed(() => p.list.batch || null);
-      return { sortItems, onSort, sortLabel, own, topQ, G, B };
+      const views = reactive({ n: 0 }); provide('listCard', views);   // P173: the view switch shows only when the card holds rows
+      return { views, sortItems, onSort, sortLabel, own, topQ, G, B };
     },
     template: `<section class="kpi min-w-0 overflow-hidden rounded-xl border bg-card shadow-sm" data-list-card>
       <div class="grid grid-cols-[minmax(0,1fr)] gap-2 border-b p-2 sm:px-3">
@@ -6374,7 +6413,7 @@ const ShellMod = (() => {
             <Button v-if="B && B.usable()" variant="ghost" size="sm" class="gap-1.5 max-sm:px-2" @click="B.start()" aria-label="Batch: act on many rows at once" data-testid="batch-toggle"><Icon name="ListChecks" :size="15"/><span class="hidden sm:inline">Batch</span></Button>
             <slot name="tools"/>
           </div>
-          <div v-if="$slots.actions" class="ml-auto flex items-center gap-1.5"><slot name="actions"/></div>
+          <div v-if="$slots.actions || views.n" class="ml-auto flex items-center gap-1.5"><ListViewSwitch v-if="views.n" :list="list"/><slot name="actions"/></div>
         </div>
         <div v-if="tabs" class="lc-tabs -mx-2 min-w-0 overflow-x-auto px-2 sm:-mx-3 sm:px-3"><Tabs :model-value="quick" @update:model-value="v => $emit('update:quick', v)" :items="tabs"/></div>
         <div v-if="own" class="relative min-w-0"><Icon name="Search" :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/>
@@ -6493,7 +6532,7 @@ const ShellMod = (() => {
   const LR_GAP = 16, LR_PADX = 32, PHONE_W = 480, LR_FIG = 150, ACT_TOP_MIN_ID = 140, STACK_MIN_ID = 170, LR_WIDEST = 300, LR_SIDE = 110;   // P170: a column grows to its longest text up to LR_WIDEST; LR_SIDE: a tight hero / folded status   // P50: actions go level with the title only while the identity keeps 140px (icon tile + a readable name); P112: below 170px beside the hero, the hero moves under the title
   let _lrCtx = null;
   function lrMeasure(t) { try { if (!_lrCtx) { _lrCtx = document.createElement('canvas').getContext('2d'); _lrCtx.font = '12px Geist, ui-sans-serif, system-ui, sans-serif'; } return _lrCtx.measureText(t).width; } catch (e) { return t.length * 6.3; } }
-  const ListRows = {
+  const ListRowsFold = {   // until 2.39.0: one row that folded; replaced by the three views (P173)
     props: { list: Object, rows: Array, columns: Array, rowKey: { type: Function, default: (r) => r.id }, baseMeta: { type: Function, default: () => '' }, actionsWidth: { type: Number, default: 40 }, empty: { type: String, default: '' }, clickable: { type: Boolean, default: true }, rowClass: { type: Function, default: () => '' } },
     emits: ['open'],
     setup(p, { slots, emit }) {
@@ -6839,7 +6878,7 @@ const ShellMod = (() => {
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
       return { LS, U, fmtSize, FTYPE, fmtDay, G, canManage };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Media</h2><p class="text-sm text-muted-foreground">Every file uploaded in {{ G.org.name }}. Forms, locations and settings pick from here.</p></div>
       <ListToolbar :list="LS"><Button v-if="canManage()" size="sm" @click="U.open=true"><Icon name="Upload" :size="15"/>Upload</Button></ListToolbar>
       <div v-if="LS.rows.value.length" :class="['grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 lg:grid-cols-5 [&>*]:min-w-0', LS.S.loading && 'pointer-events-none opacity-60']">
@@ -7260,6 +7299,166 @@ const ShellMod = (() => {
   };
   /* kept for products written before P85: a location link */
   const RelatedLink = { props: { locId: String }, template: `<RecordLink module="Locations" :id="locId"/>` };
+  /* ================================================================ P173: THREE VIEWS OF ONE LIST
+     The same columns, search, filters, sort, batch and actions; only the drawing differs. A switch in the list's toolbar:
+       full   Full table: every column on one line, as wide as its longest text. Wider than the card, it scrolls inside the
+              card; the header, the name and the actions stay in sight.
+       fit    Fit table: the columns that fit whole; the others wait behind the arrow at the start of the row. Never scrolls sideways.
+       cards  Cards: name, then status (left) and number (right), the first labeled lines, and Show more.
+     Table rows are as high as a spreadsheet's (LT_ROW). Nothing is cut: a column folds before its text would break; only a
+     text longer than LT_LONG wraps. A phone starts on Cards, a wider screen on Fit; the choice is remembered per list, and
+     for phones apart. useList({ view: 'cards' }) sets another start. */
+  const LT_LONG = 420, LC_LINES = 3;
+  const LIST_VIEWS = [{ id: 'full', label: 'Full table', icon: 'Table2', hint: 'Every column; scrolls sideways' }, { id: 'fit', label: 'Fit table', icon: 'Rows3', hint: 'The columns that fit; the rest behind the arrow' }, { id: 'cards', label: 'Cards', icon: 'LayoutGrid', hint: 'A card per record' }];
+  const LV_KEY = PRODUCT.storageKey + '-list-views';
+  const LV = reactive((() => { try { return JSON.parse(localStorage.getItem(LV_KEY) || '{}'); } catch (e) { return {}; } })());
+  const LV_PHONE = ref(isPhoneNow()); try { window.matchMedia('(max-width: 639px)').addEventListener('change', (e) => { LV_PHONE.value = e.matches; }); } catch (e) {}
+  function useListView(list) {
+    const at = G.view + ':' + ((list && list.noun) || '');   // fixed when the list opens, so leaving the page never changes its view
+    const key = computed(() => (LV_PHONE.value ? 'phone:' : '') + at);
+    const view = computed(() => LV[key.value] || (LV_PHONE.value ? 'cards' : (list && list.view) || 'fit'));
+    const setView = (v) => { LV[key.value] = v; try { localStorage.setItem(LV_KEY, JSON.stringify(LV)); } catch (e) {} };
+    return { view, setView };
+  }
+  const ListViewSwitch = {
+    props: { list: Object },
+    setup(p) { const { view, setView } = useListView(p.list); const cur = computed(() => LIST_VIEWS.find(v => v.id === view.value)); const items = computed(() => LIST_VIEWS.map(v => ({ id: v.id, label: v.label, icon: v.icon, checked: v.id === view.value }))); return { view, setView, cur, items, LIST_VIEWS }; },
+    template: `<div class="shrink-0" data-testid="list-view">
+      <div class="hidden gap-0.5 rounded-md bg-muted p-0.5 sm:flex" role="radiogroup" aria-label="View">
+        <button v-for="v in LIST_VIEWS" :key="v.id" type="button" role="radio" :aria-checked="view===v.id" :aria-label="v.label" :title="v.label + ': ' + v.hint" :data-view="v.id" @click="setView(v.id)" :class="['grid h-7 w-8 place-items-center rounded', view===v.id ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground']"><Icon :name="v.icon" :size="15"/></button></div>
+      <div class="sm:hidden"><DropdownMenu :items="items" label="View" align="end" @select="it => setView(it.id)"><template #trigger><Button variant="ghost" size="sm" class="px-2" :aria-label="'View: ' + cur.label"><Icon :name="cur.icon" :size="15"/></Button></template></DropdownMenu></div>
+    </div>`
+  };
+  const LT_PROPS = { list: Object, rows: Array, columns: Array, rowKey: { type: Function, default: (r) => r.id }, baseMeta: { type: Function, default: null }, metaLabel: { type: String, default: 'Details' }, actionsWidth: { type: Number, default: 40 }, empty: { type: String, default: '' }, clickable: { type: Boolean, default: true }, rowClass: { type: Function, default: () => '' } };
+  const ltRight = (c) => c.hero || c.right;
+  const ltHas = (c, r) => { const t = c.text(r); return t !== '' && t != null; };
+  /* the line under the name in the old row is a column here, with its own label; it is the first to fold */
+  const ltCols = (p) => computed(() => { const has = p.baseMeta && (p.rows || []).some(r => p.baseMeta(r)); return has ? p.columns.flatMap(c => c.identity ? [c, { key: '__meta', label: p.metaLabel, priority: 50, muted: true, text: r => p.baseMeta(r) || '' }] : [c]) : p.columns; });
+  function ltRows(p, emit) {   // what a press does: the same in every view
+    const bOn = computed(() => !!(p.list && p.list.batch && p.list.batch.on));
+    const onRow = (e, r) => { if (bOn.value) { if (e.target.closest('a,[data-stop]')) return; p.list.batch.tick(r); return; } if (!p.clickable || e.target.closest('button,a,input,select,textarea,label,[role=combobox],[data-stop]')) return; emit('open', r); };
+    const sortBy = (c) => { const L = p.list; if (!L || !c.sort) return; if (L.S.sort === c.sort) L.S.dir = L.S.dir === 'asc' ? 'desc' : 'asc'; else { L.S.sort = c.sort; L.S.dir = 'asc'; } L.refresh(); };
+    const open = reactive({}); const toggle = (k) => { open[k] = !open[k]; };
+    const idc = computed(() => p.columns.find(c => c.identity) || p.columns[0]);
+    let t = null, held = false;   // P99: a long press starts batch mode with that row ticked
+    const pressStart = (e, r) => { if (!p.list || !p.list.batch || bOn.value || !p.list.batch.usable() || e.pointerType === 'mouse') return; held = false; t = setTimeout(() => { held = true; p.list.batch.start(r); }, 500); };
+    const pressEnd = () => clearTimeout(t);
+    return { bOn, sortBy, open, toggle, idc, pressStart, pressEnd, onRow: (e, r) => { if (held) { held = false; return; } onRow(e, r); } };
+  }
+  const LT_CELL = `<slot :name="'cell-' + c.key" :row="r"><Badge v-if="(c.status || c.fold === 'badge') && ltHas(c, r)" :variant="c.variant ? c.variant(r) : (c.status ? 'secondary' : 'outline')" :class="c.mono && 'font-mono font-medium'">{{ c.text(r) }}</Badge><template v-else>{{ c.text(r) }}</template></slot>`;
+  const LT_TICK = `<span :class="['grid h-4 w-4 shrink-0 place-items-center rounded border', list.batch.isTicked(r) ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-background']" aria-hidden="true" data-tick><Icon v-if="list.batch.isTicked(r)" name="Check" :size="11"/></span>`;
+  const ListTable = {
+    props: { ...LT_PROPS, fit: Boolean }, emits: ['open'],
+    setup(p, { slots, emit }) {
+      const root = ref(null), W = ref(0), nat = ref(null); let ro = null;
+      const cols = ltCols(p), R = ltRows(p, emit);
+      /* each column's own width is read from the page once per set of rows, with every column shown, before anything is painted */
+      const sig = computed(() => p.fit + '|' + R.bOn.value + '|' + cols.value.map(c => c.key + c.label).join() + '|' + (p.rows || []).map(r => p.rowKey(r) + cols.value.map(c => c.text(r)).join('~')).join());
+      const read = () => { const el = root.value; if (!el || !el.clientWidth) return; const m = {}; el.querySelectorAll('thead th[data-k]').forEach(th => { m[th.dataset.k] = Math.ceil(th.getBoundingClientRect().width); }); W.value = el.clientWidth; nat.value = m; };
+      const again = () => { nat.value = null; nextTick(read); };
+      onMounted(() => { read(); ro = new ResizeObserver(() => { const w = root.value ? root.value.clientWidth : 0; if (w && !nat.value) read(); else if (w) W.value = w; }); ro.observe(root.value); if (document.fonts && document.fonts.ready) document.fonts.ready.then(again); });
+      onBeforeUnmount(() => { if (ro) ro.disconnect(); });
+      watch(sig, again);
+      const P = computed(() => {
+        const all = cols.value, n = nat.value; if (!p.fit || !n) return { live: all, folded: [], idMax: 0 };
+        const live = new Set(all.map(c => c.key)), w = (c) => n[c.key] || 0, id = R.idc.value;
+        const fixed = () => (live.size < all.length ? 32 : 0) + (n.__act || 0) + (n.__tick || 0);
+        const idW = Math.min(w(id), Math.max(160, W.value * .45));   // a very long name wraps before it takes the other columns' room
+        const sum = () => fixed() + all.filter(c => live.has(c.key)).reduce((s, c) => s + (c === id ? idW : w(c)), 0);
+        while (sum() > W.value) { const c = all.filter(c => live.has(c.key) && !c.identity && !c.hero).sort((a, b) => b.priority - a.priority)[0]; if (!c) break; live.delete(c.key); }
+        return { live: all.filter(c => live.has(c.key)), folded: all.filter(c => !live.has(c.key)).sort((a, b) => a.priority - b.priority), idMax: Math.max(90, W.value - sum() + idW - 24) };
+      });
+      const allOpen = computed(() => (p.rows || []).length > 0 && p.rows.every(r => R.open[p.rowKey(r)]));
+      const toggleAll = () => { const v = !allOpen.value; p.rows.forEach(r => { R.open[p.rowKey(r)] = v; }); };
+      const span = computed(() => P.value.live.length + 1 + (R.bOn.value ? 1 : 0) + (slots.actions ? 1 : 0));
+      return { root, nat, P, cols, slots, ltRight, ltHas, allOpen, toggleAll, span, LT_LONG, ...R };
+    },
+    template: `<div ref="root" :class="['lt', fit ? 'lt-fit' : 'lt-full', fit && !nat && 'lt-read']" :data-view-is="fit ? 'fit' : 'full'">
+      <table>
+        <thead><tr>
+          <th v-if="bOn" data-k="__tick" class="lt-tick"></th>
+          <th v-if="P.folded.length" class="lt-more"><button type="button" class="lt-arrow" :aria-expanded="allOpen" :aria-label="allOpen ? 'Hide the other columns of every row' : 'Show the other columns of every row'" @click="toggleAll"><Icon name="ChevronRight" :size="14" :class="['transition-transform', allOpen && 'rotate-90']"/></button></th>
+          <th v-for="c in P.live" :key="c.key" :data-k="c.key" scope="col" :class="[c.identity && 'lt-id', ltRight(c) && 'text-right']" :aria-sort="list && c.sort && list.S.sort===c.sort ? (list.S.dir==='asc' ? 'ascending' : 'descending') : null">
+            <button v-if="c.sort && list" type="button" class="inline-flex items-center gap-1 hover:text-foreground" @click="sortBy(c)" :aria-label="'Sort by ' + c.label">{{ c.label }}<Icon v-if="list.S.sort===c.sort" :name="list.S.dir==='asc' ? 'ChevronUp' : 'ChevronDown'" :size="12"/></button><template v-else>{{ c.label }}</template></th>
+          <th v-if="slots.actions" data-k="__act" class="lt-act"><span class="sr-only">Actions</span></th>
+        </tr></thead>
+        <tbody v-for="r in rows" :key="rowKey(r)" :class="rowClass(r)">
+          <tr :class="[clickable && 'cursor-pointer', open[rowKey(r)] && P.folded.length && 'lt-open', bOn && list.batch.isTicked(r) && 'lt-ticked']" :tabindex="bOn || clickable ? 0 : null" @click="onRow($event, r)" @keydown.enter.self="onRow($event, r)" @keydown.space.self.prevent="bOn && onRow($event, r)" @pointerdown="pressStart($event, r)" @pointerup="pressEnd" @pointerleave="pressEnd" @pointercancel="pressEnd">
+            <td v-if="bOn" class="lt-tick">${LT_TICK}</td>
+            <td v-if="P.folded.length" class="lt-more" data-stop><button type="button" class="lt-arrow" :aria-expanded="!!open[rowKey(r)]" :aria-label="(open[rowKey(r)] ? 'Hide' : 'Show') + ' the other columns of ' + idc.text(r)" @click="toggle(rowKey(r))"><Icon name="ChevronRight" :size="14" :class="['transition-transform', open[rowKey(r)] && 'rotate-90']"/></button></td>
+            <td v-for="c in P.live" :key="c.key" :class="[c.identity && 'lt-id', ltRight(c) && 'tnum text-right', c.hero && 'font-semibold', c.muted && 'text-muted-foreground']">
+              <div v-if="c.identity" class="flex items-center gap-2" :style="{ paddingLeft: c.indent ? c.indent(r) * .7 + 'px' : null, maxWidth: P.idMax ? P.idMax + 'px' : LT_LONG + 'px' }"><span v-if="slots.icon" class="lt-icon shrink-0"><slot name="icon" :row="r"/></span><span :class="['lt-text font-medium', c.mono && 'font-mono']">${LT_CELL}</span></div>
+              <div v-else :class="['lt-text', ltRight(c) && 'ml-auto', c.mono && 'font-mono text-xs']" :style="{ maxWidth: (fit ? LT_LONG : LT_LONG * 2) + 'px' }">${LT_CELL}</div></td>
+            <td v-if="slots.actions" class="lt-act" data-stop><div v-if="!bOn" class="flex items-center justify-end gap-0.5"><slot name="actions" :row="r"/></div></td>
+          </tr>
+          <tr v-if="P.folded.length && open[rowKey(r)]" class="lt-detail"><td :colspan="span + 1"><dl>
+            <div v-for="c in P.folded" :key="c.key"><dt>{{ c.label }}</dt><dd :class="ltRight(c) && 'tnum'"><template v-if="ltHas(c, r) || slots['cell-' + c.key]">${LT_CELL}</template><template v-else>–</template></dd></div></dl></td></tr>
+        </tbody>
+      </table>
+      <p v-if="!rows.length" class="grid h-32 place-items-center px-4 text-center text-sm text-muted-foreground">{{ empty || 'Nothing matches.' }}</p>
+    </div>`
+  };
+  const ListCards = {
+    props: LT_PROPS, emits: ['open'],
+    setup(p, { slots, emit }) {
+      const cols = ltCols(p), R = ltRows(p, emit);
+      const V = computed(() => { const all = cols.value, status = all.find(c => c.status), hero = all.find(c => c.hero), meta = all.find(c => c.key === '__meta');
+        return { status, hero, meta, badges: all.filter(c => c.fold === 'badge' && !c.status), rest: all.filter(c => !c.identity && !c.hero && !c.status && c !== meta && c.fold !== 'badge').sort((a, b) => a.priority - b.priority) }; });
+      const lines = (r) => { const has = V.value.rest.filter(c => ltHas(c, r)); const isOpen = !!R.open[p.rowKey(r)]; const few = has.length <= LC_LINES + 1;   // one more line is shorter than a button that hides it
+        return { shown: few || isOpen ? has : has.slice(0, LC_LINES), more: few ? 0 : has.length - LC_LINES, isOpen }; };
+      return { V, lines, slots, ltHas, ...R };
+    },
+    template: `<div class="lc-wrap" data-view-is="cards">
+      <p v-if="!rows.length" class="grid h-32 place-items-center px-4 text-center text-sm text-muted-foreground">{{ empty || 'Nothing matches.' }}</p>
+      <div v-else class="lc-grid">
+        <article v-for="r in rows" :key="rowKey(r)" :class="['lc-card', clickable && 'cursor-pointer hover:bg-accent/50', bOn && list.batch.isTicked(r) && 'lc-ticked', rowClass(r)]" :tabindex="bOn || clickable ? 0 : null" :aria-label="idc.text(r)" @click="onRow($event, r)" @keydown.enter.self="onRow($event, r)" @keydown.space.self.prevent="bOn && onRow($event, r)" @pointerdown="pressStart($event, r)" @pointerup="pressEnd" @pointerleave="pressEnd" @pointercancel="pressEnd">
+          <div class="flex items-start gap-3">
+            <span v-if="bOn" class="mt-1">${LT_TICK}</span>
+            <div v-if="slots.icon" class="shrink-0"><slot name="icon" :row="r"/></div>
+            <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-x-1.5 gap-y-1"><span :class="['min-w-0 break-words font-medium', idc.mono && 'font-mono text-[13px]']"><slot :name="'cell-' + idc.key" :row="r">{{ idc.text(r) }}</slot></span><template v-for="c in V.badges" :key="c.key"><template v-if="ltHas(c, r)">${LT_CELL}</template></template></div>
+              <p v-if="V.meta && V.meta.text(r)" class="mt-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">{{ V.meta.text(r) }}</p></div>
+            <div v-if="slots.actions && !bOn" class="-mr-2 -mt-1 flex shrink-0 items-center justify-end gap-1" data-stop><slot name="actions" :row="r"/></div>
+          </div>
+          <div v-if="(V.status && ltHas(V.status, r)) || V.hero" class="mt-2 flex items-center justify-between gap-3"><span><template v-for="c in V.status ? [V.status] : []" :key="c.key">${LT_CELL}</template></span><span v-if="V.hero" class="tnum ml-auto text-right font-semibold" data-fig><slot :name="'cell-' + V.hero.key" :row="r">{{ V.hero.text(r) }}</slot></span></div>
+          <template v-for="L in [lines(r)]" :key="'l'"><dl v-if="L.shown.length" class="lc-lines"><div v-for="c in L.shown" :key="c.key"><dt>{{ c.label }}</dt><dd :class="(c.right) && 'tnum'">${LT_CELL}</dd></div></dl>
+          <button v-if="L.more" type="button" class="lc-more" :aria-expanded="L.isOpen" @click.stop="toggle(rowKey(r))">{{ L.isOpen ? 'Show less' : 'Show ' + L.more + ' more' }}<Icon :name="L.isOpen ? 'ChevronUp' : 'ChevronDown'" :size="13"/></button></template>
+        </article>
+      </div>
+    </div>`
+  };
+  const ListRows = {
+    components: { ListTable, ListCards }, inheritAttrs: false,
+    props: LT_PROPS, emits: ['open'],
+    setup(p, { slots }) { const { view } = useListView(p.list); const card = inject('listCard', null); if (card) { card.n++; onBeforeUnmount(() => { card.n--; }); }
+      const pass = computed(() => ({ ...p })); return { view, slots, pass }; },
+    template: `<component :is="view === 'cards' ? 'ListCards' : 'ListTable'" :key="view" v-bind="pass" :fit="view === 'cards' ? undefined : view === 'fit'" @open="r => $emit('open', r)"><template v-for="(_, n) in slots" #[n]="s"><slot :name="n" v-bind="s"/></template></component>`
+  };
+
+  /* ---------------------------------------------------------------- the example: a list with many columns */
+  const INV_ROWS = (() => { const who = ['Baraka Hardware', 'Neema Mwakasege', 'Kariakoo Building Supplies and General Traders', 'Safari Lodge', 'Upendo Pharmacy', 'Mwanza Fresh Foods', 'Tumaini School', 'Zawadi Textiles'], by = ['Amina Juma', 'Omari Mwinyi', 'Rehema Mrema'], loc = ['Arusha Branch', 'Dodoma Branch', 'Kilima Retail'], how = ['Cash', 'Bank transfer', 'Mobile money'], st = ['Paid', 'Draft', 'Sent', 'Overdue', 'Part paid'];
+    const amt = [450000, 12500, 7850000, 100000000, 96000, 1240000, 3300000, 58000];
+    return Array.from({ length: 24 }, (_, i) => { const total = amt[i % 8] + i * 1500, s = st[(i * 3) % 5], paid = s === 'Paid' ? total : s === 'Part paid' ? Math.round(total / 2) : 0; return { id: 'i' + i, no: 'INV-2026-' + String(148 - i).padStart(4, '0'), who: who[i % 8], date: daysAgo(i), due: daysAgo(i - 14), s, total, vat: Math.round(total * .18), paid, left: total - paid, how: how[i % 3], by: by[i % 3], loc: loc[(i + 1) % 3], ref: 'PO-' + (7012 + i * 7), note: i % 4 === 1 ? 'Deliver before noon' : '' }; }); })();
+  const InvoicesPage = {
+    setup() {
+      const f = (n) => n.toLocaleString('en-US'), d = (x) => new Date(x).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      const LS = useList({ noun: 'invoices', rows: () => INV_ROWS, search: (r, s) => (r.no + r.who + r.ref).toLowerCase().includes(s), sort: 'date', dir: 'desc', sorts: [{ value: 'date', label: 'Date', get: r => r.date }, { value: 'who', label: 'Customer', get: r => r.who }, { value: 'total', label: 'Total', get: r => r.total }],
+        fields: () => [{ key: 's', label: 'Status', type: 'select', options: ['Paid', 'Draft', 'Sent', 'Overdue', 'Part paid'].map(v => ({ value: v, label: v })), get: r => r.s }] });
+      const B = useBatch(LS, { noun: 'invoices', label: r => r.no, actions: [{ key: 'send', label: 'Send', icon: 'Send', apply: () => {} }] });
+      const tone = { Paid: 'success', Draft: 'outline', Sent: 'secondary', Overdue: 'destructive', 'Part paid': 'warning' };
+      const cols = [{ key: 'who', label: 'Customer', identity: true, priority: 1, sort: 'who', text: r => r.who }, { key: 'no', label: 'Number', priority: 3, fold: 'badge', mono: true, text: r => r.no }, { key: 'date', label: 'Date', priority: 4, sort: 'date', text: r => d(r.date) }, { key: 's', label: 'Status', status: true, priority: 2, text: r => r.s, variant: r => tone[r.s] }, { key: 'total', label: 'Total', hero: true, priority: 1, sort: 'total', text: r => f(r.total) },
+        { key: 'left', label: 'Balance', right: true, priority: 5, text: r => f(r.left) }, { key: 'due', label: 'Due', priority: 6, text: r => d(r.due) }, { key: 'paid', label: 'Paid', right: true, priority: 7, text: r => f(r.paid) }, { key: 'vat', label: 'VAT', right: true, priority: 8, text: r => f(r.vat) }, { key: 'how', label: 'Method', priority: 9, text: r => r.how }, { key: 'loc', label: 'Location', priority: 10, text: r => r.loc }, { key: 'by', label: 'Created by', priority: 11, text: r => r.by }, { key: 'ref', label: 'Order', mono: true, priority: 12, text: r => r.ref }, { key: 'note', label: 'Note', priority: 13, text: r => r.note }];
+      const menu = [{ id: 'print', label: 'Print', icon: 'Printer' }, { id: 'send', label: 'Send', icon: 'Send' }];
+      return { LS, cols, menu, toast };
+    },
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
+      <SysHead title="Invoices" sub="An example with 14 columns. Try the three views in the toolbar."/>
+      <ListCard :list="LS"><template #actions><Button size="sm"><Icon name="Plus" :size="15"/>New</Button></template>
+        <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" empty="No invoices match." @open="r => toast('Opens ' + r.no, r.who, 'ArrowUpRight')">
+          <template #actions="{ row: r }"><DropdownMenu :items="menu" @select="it => toast(it.label, r.no, it.icon)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + r.no"><Icon name="EllipsisVertical" :size="16"/></Button></template></DropdownMenu></template>
+        </ListRows></ListCard></div>`
+  };
+  G.p173 = (v) => { nav('invoices'); if (v) { LV[(LV_PHONE.value ? 'phone:' : '') + 'invoices:invoices'] = v; } };
+
   /* ================================================================ P115: DOCUMENTS WITH LINES
      DocLines   the lines of a document as a list: one row per line (columns when there is room, a card per line when not),
                 with View, Edit and Delete on each row; the row itself opens View. Changes happen in a modal, never in the list:
@@ -7906,7 +8105,7 @@ const ShellMod = (() => {
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
       return { G, Q, LS, cols, tabs, RQ_STATUS, ACTIONS, rtById, nameOf, initials, locById, openReq, actingFor, agoLong, D, quick, confirm, newRequest, canCreate, waitingForMe };
     },
-    template: `<div class="mx-auto grid max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Approvals</h2><p class="text-sm text-muted-foreground">Requests that need sign-off before they take effect. Approvers come from roles at the request's location and above.</p></div>
       <ListCard :list="LS" :tabs="tabs" v-model:quick="Q.tab">
         <template #actions><Button v-if="canCreate()" size="sm" @click="newRequest()"><Icon name="Plus" :size="15"/>New request</Button></template>
@@ -7964,7 +8163,7 @@ const ShellMod = (() => {
       return { opener, log, logGroups, nextReminder, CHANNELS, NEVENTS, completable, completeStep, G, req, t, T, act, D, open, confirm, refresh, moreItems, onMore, banner, hist, RQ_STATUS, ACTIONS, nameOf, initials, nav, agoLong, isMine, userByEmail, ROLE };
     },
     template: `<div v-if="!req" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><Icon name="SearchX" :size="24" class="text-muted-foreground/60"/><p class="font-medium">Request not found</p><Button variant="outline" @click="nav('approvals')"><Icon name="ArrowLeft" :size="14"/>Approvals</Button></div>
-    <div v-else class="mx-auto grid max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-4">
+    <div v-else class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <nav class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><button type="button" class="hover:text-foreground" @click="nav('approvals')">Approvals</button><Icon name="ChevronRight" :size="12"/><span class="font-mono font-medium text-foreground">{{ req.no }}</span></nav>
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon :name="ACTIONS[t.action].icon" :size="20"/></span>
@@ -8247,7 +8446,7 @@ const ShellMod = (() => {
       const cols = [{ key: 'title', label: 'What', identity: true, priority: 1, min: 260, text: j => j.title }, { key: 'status', label: 'Status', status: true, priority: 2, min: 180, text: j => JOB_ST[j.status][0], variant: j => JOB_ST[j.status][1] }, { key: 'kind', label: 'Kind', priority: 5, min: 100, fold: 'badge', text: j => JOB_KIND[j.kind][0], variant: () => 'outline' }, { key: 'when', label: 'Started', priority: 3, min: 140, fold: 'meta', text: j => j.started }, { key: 'result', label: 'Result', priority: 4, min: 170, fold: 'meta', text: j => j.status === 'done' && j.imp ? importLine(j) : j.status === 'done' ? (j.rows ? j.rows.toLocaleString() + ' rows · ' : '') + 'kept ' + j.expires + ' more days' : j.status === 'expired' ? 'File expired ' + j.expiredOn : j.status === 'failed' ? (j.errors || []).length + ' problems' : '' }];
       return { G, LS, quick, tabs, cols, openJob, downloadJob, JOB_ST, JOB_KIND };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">My exports and reports</h2><p class="text-sm text-muted-foreground">Everything you started that runs in the background. Files are kept for 7 days.</p></div>
       <ListCard :list="LS" :tabs="tabs" v-model:quick="quick">
         <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="j => j.id" :base-meta="j => j.no + ' · ' + j.format" empty="Nothing yet. Exports, reports and imports you start show up here." @open="j => openJob(j.id)">
@@ -8689,9 +8888,9 @@ const ShellMod = (() => {
       const cols = [{ key: 'name', label: 'Report', identity: true, priority: 1, min: 240, text: r => r.name }, { key: 'module', label: 'Module', priority: 4, min: 100, fold: 'badge', text: r => r.module, variant: () => 'outline' }, { key: 'views', label: 'Saved views', priority: 2, min: 120, fold: 'meta', text: r => r.views.length + (r.views.length === 1 ? ' view' : ' views') }, { key: 'rows', label: 'Rows', priority: 3, min: 100, fold: 'meta', text: r => r.rows().length.toLocaleString() + ' rows' }];
       return { G, LS, cols, openReport };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Reports</h2><p class="text-sm text-muted-foreground">Shape the numbers yourself: columns, totals, grouping and charts. Save a view for yourself or your team.</p></div>
-      <ListCard :list="LS"><ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="r => r.id" :base-meta="r => r.desc" empty="No reports match." @open="r => openReport(r.id)">
+      <ListCard :list="LS"><ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="r => r.id" :base-meta="r => r.desc" meta-label="Description" empty="No reports match." @open="r => openReport(r.id)">
         <template #icon><span class="grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="ChartColumn" :size="16"/></span></template></ListRows></ListCard>
     </div>`
   };
@@ -8800,7 +8999,7 @@ const ShellMod = (() => {
       return { G, R, rep, view, viewOpts, F, filtered, shown, ordered, left, tableW, aggOf, groups, pages, pageRows, pageGroups, visibleRows, numFields, groupFields, toggleCol, moveCol, togglePin, chooserList, saveView, applyView,
         exportItems, exportTable, openGroup, applyGroup, LS, quick, quickTabs, chartEl, chartItems, exportChart, addY, types, saveChart, rpFmt, AGG, nav, RP_MONEY };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <nav class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><button type="button" class="hover:text-foreground" @click="nav('reports')">Reports</button><Icon name="ChevronRight" :size="12"/><span class="text-foreground">{{ rep.name }}</span></nav>
       <div class="flex flex-wrap items-start gap-3"><div class="min-w-0 flex-1"><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">{{ rep.name }}</h2><p class="text-sm text-muted-foreground">{{ rep.desc }}</p></div>
         <div class="flex w-full flex-wrap gap-2 sm:w-auto"><Select class="min-w-0 flex-1 sm:w-64 sm:flex-none" :model-value="R.viewId" @update:model-value="id => applyView(rep.views.find(v => v.id === id))" :options="viewOpts"/>
@@ -9013,7 +9212,7 @@ const ShellMod = (() => {
       const exportTab = () => startJobRun({ kind: 'export', title: 'Logs: ' + { activity: 'activity', signins: 'sign-ins', errors: 'errors', requests: 'requests' }[tab.value], format: 'Excel', rows: L[tab.value].rows.value.length, params: [['Module', 'Logs'], ['Tab', tab.value], ['Search', q[tab.value] || 'None'], ['Format', 'Excel (.xlsx)']] });
       return { G, tab, tabs, L, q, cols, err, exportTab, download, locById, nouns: { activity: 'activity', signins: 'sign-ins', errors: 'errors', requests: 'requests', archives: 'archives' } };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Logs" sub="Who did what and when, who signed in, what went wrong. Requests, sign-ins and errors move to Archives after 90 days, as do the Queue's and Scheduled tasks' histories."/>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="tab" :items="tabs"/></div>
       <template v-for="k in ['activity','signins','errors','requests','archives']" :key="k">
@@ -9053,7 +9252,7 @@ const ShellMod = (() => {
       const cols = [{ key: 'name', label: 'Job', identity: true, priority: 1, min: 240, text: j => j.name }, { key: 'status', label: 'Status', status: true, priority: 2, min: 100, text: j => SYS_JOB[j.status][0], variant: j => SYS_JOB[j.status][1] }, { key: 'queue', label: 'Queue', priority: 5, min: 110, fold: 'badge', mono: true, text: j => j.queue }, { key: 'by', label: 'Started by', priority: 4, min: 140, fold: 'meta', text: j => j.by }, { key: 'when', label: 'When', priority: 3, min: 130, fold: 'meta', text: j => j.when }, { key: 'tries', label: 'Tries', priority: 6, min: 70, fold: 'meta', text: j => j.tries + (j.tries === 1 ? ' try' : ' tries') }];
       return { G, LS, quick, tabs, kpi, open, can, retry, cancel, menu, onMenu, retryAll, cols, SYS_JOB, openJob };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Queue" sub="Work that runs in the background: exports, reports, imports, notifications, webhooks. Finished jobs move to Logs, Archives after 90 days."/>
       <div class="grid grid-cols-2 gap-2 lg:grid-cols-4 [&>*]:min-w-0"><SysKpi label="Failed" :value="kpi.failed" icon="CircleAlert" tone="bad" sub="Need a retry or a fix"/><SysKpi label="Running" :value="kpi.running" icon="Loader" sub="Right now"/><SysKpi label="Waiting" :value="kpi.waiting" icon="Hourglass" tone="warn" sub="In line"/><SysKpi label="Done today" :value="kpi.done" icon="CircleCheck" sub="Kept for 7 days"/></div>
       <ListCard :list="LS" :tabs="tabs" v-model:quick="quick">
@@ -9087,7 +9286,7 @@ const ShellMod = (() => {
       const cols = [{ key: 'name', label: 'Task', identity: true, priority: 1, min: 260, text: t => t.name }, { key: 'every', label: 'How often', priority: 3, min: 170, fold: 'meta', text: t => t.every }, { key: 'last', label: 'Last run', status: true, priority: 2, min: 210, text: t => (t.last === 'ok' ? 'Worked' : 'Failed'), variant: t => t.last === 'ok' ? 'success' : 'destructive' }, { key: 'next', label: 'Next run', priority: 4, min: 140, fold: 'meta', text: t => t.on ? 'Next ' + t.next : 'Paused' }];
       return { G, LS, open, can, runNow, toggle, failing, cols };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Scheduled tasks" sub="Work the system does on its own on a timetable (cron). Runs move to Logs, Archives after 90 days."/>
       <div v-if="failing" class="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"><Icon name="CircleAlert" :size="15"/>{{ failing }} task failed on its last run. Open it to see why.</div>
       <ListCard :list="LS">
@@ -9129,7 +9328,7 @@ const ShellMod = (() => {
       const cols = [{ key: 'label', label: 'Record', identity: true, priority: 1, min: 260, text: x => x.label }, { key: 'module', label: 'Module', priority: 4, min: 110, fold: 'badge', text: x => x.module, variant: () => 'outline' }, { key: 'by', label: 'Deleted by', priority: 3, min: 170, fold: 'meta', text: x => 'By ' + x.by + ' · ' + x.when }, { key: 'left', label: 'Goes for good', status: true, priority: 2, min: 140, text: x => 'In ' + x.left + (x.left === 1 ? ' day' : ' days'), variant: x => x.left <= 7 ? 'warning' : 'secondary' }];
       return { G, LS, quick, tabs, D, canRestore, canPurge, restore, askPurge, askEmpty, purge, menu, onMenu, cols };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Trash" sub="Deleted records stay here for 30 days, with what was deleted with them. Restore puts everything back."/>
       <ListCard :list="LS" :tabs="tabs" v-model:quick="quick">
         <template #actions><Button v-if="canPurge() && LS.rows.value.length" size="sm" variant="outline" class="text-destructive" @click="askEmpty"><Icon name="Trash2" :size="15"/><span class="hidden sm:inline">Empty trash</span></Button></template>
@@ -9157,7 +9356,7 @@ const ShellMod = (() => {
       const toggleRole = (id) => { const i = A.roles.indexOf(id); if (i >= 0) A.roles.splice(i, 1); else A.roles.push(id); };
       return { G, SYS, tab, tabs, readAll, A, audience, send, roleOpts, toggleRole, myNotifs, notifWhen, openNotif };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Notifications" sub="What reaches you and how; for admins, who is told about what, and announcements to many users."/>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="tab" :items="tabs"/></div>
       <Card v-if="tab==='inbox'"><div class="flex items-center justify-between border-b px-4 py-2.5"><p class="text-sm font-medium">Inbox</p><Button variant="ghost" size="sm" @click="readAll"><Icon name="CheckCheck" :size="15"/>Mark all read</Button></div>
@@ -9220,7 +9419,7 @@ const ShellMod = (() => {
       const cols = [{ key: 'label', label: 'Permission', identity: true, priority: 1, min: 240, text: p => p.label }, { key: 'name', label: 'Name', priority: 4, min: 170, fold: 'badge', mono: true, text: p => p.name }, { key: 'module', label: 'Module', priority: 5, min: 140, fold: 'meta', text: p => p.module }, { key: 'roles', label: 'Roles', priority: 2, min: 90, fold: 'meta', text: p => rolesWith(p).length + ' roles' }, { key: 'users', label: 'Users', priority: 3, min: 90, fold: 'meta', text: p => usersWith(p).length + ' users' }];
       return { G, LS, cols, open, rolesWith, usersWith, PERMS, roleById };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Permissions" sub="Every permission in words, the roles that grant it, and the users who have it. Grant them through roles."/>
       <ListCard :list="LS">
         <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="p => p.name" empty="No permissions match." @open="p => open = p">
@@ -10140,7 +10339,7 @@ const ShellMod = (() => {
   }
   G.appState = appState;
 
-  return { AuthView, ShellView, comps: { MotionLab, DemoDonut, DocLines, DocFlow, DocTrail, FormPage, LocationForm, BatchBar, BatchResult, DialogStack, DialogLayer, RecordTabView, HelpPage, HelpArticlePage, HowDoI, ReportsPage, ReportPage, MyJobsPage, JobPage, JobProgress, JobPreview, LogsPage, QueuePage, ScheduledTasksPage, TrashPage, NotificationsPage, PermissionsPage, SysHead, SysKpi, RecordLink, LocationPreview, RolePreview, RequestPreview, ListCard, ListRows, ListShare, ImportWizard, LockedField, BackButton, ConnectionNotice, AppUpdateBanner, AppUpdateRequired, AppNotifsAsk, AppNotifsRow, AppBackHint, AppSplash, AppIcon, PhoneMock, LockScreen, SessionExpired, PermissionCard, ActionSheet, ScanView, PrinterCard, StaleStamp, BottomBar, KeyboardSim, PhoneOverlays, LocationsPage, LocationPage, AssignSheet, ViewAsDialog, ViewAsBanner, NewLocationDialog, BrandMark, ProductLoader, ExampleSignInArt, StatusPill, StatusesCard, NotifPrefsSheet, ApprovalSteps, RequestRows, NewRequestDialog, RequestChanges, ApprovalsPage, ApproveDialog, RequestPage, RequestTypesPage, DelegationsPage, MediaThumb, FilePicker, MediaLibraryDialog, MediaPage, ApiSelect, RichText, DraftBanner, DraftStatus, MyDraftsSheet, DeleteDialog, RelatedLink, DatePicker, RefreshButton, ListToolbar, FiltersDialog, HeaderSearch, DashboardPage, DesignPage, SideNav, MenusPage, RolesPage, RolePage, NewRoleDialog, GrantDialog, PlaceholderPage, NoAccessPage, FormsList, TemplatesPage, UsersPage, UserPage, SettingsPage, ResultChartSettings, Spark, OrgAvatar, AccentPicker, OrgSwitcher, NewOrgDialog } };
+  return { AuthView, ShellView, comps: { MotionLab, DemoDonut, DocLines, DocFlow, DocTrail, FormPage, LocationForm, BatchBar, BatchResult, DialogStack, DialogLayer, RecordTabView, HelpPage, HelpArticlePage, HowDoI, ReportsPage, ReportPage, MyJobsPage, JobPage, JobProgress, JobPreview, LogsPage, QueuePage, ScheduledTasksPage, TrashPage, InvoicesPage, ListViewSwitch, NotificationsPage, PermissionsPage, SysHead, SysKpi, RecordLink, LocationPreview, RolePreview, RequestPreview, ListCard, ListRows, ListShare, ImportWizard, LockedField, BackButton, ConnectionNotice, AppUpdateBanner, AppUpdateRequired, AppNotifsAsk, AppNotifsRow, AppBackHint, AppSplash, AppIcon, PhoneMock, LockScreen, SessionExpired, PermissionCard, ActionSheet, ScanView, PrinterCard, StaleStamp, BottomBar, KeyboardSim, PhoneOverlays, LocationsPage, LocationPage, AssignSheet, ViewAsDialog, ViewAsBanner, NewLocationDialog, BrandMark, ProductLoader, ExampleSignInArt, StatusPill, StatusesCard, NotifPrefsSheet, ApprovalSteps, RequestRows, NewRequestDialog, RequestChanges, ApprovalsPage, ApproveDialog, RequestPage, RequestTypesPage, DelegationsPage, MediaThumb, FilePicker, MediaLibraryDialog, MediaPage, ApiSelect, RichText, DraftBanner, DraftStatus, MyDraftsSheet, DeleteDialog, RelatedLink, DatePicker, RefreshButton, ListToolbar, FiltersDialog, HeaderSearch, DashboardPage, DesignPage, SideNav, MenusPage, RolesPage, RolePage, NewRoleDialog, GrantDialog, PlaceholderPage, NoAccessPage, FormsList, TemplatesPage, UsersPage, UserPage, SettingsPage, ResultChartSettings, Spark, OrgAvatar, AccentPicker, OrgSwitcher, NewOrgDialog } };
 })();
 
 /* ================================================================ ROOT */
@@ -10151,6 +10350,7 @@ const ScreensPill = {
       { label: 'Admin', items: [['login', 'Sign in', 'LogIn'], ['twofa', 'Two-step verification', 'ShieldCheck'], ['tworeq', 'Two-step required (P167)', 'ShieldAlert'], ['orgpick', 'Choose organization', 'Building2'], ['dashboard', 'Dashboard', 'LayoutDashboard'], ['forms', 'Forms list', 'ClipboardList'], ['templates', 'Templates', 'LayoutTemplate'], ['users', 'Users', 'Users'], ['user', 'User page', 'UserRound'], ['locations', 'Locations', 'MapPin'], ['approvals', 'Approvals inbox', 'Stamp'], ['request-types', 'Approval workflows', 'Workflow'], ['location', 'Location detail', 'Store'], ['roles', 'Roles', 'Shield'], ['role', 'Role detail', 'ShieldCheck'], ['settings', 'Settings', 'Settings'], ['menus', 'Menu Management', 'ListTree'], ['design', 'Design system', 'Palette']] },
       { label: 'Send a reset link (P168)', items: [['user', 'Send a reset link: the confirm', 'KeyRound', 'confirm'], ['user', 'Waiting for a new password', 'Hourglass', 'sent'], ['users', 'Users: the status', 'Users', 'list'], ['user', 'The Owner, as an Admin: disabled', 'ShieldOff', 'owner'], ['user', 'No email: disabled', 'MailX', 'noemail'], ['user', 'Request to send (approval on)', 'Stamp', 'ask'], ['newpw', 'Set a new password', 'KeyRound', 'newpw'], ['newpw', 'Set a new password: link used', 'Link2Off', 'newpw-used'], ['newpw', 'Set a new password: link expired', 'Clock', 'newpw-expired'], ['newpw', 'Set a new password: link does not work', 'CircleAlert', 'newpw-invalid']] },
       { label: 'Create from a picker (P169)', items: [['locations', 'The create row, a name typed', 'Plus', 'p169:row'], ['locations', 'The form on top, the name and the zone fixed', 'Layers', 'p169:top'], ['locations', 'Saved: picked, and in the list', 'CircleCheck', 'p169:picked'], ['locations', 'Waits for approval: the message', 'Stamp', 'p169:wait'], ['locations', 'One level deep: no row on top', 'Ban', 'p169:nested']] },
+      { label: 'Three views of a list (P173)', items: [['invoices', 'Full table: every column', 'Table2', 'p173:full'], ['invoices', 'Fit table: the rest behind the arrow', 'Rows3', 'p173:fit'], ['invoices', 'Cards', 'LayoutGrid', 'p173:cards']] },
       { label: 'Lists never cut text (P170)', items: [['permissions', 'A long group name beside short names, whole', 'WrapText', 'p170'], ['media', 'A picture grid with a long file name, whole', 'Images', 'p170grid']] },
       { label: 'Inside a form', items: [['builder', 'Builder: questions and settings', 'PencilRuler'], ['responses', 'Results and responses', 'ChartBarBig']] },
       { label: 'Respondent', items: [['respondent', 'Live form (respondent flow)', 'Smartphone']] },
@@ -10158,7 +10358,7 @@ const ScreensPill = {
     const onDoc = (e) => { if (open.value && root.value && !root.value.contains(e.target)) open.value = false; };
     onMounted(() => document.addEventListener('pointerdown', onDoc));
     onBeforeUnmount(() => document.removeEventListener('pointerdown', onDoc));
-    function go(r, k) { open.value = false; if (k && k.startsWith('p169:')) G.p169(k.slice(5)); else if (k === 'p170') G.p170(); else if (k === 'p170grid') G.p170grid(); else if (k) G.p168(k); else nav(r); }   // k: a P168, P169 or P170 state
+    function go(r, k) { open.value = false; if (k && k.startsWith('p173:')) G.p173(k.slice(5)); else if (k && k.startsWith('p169:')) G.p169(k.slice(5)); else if (k === 'p170') G.p170(); else if (k === 'p170grid') G.p170grid(); else if (k) G.p168(k); else nav(r); }   // k: a P168, P169 or P170 state
     const appItems = [['conn-page', 'No connection: a page', 'WifiOff'], ['conn-banner', 'No connection: a loaded page', 'WifiOff'], ['update', 'Update available', 'Download'], ['update-required', 'Update required', 'CircleArrowUp'], ['notifs', 'Turn on notifications?', 'BellRing'], ['notifs-settings', 'Notifications on this phone', 'Smartphone'], ['back', 'Back on the first screen', 'Undo2'], ['splash', 'Splash screen', 'Sparkles']];
     const moveItems = [['sig-lost', 'Signal lost', 'WifiOff'], ['sig-back', 'Signal back', 'Wifi'], ['resume', 'Back from the background', 'RotateCw'], ['kill', 'Killed, reopened', 'History'], ['expired', 'Session ended by the server', 'LockKeyhole'], ['lock', 'Locked after time away', 'Lock'], ['perm-camera', 'Camera asked', 'Camera'], ['perm-denied', 'Camera denied for good', 'ShieldOff'], ['scan', 'Scan a barcode', 'ScanBarcode'], ['scan-multi', 'Scan several', 'ScanBarcode'], ['printers', 'Choose a printer', 'Printer'], ['printers-none', 'No printer paired', 'Printer'], ['printers-off', 'Bluetooth off', 'BluetoothOff'], ['actions', 'Call · WhatsApp · SMS', 'Phone'], ['keyboard', 'Keyboard open', 'Keyboard']];
     function app(k) { open.value = false; G.appState && G.appState(k); }

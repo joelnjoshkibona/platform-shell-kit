@@ -20,7 +20,8 @@
       const own = computed(() => p.search !== undefined);
       const topQ = computed(() => own.value ? '' : (G.search || '').trim());
       const B = computed(() => p.list.batch || null);
-      return { sortItems, onSort, sortLabel, own, topQ, G, B };
+      const views = reactive({ n: 0 }); provide('listCard', views);   // P173: the view switch shows only when the card holds rows
+      return { views, sortItems, onSort, sortLabel, own, topQ, G, B };
     },
     template: `<section class="kpi min-w-0 overflow-hidden rounded-xl border bg-card shadow-sm" data-list-card>
       <div class="grid grid-cols-[minmax(0,1fr)] gap-2 border-b p-2 sm:px-3">
@@ -34,7 +35,7 @@
             <Button v-if="B && B.usable()" variant="ghost" size="sm" class="gap-1.5 max-sm:px-2" @click="B.start()" aria-label="Batch: act on many rows at once" data-testid="batch-toggle"><Icon name="ListChecks" :size="15"/><span class="hidden sm:inline">Batch</span></Button>
             <slot name="tools"/>
           </div>
-          <div v-if="$slots.actions" class="ml-auto flex items-center gap-1.5"><slot name="actions"/></div>
+          <div v-if="$slots.actions || views.n" class="ml-auto flex items-center gap-1.5"><ListViewSwitch v-if="views.n" :list="list"/><slot name="actions"/></div>
         </div>
         <div v-if="tabs" class="lc-tabs -mx-2 min-w-0 overflow-x-auto px-2 sm:-mx-3 sm:px-3"><Tabs :model-value="quick" @update:model-value="v => $emit('update:quick', v)" :items="tabs"/></div>
         <div v-if="own" class="relative min-w-0"><Icon name="Search" :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/>
@@ -153,7 +154,7 @@
   const LR_GAP = 16, LR_PADX = 32, PHONE_W = 480, LR_FIG = 150, ACT_TOP_MIN_ID = 140, STACK_MIN_ID = 170, LR_WIDEST = 300, LR_SIDE = 110;   // P170: a column grows to its longest text up to LR_WIDEST; LR_SIDE: a tight hero / folded status   // P50: actions go level with the title only while the identity keeps 140px (icon tile + a readable name); P112: below 170px beside the hero, the hero moves under the title
   let _lrCtx = null;
   function lrMeasure(t) { try { if (!_lrCtx) { _lrCtx = document.createElement('canvas').getContext('2d'); _lrCtx.font = '12px Geist, ui-sans-serif, system-ui, sans-serif'; } return _lrCtx.measureText(t).width; } catch (e) { return t.length * 6.3; } }
-  const ListRows = {
+  const ListRowsFold = {   // until 2.39.0: one row that folded; replaced by the three views (P173)
     props: { list: Object, rows: Array, columns: Array, rowKey: { type: Function, default: (r) => r.id }, baseMeta: { type: Function, default: () => '' }, actionsWidth: { type: Number, default: 40 }, empty: { type: String, default: '' }, clickable: { type: Boolean, default: true }, rowClass: { type: Function, default: () => '' } },
     emits: ['open'],
     setup(p, { slots, emit }) {

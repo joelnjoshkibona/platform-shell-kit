@@ -139,7 +139,7 @@
       const exportTab = () => startJobRun({ kind: 'export', title: 'Logs: ' + { activity: 'activity', signins: 'sign-ins', errors: 'errors', requests: 'requests' }[tab.value], format: 'Excel', rows: L[tab.value].rows.value.length, params: [['Module', 'Logs'], ['Tab', tab.value], ['Search', q[tab.value] || 'None'], ['Format', 'Excel (.xlsx)']] });
       return { G, tab, tabs, L, q, cols, err, exportTab, download, locById, nouns: { activity: 'activity', signins: 'sign-ins', errors: 'errors', requests: 'requests', archives: 'archives' } };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Logs" sub="Who did what and when, who signed in, what went wrong. Requests, sign-ins and errors move to Archives after 90 days, as do the Queue's and Scheduled tasks' histories."/>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="tab" :items="tabs"/></div>
       <template v-for="k in ['activity','signins','errors','requests','archives']" :key="k">
@@ -179,7 +179,7 @@
       const cols = [{ key: 'name', label: 'Job', identity: true, priority: 1, min: 240, text: j => j.name }, { key: 'status', label: 'Status', status: true, priority: 2, min: 100, text: j => SYS_JOB[j.status][0], variant: j => SYS_JOB[j.status][1] }, { key: 'queue', label: 'Queue', priority: 5, min: 110, fold: 'badge', mono: true, text: j => j.queue }, { key: 'by', label: 'Started by', priority: 4, min: 140, fold: 'meta', text: j => j.by }, { key: 'when', label: 'When', priority: 3, min: 130, fold: 'meta', text: j => j.when }, { key: 'tries', label: 'Tries', priority: 6, min: 70, fold: 'meta', text: j => j.tries + (j.tries === 1 ? ' try' : ' tries') }];
       return { G, LS, quick, tabs, kpi, open, can, retry, cancel, menu, onMenu, retryAll, cols, SYS_JOB, openJob };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Queue" sub="Work that runs in the background: exports, reports, imports, notifications, webhooks. Finished jobs move to Logs, Archives after 90 days."/>
       <div class="grid grid-cols-2 gap-2 lg:grid-cols-4 [&>*]:min-w-0"><SysKpi label="Failed" :value="kpi.failed" icon="CircleAlert" tone="bad" sub="Need a retry or a fix"/><SysKpi label="Running" :value="kpi.running" icon="Loader" sub="Right now"/><SysKpi label="Waiting" :value="kpi.waiting" icon="Hourglass" tone="warn" sub="In line"/><SysKpi label="Done today" :value="kpi.done" icon="CircleCheck" sub="Kept for 7 days"/></div>
       <ListCard :list="LS" :tabs="tabs" v-model:quick="quick">
@@ -213,7 +213,7 @@
       const cols = [{ key: 'name', label: 'Task', identity: true, priority: 1, min: 260, text: t => t.name }, { key: 'every', label: 'How often', priority: 3, min: 170, fold: 'meta', text: t => t.every }, { key: 'last', label: 'Last run', status: true, priority: 2, min: 210, text: t => (t.last === 'ok' ? 'Worked' : 'Failed'), variant: t => t.last === 'ok' ? 'success' : 'destructive' }, { key: 'next', label: 'Next run', priority: 4, min: 140, fold: 'meta', text: t => t.on ? 'Next ' + t.next : 'Paused' }];
       return { G, LS, open, can, runNow, toggle, failing, cols };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Scheduled tasks" sub="Work the system does on its own on a timetable (cron). Runs move to Logs, Archives after 90 days."/>
       <div v-if="failing" class="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"><Icon name="CircleAlert" :size="15"/>{{ failing }} task failed on its last run. Open it to see why.</div>
       <ListCard :list="LS">
@@ -255,7 +255,7 @@
       const cols = [{ key: 'label', label: 'Record', identity: true, priority: 1, min: 260, text: x => x.label }, { key: 'module', label: 'Module', priority: 4, min: 110, fold: 'badge', text: x => x.module, variant: () => 'outline' }, { key: 'by', label: 'Deleted by', priority: 3, min: 170, fold: 'meta', text: x => 'By ' + x.by + ' · ' + x.when }, { key: 'left', label: 'Goes for good', status: true, priority: 2, min: 140, text: x => 'In ' + x.left + (x.left === 1 ? ' day' : ' days'), variant: x => x.left <= 7 ? 'warning' : 'secondary' }];
       return { G, LS, quick, tabs, D, canRestore, canPurge, restore, askPurge, askEmpty, purge, menu, onMenu, cols };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Trash" sub="Deleted records stay here for 30 days, with what was deleted with them. Restore puts everything back."/>
       <ListCard :list="LS" :tabs="tabs" v-model:quick="quick">
         <template #actions><Button v-if="canPurge() && LS.rows.value.length" size="sm" variant="outline" class="text-destructive" @click="askEmpty"><Icon name="Trash2" :size="15"/><span class="hidden sm:inline">Empty trash</span></Button></template>
@@ -283,7 +283,7 @@
       const toggleRole = (id) => { const i = A.roles.indexOf(id); if (i >= 0) A.roles.splice(i, 1); else A.roles.push(id); };
       return { G, SYS, tab, tabs, readAll, A, audience, send, roleOpts, toggleRole, myNotifs, notifWhen, openNotif };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Notifications" sub="What reaches you and how; for admins, who is told about what, and announcements to many users."/>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="tab" :items="tabs"/></div>
       <Card v-if="tab==='inbox'"><div class="flex items-center justify-between border-b px-4 py-2.5"><p class="text-sm font-medium">Inbox</p><Button variant="ghost" size="sm" @click="readAll"><Icon name="CheckCheck" :size="15"/>Mark all read</Button></div>
@@ -346,7 +346,7 @@
       const cols = [{ key: 'label', label: 'Permission', identity: true, priority: 1, min: 240, text: p => p.label }, { key: 'name', label: 'Name', priority: 4, min: 170, fold: 'badge', mono: true, text: p => p.name }, { key: 'module', label: 'Module', priority: 5, min: 140, fold: 'meta', text: p => p.module }, { key: 'roles', label: 'Roles', priority: 2, min: 90, fold: 'meta', text: p => rolesWith(p).length + ' roles' }, { key: 'users', label: 'Users', priority: 3, min: 90, fold: 'meta', text: p => usersWith(p).length + ' users' }];
       return { G, LS, cols, open, rolesWith, usersWith, PERMS, roleById };
     },
-    template: `<div class="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Permissions" sub="Every permission in words, the roles that grant it, and the users who have it. Grant them through roles."/>
       <ListCard :list="LS">
         <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="p => p.name" empty="No permissions match." @open="p => open = p">

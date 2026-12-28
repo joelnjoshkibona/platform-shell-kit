@@ -22,6 +22,7 @@ loc = open(SP + 'parts_loc.js').read()
 loc += open(SP + 'parts_list.js').read()
 loc += open(SP + 'parts_listcard.js').read()   # P39: ListCard, ListShare, LockedField, exportList
 loc += open(SP + 'parts_comp.js').read()
+loc += open(SP + 'parts_listviews.js').read()   # P173: a list's three views (full table, fit table, cards)
 loc += open(SP + 'parts_doclines.js').read()   # P115: DocLines, DocFlow, DocTrail (documents with lines)
 loc += open(SP + 'parts_appr.js').read()
 loc += open(SP + 'parts_jobs.js').read()
@@ -94,7 +95,7 @@ for t,cs in _tags.items():
         if a.get('do'): _md += [''] + ['- Do: '+d for d in a['do']]
         if a.get('dont'): _md += ['- Don\'t: '+d for d in a['dont']]
 open(os.path.join(KIT, 'docs', 'COMPONENTS.md'),'w').write('\n'.join(_md)+'\n')
-shell = shell.replace('  return { AuthView, ShellView, comps: {', loc + '\n  return { AuthView, ShellView, comps: { MotionLab, DemoDonut, DocLines, DocFlow, DocTrail, FormPage, LocationForm, BatchBar, BatchResult, DialogStack, DialogLayer, RecordTabView, HelpPage, HelpArticlePage, HowDoI, ReportsPage, ReportPage, MyJobsPage, JobPage, JobProgress, JobPreview, LogsPage, QueuePage, ScheduledTasksPage, TrashPage, NotificationsPage, PermissionsPage, SysHead, SysKpi, RecordLink, LocationPreview, RolePreview, RequestPreview, ListCard, ListRows, ListShare, ImportWizard, LockedField, BackButton, ConnectionNotice, AppUpdateBanner, AppUpdateRequired, AppNotifsAsk, AppNotifsRow, AppBackHint, AppSplash, AppIcon, PhoneMock, LockScreen, SessionExpired, PermissionCard, ActionSheet, ScanView, PrinterCard, StaleStamp, BottomBar, KeyboardSim, PhoneOverlays, LocationsPage, LocationPage, AssignSheet, ViewAsDialog, ViewAsBanner, NewLocationDialog,', 1)
+shell = shell.replace('  return { AuthView, ShellView, comps: {', loc + '\n  return { AuthView, ShellView, comps: { MotionLab, DemoDonut, DocLines, DocFlow, DocTrail, FormPage, LocationForm, BatchBar, BatchResult, DialogStack, DialogLayer, RecordTabView, HelpPage, HelpArticlePage, HowDoI, ReportsPage, ReportPage, MyJobsPage, JobPage, JobProgress, JobPreview, LogsPage, QueuePage, ScheduledTasksPage, TrashPage, InvoicesPage, ListViewSwitch, NotificationsPage, PermissionsPage, SysHead, SysKpi, RecordLink, LocationPreview, RolePreview, RequestPreview, ListCard, ListRows, ListShare, ImportWizard, LockedField, BackButton, ConnectionNotice, AppUpdateBanner, AppUpdateRequired, AppNotifsAsk, AppNotifsRow, AppBackHint, AppSplash, AppIcon, PhoneMock, LockScreen, SessionExpired, PermissionCard, ActionSheet, ScanView, PrinterCard, StaleStamp, BottomBar, KeyboardSim, PhoneOverlays, LocationsPage, LocationPage, AssignSheet, ViewAsDialog, ViewAsBanner, NewLocationDialog,', 1)
 
 def rep(s, a, b, count=1):
     assert s.count(a) >= 1, ('missing', a[:80])
@@ -201,6 +202,43 @@ extra_css = '''
 .lr-new{animation:lrNew 1200ms var(--ease-standard) both}.lr-changed{animation:lrChanged 1000ms ease-out both}
 .lr-move{transition:transform var(--dur-base) var(--ease-standard)}
 .lr-item:last-child>:last-child{border-bottom-width:0}
+/* P173: a list's table and cards. Rows are a spreadsheet's height; the page is as wide as the screen */
+.lt{position:relative;font-size:13px}
+.lt table{border-collapse:separate;border-spacing:0;width:100%}
+.lt th,.lt td{height:28px;padding:2px 12px;text-align:left;vertical-align:middle;border-bottom:1px solid hsl(var(--border));white-space:nowrap}
+.lt .text-right{text-align:right}
+.lt th{position:sticky;z-index:2;top:calc(3.5rem + env(safe-area-inset-top,0px));background:hsl(var(--muted));font-size:12px;font-weight:500;color:hsl(var(--muted-foreground))}
+.lt td{background:hsl(var(--card))}
+.lt tbody:last-child>tr:last-child>td{border-bottom-width:0}
+.lt tr.cursor-pointer:hover>td,.lt tr.lt-open>td,.lt .lt-detail>td{background:color-mix(in srgb,hsl(var(--accent)) 60%,hsl(var(--card)))}
+.lt tr.lt-ticked>td{background:color-mix(in srgb,hsl(var(--primary)) 8%,hsl(var(--card)))}
+.lt tbody>tr:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:-2px}
+.lt-text{width:max-content;max-width:100%;white-space:normal;overflow-wrap:break-word;line-height:1.35}
+.lt-fit:not(.lt-read) .lt-id .lt-text{width:auto}
+.lt-read table{width:max-content}
+.lt-text p{display:inline-flex;margin-right:10px}
+.lt-id>div{width:max-content}.lt-icon{zoom:.5}.lt-icon button{zoom:2}
+.lt .lt-more{width:32px;padding:0 0 0 8px}.lt .lt-tick{width:32px;padding:0 0 0 12px}.lt .lt-act{width:1px;padding-block:0}
+.lt-arrow{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;color:hsl(var(--muted-foreground))}.lt-arrow:hover{background:hsl(var(--accent));color:hsl(var(--foreground))}
+.lt td :is(button,[role=combobox]):not(.lt-arrow){min-height:0;height:auto;max-height:24px;padding-block:1px}
+.lt-act *{margin-right:0!important}.lt-act button{height:24px!important}.lt-act button:not(:has(span)){min-width:24px}
+.lt .lt-detail>td{height:auto;padding:6px 12px 10px 40px;white-space:normal}
+.lt-detail dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:2px 28px}
+.lt-detail dl>div,.lc-lines>div{display:flex;justify-content:space-between;gap:12px;min-width:0;padding-block:3px}
+.lt-detail dl>div{justify-content:flex-start}.lt-detail dt{width:84px}.lt .lt-detail dd{text-align:left}
+.lt-detail dt,.lc-lines dt{color:hsl(var(--muted-foreground));flex-shrink:0}.lt-detail dd,.lc-lines dd{min-width:0;text-align:right;overflow-wrap:anywhere}
+.lt-full{overflow:auto;max-height:calc(100dvh - 11rem);overscroll-behavior-x:contain}
+.lt-full th{top:0}
+.lt-full .lt-id{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 hsl(var(--border))}.lt-full th.lt-id{z-index:3}
+.lt-full .lt-act{position:sticky;right:0;z-index:1;box-shadow:-1px 0 0 hsl(var(--border))}.lt-full th.lt-act{z-index:3}
+@media (max-width:639px){.lt-full .lt-id>div{max-width:40vw!important}.lt-full .lt-act{position:static;box-shadow:none}}
+.lc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;padding:12px}
+.lc-card{border:1px solid hsl(var(--border));border-radius:var(--radius);padding:12px 14px;min-width:0;outline-offset:-2px;font-size:14px;display:flex;flex-direction:column}
+.lc-ticked{border-color:hsl(var(--primary));background:hsl(var(--primary) / .06)}
+.lc-lines{margin-top:8px;padding-top:6px;border-top:1px solid hsl(var(--border));font-size:13px}
+.lc-more{display:inline-flex;align-items:center;gap:4px;margin-top:4px;min-height:28px;align-self:flex-start;font-size:12px;font-weight:500;color:hsl(var(--primary))}
+@media (max-width:639px){.lc-grid{gap:0;padding:0}.lc-card{border-width:0 0 1px;border-radius:0}.lc-card:last-child{border-bottom-width:0}}
+[data-list-card]:has(.lt-fit){overflow:clip}
 /* tabs: the active pill slides; a tab's content fades in */
 .tab-ind{position:absolute;z-index:0;border-radius:calc(var(--radius) - 2px);background:hsl(var(--background));box-shadow:0 1px 3px 0 rgb(0 0 0 / .1),0 1px 2px -1px rgb(0 0 0 / .1);pointer-events:none}
 .tab-ind.tab-ind-anim{transition:left var(--dur-base) var(--ease-standard),top var(--dur-base) var(--ease-standard),width var(--dur-base) var(--ease-standard),height var(--dur-base) var(--ease-standard)}
@@ -324,6 +362,7 @@ const ScreensPill = {
       { label: 'Admin', items: [['login', 'Sign in', 'LogIn'], ['twofa', 'Two-step verification', 'ShieldCheck'], ['tworeq', 'Two-step required (P167)', 'ShieldAlert'], ['orgpick', 'Choose organization', 'Building2'], ['dashboard', 'Dashboard', 'LayoutDashboard'], ['forms', 'Forms list', 'ClipboardList'], ['templates', 'Templates', 'LayoutTemplate'], ['users', 'Users', 'Users'], ['user', 'User page', 'UserRound'], ['locations', 'Locations', 'MapPin'], ['approvals', 'Approvals inbox', 'Stamp'], ['request-types', 'Approval workflows', 'Workflow'], ['location', 'Location detail', 'Store'], ['roles', 'Roles', 'Shield'], ['role', 'Role detail', 'ShieldCheck'], ['settings', 'Settings', 'Settings'], ['menus', 'Menu Management', 'ListTree'], ['design', 'Design system', 'Palette']] },
       { label: 'Send a reset link (P168)', items: [['user', 'Send a reset link: the confirm', 'KeyRound', 'confirm'], ['user', 'Waiting for a new password', 'Hourglass', 'sent'], ['users', 'Users: the status', 'Users', 'list'], ['user', 'The Owner, as an Admin: disabled', 'ShieldOff', 'owner'], ['user', 'No email: disabled', 'MailX', 'noemail'], ['user', 'Request to send (approval on)', 'Stamp', 'ask'], ['newpw', 'Set a new password', 'KeyRound', 'newpw'], ['newpw', 'Set a new password: link used', 'Link2Off', 'newpw-used'], ['newpw', 'Set a new password: link expired', 'Clock', 'newpw-expired'], ['newpw', 'Set a new password: link does not work', 'CircleAlert', 'newpw-invalid']] },
       { label: 'Create from a picker (P169)', items: [['locations', 'The create row, a name typed', 'Plus', 'p169:row'], ['locations', 'The form on top, the name and the zone fixed', 'Layers', 'p169:top'], ['locations', 'Saved: picked, and in the list', 'CircleCheck', 'p169:picked'], ['locations', 'Waits for approval: the message', 'Stamp', 'p169:wait'], ['locations', 'One level deep: no row on top', 'Ban', 'p169:nested']] },
+      { label: 'Three views of a list (P173)', items: [['invoices', 'Full table: every column', 'Table2', 'p173:full'], ['invoices', 'Fit table: the rest behind the arrow', 'Rows3', 'p173:fit'], ['invoices', 'Cards', 'LayoutGrid', 'p173:cards']] },
       { label: 'Lists never cut text (P170)', items: [['permissions', 'A long group name beside short names, whole', 'WrapText', 'p170'], ['media', 'A picture grid with a long file name, whole', 'Images', 'p170grid']] },
       { label: 'Inside a form', items: [['builder', 'Builder: questions and settings', 'PencilRuler'], ['responses', 'Results and responses', 'ChartBarBig']] },
       { label: 'Respondent', items: [['respondent', 'Live form (respondent flow)', 'Smartphone']] },
@@ -331,7 +370,7 @@ const ScreensPill = {
     const onDoc = (e) => { if (open.value && root.value && !root.value.contains(e.target)) open.value = false; };
     onMounted(() => document.addEventListener('pointerdown', onDoc));
     onBeforeUnmount(() => document.removeEventListener('pointerdown', onDoc));
-    function go(r, k) { open.value = false; if (k && k.startsWith('p169:')) G.p169(k.slice(5)); else if (k === 'p170') G.p170(); else if (k === 'p170grid') G.p170grid(); else if (k) G.p168(k); else nav(r); }   // k: a P168, P169 or P170 state
+    function go(r, k) { open.value = false; if (k && k.startsWith('p173:')) G.p173(k.slice(5)); else if (k && k.startsWith('p169:')) G.p169(k.slice(5)); else if (k === 'p170') G.p170(); else if (k === 'p170grid') G.p170grid(); else if (k) G.p168(k); else nav(r); }   // k: a P168, P169 or P170 state
     const appItems = [['conn-page', 'No connection: a page', 'WifiOff'], ['conn-banner', 'No connection: a loaded page', 'WifiOff'], ['update', 'Update available', 'Download'], ['update-required', 'Update required', 'CircleArrowUp'], ['notifs', 'Turn on notifications?', 'BellRing'], ['notifs-settings', 'Notifications on this phone', 'Smartphone'], ['back', 'Back on the first screen', 'Undo2'], ['splash', 'Splash screen', 'Sparkles']];
     const moveItems = [['sig-lost', 'Signal lost', 'WifiOff'], ['sig-back', 'Signal back', 'Wifi'], ['resume', 'Back from the background', 'RotateCw'], ['kill', 'Killed, reopened', 'History'], ['expired', 'Session ended by the server', 'LockKeyhole'], ['lock', 'Locked after time away', 'Lock'], ['perm-camera', 'Camera asked', 'Camera'], ['perm-denied', 'Camera denied for good', 'ShieldOff'], ['scan', 'Scan a barcode', 'ScanBarcode'], ['scan-multi', 'Scan several', 'ScanBarcode'], ['printers', 'Choose a printer', 'Printer'], ['printers-none', 'No printer paired', 'Printer'], ['printers-off', 'Bluetooth off', 'BluetoothOff'], ['actions', 'Call · WhatsApp · SMS', 'Phone'], ['keyboard', 'Keyboard open', 'Keyboard']];
     function app(k) { open.value = false; G.appState && G.appState(k); }
