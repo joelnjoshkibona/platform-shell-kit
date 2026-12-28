@@ -1,6 +1,6 @@
 # P173 · Three views of one list, and pages that use the whole screen
 
-Status: **decided** (kit 2.40.0). Amends P6, P24, P39, P40, P50, P112, P148, P170 and P172. Owner, 2026-12-28: full-width
+Status: **decided** (kit 2.40.0; cards, phone tables and compact starts amended in 2.43.0, owner 2026-12-28). Amends P6, P24, P39, P40, P50, P112, P148, P170 and P172. Owner, 2026-12-28: full-width
 pages, then "a switcher that can display either full table (full width, or fit view) and card view", a spreadsheet's row
 height, and columns each user can show, hide and order. Tried in the prototype on a list of fourteen columns and on every
 other list, at phone, tablet, laptop and wide-screen sizes.
@@ -21,7 +21,7 @@ other list, at phone, tablet, laptop and wide-screen sizes.
 | --- | --- | --- |
 | Full table | Every column, as wide as its longest text | Scrolls inside its card; the header, the name and the actions stay (on a phone the header and the name) |
 | Fit table | The columns that fit whole; the others behind `+N more`, opened under the row as label and value | Never |
-| Cards | The name with its badges, the line under it, the status at the left and the number at the right, three labeled lines, `Show N more` | Never; as many cards beside each other as fit at 300px |
+| Cards | The name with its badges and the status at the right of its line, the line under it, two labeled lines, `Show N more`. In a list with a number, the status (left) and the number (right) have a line of their own | Never; as many cards beside each other as fit at 300px |
 
 The switch is at the right of every `ListCard`'s toolbar; on a phone it is one button with a menu. A phone (under 640px)
 starts on Cards, a wider screen on Fit. A module sets another start with `useList({ view: 'cards' })`.
@@ -35,7 +35,15 @@ pressing the row already opens the whole record, so a dialog was a second, small
 
 **Comfortable** is the default and is the height of the list row it replaces: 61px with the line under the name, 56px
 without. **Compact** is a spreadsheet's: one line, 28px, 31px when the row has a badge. The line under the name is then a
-column. A user chooses it per list; a module never does. A row grows only when a long text wraps (P170).
+column. A user chooses it per list. A list of plain rows (no picture, no line under the name that matters), such as
+Permissions, starts compact: `useList({ compact: true })`. A row grows only when a long text wraps (P170).
+
+**On a phone** a table has no line under the name in either height: it is a column too, so an email no longer breaks inside
+a word beside a narrow name. In the fit table a long name comes first: a column beside it goes behind `+N more` before the
+name would need a third line.
+
+**One text size.** Every value in a table is the table's size (14px, compact 13px); a cell does not make its own smaller.
+Only badges, codes in monospace and the line under the name are smaller.
 
 ### 4. Each user's columns
 

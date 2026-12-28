@@ -203,7 +203,7 @@ const TESTS = {
         ok(o.sx <= 0 && o.inner <= 1, `${tag}: scrolls sideways (page ${o.sx}px, fit table ${o.inner}px)`);
         if (r === 'p170') {
           ok(o.rows === 3, `${tag}: the state shows ${o.rows} permissions (want the 3 of the long groups)`);
-          await p.evaluate(() => document.querySelectorAll('main .lt-pill, main .lc-more').forEach(x => x.click())); await p.waitForTimeout(150);
+          await p.evaluate(() => document.querySelectorAll('main .lt-pill, main .lc-more, main td .lt-arrow').forEach(x => x.click())); await p.waitForTimeout(150);
           const all = await p.evaluate(() => [...document.querySelectorAll('main [data-lr-item]')].map(e => e.textContent).join(' | '));
           ok(all.includes('Stock transfers between branches') && all.includes('write-offs at every warehouse and branch'), `${tag}: a long group name is not whole on the row or behind more`);
         }
@@ -986,6 +986,15 @@ const TESTS = {
     ok((await heads(p)).join() === mine.join() && await p.locator('main .lt-compact').count() === 1, "P173: the user's columns are not remembered");
     await p.locator('[data-testid=columns-btn]').click(); await p.waitForTimeout(300); await p.getByRole('button', { name: 'Reset' }).click(); await p.getByRole('button', { name: 'Done', exact: true }).last().click(); await p.waitForTimeout(300);
     ok((await heads(p)).slice(1, 4).join() === 'Number,Date,Status', 'P173: Reset does not bring the columns back');
+    /* a plain list starts compact, until the user says otherwise */
+    await go(p, () => nav('permissions'));
+    ok(await p.locator('main .lt-compact').count() === 1, 'P173: Permissions does not start compact');
+    await p.locator('[data-testid=columns-btn]').click(); await p.waitForTimeout(300); await p.getByRole('radio', { name: 'Comfortable' }).click(); await p.getByRole('button', { name: 'Done', exact: true }).last().click(); await p.waitForTimeout(300);
+    ok(await p.locator('main .lt-roomy').count() === 1, 'P173: a list that starts compact cannot be made comfortable');
+    /* one text size in a row: only badges, codes and the line under the name are smaller */
+    for (const r of ['users', 'roles', 'locations', 'scheduled-tasks']) { await go(p, (r) => nav(r), r);
+      const small = await p.evaluate(() => { const o = new Set(); document.querySelectorAll('main .lt-roomy td:not(.lt-id):not(.lt-act) .lt-text').forEach(c => { const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const e = w.currentNode.parentElement; if (w.currentNode.data.trim() && parseFloat(getComputedStyle(e).fontSize) < 14 && !e.closest('.rounded-full, .rounded-md, .font-mono, button, [role=combobox]')) o.add(w.currentNode.data.trim()); } }); return [...o].slice(0, 4); });
+      ok(small.length === 0, `P173: ${r}: a value is smaller than its row (${small.join(' | ')})`); }
     /* widths: a list takes the whole page, a record page and the dashboard stop at 1600px */
     await p.setViewportSize({ width: 2400, height: 1000 });
     for (const [r, max] of [['users', 0], ['roles', 0], ['dashboard', 1600], ['role', 1600]]) {
@@ -1001,6 +1010,12 @@ const TESTS = {
       ok(await p.locator('main .lc-card').count() > 5, `P173 ${w}px: a phone does not start on cards`);
       const c = await p.evaluate(() => { const [a, b] = [...document.querySelectorAll('main .lc-card')].map(e => e.getBoundingClientRect()); return { gap: b.top - a.bottom, pad: parseFloat(getComputedStyle(document.querySelector('main .lc-card')).paddingLeft), figs: new Set([...document.querySelectorAll('main [data-fig]')].map(e => Math.round(e.getBoundingClientRect().right))).size }; });
       ok(c.gap >= 8 && c.pad >= 12 && c.figs === 1, `P173 ${w}px: cards have no room, or their numbers do not line up (${JSON.stringify(c)})`);
+      /* the status is on the name's line, a card has two labeled lines, and no email breaks inside a table row */
+      await go(p, () => nav('users'));
+      const k = await p.evaluate(() => { const c = document.querySelector('main .lc-card'), y = (e) => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; }; return { h: Math.round(c.getBoundingClientRect().height), same: Math.abs(y(c.querySelector('.lc-status')) - y(c.querySelector('.lt-name'))) < 6, lines: c.querySelectorAll('.lc-lines > div').length }; });
+      ok(k.lines === 2 && (w < 390 || (k.same && k.h <= 190)), `P173 ${w}px: a user's card is not short (${JSON.stringify(k)})`);
+      await setView(p, 'fit'); const fh = await p.evaluate(() => [...document.querySelectorAll('main [data-lr-item] > tr:first-child')].map(r => Math.round(r.getBoundingClientRect().height)));
+      ok(fh.every(x => x <= 61), `P173 ${w}px: a user's row is higher than one line and its button (${fh})`);
       for (const v of ['fit', 'full', 'cards']) for (const r of ['users', 'locations', 'approvals', 'scheduled-tasks', 'trash', 'queue', 'my-jobs', 'forms']) {
         await go(p, (r) => nav(r), r); await setView(p, v);
         const sx = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
