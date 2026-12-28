@@ -1,6 +1,6 @@
 # P115 · Documents with lines
 
-Status: **decided** (kit 1.30.0; phone amendment 1.34.0; prices including VAT 1.39.0; the lines bar named in 2.4.1). Proposed by a product with sales and stock documents, tested in its copy of the prototype (the line
+Status: **decided** (kit 1.30.0; phone amendment 1.34.0; prices including VAT 1.39.0; the lines bar named in 2.4.1; lines picked from the product's own list in 2.42.0, P175). Proposed by a product with sales and stock documents, tested in its copy of the prototype (the line
 list, the line modal, lots, conversions) and ported here.
 
 ## Why

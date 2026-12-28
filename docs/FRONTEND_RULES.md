@@ -482,6 +482,8 @@ Guide: `docs/architecture/MODULES.md`.
 
 - Header and lines are one form, one draft, one save (P26). Lines are editable only while the document is a draft; after that the Lines tab is read-only (View only) and says why.
 - `DocLines` shows the lines as a list that never holds inputs: a row per line (columns when it fits, a card per line when not; measured on the component, P40). The row opens View; each row has View, Edit and Delete.
+- What is chosen by more than its name (a batch, its expiry, what is left) is picked first from the product's own list: `picker` on `DocLines`, then the same line form (P175). The product's own fields go in `lineFields` and the slots. Never a second line editor.
+- Many new records in one save, each typed in full, use `EntryRows`: fields on the page, all saved or none, each error with its row (P175). Never for a document's lines.
 - Every change happens in a modal: Add a line and Edit share one line form (item on Add, quantity, unit price, discount, VAT, live line total); field errors show in the form. The same item added again adds to its line, and the form says so first.
 - Delete asks once in a small dialog naming the line (Keep it / Delete line). No YES gate: the line is an unsaved change of the document.
 - Unit price comes from the product's price resolution; overriding needs a permission and the line shows it changed. Totals sit under the list; the server recomputes on save and wins (409 on a difference, P88).
