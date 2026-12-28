@@ -1877,7 +1877,10 @@ const ShellMod = (() => {
       const newItems = [{ id: 'blank', label: 'Blank form', icon: 'FilePlus' }, { id: 'tpl', label: 'From a template', icon: 'LayoutTemplate' }];
       function onNew(it) { if (it.id === 'tpl') G.route = 'templates'; else { nav('builder'); G.toast('Prototype opens the sample form', 'A real blank form starts with one empty question.', 'Info'); } }
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
-      return { isPhone, G, L, tabs, quick, LS, list, STAT, ACCENTS, live, week, flagged, menu, onMenu, newItems, onNew, openForm, FORMS: VF, canEdit, ROLE, locName };
+      const tone = (f) => ({ '--fa-l': ACCENTS[f.accent].l, '--fa-d': ACCENTS[f.accent].d });
+      const metaOf = (f) => [f.questions + ' questions', f.loc && locName(f), f.timed && 'Timed', f.priv && 'Invited only'].filter(Boolean).join(' · ');
+      const cols = [{ key: 'title', label: 'Form', identity: true, priority: 1, sort: 'name', text: f => f.title }, { key: 'status', label: 'Status', status: true, priority: 2, text: f => STAT[f.status].label }, { key: 'responses', label: 'Responses', hero: true, priority: 1, sort: 'responses', text: f => f.responses }, { key: 'spark', label: 'Last 10 days', priority: 5, text: f => f.spark ? 'chart' : '' }, { key: 'closes', label: 'Schedule', muted: true, priority: 3, text: f => f.closes }, { key: 'owner', label: 'Owner', muted: true, priority: 4, text: f => f.owner }];
+      return { tone, metaOf, cols, isPhone, G, L, tabs, quick, LS, list, STAT, ACCENTS, live, week, flagged, menu, onMenu, newItems, onNew, openForm, FORMS: VF, canEdit, ROLE, locName };
     },
     template: `
     <div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
@@ -1894,19 +1897,16 @@ const ShellMod = (() => {
         <div class="kpi rounded-xl border bg-card p-3.5 shadow-sm" style="animation-delay:180ms"><div class="flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">To review</p><span class="grid h-6 w-6 place-items-center rounded-md bg-warning/15 text-warning"><Icon name="TriangleAlert" :size="13"/></span></div><p class="mt-1.5 text-2xl font-semibold tnum"><Num count :value="flagged"/></p><p class="mt-1 text-[11px] text-muted-foreground">Responses with violations</p></div>
       </div>
 
-      <!-- quick filters + toolbar (D31) -->
-      <div class="-mb-1 max-w-full overflow-x-auto"><Tabs v-model="quick" :items="tabs"/></div>
-      <ListToolbar :list="LS">
-        <div class="hidden rounded-md border bg-background p-0.5 sm:inline-flex" role="radiogroup" aria-label="Layout">
-          <Tooltip content="Cards" side="bottom"><button type="button" role="radio" :aria-checked="L.view==='grid'" @click="L.view='grid'" aria-label="Cards" :class="['grid h-7 w-7 place-items-center rounded', L.view==='grid' ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground']"><Icon name="LayoutGrid" :size="15"/></button></Tooltip>
-          <Tooltip content="Table" side="bottom"><button type="button" role="radio" :aria-checked="L.view==='table'" @click="L.view='table'" aria-label="Table" :class="['grid h-7 w-7 place-items-center rounded', L.view==='table' ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground']"><Icon name="Rows3" :size="15"/></button></Tooltip>
-        </div>
-        <DropdownMenu v-if="canEdit()" :items="newItems" @select="onNew" label="Create"><template #trigger><Button size="sm"><Icon name="Plus" :size="15"/>New form</Button></template></DropdownMenu>
-      </ListToolbar>
-
-      <!-- grid -->
-      <TransitionGroup v-if="(L.view==='grid' || isPhone) && list.length" name="q" tag="div" :class="['grid grid-cols-1 gap-3 transition-opacity sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0', LS.S.loading && 'pointer-events-none opacity-60']">
-        <article v-for="(f, i) in list" :key="f.id" class="kpi form-theme group relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md" :style="{ '--fa-l': ACCENTS[f.accent].l, '--fa-d': ACCENTS[f.accent].d, animationDelay: (i*40)+'ms' }">
+      <ListCard v-if="FORMS.length" :list="LS" :tabs="tabs" v-model:quick="quick">
+        <template v-if="canEdit()" #actions><DropdownMenu :items="newItems" @select="onNew" label="Create"><template #trigger><Button size="sm"><Icon name="Plus" :size="15"/>New form</Button></template></DropdownMenu></template>
+        <ListRows v-if="list.length" :list="LS" :rows="list" :columns="cols" :base-meta="metaOf" meta-label="About" @open="openForm">
+          <template #icon="{ row: f }"><span class="form-theme block h-8 w-1 rounded-full" :style="tone(f)"><span class="block h-full w-full rounded-full bg-fa"></span></span></template>
+          <template #cell-status="{ row: f }"><span :class="['inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium', STAT[f.status].cls]"><span :class="['h-1.5 w-1.5 rounded-full', STAT[f.status].dot]"></span>{{ STAT[f.status].label }}</span></template>
+          <template #cell-responses="{ row: f }">{{ f.responses }}<span v-if="f.flagged" class="ml-1 text-xs font-normal text-warning">({{ f.flagged }})</span></template>
+          <template #cell-spark="{ row: f }"><span v-if="f.spark" class="form-theme inline-block align-middle" :style="tone(f)"><Spark :data="f.spark" color="hsl(var(--form-accent))" class="h-6 w-20"/></span><span v-else class="text-muted-foreground">–</span></template>
+          <template #actions="{ row: f }"><DropdownMenu :items="menu(f)" @select="it => onMenu(f, it)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + f.title"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu></template>
+          <template #card="{ row: f }">
+        <article class="kpi form-theme group relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md" :style="{ '--fa-l': ACCENTS[f.accent].l, '--fa-d': ACCENTS[f.accent].d }">
           <div class="h-1 bg-fa"></div>
           <div class="flex flex-1 flex-col p-3.5">
             <div class="relative z-10 flex items-center gap-1.5">
@@ -1928,30 +1928,17 @@ const ShellMod = (() => {
             </div>
           </div>
         </article>
-      </TransitionGroup>
+          </template>
+        </ListRows>
+        <div v-else class="grid place-items-center p-10 text-center"><Icon name="SearchX" :size="22" class="text-muted-foreground"/><p class="mt-2 font-medium">No forms match</p><p class="text-sm text-muted-foreground">Try another status or clear the search.</p><Button class="mt-3" variant="outline" size="sm" @click="G.search=''; LS.clearAll()">Clear search and filters</Button></div>
+      </ListCard>
 
-      <!-- table -->
-      <div v-else-if="list.length" :class="['kpi overflow-hidden rounded-xl border bg-card shadow-sm transition-opacity', LS.S.loading && 'pointer-events-none opacity-60']">
-        <div class="overflow-x-auto"><table class="w-full min-w-[720px] text-sm">
-          <thead><tr class="border-b text-left text-xs text-muted-foreground"><th class="px-4 py-2.5 font-medium">Form</th><th class="px-3 py-2.5 font-medium">Status</th><th class="px-3 py-2.5 text-right font-medium">Responses</th><th class="px-3 py-2.5 font-medium">Last 10 days</th><th class="px-3 py-2.5 font-medium">Schedule</th><th class="px-3 py-2.5 font-medium">Owner</th><th class="w-10"></th></tr></thead>
-          <tbody><tr v-for="f in list" :key="f.id" class="form-theme cursor-pointer border-b last:border-0 hover:bg-muted/50" :style="{ '--fa-l': ACCENTS[f.accent].l, '--fa-d': ACCENTS[f.accent].d }" @click="openForm(f)">
-            <td class="px-4 py-2.5"><div class="flex items-center gap-2.5"><span class="h-8 w-1 shrink-0 rounded-full bg-fa"></span><div class="min-w-0"><p class="truncate font-medium">{{ f.title }}</p><p class="text-xs text-muted-foreground">{{ f.questions }} questions<template v-if="f.loc"> · {{ locName(f) }}</template><template v-if="f.timed"> · Timed</template><template v-if="f.priv"> · Invited only</template></p></div></div></td>
-            <td class="px-3 py-2.5"><span :class="['inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium', STAT[f.status].cls]"><span :class="['h-1.5 w-1.5 rounded-full', STAT[f.status].dot]"></span>{{ STAT[f.status].label }}</span></td>
-            <td class="px-3 py-2.5 text-right tnum">{{ f.responses }}<span v-if="f.flagged" class="ml-1 text-xs text-warning">({{ f.flagged }})</span></td>
-            <td class="px-3 py-2.5"><Spark v-if="f.spark" :data="f.spark" color="hsl(var(--form-accent))" class="h-6 w-20"/><span v-else class="text-muted-foreground">–</span></td>
-            <td class="px-3 py-2.5 text-muted-foreground">{{ f.closes }}</td>
-            <td class="px-3 py-2.5 text-muted-foreground">{{ f.owner }}</td>
-            <td class="px-2" @click.stop><DropdownMenu :items="menu(f)" @select="it => onMenu(f, it)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + f.title"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu></td>
-          </tr></tbody></table></div>
-      </div>
-
-      <div v-else-if="!FORMS.length" class="kpi grid place-items-center rounded-xl border border-dashed bg-card/50 px-6 py-14 text-center">
+      <div v-else class="kpi grid place-items-center rounded-xl border border-dashed bg-card/50 px-6 py-14 text-center">
         <span class="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"><Icon name="ClipboardPlus" :size="22"/></span>
         <h3 class="mt-4 text-lg font-semibold">Create the first form for {{ G.org.name }}</h3>
         <p class="mt-1 max-w-sm text-sm text-muted-foreground">Start blank or from a template. Timers, integrity rules and sharing are set per form.</p>
         <div class="mt-5 flex flex-wrap justify-center gap-2"><Button @click="onNew({id:'blank'})"><Icon name="Plus"/>Blank form</Button><Button variant="outline" @click="G.route='templates'"><Icon name="LayoutTemplate"/>Browse templates</Button></div>
       </div>
-      <div v-else class="grid place-items-center rounded-xl border border-dashed p-10 text-center"><Icon name="SearchX" :size="22" class="text-muted-foreground"/><p class="mt-2 font-medium">No forms match</p><p class="text-sm text-muted-foreground">Try another status or clear the search.</p><Button class="mt-3" variant="outline" size="sm" @click="G.search=''; LS.clearAll()">Clear search and filters</Button></div>
     </div>`
   };
 
