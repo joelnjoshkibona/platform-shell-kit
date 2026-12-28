@@ -1,5 +1,7 @@
 # P112 · On a narrow list, the status and hero sit under the title
 
+**Amended by P173 (kit 2.40.0)**: the stacked row is replaced by cards on a phone.
+
 Status: **decided** (kit 1.26.0). Amends P40. The owner's review of a product's prototype on a phone, 2026-11-11 ("this display looks worse"). Tested in a product's copy of `parts_listcard.js` (`ListRows`) and ported here with P107–P111.
 
 **Amended by P172 (kit 2.38.0)**: the hero sits at the right edge, every phone list with a hero stacks, and there is no chevron.

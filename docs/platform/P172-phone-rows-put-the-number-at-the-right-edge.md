@@ -1,5 +1,7 @@
 # P172 · No arrow on a list row; on a phone the number sits under the name, at the right
 
+**Amended by P173 (kit 2.40.0)**: "no arrow" and "a number is never broken" stay; the stacked phone row is replaced by cards.
+
 Status: **decided** (kit 2.38.0; point 7 in 2.39.0). Amends P40 (the chevron), P50 (where a row's actions sit), P112 (the stacked row) and
 P170 (the identity's floor). Owner, 2026-12-27, reviewing a product on a phone: a two-word name was broken over two lines
 beside an empty stretch of row; then "remove the > from the list", and amounts at the right, under the name. Four layouts

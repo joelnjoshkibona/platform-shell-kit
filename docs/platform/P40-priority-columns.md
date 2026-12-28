@@ -1,5 +1,7 @@
 # P40 · Priority columns, one row shape, one list stack
 
+**Amended by P173 (kit 2.40.0)**: the one folding row is replaced by three views (full table, fit table, cards) with a switch; the ListCard stack stays.
+
 Status: **decided 2026-10-15**, explored in the reference prototype `docs/platform/p40-priority-columns.html` (kit 1.1.0 → 1.2.0). Tight rows amended by **P50** and **P112** (kit 1.26.0).
 Supersedes the table/row-cards switch in P6, P24 and P39. Builds on P5 (row opens on click, actions above the link), P22 (contextual search), P24 (toolbar, filters, URL state), P25 (Refresh), P31 (filter controls), P39 (one card, scoped lists, links).
 Sources: an existing product's row list (its module patterns doc, "avatar + primary line + meta line + right-aligned meta + chevron, no `<table>`") and the kit's ListCard.

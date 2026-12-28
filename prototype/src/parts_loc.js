@@ -272,12 +272,12 @@
       }
       // P40 columns over the tree rows ({ l, d, kids, dim }): identity is indented by depth (P19 tree), status folds right
       const cols = [
-        { key: 'name', label: 'Location', identity: true, priority: 1, min: 260, text: r => r.l.name, indent: r => r.d * 18 },
-        { key: 'type', label: 'Type', priority: 4, min: 110, fold: 'meta', text: r => LTYPES[r.l.type].label },
-        { key: 'users', label: 'Users here', priority: 3, min: 120, fold: 'meta', text: r => usersAt(r.l.id).length + ' users' },
-        { key: 'forms', label: 'Forms', priority: 5, min: 70, fold: 'meta', right: true, text: r => formsAt(r.l.id).length + ' forms' },
-        { key: 'resp', label: 'Responses, 30d', short: '30d', priority: 6, min: 120, fold: 'meta', right: true, text: r => (respOf(r.l.id) || 0) + ' responses, 30d' },
-        { key: 'status', label: 'Status', status: true, priority: 2, min: 100, text: r => LSTAT[r.l.status].label },
+        { key: 'name', label: 'Location', identity: true, priority: 1, text: r => r.l.name, indent: r => r.d * 18 },
+        { key: 'type', label: 'Type', priority: 4, text: r => LTYPES[r.l.type].label },
+        { key: 'users', label: 'Users here', priority: 3, text: r => usersAt(r.l.id).length + ' users' },
+        { key: 'forms', label: 'Forms', priority: 5, right: true, text: r => formsAt(r.l.id).length + ' forms' },
+        { key: 'resp', label: 'Responses, 30d', priority: 6, right: true, text: r => (respOf(r.l.id) || 0) + ' responses, 30d' },
+        { key: 'status', label: 'Status', status: true, priority: 2, text: r => LSTAT[r.l.status].label },
       ];
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });   // P39: search, sort and filters live in the link
       return { LS, cols, quick, G, S, LTYPES, LSTAT, statusTabs, rows, kpi, toggle, expandAll, allOpen, menu, onMenu, openLoc, usersAt, formsAt, respOf, filtering, canManageLoc, userByEmail, initials };
@@ -444,11 +444,11 @@
       registerUrlList(LSU, { get: () => QU.q, set: v => { QU.q = v; } }, () => !props.embedId && T.tab === 'users');
       // P40 columns for the Users tab: main role folds to a title badge; roles here, overrides and since into the meta line
       const ucols = [
-        { key: 'user', label: 'User', identity: true, priority: 1, min: 220, text: a => (userByEmail(a.email) || { name: a.email }).name },
-        { key: 'main', label: 'Main role', priority: 4, min: 100, fold: 'badge', text: a => ROLE[(userByEmail(a.email) || {}).role] || '', variant: () => 'secondary' },
-        { key: 'roles', label: 'Roles here', priority: 2, min: 180, fold: 'meta', text: a => a.roles.length ? a.roles.map(r => (roleById(r) || {}).name).join(', ') : 'No roles here' },
-        { key: 'ov', label: 'Overrides', priority: 3, min: 140, fold: 'meta', text: a => [a.granted.length ? '+' + a.granted.length + ' granted' : '', a.denied.length ? '−' + a.denied.length + ' denied' : ''].filter(Boolean).join(' ') },
-        { key: 'since', label: 'Since', priority: 5, min: 100, fold: 'meta', muted: true, text: a => a.since ? 'Since ' + a.since : '' },
+        { key: 'user', label: 'User', identity: true, priority: 1, text: a => (userByEmail(a.email) || { name: a.email }).name },
+        { key: 'main', label: 'Main role', priority: 4, fold: 'badge', text: a => ROLE[(userByEmail(a.email) || {}).role] || '', variant: () => 'secondary' },
+        { key: 'roles', label: 'Roles here', priority: 2, text: a => a.roles.length ? a.roles.map(r => (roleById(r) || {}).name).join(', ') : 'No roles here' },
+        { key: 'ov', label: 'Overrides', priority: 3, text: a => [a.granted.length ? '+' + a.granted.length + ' granted' : '', a.denied.length ? '−' + a.denied.length + ' denied' : ''].filter(Boolean).join(' ') },
+        { key: 'since', label: 'Since', priority: 5, muted: true, text: a => a.since ? 'Since ' + a.since : '' },
       ];
       watch(curId, () => { QU.q = ''; LSU.S.filters = {}; });
       const importHere = computed(() => loc.value ? usersImport(loc.value) : null);   // P152: a scoped list fixes the location; its column is not offered
@@ -547,7 +547,7 @@
       return { editAsks, submitEdit, QU, LSU, ucols, uTabs, uQuick, exportUsers, importHere, draft, cancelEdit, coordErr, usePosition, H, HIST, moreHist, X, deps, blocking, doDelete, moreItems, onMore, G, T, D, loc, crumbs, kids, direct, users, forms, tabs, bars, kpi, LTYPES, LSTAT, STAT, ACCENTS, activityOf, ROLE, openLoc, nav, userByEmail, roleById, initials, canEditLoc, canAssign, canViewAs, startEdit, saveEdit, parentOpts, typeOpts, statusOpts, assignable, openAssign, doAssign, userMenu, onUser, customRoles, toggleRole, usersAt, respOf, audienceOf, locName, openForm, newFormHere, refresh, startViewAs, inScope, ME, myPerms, mediaById, subtreeIds, locById };
     },
     template: `<div v-if="!loc || !inScope(loc.id)" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><Icon name="MapPinOff" :size="22" class="text-muted-foreground"/></span><h2 class="text-lg font-semibold">{{ loc ? 'Not one of their locations' : 'Location not found' }}</h2><p class="text-sm text-muted-foreground">{{ loc ? G.viewAs.name + ' is not assigned here or above it, so this page returns 403 for them.' : 'It may have been removed or belong to another organization.' }}</p><Button class="mt-2" variant="outline" @click="nav('locations')"><Icon name="ArrowLeft" :size="14"/>All locations</Button></div>
-    <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto w-full']">
+    <div v-else :class="['grid grid-cols-[minmax(0,1fr)] gap-4', embedId ? '' : 'mx-auto w-full max-w-[1600px]']">
       <nav v-if="!embedId" class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><button type="button" class="hover:text-foreground" @click="nav('locations')">Locations</button><template v-for="c in crumbs" :key="c.id"><Icon name="ChevronRight" :size="12"/><button type="button" class="hover:text-foreground disabled:hover:text-muted-foreground" :disabled="!inScope(c.id)" @click="openLoc(c.id)">{{ c.name }}</button></template><Icon name="ChevronRight" :size="12"/><span class="font-medium text-foreground">{{ loc.name }}</span></nav>
       <div v-if="!embedId" class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3"><span :class="['grid h-11 w-11 shrink-0 place-items-center rounded-lg', loc.type==='org' ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary']"><Icon :name="LTYPES[loc.type].icon" :size="20"/></span>
@@ -655,7 +655,7 @@
         <p class="text-sm text-muted-foreground">Main role comes from the organization. Roles here are custom roles for {{ loc.name }} and everything under it.</p>
         <ListCard :list="LSU" :tabs="uTabs" v-model:quick="uQuick" v-model:search="QU.q" :refresh="false" placeholder="Search users or roles">
           <template #actions><ListShare :export-fn="exportUsers" :import-spec="importHere"/><Button v-if="canAssign()" size="sm" @click="openAssign"><Icon name="UserPlus" :size="15"/><span class="hidden sm:inline">Assign user</span></Button></template>
-          <ListRows v-if="LSU.rows.value.length" :list="LSU" :rows="LSU.rows.value" :columns="ucols" :row-key="a => a.id + (a.from ? a.from.id : '')" :base-meta="a => a.from ? 'Inherited from ' + a.fromAll.join(', ') : a.email" :row-class="a => a.from ? 'bg-muted/30' : ''" :clickable="false" :actions-width="72">
+          <ListRows v-if="LSU.rows.value.length" :list="LSU" :rows="LSU.rows.value" :columns="ucols" :row-key="a => a.id + (a.from ? a.from.id : '')" :base-meta="a => a.from ? 'Inherited from ' + a.fromAll.join(', ') : a.email" :row-class="a => a.from ? 'bg-muted/30' : ''" :clickable="false">
             <template #icon="{ row: a }"><span class="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{{ initials((userByEmail(a.email)||{name:'?'}).name) }}</span></template>
             <template #cell-user="{ row: a }"><span class="inline-flex items-center gap-1">{{ (userByEmail(a.email)||{name:a.email}).name }}<Tooltip v-if="a.primary && !a.from" content="Primary location"><Icon name="Star" :size="12" class="text-warning" fill="currentColor"/></Tooltip></span></template>
             <template #cell-roles="{ row: a }"><div class="flex flex-wrap gap-1"><Badge v-for="r in a.roles" :key="r" variant="outline"><Icon name="ShieldPlus" :size="11"/>{{ (roleById(r)||{}).name }}</Badge><span v-if="!a.roles.length" class="text-xs text-muted-foreground">None</span></div></template>

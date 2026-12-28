@@ -201,11 +201,10 @@ extra_css = '''
 @keyframes lrChanged{0%,30%{background-color:hsl(var(--primary) / .08)}to{background-color:transparent}}
 .lr-new{animation:lrNew 1200ms var(--ease-standard) both}.lr-changed{animation:lrChanged 1000ms ease-out both}
 .lr-move{transition:transform var(--dur-base) var(--ease-standard)}
-.lr-item:last-child>:last-child{border-bottom-width:0}
 /* P173: a list's table and cards. Rows are a spreadsheet's height; the page is as wide as the screen */
 .lt{position:relative;font-size:14px}.lt-compact{font-size:13px}
 .lt table{border-collapse:separate;border-spacing:0;width:100%}
-.lt th,.lt td{height:56px;padding:9px 12px;text-align:left;vertical-align:middle;border-bottom:1px solid hsl(var(--border));white-space:nowrap}
+.lt th,.lt td{height:56px;padding:8px 12px;text-align:left;vertical-align:middle;border-bottom:1px solid hsl(var(--border));white-space:nowrap}
 .lt th{height:36px;padding-block:4px}
 .lt.lt-compact :is(th,td){height:28px;padding-block:2px}
 .lt :is(th,td):first-child{padding-left:16px}.lt :is(th,td):last-child{padding-right:16px}
@@ -217,10 +216,11 @@ extra_css = '''
 .lt tr.cursor-pointer:hover>td,.lt tr.lt-open>td,.lt .lt-detail>td{background:color-mix(in srgb,hsl(var(--accent)) 60%,hsl(var(--card)))}
 .lt-roomy tr.lt-open>td{border-bottom-color:transparent}
 .lt tr.lt-ticked>td{background:color-mix(in srgb,hsl(var(--primary)) 8%,hsl(var(--card)))}
-.lt tbody>tr:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:-2px}
-.lt-text,.lt-meta{width:max-content;max-width:100%;white-space:normal;overflow-wrap:break-word;line-height:1.35}
-.lt-meta{margin-top:2px;font-size:12px;line-height:1.5;color:hsl(var(--muted-foreground))}.lt-read .lt-meta{max-width:260px}
-.lt-pill{display:inline-flex;align-items:center;height:18px;margin-left:6px;padding:0 8px;border:1px solid hsl(var(--border));border-radius:99px;background:hsl(var(--card));font-size:11px;font-weight:500;color:hsl(var(--foreground))}.lt-pill:hover{background:hsl(var(--accent))}
+.lt-name{outline:none}.lt tbody>tr:has(.lt-name:focus-visible),.lc-card:has(.lt-name:focus-visible){outline:2px solid hsl(var(--ring));outline-offset:-2px}
+.lt .lr-new,.lt .lr-changed{animation:none}.lt .lr-new>tr>td{animation:lrNew 1200ms var(--ease-standard) both}.lt .lr-changed>tr>td{animation:lrChanged 1000ms ease-out both}
+.lt-text,.lt-meta{width:max-content;max-width:100%;white-space:normal;overflow-wrap:break-word;line-height:20px}.lt-roomy .lt-name{line-height:24px}.lt-line{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.lt-id .lt-line{width:max-content;max-width:100%}
+.lt-meta{font-size:12px;line-height:20px;color:hsl(var(--muted-foreground))}.lt-read .lt-meta{max-width:260px}
+.lt-pill{position:relative;vertical-align:top;margin-top:1px;display:inline-flex;align-items:center;height:18px;margin-left:6px;padding:0 8px;border:1px solid hsl(var(--border));border-radius:99px;background:hsl(var(--card));font-size:11px;font-weight:500;color:hsl(var(--foreground))}.lt-pill::after{content:'';position:absolute;inset:-9px 0}.lt-pill:hover{background:hsl(var(--accent))}
 .lt-fit:not(.lt-read) .lt-id :is(.lt-text,.lt-meta){width:auto}
 .lt-read table{width:max-content}
 .lt-text p{display:inline-flex;margin-right:10px}
@@ -231,9 +231,8 @@ extra_css = '''
 .lt-act *{margin-right:0!important}.lt-compact .lt-act button{height:24px!important}.lt-compact .lt-act button:not(:has(span)){min-width:24px}
 .lt .lt-detail>td{height:auto;padding:2px 16px 14px;white-space:normal}.lt .lt-detail>td.lt-under{padding-left:68px}.lt.lt-compact .lt-detail>td{padding:6px 16px 10px 40px}
 .lt-detail dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),280px));gap:2px 28px;font-size:13px}
-.lt-detail dl>div,.lc-lines>div,.lm-dialog dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0;padding-block:4px}
-.lm-dialog dl>div{padding-block:9px;border-bottom:1px solid hsl(var(--border));font-size:14px}.lm-dialog dl>div:last-child{border-bottom:0}
-:is(.lt-detail,.lc-lines,.lm-dialog) dt{color:hsl(var(--muted-foreground));flex-shrink:0}:is(.lt-detail,.lc-lines,.lm-dialog) dd{min-width:0;text-align:right;overflow-wrap:anywhere}
+.lt-detail dl>div,.lc-lines>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0;padding-block:4px}
+:is(.lt-detail,.lc-lines) dt{color:hsl(var(--muted-foreground));flex-shrink:0}:is(.lt-detail,.lc-lines) dd{min-width:0;text-align:right;overflow-wrap:anywhere}
 .lt-full{overflow:auto;max-height:calc(100dvh - 11rem);overscroll-behavior-x:contain}
 .lt-full th{top:0}
 .lt-full .lt-id{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 hsl(var(--border))}.lt-full th.lt-id{z-index:3}
@@ -366,7 +365,7 @@ const ScreensPill = {
   setup() {
     const open = ref(false), root = ref(null);
     const groups = [
-      { label: 'Three views of a list (P173)', items: [['invoices', 'Full table: every column', 'Table2', 'p173:full'], ['invoices', 'Fit table: the rest behind the arrow', 'Rows3', 'p173:fit'], ['invoices', 'Cards', 'LayoutGrid', 'p173:cards'], ['invoices', 'More: under the row', 'ListCollapse', 'p173:accordion'], ['invoices', 'More: in a dialog', 'PanelTopOpen', 'p173:dialog'], ['invoices', 'Columns: show, hide, order', 'SlidersHorizontal', 'p173:columns'], ['forms', 'Forms, with the new table', 'ClipboardList', 'p173:forms']] },
+      { label: 'Three views of a list (P173)', items: [['invoices', 'Full table: every column', 'Table2', 'p173:full'], ['invoices', 'Fit table: the rest behind the arrow', 'Rows3', 'p173:fit'], ['invoices', 'Cards', 'LayoutGrid', 'p173:cards'], ['invoices', 'Columns: show, hide, order', 'SlidersHorizontal', 'p173:columns'], ['forms', 'Forms, with the new table', 'ClipboardList', 'p173:forms']] },
       { label: 'Admin', items: [['login', 'Sign in', 'LogIn'], ['twofa', 'Two-step verification', 'ShieldCheck'], ['tworeq', 'Two-step required (P167)', 'ShieldAlert'], ['orgpick', 'Choose organization', 'Building2'], ['dashboard', 'Dashboard', 'LayoutDashboard'], ['forms', 'Forms list', 'ClipboardList'], ['templates', 'Templates', 'LayoutTemplate'], ['users', 'Users', 'Users'], ['user', 'User page', 'UserRound'], ['locations', 'Locations', 'MapPin'], ['approvals', 'Approvals inbox', 'Stamp'], ['request-types', 'Approval workflows', 'Workflow'], ['location', 'Location detail', 'Store'], ['roles', 'Roles', 'Shield'], ['role', 'Role detail', 'ShieldCheck'], ['settings', 'Settings', 'Settings'], ['menus', 'Menu Management', 'ListTree'], ['design', 'Design system', 'Palette']] },
       { label: 'Send a reset link (P168)', items: [['user', 'Send a reset link: the confirm', 'KeyRound', 'confirm'], ['user', 'Waiting for a new password', 'Hourglass', 'sent'], ['users', 'Users: the status', 'Users', 'list'], ['user', 'The Owner, as an Admin: disabled', 'ShieldOff', 'owner'], ['user', 'No email: disabled', 'MailX', 'noemail'], ['user', 'Request to send (approval on)', 'Stamp', 'ask'], ['newpw', 'Set a new password', 'KeyRound', 'newpw'], ['newpw', 'Set a new password: link used', 'Link2Off', 'newpw-used'], ['newpw', 'Set a new password: link expired', 'Clock', 'newpw-expired'], ['newpw', 'Set a new password: link does not work', 'CircleAlert', 'newpw-invalid']] },
       { label: 'Create from a picker (P169)', items: [['locations', 'The create row, a name typed', 'Plus', 'p169:row'], ['locations', 'The form on top, the name and the zone fixed', 'Layers', 'p169:top'], ['locations', 'Saved: picked, and in the list', 'CircleCheck', 'p169:picked'], ['locations', 'Waits for approval: the message', 'Stamp', 'p169:wait'], ['locations', 'One level deep: no row on top', 'Ban', 'p169:nested']] },

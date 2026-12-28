@@ -38,7 +38,7 @@
       const ROWS = reactive([{ id: 'r1', n: 'Alpha', k: 'a', v: 12 }, { id: 'r2', n: 'Bravo', k: 'b', v: 40 }, { id: 'r3', n: 'Charlie', k: 'a', v: 7 }, { id: 'r4', n: 'Delta', k: 'c', v: 88 }, { id: 'r5', n: 'Echo', k: 'b', v: 23 }, { id: 'r6', n: 'Foxtrot', k: 'c', v: 61 }]);
       const NAMES = ['Golf', 'Hotel', 'India', 'Juliet', 'Kilo', 'Lima', 'Mike', 'November', 'Oscar', 'Papa'];
       const list = useList({ noun: 'samples', rows: () => ROWS, search: (r, q) => r.n.toLowerCase().includes(q), query: () => '', sorts: [{ value: 'none', label: 'As added', get: r => 0 }], fields: [] });
-      const cols = [{ key: 'n', label: 'Name', identity: true, priority: 1, min: 160, text: r => r.n }, { key: 'k', label: 'Kind', priority: 3, min: 90, fold: 'badge', text: r => 'Kind ' + r.k.toUpperCase() }, { key: 'v', label: 'Value', priority: 2, min: 80, right: true, text: r => String(r.v) }];
+      const cols = [{ key: 'n', label: 'Name', identity: true, priority: 1, text: r => r.n }, { key: 'k', label: 'Kind', priority: 3, fold: 'badge', text: r => 'Kind ' + r.k.toUpperCase() }, { key: 'v', label: 'Value', priority: 2, right: true, text: r => String(r.v) }];
       const addRow = () => { ROWS.unshift({ id: 'r' + (++seq), n: NAMES[seq % NAMES.length], k: 'abc'[seq % 3], v: Math.round(Math.random() * 99) }); };
       const delRow = () => { if (ROWS.length) ROWS.splice(Math.min(1, ROWS.length - 1), 1); };
       const changeRow = () => { if (!ROWS.length) return; const r = ROWS[Math.floor(Math.random() * ROWS.length)]; r.v = Math.round(Math.random() * 99); };

@@ -41,6 +41,9 @@ async function decide(p, id, mode) {
   await dlg.locator(`button:has-text("${label}")`).last().click(); await p.waitForTimeout(500);
 }
 
+/* P173: put the page's list in a view, as the switch does (a phone has one button with a menu) */
+const setView = async (p, v) => { await p.evaluate((v) => { const s = document.querySelector('[data-testid=list-view]'); if (s) s.querySelector(`[data-view=${v}]`).click(); }, v); await p.waitForTimeout(120); };
+
 const TESTS = {
   /* P107: the action's own apply / reject run once, when the request is decided */
   async P107(b) {
@@ -169,84 +172,42 @@ const TESTS = {
     await done('P111');
   },
   /* P112: on a narrow list whose titles would not fit beside the status / hero, they sit under the title */
-  async P112(b) {
-    for (const w of [360, 390, 430, 1280]) {
-      const { p, done } = await open(b, 'scheduled-tasks', { w, h: 844, phone: w < 500 });
-      const stacked = await p.locator('main [data-testid=lr-stack]').count(), rows = await p.locator('main [role=link]').count();
-      if (w <= 390) {
-        ok(rows > 0 && stacked === rows, `P112 ${w}px: Scheduled tasks stacked ${stacked} of ${rows} rows (want all)`);
-        const right = await p.locator('main [role=link]').first().evaluate(r => getComputedStyle(r).gridTemplateColumns.split(' ').length);
-        ok(right === 2, `P112 ${w}px: a stacked row still has a right-hand column (${right} grid columns, want title + actions)`);
-      }
-      if (w === 1280) ok(stacked === 0, 'P112 1280px: a wide list stacked');
-      if (w === 390) { await go(p, () => nav('roles')); ok(await p.locator('main [data-testid=lr-stack]').count() === 0, 'P112 390px: Roles, whose titles fit, stacked'); }
-      for (const r of ['scheduled-tasks', 'locations', 'approvals', 'users', 'queue', 'trash', 'my-jobs']) {
-        await go(p, (r) => nav(r), r);
-        const sx = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-        ok(sx <= 0, `P112 ${w}px: ${r} scrolls sideways by ${sx}px`);
-      }
-      await done('P112 ' + w);
-    }
-  },
-  /* P170: nothing in a list is cut; the free width goes to the columns whose words need it; header and rows line up */
+  /* P170: nothing in a list is cut, in any view (P173): no ellipsis or clamp, no text past its box, no page that scrolls sideways */
   async P170(b) {
-    const src = fs.readFileSync(path.join(L.SRC, 'parts_listcard.js'), 'utf8');
-    const lc = src.slice(src.indexOf('const ListCard'), src.indexOf('const ListShare'));
-    ok(lc.length > 1000 && !/\btruncate\b|line-clamp/.test(lc), 'P170: ListCard or ListRows has truncate or a line clamp in its source');
+    const src = fs.readFileSync(path.join(L.SRC, 'parts_listviews.js'), 'utf8');
+    ok(src.length > 1000 && !/\btruncate\b|line-clamp/.test(src), 'P170: the list views have truncate or a line clamp in their source');
     const look = () => {
-      const out = { cut: [], over: [], drift: [], wide: [] };
-      for (const card of document.querySelectorAll('main [data-list-card]')) {
-        const edge = card.getBoundingClientRect().right;   // the rows and the header stay inside the card (its quick tabs scroll in their own strip, P40)
-        for (const g of card.querySelectorAll('[data-lr-head], [data-lr-item] > div:first-child')) for (const c of g.children) { const d = Math.round(c.getBoundingClientRect().right - edge); if (d > 1) out.wide.push(d); }
-        for (const e of card.querySelectorAll('*')) {
-          const cs = getComputedStyle(e); if (cs.display === 'none') continue;
-          const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-          if (!own) continue;
-          const t = e.textContent.trim().slice(0, 50);
-          // a select's trigger inside a cell is a control, not the list's text; any other ellipsis or clamp in the card is a cut
-          if ((cs.textOverflow === 'ellipsis' || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none')) && !e.closest('[role=combobox]')) out.cut.push(t);
-          if (cs.display !== 'inline' && e.scrollWidth > e.clientWidth + 1) out.over.push(t + ' (' + e.scrollWidth + '>' + e.clientWidth + ')');
-        }
-        for (const head of card.querySelectorAll('[data-lr-head]')) {
-          const hs = [...head.children].map(c => Math.round(c.getBoundingClientRect().left));
-          for (const row of head.parentElement.querySelectorAll('[data-lr-item] > div:first-child')) {
-            const rs = [...row.children].map(c => Math.round(c.getBoundingClientRect().left));
-            hs.forEach((x, i) => { if (rs[i] !== undefined && Math.abs(rs[i] - x) > 1) out.drift.push((head.children[i].textContent.trim() || '#' + i) + ' ' + x + '/' + rs[i]); });
-          }
-        }
+      const out = { cut: [], over: [], rows: 0 };
+      for (const card of document.querySelectorAll('main [data-list-card]')) for (const e of card.querySelectorAll('*')) {
+        const cs = getComputedStyle(e); if (cs.display === 'none' || e.closest('.sr-only')) continue;
+        if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+        const t = e.textContent.trim().slice(0, 50);
+        // a select's trigger inside a cell is a control, not the list's text
+        if ((cs.textOverflow === 'ellipsis' || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none')) && !e.closest('[role=combobox]')) out.cut.push(t);
+        if (cs.display !== 'inline' && e.scrollWidth > e.clientWidth + 1) out.over.push(t + ' (' + e.scrollWidth + '>' + e.clientWidth + ')');
       }
+      out.rows = document.querySelectorAll('main [data-lr-item]').length;
+      const fit = document.querySelector('.lt-fit'), edge = fit && fit.getBoundingClientRect().right;   // what is drawn, not the invisible tap area around a button
+      out.inner = fit ? Math.max(0, ...[...fit.querySelectorAll('th,td,button,.lt-text')].map(e => Math.round(e.getBoundingClientRect().right - edge))) : 0;
       out.sx = document.documentElement.scrollWidth - window.innerWidth;
       return out;
     };
     for (const w of [1200, 390]) {
       const { p, done } = await open(b, 'dashboard', { w, h: 900, phone: w < 500 });
-      const pages = ['p170', 'roles', 'users', 'locations', 'approvals', 'permissions', 'scheduled-tasks', 'trash', 'queue', 'my-jobs'];
-      for (const r of pages) {
-        await go(p, (r) => { if (r === 'p170') G.p170(); else { G.search = ''; nav(r); } }, r); await p.waitForTimeout(400);
-        const o = await p.evaluate(look);
-        ok(o.cut.length === 0, `P170 ${w}px ${r}: text cut with "…" (${o.cut.slice(0, 3).join(' | ')})`);
-        ok(o.over.length === 0, `P170 ${w}px ${r}: text runs out of its box (${o.over.slice(0, 3).join(' | ')})`);
-        ok(o.drift.length === 0, `P170 ${w}px ${r}: a row does not line up with the header (${o.drift.slice(0, 3).join(' | ')})`);
-        ok(o.sx <= 0 && o.wide.length === 0, `P170 ${w}px ${r}: scrolls sideways (${o.sx}px, cards ${o.wide.join(',')})`);
+      for (const v of ['fit', 'full', 'cards']) for (const r of ['p170', 'forms', 'roles', 'users', 'locations', 'approvals', 'scheduled-tasks', 'trash', 'queue', 'my-jobs']) {
+        await go(p, (r) => { if (r === 'p170') G.p170(); else { G.search = ''; nav(r); } }, r);
+        await setView(p, v); await p.waitForTimeout(250);
+        const o = await p.evaluate(look), tag = `P170 ${w}px ${r} ${v}`;
+        ok(o.cut.length === 0, `${tag}: text cut with "…" (${o.cut.slice(0, 3).join(' | ')})`);
+        ok(o.over.length === 0, `${tag}: text runs out of its box (${o.over.slice(0, 3).join(' | ')})`);
+        ok(o.sx <= 0 && o.inner <= 1, `${tag}: scrolls sideways (page ${o.sx}px, fit table ${o.inner}px)`);
+        if (r === 'p170') {
+          ok(o.rows === 3, `${tag}: the state shows ${o.rows} permissions (want the 3 of the long groups)`);
+          await p.evaluate(() => document.querySelectorAll('main .lt-pill, main .lc-more').forEach(x => x.click())); await p.waitForTimeout(150);
+          const all = await p.evaluate(() => [...document.querySelectorAll('main [data-lr-item]')].map(e => e.textContent).join(' | '));
+          ok(all.includes('Stock transfers between branches') && all.includes('write-offs at every warehouse and branch'), `${tag}: a long group name is not whole on the row or behind more`);
+        }
       }
-      // the state: Permissions, a long group name beside short names
-      await go(p, () => G.p170()); await p.waitForTimeout(400);
-      if (w === 390) { await p.evaluate(() => [...document.querySelectorAll('main [data-lr-item] button')].filter(x => /^\+\d+ more$/.test(x.textContent.trim())).forEach(x => x.click())); await p.waitForTimeout(500); }
-      const st = await p.evaluate(() => {
-        const head = document.querySelector('main [data-lr-head]'); const hs = head ? [...head.children] : [];
-        const i = hs.findIndex(c => c.textContent.trim() === 'Module');
-        const cell = (t) => [...document.querySelectorAll('main [data-lr-item] > div:first-child > *')].find(e => e.textContent.trim() === t);
-        const lh = (e) => parseFloat(getComputedStyle(e).lineHeight) || 20;
-        const g = cell('Stock transfers between branches'), l = cell('Stock counts, adjustments and write-offs at every warehouse and branch');
-        const meta = [...document.querySelectorAll('main [data-lr-item]')].map(e => e.textContent).join(' | ');   // the meta line, or the "+N more" strip opened
-        return { rows: document.querySelectorAll('main [data-lr-item]').length, col: i >= 0 ? Math.round(hs[i].getBoundingClientRect().width) : 0, g: g && g.getBoundingClientRect().height / lh(g), l: l && l.getBoundingClientRect().height / lh(l), meta };
-      });
-      ok(st.rows === 3, `P170 ${w}px: the state shows ${st.rows} permissions (want the 3 of the long groups)`);
-      if (w === 1200) {
-        ok(st.col > 140, `P170 1200px: the Module column kept its min (${st.col}px), the free width went elsewhere`);
-        ok(st.g && st.g < 1.6, `P170 1200px: "Stock transfers between branches" is not on one line (${st.g} lines)`);
-        ok(st.l && st.l >= 1.6, `P170 1200px: the longest group did not wrap in its column (${st.l} lines)`);
-      } else ok(st.meta.includes('Stock transfers between branches') && st.meta.includes('write-offs at every warehouse and branch'), `P170 390px: the group is not whole on the meta line or in +N more (${st.meta.slice(0, 160)})`);
       await done('P170 ' + w);
     }
   },
@@ -285,7 +246,7 @@ const TESTS = {
       check(await p.evaluate(look, '[role=listbox][aria-label=Files]'), w + 'px Media library', FILE);
       await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       // the Forms cards (the example module's Cards view): a long title wraps, never clamped to two lines
-      await go(p, (t) => G.p170cards(t), TITLE); await p.waitForTimeout(400);
+      await go(p, (t) => G.p170cards(t), TITLE); await setView(p, 'cards'); await p.waitForTimeout(400);
       check(await p.evaluate(look, 'main article.kpi'), w + 'px Forms cards', TITLE);
       // bars keep one line: the top bar's title and an AppDialog's title truncate
       const bar = await p.evaluate(() => { const h = document.querySelector('header h1'); const cs = h && getComputedStyle(h); return cs ? cs.textOverflow + ' ' + cs.whiteSpace : ''; });
@@ -619,7 +580,7 @@ const TESTS = {
     const more = async () => { await p.keyboard.press('Escape'); await p.locator('[data-testid=user-more]').click(); await wait(250); };
     const item = (t) => p.locator('[role=menu] [role=menuitem]', { hasText: t });
     /* a row opens the user's page; it is not offered on yourself */
-    await p.locator('main [role=link]:has-text("Amina Juma")').first().getByText('Amina Juma', { exact: true }).click(); await wait(900);   // the name: the row's middle may be its location link
+    await p.locator('main [data-lr-item]:has-text("Amina Juma")').first().getByText('Amina Juma', { exact: true }).click(); await wait(900);   // the name: the row's middle may be its location link
     ok(await p.evaluate(() => G.route) === 'user', "P168: a row of Users does not open the user's page");
     await more();
     ok(await item('reset link').count() === 0 && await item('Remove from the organization').count() === 0, 'P168: Send a reset link (or Remove) is offered on yourself');
@@ -638,7 +599,7 @@ const TESTS = {
     ok((await p.locator('[data-testid=user-status]').innerText()).includes('Waiting for a new password') && await p.locator('[data-testid=user-reset-sent]').count() === 1, "P168: the user's page does not say Waiting for a new password");
     await more(); ok(await item('Send the link again').count() === 1, 'P168: the action does not become Send the link again');
     await go(p, () => nav('users'));
-    ok(await p.locator('main [role=link]:has-text("Rehema Mrema") [data-testid=user-row-reset]').count() === 1, 'P168: the Users list does not show Waiting for a new password');
+    ok(await p.locator('main [data-lr-item]:has-text("Rehema Mrema") [data-testid=user-row-reset]').count() === 1, 'P168: the Users list does not show Waiting for a new password');
     /* the reasons it is disabled: a main role above yours (an Admin on the Owner), no email, not joined yet */
     for (const [k, why] of [['owner', 'is above yours'], ['noemail', 'has no email'], ['invited', 'has not joined yet']]) {
       await go(p, (k) => { if (k === 'invited') { G.p168('page'); const u = G.users().find(x => x.invited); G.userId = u.email + u.phone; } else G.p168(k); }, k); await more();
@@ -872,71 +833,109 @@ const TESTS = {
     for (let i = errs.length - 1; i >= 0; i--) if (/status of 404/.test(errs[i])) errs.splice(i, 1);   // the picture taken away above
     await done('P171'); console.log('✓ P171');
   },
-  /* P172: no arrow on a row; on a phone the hero sits under the title, at one right edge; a name is never squeezed by a status */
+  /* P172: no arrow on a row, a press anywhere on it opens the record; a number is never broken over two lines and no action lies over it */
   async P172(b) {
-    for (const w of [390, 1280]) {
-      const { p, done } = await open(b, 'logs', { w, h: 844, phone: w < 500 });
-      const heroes = [];
-      for (const r of ['Errors', 'Requests', 'roles', 'users', 'locations', 'approvals', 'scheduled-tasks', 'trash', 'queue', 'my-jobs']) {
-        const tab = /^[A-Z]/.test(r);   // the Logs tabs whose lists have a number
-        await go(p, (r) => { G.search = ''; nav(r); }, tab ? 'logs' : r); if (tab) await p.locator('main [role=tab]', { hasText: r }).first().click(); await p.waitForTimeout(400);
-        const o = await p.evaluate(() => {
-          const out = { arrows: 0, figs: [], squeezed: [] };
-          for (const row of document.querySelectorAll('main [data-lr-item] > div:first-child')) {
-            const last = row.lastElementChild; if (last && last.tagName.toLowerCase() === 'svg') out.arrows++;
-            const t = row.querySelector('.font-medium.break-words'), f = row.querySelector('[data-fig]');
-            if (f) out.figs.push({ right: Math.round(f.getBoundingClientRect().right), under: f.getBoundingClientRect().top >= t.getBoundingClientRect().bottom - 1 });
-            if (t) { const rg = document.createRange(); rg.selectNodeContents(t); const two = rg.getBoundingClientRect().height > 30;
-              const c = t.cloneNode(true); c.style.cssText = 'position:absolute;white-space:nowrap;visibility:hidden'; t.parentElement.appendChild(c); const one = c.getBoundingClientRect().width; c.remove();
-              if (innerWidth < 500 && two && one < row.clientWidth * 0.5) out.squeezed.push(t.textContent.trim()); }
-          }
-          return out;
-        });
-        ok(o.arrows === 0, `P172 ${w}px ${r}: ${o.arrows} rows end with an arrow`);
-        ok(o.squeezed.length === 0, `P172 ${w}px ${r}: a name broke though the row had room (${o.squeezed.slice(0, 3).join(' | ')})`);
-        if (o.figs.length) { heroes.push(r); ok(o.figs.every(f => f.under) && new Set(o.figs.map(f => f.right)).size === 1, `P172 ${w}px ${r}: the numbers are not under the title at one right edge (${JSON.stringify(o.figs.slice(0, 4))})`); }
-      }
-      ok(w === 390 ? heroes.length === 2 : heroes.length === 0, `P172 ${w}px: lists with a number under the title: ${heroes.join(', ') || 'none'}`);
-      await go(p, () => nav('roles')); await p.waitForTimeout(400);
-      await p.locator('main [data-lr-item] [role=link]').first().click({ position: { x: w - 60 > 900 ? 900 : 300, y: 30 } }); await p.waitForTimeout(500);
-      ok(await p.evaluate(() => G.view) === 'role', `P172 ${w}px: a tap at the right of a row does not open the record`);
-      await done('P172 ' + w);
-    }
-    console.log('✓ P172');
-  },
-  /* P172 (2.39.0): a number is never broken over two lines, whatever the card's width, its columns and its actions; and a
-     row's buttons never lie over the number under them */
-  async P172number(b) {
     const { p, done } = await open(b, 'roles', { w: 1280 });
-    const o = await p.evaluate(async () => {
-      const find = (v) => { if (!v || typeof v !== 'object') return null; if (Array.isArray(v)) { for (const x of v) { const f = find(x); if (f) return f; } return null; } const i = v.component; if (i) return i.type.props && i.type.props.columns && i.type.props.rowKey ? i : find(i.subTree); return find(v.children) || (v.suspense && find(v.suspense.activeBranch)); };
-      const I = find([...document.querySelectorAll('body, body *')].map(e => e._vnode).filter(Boolean));
-      const rows = [{ n: 'Neema Mwakasege', s: 'Paid', v: '12,500', m: '15 Dec 2026', k: 'Cash' }, { n: 'Baraka Construction and Hardware Supplies', s: 'Waiting for review', v: '100,000,000,000', m: '16 Dec 2026', k: 'Bank transfer' }];
-      const col = (key, label, min, more) => ({ key, label, min, priority: 3, text: (r) => r[key], ...more });
-      const C = { n: col('n', 'Customer', 180, { identity: true, priority: 1 }), s: col('s', 'State', 110, { status: true, priority: 2 }), m: col('m', 'Date', 110), k: col('k', 'Method', 110, { priority: 4 }), v: col('v', 'Total', 110, { hero: true, priority: 1 }), q: col('q', 'Paid', 90, { right: true, priority: 2, text: (r) => r.v }) };
-      const st = Vue.reactive({ w: 900, c: 'nsmkv', a: 0 }), host = document.createElement('div'); document.body.appendChild(host);
-      const app = Vue.createApp({ components: { ListRows: I.type }, setup: () => ({ st, rows, cols: Vue.computed(() => st.c.split('').map(k => C[k])) }), template: '<div data-z :style="{ width: st.w + \'px\' }"><ListRows :key="st.c + st.a" :columns="cols" :rows="rows" :row-key="(r) => r.n" :actions-width="st.a || 40"><template v-if="st.a" #actions><button v-for="i in st.a / 40" class="h-8 w-8">x</button></template></ListRows></div>' });
-      for (const k of ['components', 'directives']) Object.assign(app._context[k], I.appContext[k]); Object.assign(app.config.globalProperties, I.appContext.config.globalProperties);
-      app.mount(host);
-      const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), out = { n: 0, broken: [], past: [], over: [] };
-      for (const c of ['nsmkv', 'nmkv', 'nsqmv', 'nqm']) for (const a of [0, 40, 120]) for (let w = 320; w <= 1100; w += 20) {
-        Object.assign(st, { c, a, w }); await frame(); await frame();
-        const z = document.querySelector('[data-z]'), edge = z.getBoundingClientRect().right, tag = `${c}, ${a / 40} actions, ${w}px`, tw = document.createTreeWalker(z, NodeFilter.SHOW_TEXT); let t;
-        while ((t = tw.nextNode())) if (/^\d[\d,]+$/.test(t.textContent.trim())) {
-          const r = document.createRange(); r.selectNodeContents(t); const x = r.getBoundingClientRect(); out.n++;
-          if (r.getClientRects().length > 1) out.broken.push(tag);
-          if (x.right > edge) out.past.push(tag);
-          for (const q of z.querySelectorAll('[data-stop] button')) { const y = q.getBoundingClientRect(); if (y.top < x.bottom - 0.5 && y.bottom > x.top + 0.5 && y.left < x.right && y.right > x.left) out.over.push(tag); }
+    ok(await p.evaluate(() => [...document.querySelectorAll('main [data-lr-item] > tr:first-child')].every(r => { const l = r.lastElementChild.lastElementChild; return !l || l.tagName.toLowerCase() !== 'svg'; })), 'P172: a row ends with an arrow');
+    await p.locator('main [data-lr-item]').first().click({ position: { x: 700, y: 30 } }); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => G.view) === 'role', 'P172: a press in the middle of a row does not open the record');
+    await go(p, () => G.p173('fit'));
+    let n = 0; const bad = { broken: [], past: [], over: [] };
+    for (const v of ['fit', 'cards', 'full']) { await setView(p, v); for (let w = 360; w <= 1480; w += 40) {
+      await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(90); if (w < 640) await setView(p, v);
+      const o = await p.evaluate((v) => {
+        const out = { n: 0, broken: 0, past: 0, over: 0 }, card = document.querySelector('main [data-list-card]').getBoundingClientRect();
+        for (const row of [...document.querySelectorAll('main [data-lr-item]')].slice(0, 8)) {
+          const tw = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); let t;
+          while ((t = tw.nextNode())) if (/^\d[\d,]{2,}$/.test(t.textContent.trim())) {
+            const r = document.createRange(); r.selectNodeContents(t); const x = r.getBoundingClientRect(); out.n++;
+            if (r.getClientRects().length > 1) out.broken++;
+            if (v !== 'full' && x.right > card.right) out.past++;
+            if (v !== 'full') for (const q of row.querySelectorAll('[data-stop] button')) { const y = q.getBoundingClientRect(); if (y.top < x.bottom - 0.5 && y.bottom > x.top + 0.5 && y.left < x.right && y.right > x.left) out.over++; }
+          }
         }
+        return out;
+      }, v);
+      n += o.n; for (const k of Object.keys(bad)) if (o[k]) bad[k].push(`${v} ${w}px`);
+    } }
+    ok(n > 500, `P172: only ${n} numbers were looked at`);
+    ok(!bad.broken.length, `P172: a number is broken over two lines: ${bad.broken.join(', ')}`);
+    ok(!bad.past.length, `P172: a number passes the card's edge: ${bad.past.join(', ')}`);
+    ok(!bad.over.length, `P172: a row's button lies over a number: ${bad.over.join(', ')}`);
+    await done('P172'); console.log('✓ P172');
+  },
+  /* P173: one list, three views; every column stays reachable; the user's view and columns are remembered; keyboard and widths */
+  async P173(b) {
+    const heads = (p) => p.locator('main thead th[scope=col]').allInnerTexts().then(a => a.map(x => x.trim()));
+    const ALL = ['Number', 'Date', 'Status', 'Total', 'Balance', 'Due', 'Paid', 'VAT', 'Method', 'Location', 'Created by', 'Order', 'Note'];
+    const { p, done } = await open(b, 'users', { w: 1280, h: 900 });
+    await go(p, () => G.p173()); await p.waitForTimeout(300);
+    ok(await p.locator('main [data-view-is=fit]').count() === 1, 'P173: a wide screen does not start on the fit table');
+    const h = await p.evaluate(() => [...document.querySelectorAll('main [data-lr-item] > tr')].map(r => Math.round(r.getBoundingClientRect().height)));
+    ok(h.every(x => x === 61 || x === 60), `P173: a comfortable row is not the list row's 61px (${[...new Set(h)]})`);
+    /* fit: what does not fit is behind +N more, under the row, with its label; several rows can be open */
+    const shown = await heads(p), n = +(await p.locator('main .lt-pill').first().innerText()).match(/\d+/)[0];
+    ok(shown.length - 1 + n === ALL.length, `P173: ${shown.length - 1} columns shown and ${n} behind more, of ${ALL.length}`);
+    await p.locator('main .lt-pill').nth(0).click(); await p.locator('main .lt-pill').nth(1).click();
+    ok(await p.locator('main .lt-detail').count() === 2, 'P173: two rows cannot be open together');
+    const under = await p.locator('main .lt-detail').first().locator('dt').allInnerTexts();
+    ok([...shown, ...under].filter(x => ALL.includes(x)).length === ALL.length, `P173: a column is nowhere: ${ALL.filter(x => !shown.includes(x) && !under.includes(x))}`);
+    /* the keyboard: the name opens the record; in batch mode the tick is a checkbox */
+    await p.locator('main [data-lr-item] [role=link]').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+    ok(await p.getByText('Opens INV-2026-0148').count() > 0, 'P173: Enter on a name does not open the record');
+    await p.locator('[data-testid=batch-toggle]').click(); await p.waitForTimeout(200);
+    await p.locator('main [data-lr-item] [role=checkbox]').first().focus(); await p.keyboard.press('Space');
+    ok(await p.locator('main [data-lr-item] [role=checkbox]').first().getAttribute('aria-checked') === 'true', 'P173: Space does not tick a row in batch mode');
+    await p.locator('main').getByRole('button', { name: 'Done' }).first().click(); await p.waitForTimeout(200);
+    /* a flag is beside the name in every view, never behind more (P168's "Waiting for a new password") */
+    await go(p, () => G.p168('list'));
+    for (const v of ['fit', 'full', 'cards']) { await setView(p, v); ok(await p.locator('main [data-lr-item]:has-text("Rehema Mrema") [data-testid=user-row-reset]').isVisible(), `P173: ${v}: a flag is not beside the name`); }
+    await setView(p, 'fit'); await go(p, () => { G.p168('page'); G.p173(); }); await p.waitForTimeout(300);
+    /* full: every column; it scrolls inside its card and the name stays */
+    await p.locator('[data-testid=list-view] [data-view=full]').click(); await p.waitForTimeout(300);
+    ok((await heads(p)).length === ALL.length + 1, 'P173: the full table hides a column');
+    const f = await p.evaluate(() => { const s = document.querySelector('main .lt-full'), id = () => document.querySelector('main td.lt-id').getBoundingClientRect().left, a = id(); s.scrollLeft = 400; const o = { moved: s.scrollLeft, stay: Math.abs(id() - a) < 1, sx: document.documentElement.scrollWidth - innerWidth }; s.scrollLeft = 0; return o; });
+    ok(f.moved > 200 && f.stay && f.sx <= 0, `P173: the full table does not scroll inside its card with the name in place (${JSON.stringify(f)})`);
+    /* the columns: hide one, order by drag and by button, compact; all remembered; Reset */
+    await p.locator('[data-testid=list-view] [data-view=fit]').click(); await p.locator('[data-testid=columns-btn]').click(); await p.waitForTimeout(400);
+    ok(await p.getByRole('checkbox', { name: 'Show Customer' }).isDisabled(), 'P173: the name can be hidden');
+    await p.getByRole('checkbox', { name: 'Show Balance' }).click();
+    const g = await p.locator('[data-col=due] [data-grip]').boundingBox(), t = await p.locator('[data-col=no]').boundingBox();
+    await p.mouse.move(g.x + 9, g.y + 9); await p.mouse.down(); await p.mouse.move(g.x + 9, t.y + t.height + 20, { steps: 6 }); await p.mouse.move(g.x + 9, t.y + 12, { steps: 6 }); await p.mouse.up();
+    await p.getByRole('button', { name: 'Move Status up' }).click();
+    await p.getByRole('radio', { name: 'Compact' }).click(); await p.getByRole('button', { name: 'Done', exact: true }).last().click(); await p.waitForTimeout(400);
+    const mine = await heads(p); ok(mine.slice(1, 5).join() === 'Due,Number,Status,Date' && !mine.includes('Balance'), `P173: the user's columns are not in their order (${mine})`);
+    await p.locator('main .lt-arrow').nth(1).click();
+    ok(!(await p.locator('main .lt-detail').innerText()).includes('Balance'), 'P173: a hidden column shows behind more');
+    const ch = await p.evaluate(() => Math.max(...[...document.querySelectorAll('main [data-lr-item] > tr:first-child')].map(r => r.getBoundingClientRect().height)));
+    ok(ch <= 31, `P173: a compact row is ${ch}px`);
+    await p.reload(); await p.waitForTimeout(1500); await go(p, () => G.p173()); await p.waitForTimeout(300);
+    ok((await heads(p)).join() === mine.join() && await p.locator('main .lt-compact').count() === 1, "P173: the user's columns are not remembered");
+    await p.locator('[data-testid=columns-btn]').click(); await p.waitForTimeout(300); await p.getByRole('button', { name: 'Reset' }).click(); await p.getByRole('button', { name: 'Done', exact: true }).last().click(); await p.waitForTimeout(300);
+    ok((await heads(p)).slice(1, 4).join() === 'Number,Date,Status', 'P173: Reset does not bring the columns back');
+    /* widths: a list takes the whole page, a record page and the dashboard stop at 1600px */
+    await p.setViewportSize({ width: 2400, height: 1000 });
+    for (const [r, max] of [['users', 0], ['roles', 0], ['dashboard', 1600], ['role', 1600]]) {
+      await go(p, (r) => { if (r === 'role') { nav('roles'); setTimeout(() => document.querySelector('main [data-lr-item] [role=link]').click(), 200); } else nav(r); }, r); await p.waitForTimeout(500);
+      const w = await p.evaluate(() => { const m = document.querySelector('main'), e = m.querySelector('.mx-auto.grid, .mx-auto.w-full'); return { w: Math.round(e.getBoundingClientRect().width), all: m.clientWidth }; });
+      ok(max ? w.w === max : w.w > w.all - 80, `P173: ${r} is ${w.w}px wide of ${w.all}`);
+    }
+    await done('P173');
+    /* a phone starts on cards; its choice is its own; no page scrolls sideways in any view */
+    for (const w of [360, 430]) {
+      const { p, done } = await open(b, 'users', { w, h: 844, phone: true });
+      await go(p, () => G.p173()); await p.waitForTimeout(300);
+      ok(await p.locator('main .lc-card').count() > 5, `P173 ${w}px: a phone does not start on cards`);
+      const c = await p.evaluate(() => { const [a, b] = [...document.querySelectorAll('main .lc-card')].map(e => e.getBoundingClientRect()); return { gap: b.top - a.bottom, pad: parseFloat(getComputedStyle(document.querySelector('main .lc-card')).paddingLeft), figs: new Set([...document.querySelectorAll('main [data-fig]')].map(e => Math.round(e.getBoundingClientRect().right))).size }; });
+      ok(c.gap >= 8 && c.pad >= 12 && c.figs === 1, `P173 ${w}px: cards have no room, or their numbers do not line up (${JSON.stringify(c)})`);
+      for (const v of ['fit', 'full', 'cards']) for (const r of ['users', 'locations', 'approvals', 'scheduled-tasks', 'trash', 'queue', 'my-jobs', 'forms']) {
+        await go(p, (r) => nav(r), r); await setView(p, v);
+        const sx = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        ok(sx <= 0, `P173 ${w}px: ${r} ${v} scrolls the page sideways by ${sx}px`);
       }
-      app.unmount(); host.remove(); return out;
-    });
-    const say = (l) => [...new Set(l)].slice(0, 3).join(' | ') + ` (${new Set(l).size} in all)`;
-    ok(o.n > 500, `P172: only ${o.n} numbers were looked at`);
-    ok(!o.broken.length, `P172: a number is broken over two lines: ${say(o.broken)}`);
-    ok(!o.past.length, `P172: a number passes the card's edge: ${say(o.past)}`);
-    ok(!o.over.length, `P172: a row's button lies over the number: ${say(o.over)}`);
-    await done('P172number'); console.log('✓ P172 numbers');
+      await done('P173 ' + w);
+    }
+    console.log('✓ P173');
   },
 };
 

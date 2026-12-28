@@ -492,13 +492,13 @@
   ]
  },
  "List rows": {
-  "file": "app ListRows (prototype/src/parts_listcard.js) inside ListCard (P40)",
+  "file": "app ListRows, ListViewSwitch, ColumnsPanel (prototype/src/parts_listviews.js) inside ListCard (P40, P173)",
   "props": [
    [
     "columns",
     "ListColumn[]",
     "",
-    "key, label, short?, identity?, hero?, status?, priority, fold: 'badge' | 'meta' | 'more', metaLabel? (P40 amended 1.58.0 and 1.59.0: 'more' goes straight to \"+N more\", labelled; metaLabel puts the label before a number or date on the meta line), min (px; P170: the width it needs before it folds, it grows from the free width up to 300px when its longest text or header is wider), sort? (a list.sorts value), text(row), variant?(row), mono?, right?, muted?, sub?, indent?(row) for trees; wrap? (P148, P170: folded to the meta line, it joins the line whole; every title and cell wraps anyway), foldText?(row) (P148: its text where it folds, no header beside it), foldSlot? (P148: its #cell-<key> slot is drawn where it folds, with folded: true)"
+    "key, label, text(row), priority (2 and up; the highest goes behind +N more first), identity? (exactly one), hero? (at most one), status?, fold: 'badge'? (a short code; on a card beside the name), flag? (a notice few rows have: beside the name in every view, never a column), sort? (a list.sorts value), variant?(row), mono?, right?, muted?, indent?(row) for trees (P173)"
    ],
    [
     "rows",
@@ -510,7 +510,7 @@
     "list",
     "useList() object",
     "",
-    "Header sort; folded columns stay sortable through the Sort control"
+    "Header sort, batch mode, the view switch; useList({ view }) sets where the list starts"
    ],
    [
     "rowKey",
@@ -522,7 +522,13 @@
     "baseMeta",
     "(row) => string",
     "() => ''",
-    "The module's always-on meta text (unit, customer, job); folded meta columns follow it"
+    "The line under the name (unit, customer, job); in compact rows it is a column"
+   ],
+   [
+    "metaLabel",
+    "string",
+    "'Details'",
+    "The label of the line under the name where it is a column (compact rows)"
    ],
    [
     "clickable",
@@ -535,12 +541,6 @@
     "(row) => string",
     "() => ''",
     "Extra classes per row (dimmed tree matches, inherited rows)"
-   ],
-   [
-    "actionsWidth",
-    "number",
-    "40",
-    "Width of the #actions column, the same on every row whether or not it has actions (each row is its own grid); when tight the actions sit level with the title or wait behind one ⋮ (P50 amended 1.58.0)"
    ],
    [
     "empty",
@@ -558,40 +558,37 @@
   ],
   "slots": [
    [
-    "icon",
+    "#icon",
     "40px tile or avatar per row (#icon=\"{ row }\")"
    ],
    [
-    "cell-<key>",
-    "Grid cell for one column; a status column's slot is reused where it folds; with foldSlot also where the column folds (title line, meta line, +N more strip), with folded: true"
+    "#cell-<key>",
+    "A column's cell, wherever it shows: { row, folded }; folded is true under the row and on a card, beside its label"
    ],
    [
-    "actions",
-    "Row actions above the link; behind one ⋮ when tight"
+    "#actions",
+    "Row actions: the last column of a table, the top right of a card"
+   ],
+   [
+    "#card",
+    "A module's own card in the Cards view (#card=\"{ row }\")"
    ]
   ],
   "do": [
-   "One identity column (never folds; its floor is the smaller of half of the card and its longest name, P170, P172) and at most one hero (never folds, right-aligned, tabular)",
-   "Fold by the card's own width, highest priority number first; status folds right above the hero; identity badges fold to the title line; meta columns fill two lines then a +N more chip",
-   "On a phone and on any tight card, let the hero sit under the title at the right edge, beside the status or the meta line (P112, P172); one decision per list",
-   "Header shows unfolded columns only; header click sorts",
-   "Top-align the identity cell when the title can wrap; keep the icon level with the first line",
-   "Status columns: give them a #cell-<key> slot if they use a custom pill; it renders in the column and in the folded position",
-   "Show the first folded meta value whole, and wrap values in the +N more strip (P148)",
-   "Set wrap on a column whose names decide an action, and foldText where a folded value needs its label (P148)",
-   "Set foldSlot on a column whose cell is a related record's link (P85), so it stays a link where it folds; a convention test checks it (P148)",
-   "Let every text wrap: header, title, badges, meta line, status, hero and cells; give the free width to the columns whose words need it, measured once per page so rows line up with the header (P170)"
+   "One identity column and at most one hero; both always show (P40)",
+   "Give every other column a priority: the highest number goes behind +N more first (P173)",
+   "Make a notice few rows have a flag, not a column (P173)",
+   "Let every text wrap (P170)",
+   "Keep the row height comfortable; compact is the user's choice (P173)",
+   "Check a list in all three views, at 1280, 820 and 390px (P173)"
   ],
   "dont": [
-   "A table/cards switch, a view toggle or per-user view memory",
-   "Sideways scroll inside a ListCard (report tables with no identity are not ListCards)",
-   "A column that hides without folding (every value stays reachable: meta line, strip or details)",
-   "Expand state in the URL",
-   "Let a record number or code break mid-word beside a right-hand status or hero column (P112)",
-   "Put an arrow at the end of a row: the whole row opens the record (P172)",
-   "Set foldSlot on a cell slot that holds block content or reads only under its header (P148)",
-   "Cut a text with truncate, an ellipsis or a line clamp anywhere in a ListCard (P170); fold a column that does not fit instead",
-   "Size a column max-content: each row would take its own width and drift from the header (P170)"
+   "Put a value the work depends on only in a column: a user can hide it (P173)",
+   "Sideways scroll of the page, or of a fit table (P173)",
+   "The view, the columns or the open rows in the URL",
+   "An arrow at the end of a row: the whole row opens the record (P172)",
+   "truncate, an ellipsis or a line clamp anywhere in a ListCard (P170)",
+   "A second list for phones: the Cards view is the same list (P173)"
   ]
  },
  "Charts": {

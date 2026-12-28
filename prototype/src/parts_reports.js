@@ -69,7 +69,7 @@
     setup() {
       const LS = useList({ noun: 'reports', rows: () => REPORTS, search: (r, s) => (r.name + ' ' + r.desc + ' ' + r.module).toLowerCase().includes(s), sorts: [{ value: 'name', label: 'Name', get: r => r.name }], fields: () => [{ key: 'module', label: 'Module', type: 'select', options: [...new Set(REPORTS.map(r => r.module))].map(m => ({ value: m, label: m })), get: r => r.module }] });
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });
-      const cols = [{ key: 'name', label: 'Report', identity: true, priority: 1, min: 240, text: r => r.name }, { key: 'module', label: 'Module', priority: 4, min: 100, fold: 'badge', text: r => r.module, variant: () => 'outline' }, { key: 'views', label: 'Saved views', priority: 2, min: 120, fold: 'meta', text: r => r.views.length + (r.views.length === 1 ? ' view' : ' views') }, { key: 'rows', label: 'Rows', priority: 3, min: 100, fold: 'meta', text: r => r.rows().length.toLocaleString() + ' rows' }];
+      const cols = [{ key: 'name', label: 'Report', identity: true, priority: 1, text: r => r.name }, { key: 'module', label: 'Module', priority: 4, fold: 'badge', text: r => r.module, variant: () => 'outline' }, { key: 'views', label: 'Saved views', priority: 2, text: r => r.views.length + (r.views.length === 1 ? ' view' : ' views') }, { key: 'rows', label: 'Rows', priority: 3, text: r => r.rows().length.toLocaleString() + ' rows' }];
       return { G, LS, cols, openReport };
     },
     template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">

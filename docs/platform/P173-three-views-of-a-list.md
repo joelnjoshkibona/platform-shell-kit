@@ -1,0 +1,81 @@
+# P173 · Three views of one list, and pages that use the whole screen
+
+Status: **decided** (kit 2.40.0). Amends P6, P24, P39, P40, P50, P112, P148, P170 and P172. Owner, 2026-12-28: full-width
+pages, then "a switcher that can display either full table (full width, or fit view) and card view", a spreadsheet's row
+height, and columns each user can show, hide and order. Tried in the prototype on a list of fourteen columns and on every
+other list, at phone, tablet, laptop and wide-screen sizes.
+
+## Why
+
+- **A list with many columns had one shape.** P40 folded whatever did not fit into a line of text without labels. That
+  reads well for a list of users and badly for invoices, where the columns are the point.
+- **Pages stopped at 1200px**, so a wide screen showed the same few columns with empty space on both sides.
+- **P40 removed the cards/table switch** because the two behaved like different lists. That reason is gone when both draw
+  one column list with the same search, filters, sort, batch mode and actions.
+
+## Decision
+
+### 1. Three views
+
+| View | What it shows | Sideways |
+| --- | --- | --- |
+| Full table | Every column, as wide as its longest text | Scrolls inside its card; the header, the name and the actions stay (on a phone the header and the name) |
+| Fit table | The columns that fit whole; the others behind `+N more`, opened under the row as label and value | Never |
+| Cards | The name with its badges, the line under it, the status at the left and the number at the right, three labeled lines, `Show N more` | Never; as many cards beside each other as fit at 300px |
+
+The switch is at the right of every `ListCard`'s toolbar; on a phone it is one button with a menu. A phone (under 640px)
+starts on Cards, a wider screen on Fit. A module sets another start with `useList({ view: 'cards' })`.
+
+### 2. "+N more" opens under the row
+
+A dialog was tried beside it. Under the row won: several records can be open and compared, the list stays in place, and
+pressing the row already opens the whole record, so a dialog was a second, smaller version of the same thing.
+
+### 3. Row height
+
+**Comfortable** is the default and is the height of the list row it replaces: 61px with the line under the name, 56px
+without. **Compact** is a spreadsheet's: one line, 28px, 31px when the row has a badge. The line under the name is then a
+column. A user chooses it per list; a module never does. A row grows only when a long text wraps (P170).
+
+### 4. Each user's columns
+
+**Columns** in the toolbar opens a panel: tick the columns to show, and order them by dragging or with the arrows. The
+name is first and locked. Once a user has ordered the columns, the last ones go behind `+N more` first; until then the
+module's priorities decide. **Reset** brings the module's columns back. Cards follow the same order. A hidden column shows
+nowhere in the list, and stays on the record's page; it is a preference, not a permission.
+
+### 5. What is remembered
+
+The view, the columns and the row height, per user and per list; the view for phones apart. None of it is in the URL: a
+copied link opens the same records in the reader's own view.
+
+### 6. A flag
+
+A notice that few rows have ("Waiting for a new password", P168) is a column with `flag: true`: a badge beside the name in
+every view. It is never a column of its own, which would be empty on almost every row, and never behind `+N more`.
+
+### 7. Page widths
+
+Lists and reports (`page-wide`) take the whole width beside the sidebar. A record's page and the dashboard (`page-detail`)
+stop at 1600px, because their cards look empty beyond it. `page-narrow` stays 860px.
+
+### 8. What a module's columns need
+
+`key`, `label`, `text(row)`, `priority`, and where they apply `identity`, `hero`, `status`, `fold: 'badge'`, `flag`, `sort`,
+`variant`, `mono`, `right`, `muted`, `indent`. **Gone**: `min` (widths are measured), `fold: 'meta'` and `'more'`,
+`metaLabel`, `foldText`, `foldSlot`, `wrap`, `short` and `sub` on a column, and `actionsWidth` on `ListRows`. A cell slot is
+used wherever its column shows; it gets `folded: true` under the row and on a card, where its label is beside it.
+A module with its own card (Forms) gives `ListRows` a `#card` slot.
+
+## What stays
+
+- One `ListCard` and its stack: toolbar, quick tabs, search, chips, rows, footer (P40).
+- Nothing in a list is cut (P170). No arrow at the end of a row, and a number is never broken over two lines (P172).
+- List motion (P116) and batch mode (P99), in all three views.
+- The name is the record's link for the keyboard and for screen readers; in batch mode the tick is a checkbox.
+- The phone app's own rows (P163) are not covered.
+
+## Checked by
+
+`tools/prototype-shots/decisions.test.js`: P173 (views, columns, memory, keyboard, widths, phones), P170 (nothing cut, in each
+view of ten lists) and P172 (numbers, at widths from 360 to 1480px).
