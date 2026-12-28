@@ -7,7 +7,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 ## Index
 
 - **Actions**: Button
-- **Forms**: Field, Input, Select, Checkbox · Switch · Radio, Pin input (OTP), Document lines, Locked field, File picker · Media library, API select, Rich text, Date picker, Accent picker
+- **Forms**: Field, Input, Select, Checkbox · Switch · Radio, Pin input (OTP), Document lines, Entry rows, Locked field, File picker · Media library, API select, Rich text, Date picker, Accent picker
 - **Display**: Badge · Status pill, Meter, Motion pieces, Card · KPI tile, App icon and splash, Product loader
 - **Navigation**: Tabs, Sidebar item, Record link, Core module page, Top-bar search, Organization switcher
 - **Overlays**: DropdownMenu, Dialog · Sheet, AppDialog · Record dialog
@@ -197,7 +197,10 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | VAT included | pricesIncludeVat: the price entered includes VAT; the list shows excl. and incl. VAT, VAT = total × rate / (100 + rate) per line, rounded to 2 decimals; totals read subtotal excl. VAT, VAT, total incl. VAT |
 | VAT beside | vatBeside: each line shows its amount before VAT and its own VAT; totals read total before VAT, VAT, total |
 | No VAT | noVat: no VAT column, row or field, for a business that charges none |
-| Variants | sale · sale with prices incl. VAT · VAT beside · no VAT · purchase · stock · stock with lots · read-only |
+| Picked first (P175) | picker: the product's own list first, then the line's form with the item fixed and its facts; Back to the list |
+| Discount as money (P175) | discountAmount: the discount is an amount, up to the line's own |
+| Own fields (P175) | lineFields with the slots line-top, line-bottom and line-view; units; words |
+| Variants | sale · sale with prices incl. VAT · VAT beside · no VAT · purchase · stock · stock with lots · read-only · picked first, discount as money |
 | Used in | Any document with lines: offers, orders, invoices, purchase orders, goods receipts, deliveries, stock transfers |
 
 | Prop | Type | Default | Notes |
@@ -221,8 +224,16 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `currency` | `string` | `''` | Label on the total and the price field (e.g. 'USD'); empty shows numbers only |
 | `emptyText` | `string` | – |  |
 | `addLabel` | `string` | `'Add a line'` | Label of the Add button and the line form's title |
+| `picker` | `(o: { taken, pick }) => void` | – | The product shows its own list and calls pick(itemId); the line's form then opens with that item fixed (P175) |
+| `discountAmount` | `boolean` | `false` | The discount is an amount of money, not a percent; the line keeps discAmount: true (P175) |
+| `units` | `{ value, label, plural? }[]` | – | The units a quantity may be counted in, kept as line.unit (P175) |
+| `addOff` | `boolean` | `false` | Add waits: other fields must be filled first (P175) |
+| `lineFields` | `{ from, key, vals, same, taken? }` | – | The product's own fields on a line, drawn in the slots (P175) |
+| `words` | `{ title, price, discount, unit, back, add, save, added, updated, tooMany }` | `{}` | The product's own words in the line's form (P175) |
 
 **Emits:** `update:modelValue` (Line[]), `open-item` (item id)
+
+**Slots:** `#line-top` { x, error }: the product's own fields, above the quantity, `#line-bottom` { x }: its own fields, under the discount, `#line-view` { line }: what they show in View
 
 - Do: Show the lines as a list: columns when it fits, a card per line when not (measure the component, not the screen)
 - Do: Give every row View, Edit and Delete; the row itself opens View
@@ -233,11 +244,43 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Keep header and lines in one form with one draft and one save
 - Do: Set pricesIncludeVat when the price users quote is the price the customer pays
 - Do: Set noVat when the business the document is sent from charges no VAT
+- Do: Use picker when what is sold is chosen by more than its name (a batch, its expiry, what is left), never a second line editor (P175)
 - Don't: Put inputs in the list rows
 - Don't: Use a <table> or native number spinners
 - Don't: Ask for YES to delete a line (it is an unsaved change of the document)
 - Don't: Let lines change after the document leaves draft
 - Don't: Add VAT on top of a price that already includes it, or show a VAT-inclusive price under an "excl. VAT" label
+
+### Entry rows
+
+`src/components/app/documents/EntryRows.vue`
+
+| Spec | Value |
+| --- | --- |
+| For | many new records in one save, when every field is typed for every record |
+| Not for | the lines of a document: that is DocLines |
+| Row | a box with its number, its fields in two columns (one on a phone) and Remove; the first field takes the focus when a row is added |
+| Limits | min 1, max 100 |
+| Errors | per row, by its id |
+| Variants | one row · several · with an error |
+| Used in | Receiving goods, prices for several items |
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `modelValue` | `Row[]` | `[]` | v-model: { id, …your fields } |
+| `blank` | `() => fields` | – | A new row's fields |
+| `noun` | `string` | `'item'` | Names the rows: Item 1, Add another item |
+| `min` | `number` | `1` | Rows that cannot be removed |
+| `max` | `number` | `100` | Add stops here |
+| `errors` | `Record<rowId, string \| object>` | `{}` | Per row; a text shows under it, an object goes to the slot |
+
+**Emits:** `update:modelValue` (Row[])
+
+**Slots:** `#default` { row, index, error }: the row's fields
+
+- Do: Use it when each row is a new record and every field is typed for every row
+- Do: Save all rows or none, and give each error to its row
+- Don't: Use it for the lines of a document: that is DocLines (P115)
 
 ### Locked field
 

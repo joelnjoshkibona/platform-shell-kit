@@ -859,6 +859,33 @@ const TESTS = {
     await ph.p.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/p174-phone.png' : '/dev/null', type: 'png' }).catch(() => {});
     await ph.done('P174 phone'); console.log('✓ P174');
   },
+  /* P175: a line picked from the product's own list, a discount as money, the product's own field; and entry rows */
+  async P175(b) {
+    const { p, done } = await open(b, 'design');
+    const box = p.locator('[data-testid=dl-picked]'), form = p.locator('[data-doclines-modal]'), list = p.locator('[data-testid=catalog-pick]');
+    await p.locator('main [role=tab]:has-text("Components")').first().click(); await box.waitFor({ timeout: 8000 });
+    await box.locator('[data-doclines-add]').click(); await p.waitForTimeout(500);
+    ok(await list.count() === 1 && await form.count() === 0, "P175: Add does not open the product's own list first");
+    const rowsText = await list.innerText(); ok(rowsText.includes('On the document') && rowsText.includes('None in stock'), 'P175: the list does not say why a row cannot be chosen');
+    const take = async () => { await list.locator('li:has-text("Stapler") button').click(); await form.waitFor(); await p.waitForTimeout(400); };
+    await take(); ok((await form.innerText()).includes('STP-HD-100') && await form.locator('[role=combobox][aria-label=Item]').count() === 0, 'P175: the line form has no facts of the item chosen, or still asks for it');
+    await form.locator('button:has-text("Back to the list")').click(); await p.waitForTimeout(500); ok(await list.count() === 1, 'P175: Back to the list does not return'); await take();
+    const add = async () => { await form.locator('button[type=submit]').click(); await p.waitForTimeout(400); };
+    await p.fill('#dl-qty', '7'); await add(); ok((await form.innerText()).includes('Only 6 available'), 'P175: a quantity over the limit is accepted');
+    await p.fill('#dl-qty', '2'); await p.fill('#dl-disc', '60000'); await add(); ok((await form.innerText()).includes("between 0 and the line's amount"), 'P175: a discount above the line is accepted');
+    await p.fill('#dl-disc', '5000'); await p.fill('#dl-text', 'For the workshop'); await add();
+    ok(await form.count() === 0, 'P175: a right line is not added');
+    /* 2 × 27,500 − 5,000 = 50,000 before VAT, 59,000 with it */
+    const t = await box.innerText(); ok(t.includes('Stapler') && t.includes('59,000'), 'P175: the discount in money is not taken off once');
+    await box.locator('button[aria-label^="View line 2, "]').click({ position: { x: 20, y: 8 } }); await form.waitFor(); await p.waitForTimeout(300);
+    ok((await form.innerText()).includes('For the workshop'), "P175: the product's own field is not kept on the line"); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    const er = p.locator('[data-testid=entry-rows]'), n = () => er.locator('[data-entry-row]').count();
+    ok(await n() === 1 && await er.locator('button[aria-label^="Remove"]').count() === 0, 'P175: entry rows do not start with one row that stays');
+    await er.locator('[data-entry-add]').click(); await p.waitForTimeout(400);
+    ok(await n() === 2 && await p.evaluate(() => { const r = document.querySelectorAll('[data-entry-row]')[1]; return r.contains(document.activeElement); }), 'P175: a new row does not take the focus');
+    await er.locator('button[aria-label="Remove item 1"]').click(); await p.waitForTimeout(300); ok(await n() === 1, 'P175: a row is not removed');
+    await done('P175'); console.log('✓ P175');
+  },
   /* P171: a picture not taken yet shows the article's words for it, never a broken image; a taken one shows as before */
   async P171(b) {
     const { ctx, p, errs, done } = await open(b, 'help');

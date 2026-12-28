@@ -2554,6 +2554,42 @@
     "string",
     "'Add a line'",
     "Label of the Add button and the line form's title"
+   ],
+   [
+    "picker",
+    "(o: { taken, pick }) => void",
+    "",
+    "The product shows its own list and calls pick(itemId); the line's form then opens with that item fixed (P175)"
+   ],
+   [
+    "discountAmount",
+    "boolean",
+    "false",
+    "The discount is an amount of money, not a percent; the line keeps discAmount: true (P175)"
+   ],
+   [
+    "units",
+    "{ value, label, plural? }[]",
+    "",
+    "The units a quantity may be counted in, kept as line.unit (P175)"
+   ],
+   [
+    "addOff",
+    "boolean",
+    "false",
+    "Add waits: other fields must be filled first (P175)"
+   ],
+   [
+    "lineFields",
+    "{ from, key, vals, same, taken? }",
+    "",
+    "The product's own fields on a line, drawn in the slots (P175)"
+   ],
+   [
+    "words",
+    "{ title, price, discount, unit, back, add, save, added, updated, tooMany }",
+    "{}",
+    "The product's own words in the line's form (P175)"
    ]
   ],
   "emits": [
@@ -2568,7 +2604,20 @@
     "Open item was chosen in a line's View (open its record)"
    ]
   ],
-  "slots": [],
+  "slots": [
+   [
+    "line-top",
+    "{ x, error }: the product's own fields, above the quantity"
+   ],
+   [
+    "line-bottom",
+    "{ x }: its own fields, under the discount"
+   ],
+   [
+    "line-view",
+    "{ line }: what they show in View"
+   ]
+  ],
   "do": [
    "Show the lines as a list: columns when it fits, a card per line when not (measure the component, not the screen)",
    "Give every row View, Edit and Delete; the row itself opens View",
@@ -2578,7 +2627,8 @@
    "Show subtotal, discount, VAT and total under the list; stock kind shows lines and units",
    "Keep header and lines in one form with one draft and one save",
    "Set pricesIncludeVat when the price users quote is the price the customer pays",
-   "Set noVat when the business the document is sent from charges no VAT"
+   "Set noVat when the business the document is sent from charges no VAT",
+   "Use picker when what is sold is chosen by more than its name (a batch, its expiry, what is left), never a second line editor (P175)"
   ],
   "dont": [
    "Put inputs in the list rows",
@@ -3428,5 +3478,66 @@
    "Keep the words that opened it in the field or the address"
   ],
   "slots": []
+ },
+ "Entry rows": {
+  "file": "src/components/app/documents/EntryRows.vue",
+  "props": [
+   [
+    "modelValue",
+    "Row[]",
+    "[]",
+    "v-model: { id, …your fields }"
+   ],
+   [
+    "blank",
+    "() => fields",
+    "",
+    "A new row's fields"
+   ],
+   [
+    "noun",
+    "string",
+    "'item'",
+    "Names the rows: Item 1, Add another item"
+   ],
+   [
+    "min",
+    "number",
+    "1",
+    "Rows that cannot be removed"
+   ],
+   [
+    "max",
+    "number",
+    "100",
+    "Add stops here"
+   ],
+   [
+    "errors",
+    "Record<rowId, string | object>",
+    "{}",
+    "Per row; a text shows under it, an object goes to the slot"
+   ]
+  ],
+  "emits": [
+   [
+    "update:modelValue",
+    "Row[]",
+    ""
+   ]
+  ],
+  "slots": [
+   [
+    "default",
+    "{ row, index, error }: the row's fields"
+   ]
+  ],
+  "do": [
+   "Use it when each row is a new record and every field is typed for every row",
+   "Save all rows or none, and give each error to its row"
+  ],
+  "dont": [
+   "Use it for the lines of a document: that is DocLines (P115)"
+  ]
  }
 }
