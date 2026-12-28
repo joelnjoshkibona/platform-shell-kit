@@ -1,6 +1,6 @@
 # P172 · No arrow on a list row; on a phone the number sits under the name, at the right
 
-Status: **decided** (kit 2.38.0). Amends P40 (the chevron), P50 (where a row's actions sit), P112 (the stacked row) and
+Status: **decided** (kit 2.38.0; point 7 in 2.39.0). Amends P40 (the chevron), P50 (where a row's actions sit), P112 (the stacked row) and
 P170 (the identity's floor). Owner, 2026-12-27, reviewing a product on a phone: a two-word name was broken over two lines
 beside an empty stretch of row; then "remove the > from the list", and amounts at the right, under the name. Four layouts
 were tried on real lists, with numbers up to 100 billion. Tried first in a product's copy of `ListRows`, and ported here.
@@ -33,8 +33,13 @@ were tried on real lists, with numbers up to 100 billion. Tried first in a produ
 5. **The identity's floor is up to half of the card** (it was 40%), or its longest name when that is less (P170).
 6. **A very large number takes room only from its own row**: beside the meta line, the other rows keep their longer meta
    line. The number is never cut, rounded or shortened; up to 150px it stays on one line (100,000,000,000 does).
+7. **A number is never broken over two lines** (2.39.0): 100,000,000,000 lost its last digit to a second line on wider cards,
+   and reads as another amount. A hero or a right-aligned column is at least as wide as its longest unbroken text on the page
+   (up to 300px), and that counts when columns fold: another column folds first, or the card becomes tight and the number goes
+   under the title. A currency before the number may still wrap at its space. On a tight row with no status, the line with the
+   number starts below the row's actions, so a tap on the number never lands on a button.
 
-Wide cards are unchanged but for the arrow and the floor.
+Wide cards are unchanged but for the arrow, the floor and the width of their numbers.
 
 ## Considered
 
@@ -54,4 +59,5 @@ The phone app's own rows (P163): they are a different component, and keep their 
 
 `tools/prototype-shots/decisions.test.js`, P172: no row ends with an arrow at 1280px or 390px and a tap still opens the
 record; on a phone, a list with a hero shows it at the same right edge on every row, under the title; no title takes two
-lines beside a status while the full row would hold it.
+lines beside a status while the full row would hold it. `P172number`: at every width from 320 to 1100px, with and without a
+status and actions, no number is broken, passes the card's edge or lies under a button.
