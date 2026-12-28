@@ -904,6 +904,40 @@ const TESTS = {
     }
     console.log('✓ P172');
   },
+  /* P172 (2.39.0): a number is never broken over two lines, whatever the card's width, its columns and its actions; and a
+     row's buttons never lie over the number under them */
+  async P172number(b) {
+    const { p, done } = await open(b, 'roles', { w: 1280 });
+    const o = await p.evaluate(async () => {
+      const find = (v) => { if (!v || typeof v !== 'object') return null; if (Array.isArray(v)) { for (const x of v) { const f = find(x); if (f) return f; } return null; } const i = v.component; if (i) return i.type.props && i.type.props.columns && i.type.props.rowKey ? i : find(i.subTree); return find(v.children) || (v.suspense && find(v.suspense.activeBranch)); };
+      const I = find([...document.querySelectorAll('body, body *')].map(e => e._vnode).filter(Boolean));
+      const rows = [{ n: 'Neema Mwakasege', s: 'Paid', v: '12,500', m: '15 Dec 2026', k: 'Cash' }, { n: 'Baraka Construction and Hardware Supplies', s: 'Waiting for review', v: '100,000,000,000', m: '16 Dec 2026', k: 'Bank transfer' }];
+      const col = (key, label, min, more) => ({ key, label, min, priority: 3, text: (r) => r[key], ...more });
+      const C = { n: col('n', 'Customer', 180, { identity: true, priority: 1 }), s: col('s', 'State', 110, { status: true, priority: 2 }), m: col('m', 'Date', 110), k: col('k', 'Method', 110, { priority: 4 }), v: col('v', 'Total', 110, { hero: true, priority: 1 }), q: col('q', 'Paid', 90, { right: true, priority: 2, text: (r) => r.v }) };
+      const st = Vue.reactive({ w: 900, c: 'nsmkv', a: 0 }), host = document.createElement('div'); document.body.appendChild(host);
+      const app = Vue.createApp({ components: { ListRows: I.type }, setup: () => ({ st, rows, cols: Vue.computed(() => st.c.split('').map(k => C[k])) }), template: '<div data-z :style="{ width: st.w + \'px\' }"><ListRows :key="st.c + st.a" :columns="cols" :rows="rows" :row-key="(r) => r.n" :actions-width="st.a || 40"><template v-if="st.a" #actions><button v-for="i in st.a / 40" class="h-8 w-8">x</button></template></ListRows></div>' });
+      for (const k of ['components', 'directives']) Object.assign(app._context[k], I.appContext[k]); Object.assign(app.config.globalProperties, I.appContext.config.globalProperties);
+      app.mount(host);
+      const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), out = { n: 0, broken: [], past: [], over: [] };
+      for (const c of ['nsmkv', 'nmkv', 'nsqmv', 'nqm']) for (const a of [0, 40, 120]) for (let w = 320; w <= 1100; w += 20) {
+        Object.assign(st, { c, a, w }); await frame(); await frame();
+        const z = document.querySelector('[data-z]'), edge = z.getBoundingClientRect().right, tag = `${c}, ${a / 40} actions, ${w}px`, tw = document.createTreeWalker(z, NodeFilter.SHOW_TEXT); let t;
+        while ((t = tw.nextNode())) if (/^\d[\d,]+$/.test(t.textContent.trim())) {
+          const r = document.createRange(); r.selectNodeContents(t); const x = r.getBoundingClientRect(); out.n++;
+          if (r.getClientRects().length > 1) out.broken.push(tag);
+          if (x.right > edge) out.past.push(tag);
+          for (const q of z.querySelectorAll('[data-stop] button')) { const y = q.getBoundingClientRect(); if (y.top < x.bottom - 0.5 && y.bottom > x.top + 0.5 && y.left < x.right && y.right > x.left) out.over.push(tag); }
+        }
+      }
+      app.unmount(); host.remove(); return out;
+    });
+    const say = (l) => [...new Set(l)].slice(0, 3).join(' | ') + ` (${new Set(l).size} in all)`;
+    ok(o.n > 500, `P172: only ${o.n} numbers were looked at`);
+    ok(!o.broken.length, `P172: a number is broken over two lines: ${say(o.broken)}`);
+    ok(!o.past.length, `P172: a number passes the card's edge: ${say(o.past)}`);
+    ok(!o.over.length, `P172: a row's button lies over the number: ${say(o.over)}`);
+    await done('P172number'); console.log('✓ P172 numbers');
+  },
 };
 
 (async () => {

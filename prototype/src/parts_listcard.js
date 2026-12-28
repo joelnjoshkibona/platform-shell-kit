@@ -165,10 +165,12 @@
         const w = W.value, cols = p.columns, live = new Set(cols.map(c => c.key));
         const idc = cols.find(c => c.identity) || cols[0];
         const actW = slots.actions ? p.actionsWidth + LR_GAP : 0;
-        const minOf = (c) => c.min || (c.identity ? 200 : 100);
         // P170: measured once per page of rows, so every row shares one template and lines up with the header
         const rows = (p.rows || []).slice(0, 60), K = 14 / 12 * 1.06, KN = (idc.mono ? 14 : 16) / 12 * 1.04 /* a title is drawn at 16px; a mono one at 13px, counted as 14 because its letters are wider than the font measured with */, txt = (c, r) => { try { return String(c.text(r) || ''); } catch (e) { return ''; } };
         const widest = (c, scale, extra) => Math.ceil(Math.max(0, ...rows.map(r => lrMeasure(txt(c, r)) * scale)) + extra);
+        // P172 (2.39.0): a number is never broken: a hero or right-aligned column is at least its longest unbroken text on the page
+        const unbroken = (c) => (c.hero || c.right ? Math.min(LR_WIDEST, Math.ceil(Math.max(0, ...rows.flatMap(r => txt(c, r).split(/\s+/).map(t => lrMeasure(t) * K))) + 4)) : 0);
+        const mins = new Map(cols.map(c => [c, Math.max(c.min || (c.identity ? 200 : 100), c.identity ? 0 : unbroken(c))])), minOf = (c) => mins.get(c);
         // P170, P172: the identity keeps up to half of the card, or only its longest name (with the icon tile) when that is less
         const named = rows.length ? Math.ceil(Math.max(lrMeasure(idc.label) + 20, ...rows.map(r => lrMeasure(txt(idc, r)) * KN + (idc.indent ? idc.indent(r) : 0))) + 8 + (slots.icon ? 52 : 0)) : Infinity;
         const floor = Math.min(Math.round(w * 0.5), named);
@@ -272,7 +274,7 @@
                 <div v-if="P.stack && ((P.statusF && P.statusF.text(r)) || (P.hero && !P.fig.share))" class="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" :style="P.fig.out" data-testid="lr-stack">
                   <slot v-if="P.statusF && P.statusF.text(r)" :name="'cell-' + P.statusF.key" :row="r"><Badge :variant="P.statusF.variant ? P.statusF.variant(r) : 'secondary'" class="max-w-full !whitespace-normal break-words">{{ P.statusF.text(r) }}</Badge></slot>
                   <span v-if="P.hero" class="tnum ml-auto break-words text-right text-sm font-semibold" data-fig><slot :name="'cell-' + P.hero.key" :row="r">{{ P.hero.text(r) }}</slot></span></div>
-                <div :style="P.fig.out" :class="P.fig.share && 'flex items-end justify-between gap-4'"><p v-if="m.parts.length || m.rest.length" class="lr-meta mt-0.5 text-xs leading-[1.5] text-muted-foreground [overflow-wrap:anywhere]"><span v-for="(x, i) in m.parts" :key="i"><span v-if="i" class="text-muted-foreground/60"> · </span><slot v-if="x.c && x.c.foldSlot" :name="'cell-' + x.c.key" :row="r" :folded="true"/><template v-else>{{ x.t }}</template></span>
+                <div :style="P.fig.out" :class="[P.fig.share && 'flex items-end justify-between gap-4', P.fig.share && P.fig.out && 'mt-1']"><p v-if="m.parts.length || m.rest.length" class="lr-meta mt-0.5 text-xs leading-[1.5] text-muted-foreground [overflow-wrap:anywhere]"><span v-for="(x, i) in m.parts" :key="i"><span v-if="i" class="text-muted-foreground/60"> · </span><slot v-if="x.c && x.c.foldSlot" :name="'cell-' + x.c.key" :row="r" :folded="true"/><template v-else>{{ x.t }}</template></span>
                   <button v-if="m.rest.length" type="button" class="relative z-10 ml-1.5 inline-flex min-h-[22px] items-center rounded-full border bg-card px-2 text-[11px] font-medium text-foreground hover:bg-accent" :aria-expanded="m.isOpen" @click.stop="toggle(m.k)">{{ m.isOpen ? 'Show less' : '+' + m.rest.length + ' more' }}</button></p><span v-if="P.fig.share" class="tnum ml-auto shrink-0 text-right text-sm font-semibold leading-[1.5]" data-fig><slot :name="'cell-' + P.hero.key" :row="r">{{ P.hero.text(r) }}</slot></span></div>
                 <div v-if="P.actBelow && !bOn" class="relative z-10 mt-2 flex flex-wrap items-center gap-1" data-stop><slot name="actions" :row="r"/></div>
               </div>
