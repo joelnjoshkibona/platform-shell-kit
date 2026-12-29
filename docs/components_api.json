@@ -645,7 +645,7 @@
   ],
   "do": [
    "One identity column and at most one hero; both always show (P40)",
-   "Give every other column a priority: the highest number goes behind +N more first (P173)",
+   "Give every other column a priority: the highest number goes behind +N more first, and of equal ones the last (P173)",
    "Make a notice few rows have a flag, not a column (P173)",
    "Let every text wrap (P170)",
    "Keep the row height comfortable; compact is the user's choice (P173)",
