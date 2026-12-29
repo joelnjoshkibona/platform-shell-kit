@@ -1,11 +1,12 @@
 
   /* ================================================================ P39: SCOPED LISTS, ONE-CARD LISTS, LINKABLE VIEWS
-     ListCard   one card per list (P40 stack): [filters, clear, sort | actions] / [quick tabs, own scrollable row] / [search, own row]
+     ListCard   one card per list (P40 stack): [filters, clear, sort, refresh | View, More, actions] / [quick tabs, own scrollable row] / [search, own row]
                 / chips / summary / rows. Rows are ListRows (parts_listviews.js): a full table, a fit table or cards, the user's choice (P173).
                 search: pass a string for the list's own search box (scoped lists, page-level tabs); leave it out to follow
                 the top bar (P22). refresh: false inside details tabs (the page header refreshes).
                 Card grids (forms, media, delegations) keep ListToolbar: cards inside a card read badly.
-     ListShare  Export CSV, Import (with an import spec, P152) + Copy link, in the ListCard actions slot.
+     ListShare  Import (with an import spec, P152), Export and Copy link: put in the ListCard actions slot, it draws nothing and adds
+                them to the card's More menu (P173, 2.44.0), after Select many rows.
      LockedField a parent value set by the page you came from: shown, locked, not editable (create from a scoped tab).
      exportList CSV of exactly the rows the list shows; the parent goes into the file name.
      A details tab that shows records is the module's own list with useList({ scope: () => ({ fieldKey: parentId }) }). */
@@ -20,22 +21,21 @@
       const own = computed(() => p.search !== undefined);
       const topQ = computed(() => own.value ? '' : (G.search || '').trim());
       const B = computed(() => p.list.batch || null);
-      const views = reactive({ n: 0 }); provide('listCard', views);   // P173: the view switch shows only when the card holds rows
-      return { views, sortItems, onSort, sortLabel, own, topQ, G, B };
+      const views = reactive({ n: 0, share: null }); provide('listCard', views);   // P173: the view switch shows only when the card holds rows
+      const { view } = useListView(p.list); const viewNow = computed(() => LIST_VIEWS.find(v => v.id === view.value) || LIST_VIEWS[0]);
+      const openView = () => openDialog({ kind: 'info', title: 'View', closeLabel: 'Done', size: 'sm', component: ViewPanel, props: { list: p.list, columns: views.cols ? views.cols() : [] } });
+      const moreItems = computed(() => [...(B.value && B.value.usable() ? [{ id: 'batch', label: 'Select many rows', icon: 'ListChecks', run: () => B.value.start() }] : []), ...(views.share ? views.share() : [])]);
+      return { viewNow, openView, moreItems, views, sortItems, onSort, sortLabel, own, topQ, G, B };
     },
     template: `<section class="kpi min-w-0 overflow-hidden rounded-xl border bg-card shadow-sm" data-list-card>
       <div class="grid grid-cols-[minmax(0,1fr)] gap-2 border-b p-2 sm:px-3">
         <BatchBar v-if="B && B.on" :b="B"/>
-        <div v-else class="flex flex-wrap items-center gap-x-1 gap-y-2">
-          <div class="flex items-center gap-1">
-            <RefreshButton v-if="refresh" :loading="list.S.loading" :updated-at="list.S.updatedAt" @refresh="list.refresh()"/>
-            <Button variant="ghost" size="sm" class="gap-1.5 max-sm:px-2" @click="list.openFilters()" data-testid="filter-trigger-btn" :aria-label="'Filters' + (list.activeCount.value ? ', ' + list.activeCount.value + ' active' : '')"><Icon name="ListFilter" :size="15"/><span class="hidden sm:inline">Filters</span><span v-if="list.activeCount.value" class="tnum rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-4 text-primary-foreground">{{ list.activeCount.value }}</span></Button>
-            <Button v-if="list.activeCount.value" variant="ghost" size="sm" class="gap-1.5 text-muted-foreground max-sm:px-2" @click="list.clearAll()" :aria-label="'Clear ' + list.activeCount.value + ' filters'"><Icon name="X" :size="15"/><span class="hidden sm:inline">Clear {{ list.activeCount.value }}</span></Button>
-            <DropdownMenu :items="sortItems" @select="onSort" label="Sort by" align="start"><template #trigger><Button variant="ghost" size="sm" class="gap-1.5 max-sm:px-2" :aria-label="'Sort: ' + sortLabel + ', ' + (list.S.dir==='asc' ? 'ascending' : 'descending')"><Icon name="ArrowDownUp" :size="15"/><span class="hidden sm:inline">Sort: {{ sortLabel }}</span><span class="text-muted-foreground">{{ list.S.dir==='asc' ? '↑' : '↓' }}</span></Button></template></DropdownMenu>
-            <Button v-if="B && B.usable()" variant="ghost" size="sm" class="gap-1.5 max-sm:px-2" @click="B.start()" aria-label="Batch: act on many rows at once" data-testid="batch-toggle"><Icon name="ListChecks" :size="15"/><span class="hidden sm:inline">Batch</span></Button>
-            <slot name="tools"/>
-          </div>
-          <div v-if="$slots.actions || views.n" class="ml-auto flex items-center gap-1.5"><ListViewSwitch v-if="views.n" :list="list"/><slot name="actions"/></div>
+        <div v-else class="flex items-center gap-1" data-toolbar>
+          <Button variant="ghost" size="sm" class="gap-1.5 max-sm:px-2" @click="list.openFilters()" data-testid="filter-trigger-btn" :aria-label="'Filters' + (list.activeCount.value ? ', ' + list.activeCount.value + ' active' : '')"><Icon name="ListFilter" :size="15"/><span class="hidden sm:inline">Filters</span><span v-if="list.activeCount.value" class="tnum rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-4 text-primary-foreground">{{ list.activeCount.value }}</span></Button><Button v-if="list.activeCount.value" variant="ghost" size="sm" class="gap-1.5 text-muted-foreground max-sm:px-2" @click="list.clearAll()" :aria-label="'Clear ' + list.activeCount.value + ' filters'"><Icon name="X" :size="15"/><span class="hidden sm:inline">Clear {{ list.activeCount.value }}</span></Button><DropdownMenu :items="sortItems" @select="onSort" label="Sort by" align="start"><template #trigger><Button variant="ghost" size="sm" class="gap-1.5 max-sm:px-2" :aria-label="'Sort: ' + sortLabel + ', ' + (list.S.dir==='asc' ? 'ascending' : 'descending')"><Icon name="ArrowDownUp" :size="15"/><span class="hidden sm:inline">Sort: {{ sortLabel }}</span><span class="text-muted-foreground">{{ list.S.dir==='asc' ? '↑' : '↓' }}</span></Button></template></DropdownMenu>
+          <RefreshButton v-if="refresh" :icon-only="true" :loading="list.S.loading" :updated-at="list.S.updatedAt" @refresh="list.refresh()"/><slot name="tools"/>
+          <div class="ml-auto flex shrink-0 items-center gap-1"><Button v-if="views.n" variant="ghost" size="sm" class="gap-1.5 max-sm:px-2" :aria-label="'View: ' + viewNow.label" data-testid="view-btn" @click="openView"><Icon :name="viewNow.icon" :size="15"/><span class="hidden sm:inline">View</span></Button>
+            <DropdownMenu v-if="moreItems.length" :items="moreItems" label="More" align="end" @select="it => it.run()"><template #trigger><Button variant="ghost" size="sm" class="px-2" aria-label="More: batch, import, export, copy link" data-testid="list-more"><Icon name="Ellipsis" :size="16"/></Button></template></DropdownMenu>
+            <slot name="actions"/></div>
         </div>
         <div v-if="tabs" class="lc-tabs -mx-2 min-w-0 overflow-x-auto px-2 sm:-mx-3 sm:px-3"><Tabs :model-value="quick" @update:model-value="v => $emit('update:quick', v)" :items="tabs"/></div>
         <div v-if="own" class="relative min-w-0"><Icon name="Search" :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/>
@@ -132,9 +132,9 @@
     </div>`
   };
 
-  /* Export, Import + Copy link, placed in the list toolbar */
+  /* Import, Export and Copy link, for the list's More menu */
   const ListShare = {
-    props: { exportFn: Function, exportTitle: String, importSpec: Object },   /* P152: importSpec = the module's import block; no block, no Import */
+    props: { exportFn: Function, exportTitle: String, startExport: Function, importSpec: Object },   /* P152: importSpec = the module's import block; no block, no Import */
     /* P95: an export runs in the background; the job's Download produces the file (here the prototype's CSV) */
     setup(p) {
       const startExport = () => { const label = p.exportTitle || (findLeaf(G.view) || {}).label || 'This list';
@@ -142,9 +142,13 @@
           params: [['Module', label], ['Filters', 'As the list was filtered when you started it'], ['Columns', 'The list\'s columns'], ['Format', 'CSV']] });
         return run; };
       const canImport = computed(() => !!p.importSpec && !G.viewAs && (!p.importSpec.perm || myPerms.value.includes(p.importSpec.perm)));
-      return { copyLink, startExport, canImport, openImport };
-    },
-    template: `<span class="inline-flex gap-1.5"><Button v-if="exportFn" size="sm" variant="outline" @click="startExport" aria-label="Export: runs in the background"><Icon name="Download" :size="15"/><span class="hidden xl:inline">Export</span></Button><Button v-if="canImport" size="sm" variant="outline" @click="openImport(importSpec)" aria-label="Import from a file" data-testid="list-import"><Icon name="Upload" :size="15"/><span class="hidden xl:inline">Import</span></Button><Button size="sm" variant="outline" @click="copyLink()" aria-label="Copy link to this view"><Icon name="Link" :size="15"/><span class="hidden xl:inline">Copy link</span></Button></span>`
+      const card = inject('listCard', null);
+      /* whether there is an export, not the function: a page may pass a new one at each draw, and the card would draw again for it, without end */
+      const canExport = computed(() => !!(p.exportFn || p.startExport));
+      if (card) card.share = () => [...(canImport.value ? [{ id: 'import', label: 'Import from a file', icon: 'Upload', run: () => openImport(p.importSpec) }] : []), ...(canExport.value ? [{ id: 'export', label: 'Export', icon: 'Download', run: () => (p.startExport || startExport)() }] : []), { id: 'link', label: 'Copy link to this view', icon: 'Link', run: () => copyLink() }];
+      onBeforeUnmount(() => { if (card) card.share = null; });
+      return () => null;
+    }
   };
 
   /* a parent value set by the page you came from: shown, locked, not editable */

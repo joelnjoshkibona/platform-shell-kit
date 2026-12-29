@@ -492,7 +492,7 @@
   ]
  },
  "List rows": {
-  "file": "app ListRows, ListViewSwitch, ColumnsPanel (prototype/src/parts_listviews.js) inside ListCard (P40, P173)",
+  "file": "app ListRows, ViewPanel, ColumnsPanel (prototype/src/parts_listviews.js) inside ListCard (P40, P173)",
   "props": [
    [
     "columns",
@@ -510,7 +510,7 @@
     "list",
     "useList() object",
     "",
-    "Header sort, batch mode, the view switch; useList({ view }) sets where the list starts"
+    "Header sort, batch mode, the view; useList({ view }) sets where the list starts"
    ],
    [
     "rowKey",
@@ -1466,7 +1466,7 @@
   "slots": [
    [
     "actions",
-    "Right of the toolbar: ListShare (Export, Copy link), then the primary create button"
+    "Right of the toolbar, after View and More: the primary create button. ListShare here adds Import, Export and Copy link to More"
    ],
    [
     "tools",

@@ -10,13 +10,14 @@ order: 1
 An export runs in the background, so you can keep working while it is made. When it is ready, you get a notification that opens its page, where you download it.
 
 ::: shot route=#/locations/ARU-01?tab=users
-1 = main button[aria-label^="Export"]  Export: choose Excel, CSV or PDF
+> click main [data-testid=list-more]
+1 = [role=menuitem]:has-text("Export")  Export this list
 :::
 
 ## Start the export
 
 1. Filter and sort the list the way you want it in the file (see [Find what you need in a list](help:find-records-in-a-list)). The export uses the same rows and columns.
-2. Tap **Export** ① and choose the format. A message says the export has started.
+2. Tap **More** (⋯), then **Export** ①. A message says the export has started.
 
 ## Download it
 

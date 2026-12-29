@@ -6,7 +6,7 @@
                   options?() -> [{ value, label, keys: [what a cell may say] }] }]
        match   the fields that find a record that exists (Users: email, phone)
        fixed   { key: { value, label } }: from a scoped list (a location's Users tab) every row gets it and its column is not offered
-     ListShare shows Import beside Export when given one (importSpec) and the user holds spec.perm.
+     ListShare puts Import in the list's More menu when given one (importSpec) and the user holds spec.perm.
      openImport(spec) opens ImportWizard in an AppDialog: Upload · Map · Values · Check, then startJobRun({ kind: 'import' }).
      The last mapping is kept per user and module (localStorage here; on the user's account in the app). */
   const IMPORT_ROWS_LIMIT = 10000;   // the import_rows_limit setting

@@ -6,7 +6,7 @@ Status: **decided** (kit 1.19.0). The owner, 2026-11-07: "I don't want checkboxe
 
 - **Batch mode is off by default.** A list looks exactly as it did: no tick boxes.
 - **Turning it on:**
-  - the **Batch** button in the list toolbar, after Sort. It shows only when the module has at least one bulk action the user may use;
+  - **Select many rows** in the list's More menu (P173; a Batch button in the toolbar until kit 2.44.0). It shows only when the module has at least one bulk action the user may use;
   - on a phone, a **long press** on a row also turns it on, with that row ticked.
 - **In batch mode:**
   - every row has a tick box. A tap on the row ticks it (it no longer opens the record), and Space ticks it from the keyboard. The row is announced as a checkbox;

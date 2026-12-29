@@ -1043,7 +1043,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 ### List rows
 
-`app ListRows, ListViewSwitch, ColumnsPanel (prototype/src/parts_listviews.js) inside ListCard (P40, P173)`
+`app ListRows, ViewPanel, ColumnsPanel (prototype/src/parts_listviews.js) inside ListCard (P40, P173)`
 
 | Spec | Value |
 | --- | --- |
@@ -1064,7 +1064,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | --- | --- | --- | --- |
 | `columns` | `ListColumn[]` | – | key, label, text(row), priority (2 and up; the highest goes behind +N more first), identity? (exactly one), hero? (at most one), status?, fold: 'badge'? (a short code; on a card beside the name), flag? (a notice few rows have: beside the name in every view, never a column), sort? (a list.sorts value), variant?(row), mono?, right?, muted?, indent?(row) for trees (P173) |
 | `rows` | `array` | – | From useList() |
-| `list` | `useList() object` | – | Header sort, batch mode, the view switch; useList({ view }) sets where the list starts |
+| `list` | `useList() object` | – | Header sort, batch mode, the view; useList({ view }) sets where the list starts |
 | `rowKey` | `(row) => string` | `r => r.id` |  |
 | `baseMeta` | `(row) => string` | `() => ''` | The line under the name (unit, customer, job); in compact rows it is a column |
 | `metaLabel` | `string` | `'Details'` | The label of the line under the name where it is a column (compact rows) |
@@ -1174,9 +1174,10 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 | Spec | Value |
 | --- | --- |
-| Rows | toolbar (filters, clear, sort / actions) · quick tabs (own scrollable row, only when declared) · search (own row) · chips · summary · header · rows · footer, in that order at every width (P40) |
+| Rows | toolbar (filters, clear, sort, refresh / View, More, actions; one line, P173) · quick tabs (own scrollable row, only when declared) · search (own row) · chips · summary · header · rows · footer, in that order at every width (P40) |
 | Card | one card for controls and rows; rounded-xl, border, shadow-sm |
-| Views | at the right of the toolbar: Columns, then Full table, Fit table and Cards (P173); on a phone one button with a menu. Shown when the card holds ListRows; see List rows |
+| View | one panel (P173): Full table, Fit table or Cards, the columns to show and their order, the row height. Shown when the card holds ListRows; see List rows |
+| More | by name: Select many rows, Import from a file, Export, Copy link to this view; only what the list has and the user may do |
 | Search | own search box when scoped or on page-level tabs; otherwise the top bar (P22) shows as a chip |
 | Scoped | parent filter, column and search removed; no Refresh (page header has it); create opens the form with the parent locked |
 | Variants | list page · scoped details tab · page-level tab · with summary strip |
@@ -1193,7 +1194,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 **Emits:** `update:quick` (quick tab picked), `update:search` (own search typed)
 
-**Slots:** `#actions` Right of the toolbar: ListShare (Export, Copy link), then the primary create button, `#tools` Extra ghost buttons after Sort (e.g. expand all), `#summary` Optional strip under the chips (e.g. a ledger's before / in / out / after), `#default` ListRows with the module's columns, then the empty state (P40)
+**Slots:** `#actions` Right of the toolbar, after View and More: the primary create button. ListShare here adds Import, Export and Copy link to More, `#tools` Extra ghost buttons after Sort (e.g. expand all), `#summary` Optional strip under the chips (e.g. a ledger's before / in / out / after), `#default` ListRows with the module's columns, then the empty state (P40)
 
 - Do: Use it for every list that shows rows, on list pages and in details tabs
 - Do: A details tab that shows records = the module's own list with useList({ scope: () => ({ fieldKey: parentId }) }): parent filter, column and search are removed
@@ -1216,7 +1217,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 | Spec | Value |
 | --- | --- |
-| Off | no tick boxes; Batch in the toolbar (or a long press on a phone) turns it on |
+| Off | no tick boxes; Select many rows in the More menu (or a long press on a phone) turns it on |
 | Bar | Done · count · Tick this page · All N that match · Clear · actions (2 + More; phone: bottom bar) |
 | Run | ≤100 at once with done/skipped and why; all that match or more = a job (P95); deletes need YES |
 | Waits (P164) | asks: the action's key; while its approval is on the button says Request to …, and the batch is one request, decided as a whole |
@@ -1243,7 +1244,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 | Spec | Value |
 | --- | --- |
-| Opens | Import beside Export in the list toolbar, only with the module's import block and its import permission (Users.import); an AppDialog (lg) with Cancel · Back · Next |
+| Opens | Import in the list's More menu, only with the module's import block and its import permission (Users.import); an AppDialog (lg) with Cancel · Back · Next |
 | Upload | CSV (UTF-8, comma or semicolon) or Excel's first sheet; 10,000 rows and 10 MB (import_rows_limit), refused with the count; Template: the fields as headers, required marked, an example row, a sheet of choices |
 | Map | a select per column (Don't import included); matched by label in either language or key, case and spaces ignored; a required field unmapped blocks Next; the last mapping is kept per user and module |
 | Values | each reference or choice value that names no one record, once, with its row count; pick what it means or leave it; a name that matches two is listed, never guessed |
