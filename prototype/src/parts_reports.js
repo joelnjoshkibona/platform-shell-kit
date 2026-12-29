@@ -158,7 +158,7 @@
           colors, title: { text: kpi ? null : (series[0] ? series[0].name : '') + ' by ' + F(c.x).label.toLowerCase() + (c.series ? ', split by ' + F(c.series).label.toLowerCase() : ''), style: { color: fg, fontSize: '13px', fontWeight: '600' } },
           credits: { enabled: false }, legend: { enabled: series.length > 1 || c.type === 'pie', itemStyle: { color: fg, fontWeight: '500' } },
           xAxis: { categories: cats, labels: { style: { color: muted } }, lineColor: grid, tickColor: grid },
-          yAxis: { title: { text: null }, gridLineColor: grid, labels: { style: { color: muted }, formatter() { return money ? (this.value >= 1e6 ? (this.value / 1e6) + 'M' : this.value >= 1e3 ? (this.value / 1e3) + 'k' : this.value) : this.value; } } },
+          yAxis: { title: { text: null }, gridLineColor: grid, labels: { style: { color: muted }, formatter() { return money ? (this.value >= 1e9 ? (this.value / 1e9) + 'B' : this.value >= 1e6 ? (this.value / 1e6) + 'M' : this.value >= 1e3 ? (this.value / 1e3) + 'k' : this.value) : this.value; } } },
           tooltip: { valuePrefix: money ? 'TZS ' : '', valueDecimals: 0 },
           plotOptions: { series: { dataLabels: { enabled: !!c.labels, style: { color: fg, textOutline: 'none', fontWeight: '500' } }, stacking: c.series && ['column', 'bar', 'area'].includes(c.type) ? 'normal' : undefined }, pie: { dataLabels: { enabled: true, style: { color: fg, textOutline: 'none' } } } },
           series: c.type === 'pie' ? [{ name: series[0] ? series[0].name : '', data: cats.map((k, i) => ({ name: String(k), y: series[0] ? series[0].data[i] : 0 })) }] : c.type === 'scatter' ? series.map(s => ({ ...s, data: s.data.map((v, i) => [i, v]) })) : series,

@@ -7,7 +7,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 ## Index
 
 - **Actions**: Button
-- **Forms**: Field, Input, Select, Checkbox · Switch · Radio, Pin input (OTP), Document lines, Entry rows, Locked field, File picker · Media library, API select, Rich text, Date picker, Accent picker
+- **Forms**: Field, Input, Number input, Select, Checkbox · Switch · Radio, Pin input (OTP), Document lines, Entry rows, Locked field, File picker · Media library, API select, Rich text, Date picker, Accent picker
 - **Display**: Badge · Status pill, Meter, Motion pieces, Card · KPI tile, App icon and splash, Product loader
 - **Navigation**: Tabs, Sidebar item, Record link, Core module page, Top-bar search, Organization switcher
 - **Overlays**: DropdownMenu, Dialog · Sheet, AppDialog · Record dialog
@@ -103,6 +103,38 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Do: Inside a Field (label, help, error) (P151)
 - Do: Required = CSS asterisk on the Label
 - Don't: type=date|time|file (use DatePicker, TimeField, FilePicker)
+- Don't: A quantity, a price or an amount (use NumberInput, P176)
+
+### Number input
+
+`src/components/ui/number-input`
+
+| Spec | Value |
+| --- | --- |
+| For | a quantity, a price or an amount a user types |
+| Commas | thousands are grouped while typing; one typed or pasted with commas is read right; the value has none |
+| Decimals | 3 by default; 2 for money, 0 for whole numbers |
+| Refused | refuse(v) says why a finished number cannot be right (a scanned barcode); the one before stays and the words show under the field |
+| Width | full, or fit: as wide as its number, from 64px |
+| Height | 36px; in a stepper (bare) 44px on a phone |
+| Variants | plain, fit, bare in a stepper |
+| Used in | Document lines, lots, any quantity or price. |
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `modelValue` | `string \| number` | – | v-model; plain digits, never commas |
+| `decimals` | `number` | `3` | 2 for money, 0 for whole numbers |
+| `refuse` | `(v: string) => string` | – | Why a finished number cannot be right; the one before stays (P176) |
+| `fit` | `boolean` | `false` | As wide as its number, from 64px |
+| `bare` | `boolean` | `false` | No border of its own, inside a stepper |
+| `disabled` | `boolean` | `false` |  |
+
+**Emits:** `update:modelValue` (string), `commit` (string), `refused` (string)
+
+- Do: Use it for every quantity, price and amount a user types
+- Do: Show the words of refused under the field (P151)
+- Don't: An Input with inputmode=decimal for a quantity or money: 12,500 is then refused
+- Don't: A phone number, a code or a year: those are text
 
 ### Select
 
@@ -230,6 +262,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `addOff` | `boolean` | `false` | Add waits: other fields must be filled first (P175) |
 | `lineFields` | `{ from, key, vals, same, taken? }` | – | The product's own fields on a line, drawn in the slots (P175) |
 | `words` | `{ title, price, discount, unit, back, add, save, added, updated, tooMany }` | `{}` | The product's own words in the line's form (P175) |
+| `refuseQty` | `(v: string) => string` | – | Why a typed quantity cannot be right, such as a scanned barcode; the one before stays (P176) |
 
 **Emits:** `update:modelValue` (Line[]), `open-item` (item id)
 
@@ -593,6 +626,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | --- | --- |
 | Card | rounded-xl, 1px border, card fill, shadow-sm; padding 16px (sm: 20px) |
 | KPI tile | 14px padding, label 12px/500, value 24px/600 tabular, icon chip 24×24 rounded-md |
+| Long value | drawn smaller on one line in its tile (FitFigure, P176), never cut, broken or rounded |
 | Gap | 8px between tiles, 12px between cards |
 | Motion | rise-in 420ms, stagger 60ms, count-up 700ms |
 | Variants | plain, with top accent strip (4px), KPI with sparkline or meter |
@@ -609,6 +643,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 - Do: 2 columns on phones, 4 on desktop
 - Do: kpi class for the rise-in stagger
+- Do: Draw a figure that can grow long in FitFigure (P176)
 - Don't: More than 4 KPIs in one strip
 
 ### App icon and splash

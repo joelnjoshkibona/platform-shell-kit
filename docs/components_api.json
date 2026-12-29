@@ -135,7 +135,75 @@
    "Required = CSS asterisk on the Label"
   ],
   "dont": [
-   "type=date|time|file (use DatePicker, TimeField, FilePicker)"
+   "type=date|time|file (use DatePicker, TimeField, FilePicker)",
+   "A quantity, a price or an amount (use NumberInput, P176)"
+  ]
+ },
+ "Number input": {
+  "file": "src/components/ui/number-input",
+  "props": [
+   [
+    "modelValue",
+    "string | number",
+    "",
+    "v-model; plain digits, never commas"
+   ],
+   [
+    "decimals",
+    "number",
+    "3",
+    "2 for money, 0 for whole numbers"
+   ],
+   [
+    "refuse",
+    "(v: string) => string",
+    "",
+    "Why a finished number cannot be right; the one before stays (P176)"
+   ],
+   [
+    "fit",
+    "boolean",
+    "false",
+    "As wide as its number, from 64px"
+   ],
+   [
+    "bare",
+    "boolean",
+    "false",
+    "No border of its own, inside a stepper"
+   ],
+   [
+    "disabled",
+    "boolean",
+    "false",
+    ""
+   ]
+  ],
+  "emits": [
+   [
+    "update:modelValue",
+    "string",
+    "While typing"
+   ],
+   [
+    "commit",
+    "string",
+    "On leaving the field, when not refused"
+   ],
+   [
+    "refused",
+    "string",
+    "The words of refuse"
+   ]
+  ],
+  "slots": [],
+  "do": [
+   "Use it for every quantity, price and amount a user types",
+   "Show the words of refused under the field (P151)"
+  ],
+  "dont": [
+   "An Input with inputmode=decimal for a quantity or money: 12,500 is then refused",
+   "A phone number, a code or a year: those are text"
   ]
  },
  "Select": {
@@ -349,7 +417,8 @@
   ],
   "do": [
    "2 columns on phones, 4 on desktop",
-   "kpi class for the rise-in stagger"
+   "kpi class for the rise-in stagger",
+   "Draw a figure that can grow long in FitFigure (P176)"
   ],
   "dont": [
    "More than 4 KPIs in one strip"
@@ -2590,6 +2659,12 @@
     "{ title, price, discount, unit, back, add, save, added, updated, tooMany }",
     "{}",
     "The product's own words in the line's form (P175)"
+   ],
+   [
+    "refuseQty",
+    "(v: string) => string",
+    "",
+    "Why a typed quantity cannot be right, such as a scanned barcode; the one before stays (P176)"
    ]
   ],
   "emits": [
@@ -2958,7 +3033,8 @@
   ],
   "do": [
    "Keep the catalog as the step itself",
-   "Say which limit stopped a quantity"
+   "Say which limit stopped a quantity",
+   "Give an item sold by weight or length parts: true, so the quantity sheet takes 2.5 (P176)"
   ],
   "dont": [
    "Put inputs in the catalog rows",

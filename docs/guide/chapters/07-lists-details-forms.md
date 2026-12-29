@@ -26,6 +26,7 @@ Every screen of a product is one of a few shapes. Each shape is decided once (th
 ## Documents with lines (P115)
 
 - An order, an invoice or a stock transfer is a header plus lines. The lines are `DocLines`: a list with **View, Edit and Delete** on every row, never inputs in the list. Say how the business handles VAT once, on the component: `pricesIncludeVat`, `vatBeside` (the amount, then its VAT) or `noVat`.
+- A quantity, a price or an amount is typed in a `NumberInput`, never an `Input`: it shows commas while the user types and gives your code plain digits (P176). If people scan barcodes, give it `refuse`, so a barcode scanned into the quantity is caught.
 - Adding or changing a line opens the line form in a modal; deleting asks once (no YES: the line is part of the document's unsaved changes). Header and lines save together, with one draft.
 - Lots, when the document moves stock, are picked in the line form, oldest first. `DocFlow` shows where the document is in its workflow and `DocTrail` the documents before and after it.
 
