@@ -308,12 +308,21 @@ function writeManifest(m) {
   fs.mkdirSync(path.dirname(MANIFEST), { recursive: true });
   fs.writeFileSync(MANIFEST, JSON.stringify({ format: 1, shots }, null, 2) + '\n');
 }
+/**
+ * What the article asks of the picture: sha256 over "> <act> <what>\n" for each step before it and "<number> = <selector>\n"
+ * for each marker, in the article's order, with the selector of the picture's own view. A marker's words are not in it:
+ * they are written under the picture, not on it.
+ */
+function stepsOf(s, c) {
+  const lines = [...s.steps.map(st => `> ${st.act} ${st.arg}\n`), ...s.marks.map(m => `${m.n} = ${m.sel[c]}\n`)].join('');
+  return 'sha256:' + crypto.createHash('sha256').update(lines, 'utf8').digest('hex');
+}
 /** Every picture the articles ask for, with what it would be taken from today. */
 function wanted(arts) {
   const out = [];
   for (const a of arts) for (const s of a.shots) for (const c of s.combos) {
     const app = appOf(a, s, c), routes = routesOf(s, c), sources = sourcesFor(routes, app);
-    out.push({ a, s, c, file: shotFile(a, s, c).slice('shots/'.length), entry: { article: a.id, lang: a.lang, shot: s.k, view: c, app, route: c === 'phone' ? s.phoneRoute : s.route, sources, fingerprint: fingerprint(sources) } });
+    out.push({ a, s, c, file: shotFile(a, s, c).slice('shots/'.length), entry: { article: a.id, lang: a.lang, shot: s.k, view: c, app, route: c === 'phone' ? s.phoneRoute : s.route, sources, fingerprint: fingerprint(sources), steps: stepsOf(s, c) } });
   }
   return out;
 }
@@ -325,6 +334,7 @@ function staleList(arts) {
     if (!fs.existsSync(path.join(OUT, 'shots', w.file))) list.push({ ...w, kind: 'missing', why: 'no picture yet' });
     else if (!e) list.push({ ...w, kind: 'stale', why: 'not in the manifest' });
     else if (e.route !== w.entry.route || e.app !== w.entry.app) list.push({ ...w, kind: 'stale', why: `the shot now shows ${w.entry.route}` });
+    else if (e.steps && e.steps !== w.entry.steps) list.push({ ...w, kind: 'stale', why: `the article's steps or markers for it changed since ${String(e.commit).slice(0, 7)}` });
     else if (e.fingerprint !== w.entry.fingerprint) list.push({ ...w, kind: 'stale', why: `its screen changed since ${String(e.commit).slice(0, 7)}` });
   }
   const pics = fs.existsSync(path.join(OUT, 'shots')) ? fs.readdirSync(path.join(OUT, 'shots')).filter(f => f.endsWith('.png')) : [];
