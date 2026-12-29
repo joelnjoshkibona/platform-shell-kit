@@ -157,7 +157,7 @@
     setup(p, { slots, emit }) {
       const cols = ltCols(p), R = ltRows(p, emit);
       const V = computed(() => { const all = cols.value, status = all.find(c => c.status), hero = all.find(c => c.hero), meta = p.baseMeta;
-        return { status, hero, meta, badges: all.filter(c => c.fold === 'badge' && !c.status), rest: all.filter(c => !c.identity && !c.hero && !c.status && c.fold !== 'badge').sort((a, b) => a.priority - b.priority) }; });
+        return { status, hero, meta, badges: all.filter(c => c.fold === 'badge' && !c.status), rest: all.filter(c => !c.identity && !c.hero && !c.status && c.fold !== 'badge' && c.key !== '__meta' /* a card has that line under its name */).sort((a, b) => a.priority - b.priority) }; });
       const lines = (r) => { const has = V.value.rest.filter(c => ltHas(c, r)); const isOpen = !!R.open[p.rowKey(r)]; const few = has.length <= LC_LINES + 1;   // one more line is shorter than a button that hides it
         return { shown: few || isOpen ? has : has.slice(0, LC_LINES), more: few ? 0 : has.length - LC_LINES, isOpen }; };
       return { V, lines, slots, ltHas, ...R };
