@@ -1035,6 +1035,11 @@ const TESTS = {
       }
       await done('P173 ' + w);
     }
+    /* a card says the line under the name once: it was also a labeled row on a phone */
+    const c = await open(b, 'invoices', { w: 390, h: 844, phone: true }), card = c.p.locator('main [data-view-is=cards] [data-lr-item]').first();
+    if (await card.locator('.lc-more').count()) await card.locator('.lc-more').click(); await c.p.waitForTimeout(200);
+    const once = await card.evaluate(e => ({ under: e.querySelector('.lc-top + p').textContent.trim(), rows: [...e.querySelectorAll('dd')].map(x => x.textContent.trim()) }));
+    ok(once.under && once.rows.length > 2 && !once.rows.includes(once.under), 'P173: a card on a phone says the line under the name twice: ' + once.under); await c.done('P173 card');
     console.log('✓ P173');
   },
   /* P176: numbers typed with commas, a barcode scanned into a quantity, and a long figure in its tile */
