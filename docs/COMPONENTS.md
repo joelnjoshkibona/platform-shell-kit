@@ -226,6 +226,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Price | from the product's price source (priceOf), overriding needs a permission; a changed price is marked |
 | Lots | lots: true puts lot picking in the line's form, filled oldest first (FIFO), changeable |
 | Totals | subtotal, discount, VAT, total under the list; currency prop for the label |
+| Amounts (P177) | a whole amount shows no decimals, any other two: on the lines, in the line's view and form and in the totals; on a narrow list the name wraps beside its amount |
 | VAT included | pricesIncludeVat: the price entered includes VAT; the list shows excl. and incl. VAT, VAT = total × rate / (100 + rate) per line, rounded to 2 decimals; totals read subtotal excl. VAT, VAT, total incl. VAT |
 | VAT beside | vatBeside: each line shows its amount before VAT and its own VAT; totals read total before VAT, VAT, total |
 | No VAT | noVat: no VAT column, row or field, for a business that charges none |
