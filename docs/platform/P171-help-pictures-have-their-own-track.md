@@ -1,6 +1,6 @@
 # P171 · Help pictures have their own track
 
-Status: **decided** (kit 2.36.0), amended in kit 2.37.0 (below). Amends P98 (the user guide), P92 (the guide and the help move with the code) and P159
+Status: **decided** (kit 2.36.0), amended in kit 2.37.0 and 2.48.0 (below). Amends P98 (the user guide), P92 (the guide and the help move with the code) and P159
 (the help writer). The owner, 2026-12-26: retaking every help picture (desktop and phone, light and dark) inside a feature's
 pull request and before a release costs more than it is worth; the words stay with the code, the pictures move on their own.
 
@@ -9,6 +9,10 @@ retake." The shared folders (components, the frame or layout, the styles) counte
 shared component listed 204 of 248 pictures as out of date. Now a screen's sources are only its own module folders; a change
 to shared parts lists no picture and is said in one line; any picture, article or module is retaken alone (`--only`,
 `--module`); and nothing ever asks for a full retake. The text below is the decision as it is now.
+
+**Amended (2.48.0, 2026-12-29).** An article's steps were changed to a new button, its picture still pointed at the old one,
+and the list said every picture was up to date: it only looked at the screen's own files. A picture now also records what its
+article asked for (`steps`), and is out of date when the article asks for something else.
 
 ## Decision
 
@@ -56,6 +60,7 @@ never edited by hand. One entry per picture file, keyed by its file name, sorted
       "route": "trash",
       "sources": ["web/src/modules/trash"],
       "fingerprint": "sha256:3f9a…",
+      "steps": "sha256:81c2…",
       "commit": "e49f121b76f6e04c1ba080eb9d315bf2c14d599c"
     }
   }
@@ -70,15 +75,20 @@ never edited by hand. One entry per picture file, keyed by its file name, sorted
 | `route` | the shot's route as the article writes it (its `phone-route` for a phone-sized picture) |
 | `sources` | the module folders of the screen (below), relative to the repository |
 | `fingerprint` | the fingerprint of those folders' files when it was taken (below) |
+| `steps` | what the article asked of the picture when it was taken: its steps and markers (below) |
 | `commit` | `git rev-parse HEAD` of the repository the sources are in, when it was taken |
 
 JSON with two-space indents and a final newline, so a retake's diff shows only the entries that changed: a retake of some
 pictures leaves every other entry byte for byte as it was.
 
+**A manifest written before 2.48.0** has no `steps`; an entry without it is never listed for its article. Once, each entry's
+`steps` is computed from its article as it was at the entry's own `commit`; an entry whose commit or article is not there
+stays without until its next retake.
+
 **A manifest written before 2.37.0** has the shared folders in every entry's `sources`, so its fingerprints no longer match
 and the whole set would be listed. Its pictures are not retaken for that: once, each entry's `sources` and `fingerprint` are
-computed again from the repository as it was at the entry's own `commit`, which stays. This is the only time the manifest is
-written by anything but a retake.
+computed again from the repository as it was at the entry's own `commit`, which stays. Nothing but these two and a
+retake writes the manifest.
 
 ## The fingerprint
 
@@ -115,6 +125,10 @@ find <sources> -type f ! -path '*/tests/*' ! -path '*/__tests__/*' ! -path '*/no
 
 (`sed 's/\r$//'` is CRLF read as LF for any file whose carriage returns end its lines.)
 
+**The steps.** `steps` is `sha256:` and the sha256 of one line per step before the picture, `> <act> <what>\n`, then one line
+per marker, `<number> = <selector>\n`, in the article's order; the selector is the one of the picture's own view (the part
+after `||` for a phone-sized picture). A marker's words are left out: they are written under the picture, not on it.
+
 **What it does not see**, on purpose:
 
 - **Shared parts**: a button, a table, the sidebar, a color. When they change, a picture listed as current may show the
@@ -135,7 +149,7 @@ changes the exit code.
 
 | Listed as | When |
 | --- | --- |
-| **out of date** | the picture has no manifest entry, its entry's route or app is not the shot's any more, or its fingerprint is not the fingerprint of its sources now |
+| **out of date** | the picture has no manifest entry, its entry's route, app or steps are not the shot's any more, or its fingerprint is not the fingerprint of its sources now |
 | **missing** | an article's shot has no picture file yet |
 | **unused** | a picture file or a manifest entry no shot uses any more (an article or a shot was removed); `--shots` removes it |
 
