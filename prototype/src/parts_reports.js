@@ -29,7 +29,7 @@
     for (let i = 0; i < 240; i++) { const d = 1 + Math.floor(rnd() * 31); const pr = RP_PRODUCT[Math.floor(rnd() * RP_PRODUCT.length)]; const qty = 1 + Math.floor(rnd() * (pr[2] > 100000 ? 2 : 8));
       out.push({ id: 'S-' + String(4100 + i), date: '2026-10-' + String(d).padStart(2, '0'), branch: RP_BRANCH[Math.floor(rnd() * RP_BRANCH.length)], product: pr[0], category: pr[1], qty, price: pr[2], total: qty * pr[2], pay: RP_PAY[Math.floor(rnd() * RP_PAY.length)], cashier: RP_CASHIER[Math.floor(rnd() * RP_CASHIER.length)] }); }
     return out.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0); })();
-  const RP_MONEY = (n) => 'TZS ' + Math.round(n).toLocaleString('en-US');
+  const RP_MONEY = (n) => { const v = Math.round(n * 100) / 100; return 'TZS ' + v.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }); };   // to the cent (P177)
   /* EXTENSION POINT (P96): a product's reports. P109: a report names its quick-tab field (quick: 'key', or { key, values } to
      fix the tabs' order; none = no quick tabs) and its sorts ([{ value, label, get(row) }]; none = its date, money and number
      fields in field order). The report page names no field of its own. */
