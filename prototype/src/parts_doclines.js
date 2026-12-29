@@ -30,7 +30,8 @@
      DocTrail   the chain a document belongs to (offer → order → delivery / invoice → payment), each a RecordLink.
      The kit names no product record: items, prices and lots come from props (itemOf, priceOf, lotsOf); the item picker is an
      ApiSelect module (itemModule). The Design system page's demos use the example catalog below. */
-  const money = (n) => Math.round(+n || 0).toLocaleString('en-US');
+  /* a whole amount has no decimals, any other has two (P177): the lines and the totals they add up to read the same */
+  const money = (n) => { const v = r2(+n || 0) || 0; return v.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }); };
   const DL_VAT = 18;
   /* to the currency's minor unit (2 decimals), half away from zero */
   const r2 = (n) => Math.sign(n) * Math.round(Math.abs(n) * 100 + 1e-9) / 100;
@@ -160,10 +161,10 @@
         </template>
         <!-- narrow: a card per line; the card opens the line, its buttons edit and delete -->
         <template v-else-if="modelValue.length">
-          <div v-for="(l, i) in modelValue" :key="l.id" :class="['relative grid gap-1 border-b px-3 py-2.5 last:border-b-0', lineErr(l) && 'bg-destructive/5']" data-line>
+          <div v-for="(l, i) in modelValue" :key="l.id" :class="['relative grid grid-cols-[minmax(0,1fr)] gap-1 border-b px-3 py-2.5 last:border-b-0', lineErr(l) && 'bg-destructive/5']" data-line>
             <button type="button" class="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" :aria-label="'View line ' + (i+1) + ', ' + nameOf(l)" @click="view(l)"></button>
             <div class="flex items-start gap-2"><span class="mt-0.5 w-4 shrink-0 text-right text-xs text-muted-foreground tnum">{{ i + 1 }}</span>
-              <div class="min-w-0 flex-1"><p class="truncate text-sm font-medium">{{ nameOf(l) }}</p><p class="truncate text-xs text-muted-foreground"><span :class="!itemOf(l.item).plain && 'font-mono'">{{ itemOf(l.item).sku }}</span><template v-if="limit(l)"> · {{ limit(l).label }}</template></p></div>
+              <div class="min-w-0 flex-1"><p class="break-words text-sm font-medium">{{ nameOf(l) }}</p><p class="break-words text-xs text-muted-foreground"><span :class="!itemOf(l.item).plain && 'font-mono'">{{ itemOf(l.item).sku }}</span><template v-if="limit(l)"> · {{ limit(l).label }}</template></p></div>
               <span v-if="money_" class="shrink-0 text-sm font-medium tnum">{{ money(mode==='beside' ? calc(l).net : calc(l).total) }}</span></div>
             <div class="flex items-center gap-2 pl-6">
               <p class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tnum"><span>{{ qn(l.qty) }} {{ unitText(l) }}<template v-if="money_"> × {{ money(l.price) }}<template v-if="inc"> incl. VAT</template></template></span><span v-if="kind==='sale' && +l.disc">− {{ l.discAmount ? money(l.disc) : l.disc + '%' }}</span><span v-if="money_ && mode!=='none'">VAT {{ l.vat }}%{{ inc ? ' inside' : mode==='beside' ? ': ' + money(calc(l).tax) : '' }}</span><span v-if="overridden(l)" class="text-warning">price changed</span>

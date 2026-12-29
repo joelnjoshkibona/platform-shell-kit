@@ -1043,6 +1043,21 @@ const TESTS = {
     console.log('✓ P173');
   },
   /* P176: numbers typed with commas, a barcode scanned into a quantity, and a long figure in its tile */
+  async P177(b) {
+    for (const o of [{}, { w: 390, h: 844, phone: true, dark: true }]) {
+      const { p, done } = await open(b, 'design', o), at = o.w ? 'P177 phone' : 'P177';
+      await p.locator('main [role=tab]:has-text("Components")').first().click(); const sale = p.locator('[data-testid=dl-picked]'), form = p.locator('[data-doclines-modal]'); await sale.waitFor({ timeout: 8000 });
+      await sale.locator('[data-doclines-add]').click(); await p.waitForTimeout(500); await p.locator('[data-testid=catalog-pick] li:has-text("Stapler") button').click(); await form.waitFor(); await p.waitForTimeout(400);
+      await p.fill('#dl-qty', '2'); await p.fill('#dl-price', '1,250,000.50'); await form.locator('button[type=submit]').click(); await p.waitForTimeout(400);
+      const line = sale.locator('[data-line]').last(), text = await line.innerText();
+      ok(text.includes('1,250,000.50') && text.includes('2,950,001.18'), at + ': a line does not show its cents: ' + text.replace(/\s+/g, ' '));
+      ok(/(^|[^\d.,])\d{1,3}(,\d{3})*(?![\d.,])/.test(await sale.locator('[data-line]').first().innerText()), at + ': a whole amount got decimals');
+      if (o.w) { await line.locator('p').first().evaluate(e => { e.textContent = 'A very long item name with its size, its color and its maker '.repeat(3); }); await p.waitForTimeout(200);
+        ok(await line.evaluate(e => { const r = e.getBoundingClientRect(), a = [...e.querySelectorAll('span')].find(x => x.textContent.trim() === '2,950,001.18').getBoundingClientRect(); return a.right <= r.right && r.right <= innerWidth; }), at + ': a long name pushes the amount off the screen'); }
+      await done(at);
+    }
+    console.log('✓ P177');
+  },
   async P176(b) {
     for (const o of [{}, { w: 390, h: 844, phone: true, dark: true }]) {
       const { p, done } = await open(b, 'design', o), at = o.w ? 'P176 phone' : 'P176';
