@@ -106,20 +106,23 @@ Every screen is built against these rules. Where code and the prototype disagree
 
 ## Locked: lists
 
-**Toolbar (D31)**, left to right:
+**Toolbar (D31, P173)**, one line at every width, left to right:
 
-1. Refresh (spinner while loading)
-2. Filters, with the active count: `Filters (2)`
-3. Clear 2 (only when filters are active)
-4. Sort: `Name ↑`
-5. Right side: Export, and Import when the module declares an `import` block (P152: the Upload, Map, Values, Check wizard, then a job), then Columns and the view switch (P173), then the primary New button.
+1. Filters, with the active count: `Filters (2)`
+2. Clear 2 (only when filters are active)
+3. Sort: `Name ↑`
+4. Refresh, an icon (spinner while loading)
+5. Right side: **View** (the three views, the columns, the row height), **More** (`⋯`), then the primary New button.
+
+- **More** holds what is used now and then, by name: Select many rows (batch mode, P99), Import when the module declares an `import` block (P152: the Upload, Map, Values, Check wizard, then a job), Export, Copy link. Only what the list has and the user may do; nothing to show, no More.
+- A new button on a list goes into More unless users press it on most visits. The toolbar never takes a second line.
 
 - Every primary action has an icon and visible text on desktop. On phones the toolbar shows icons with counts, and the New button keeps its text.
 - Quick-filter tabs (status) sit under the toolbar on their own scrollable row, above the search field (P40), and stay in sync with the Filters dialog.
 
 **One card, one stack (P39, P40).** Every list that shows rows, on list pages and in details tabs, is one `ListCard`, stacked in this order at every width:
 
-1. Toolbar: Refresh (list pages only), Filters, Clear, Sort and `#tools` on the left; Export, Copy link and the primary create button on the right. Export and Copy link are icon-only below extra-wide screens.
+1. Toolbar: Filters, Clear, Sort, Refresh (list pages only) and `#tools` on the left; View, More and the primary create button on the right.
 2. Quick tabs, only when the module declares them: one horizontally scrollable row of pills with counts and an edge fade. Never wrapped, never on the search row.
 3. Search on its own row: the list's own field, or the top-bar search chip for lists that follow the top bar (P22).
 4. Active-filter chips, then an optional summary strip.
@@ -130,7 +133,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 - **Full table**: every column, as wide as its longest text. Wider than the card, it scrolls inside the card, never the page; the header, the name and the actions stay in sight (on a phone the header and the name).
 - **Fit table**: the columns that fit whole; the others wait behind `+N more` after the line under the name, which opens them under the row as label and value. Many rows can be open at once. It never scrolls sideways.
 - **Cards**: one card per record, as many beside each other as fit at 300px. The icon, the name with its badges and, at the right of its line, the status; the line under it and the actions; then two labeled lines and `Show N more`. With a hero, the status (left) and the hero (right edge) have a line of their own.
-- **Where it starts**: Cards under 640px, Fit from there up; a module sets another start with `useList({ view })`. The switch sits at the right of the toolbar; on a phone it is one button with a menu.
+- **Where it starts**: Cards under 640px, Fit from there up; a module sets another start with `useList({ view })`. The user changes it under **View** in the toolbar.
 - **Row height**: comfortable, 61px with the line under the name and 56px without; or compact, one line at 28px (31px with a badge), where the line under the name becomes a column. The user chooses; only a list of plain rows (Permissions) starts compact, with `useList({ compact: true })`. On a phone the line under the name is a column in both heights.
 - **One text size**: a value in a cell is the table's size, never `text-xs`; only badges, monospace codes and the line under the name are smaller.
 - **Columns panel**: each user ticks the columns to show, orders them by dragging or with the arrows, and chooses the row height. The name is first and locked. Reset brings the module's columns back. A hidden column shows nowhere in the list; the record's page still has it.
@@ -563,7 +566,7 @@ Guide: `docs/architecture/MODULES.md`.
 - [ ] Looked at as a design, not only as working (P133): grouped sections, no rows of empty values, every field labelled, a real module icon, numbers formatted, tabs as wide as the Overview, nothing cut off; reviewed by someone who did not build it
 - [ ] Zero console errors and zero console warnings (e2e asserts it)
 - [ ] Every menu, select, popover and tooltip is portalled and stays on screen
-- [ ] Toolbar order is Refresh, Filters, Clear, Sort, then Export / Copy link / Columns and the view switch (P173) / New; Refresh keeps content visible
+- [ ] Toolbar is one line at 360px too: Filters, Clear, Sort, Refresh, then View / More / New (P173); Refresh keeps content visible
 - [ ] Filters, sort, page and tab are in the URL and survive a reload
 - [ ] Lists that show rows are one ListCard stacked toolbar · tabs · search · chips · rows · footer, and work in all three views (P173) at 1280, 820 and 390px: every column is shown, behind `+N more` or on the card; the page never scrolls sideways; no text ends in "…" (P170); numbers stay on one line, no arrow ends a row (P172); a notice few rows have is a `flag`, beside the name
 - [ ] Tabs that show records use the module list with a scope (parent filter/column/search removed, own search, Export, Copy link, create with the parent locked)

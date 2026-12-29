@@ -41,8 +41,11 @@ async function decide(p, id, mode) {
   await dlg.locator(`button:has-text("${label}")`).last().click(); await p.waitForTimeout(500);
 }
 
-/* P173: put the page's list in a view, as the switch does (a phone has one button with a menu) */
-const setView = async (p, v) => { await p.evaluate((v) => { const s = document.querySelector('[data-testid=list-view]'); if (s) s.querySelector(`[data-view=${v}]`).click(); }, v); await p.waitForTimeout(120); };
+/* P173: put the page's list in a view, in the View panel */
+const viewPanel = async (p) => { await p.locator('main [data-testid=view-btn]').first().click(); await p.waitForTimeout(400); };
+const viewDone = async (p) => { await p.getByRole('button', { name: 'Done', exact: true }).last().click(); await p.waitForTimeout(400); };
+const fromMore = async (p, item) => { await p.locator('main [data-testid=list-more]').first().click(); await p.waitForTimeout(200); await p.getByRole('menuitem', { name: item }).click(); await p.waitForTimeout(300); };
+const setView = async (p, v) => { if (!await p.locator('main [data-testid=view-btn]').count()) return; await viewPanel(p); await p.locator(`[role=dialog] [data-view=${v}]`).click(); await viewDone(p); };
 
 const TESTS = {
   /* P107: the action's own apply / reject run once, when the request is decided */
@@ -394,7 +397,7 @@ const TESTS = {
     await p.evaluate(() => G.switchApprovalOn('Users.removeFromOrganization'));
     const names = () => p.evaluate(() => G.users().map(m => m.name));
     const ask = async () => {
-      await go(p, () => nav('users')); await p.locator('main button[aria-label^="Batch"]').first().click(); await p.waitForTimeout(300);
+      await go(p, () => nav('users')); await fromMore(p, 'Select many rows');
       await p.locator('[data-testid=batch-all]').first().click(); await p.waitForTimeout(200);
       const more = p.locator('main [data-testid=batch-bar] button:has-text("More")'); if (await more.count()) await more.first().click(); await p.waitForTimeout(300);
       await p.locator('[role=menuitem]:has-text("Request to remove")').first().click(); await p.waitForTimeout(400);
@@ -953,24 +956,24 @@ const TESTS = {
     /* the keyboard: the name opens the record; in batch mode the tick is a checkbox */
     await p.locator('main [data-lr-item] [role=link]').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
     ok(await p.getByText('Opens INV-2026-0148').count() > 0, 'P173: Enter on a name does not open the record');
-    await p.locator('[data-testid=batch-toggle]').click(); await p.waitForTimeout(200);
+    await fromMore(p, 'Select many rows');
     await p.locator('main [data-lr-item] [role=checkbox]').first().focus(); await p.keyboard.press('Space');
     ok(await p.locator('main [data-lr-item] [role=checkbox]').first().getAttribute('aria-checked') === 'true', 'P173: Space does not tick a row in batch mode');
     await p.locator('main').getByRole('button', { name: 'Done' }).first().click(); await p.waitForTimeout(200);
     /* a flag is beside the name in every view, never behind more (P168's "Waiting for a new password") */
     await go(p, () => G.p168('list'));
     for (const v of ['fit', 'full', 'cards']) { await setView(p, v); ok(await p.locator('main [data-lr-item]:has-text("Rehema Mrema") [data-testid=user-row-reset]').isVisible(), `P173: ${v}: a flag is not beside the name`); }
-    await p.locator('[data-testid=columns-btn]').click(); await p.waitForTimeout(400);
+    await viewPanel(p);
     ok(await p.locator('[data-testid=columns-panel] li').count() > 2 && !/new password/i.test(await p.locator('[data-testid=columns-panel]').innerText()), 'P173: the Columns panel offers to hide a flag');
     await p.keyboard.press('Escape'); await p.waitForTimeout(300);
     await setView(p, 'fit'); await go(p, () => { G.p168('page'); G.p173(); }); await p.waitForTimeout(300);
     /* full: every column; it scrolls inside its card and the name stays */
-    await p.locator('[data-testid=list-view] [data-view=full]').click(); await p.waitForTimeout(300);
+    await setView(p, 'full');
     ok((await heads(p)).length === ALL.length + 1, 'P173: the full table hides a column');
     const f = await p.evaluate(() => { const s = document.querySelector('main .lt-full'), id = () => document.querySelector('main td.lt-id').getBoundingClientRect().left, a = id(); s.scrollLeft = 400; const o = { moved: s.scrollLeft, stay: Math.abs(id() - a) < 1, sx: document.documentElement.scrollWidth - innerWidth }; s.scrollLeft = 0; return o; });
     ok(f.moved > 200 && f.stay && f.sx <= 0, `P173: the full table does not scroll inside its card with the name in place (${JSON.stringify(f)})`);
     /* the columns: hide one, order by drag and by button, compact; all remembered; Reset */
-    await p.locator('[data-testid=list-view] [data-view=fit]').click(); await p.locator('[data-testid=columns-btn]').click(); await p.waitForTimeout(400);
+    await setView(p, 'fit'); await viewPanel(p);
     ok(await p.getByRole('checkbox', { name: 'Show Customer' }).isDisabled(), 'P173: the name can be hidden');
     await p.getByRole('checkbox', { name: 'Show Balance' }).click();
     const g = await p.locator('[data-col=due] [data-grip]').boundingBox(), t = await p.locator('[data-col=no]').boundingBox();
@@ -984,12 +987,21 @@ const TESTS = {
     ok(ch <= 31, `P173: a compact row is ${ch}px`);
     await p.reload(); await p.waitForTimeout(1500); await go(p, () => G.p173()); await p.waitForTimeout(300);
     ok((await heads(p)).join() === mine.join() && await p.locator('main .lt-compact').count() === 1, "P173: the user's columns are not remembered");
-    await p.locator('[data-testid=columns-btn]').click(); await p.waitForTimeout(300); await p.getByRole('button', { name: 'Reset' }).click(); await p.getByRole('button', { name: 'Done', exact: true }).last().click(); await p.waitForTimeout(300);
+    await viewPanel(p); await p.getByRole('button', { name: 'Reset' }).click(); await p.getByRole('button', { name: 'Done', exact: true }).last().click(); await p.waitForTimeout(300);
     ok((await heads(p)).slice(1, 4).join() === 'Number,Date,Status', 'P173: Reset does not bring the columns back');
+    /* the toolbar is one line on a computer and on the smallest phone; what is used now and then is in More, by name */
+    for (const w of [360, 1280]) { await p.setViewportSize({ width: w, height: 900 });
+      for (const r of ['users', 'roles', 'locations', 'permissions', 'invoices', 'trash', 'approvals']) { await go(p, (r) => nav(r), r); await p.waitForTimeout(200);
+        const bar = await p.evaluate(() => { const t = document.querySelector('main [data-toolbar]'); if (!t) return null; const b = [...t.querySelectorAll('button')].filter(x => x.offsetWidth).map(x => x.getBoundingClientRect()); return { h: t.getBoundingClientRect().height, n: b.length, out: b.some(x => x.right > innerWidth), sx: document.documentElement.scrollWidth - innerWidth }; });
+        ok(bar && bar.h <= 40 && bar.n <= 8 && !bar.out && bar.sx <= 0, `P173: ${r} at ${w}px: the toolbar is not one line (${JSON.stringify(bar)})`); } }
+    await go(p, () => nav('users')); await p.locator('main [data-testid=list-more]').click(); await p.waitForTimeout(200);
+    const inMore = (await p.getByRole('menuitem').allInnerTexts()).map(x => x.trim());
+    ok(inMore.join() === 'Select many rows,Import from a file,Export,Copy link to this view', `P173: the More menu of Users holds ${inMore}`);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
     /* a plain list starts compact, until the user says otherwise */
     await go(p, () => nav('permissions'));
     ok(await p.locator('main .lt-compact').count() === 1, 'P173: Permissions does not start compact');
-    await p.locator('[data-testid=columns-btn]').click(); await p.waitForTimeout(300); await p.getByRole('radio', { name: 'Comfortable' }).click(); await p.getByRole('button', { name: 'Done', exact: true }).last().click(); await p.waitForTimeout(300);
+    await viewPanel(p); await p.getByRole('radio', { name: 'Comfortable' }).click(); await p.getByRole('button', { name: 'Done', exact: true }).last().click(); await p.waitForTimeout(300);
     ok(await p.locator('main .lt-roomy').count() === 1, 'P173: a list that starts compact cannot be made comfortable');
     /* one text size in a row: only badges, codes and the line under the name are smaller */
     for (const r of ['users', 'roles', 'locations', 'scheduled-tasks']) { await go(p, (r) => nav(r), r);

@@ -19,7 +19,7 @@ a record that exists, or is wrong. Every module would answer again, and a user w
    choice, its values. It also lists the **match fields**, unique in the module, that find an existing record (Users:
    email, phone; Products: code). Each row goes through the module's own create or edit service, so the same rules,
    events and history apply as to a form. No block: no Import.
-2. **Import is a list toolbar item** (P24, beside Export) behind `<Module>.import`. Opened from a scoped list (a
+2. **Import is in the list's More menu** (P173, above Export) behind `<Module>.import`. Opened from a scoped list (a
    location's Tasks tab), the scope's fields are fixed as a form opened with settings fixes them (P100): every row
    gets them and their columns are not offered. Every row passes the create form's location and permission checks;
    a row for a branch the user does not hold is an error that names the branch.

@@ -1,6 +1,6 @@
 # P173 · Three views of one list, and pages that use the whole screen
 
-Status: **decided** (kit 2.40.0; cards, phone tables and compact starts amended in 2.43.0, owner 2026-12-28). Amends P6, P24, P39, P40, P50, P112, P148, P170 and P172. Owner, 2026-12-28: full-width
+Status: **decided** (kit 2.40.0; cards, phone tables and compact starts amended in 2.43.0, owner 2026-12-28; the toolbar in 2.44.0, owner 2026-12-29). Amends P6, P24, P39, P40, P50, P99, P112, P148, P152, P170 and P172. Owner, 2026-12-28: full-width
 pages, then "a switcher that can display either full table (full width, or fit view) and card view", a spreadsheet's row
 height, and columns each user can show, hide and order. Tried in the prototype on a list of fourteen columns and on every
 other list, at phone, tablet, laptop and wide-screen sizes.
@@ -23,7 +23,7 @@ other list, at phone, tablet, laptop and wide-screen sizes.
 | Fit table | The columns that fit whole; the others behind `+N more`, opened under the row as label and value | Never |
 | Cards | The name with its badges and the status at the right of its line, the line under it, two labeled lines, `Show N more`. In a list with a number, the status (left) and the number (right) have a line of their own | Never; as many cards beside each other as fit at 300px |
 
-The switch is at the right of every `ListCard`'s toolbar; on a phone it is one button with a menu. A phone (under 640px)
+**View** in every `ListCard`'s toolbar opens a panel with the three views, the columns and the row height. A phone (under 640px)
 starts on Cards, a wider screen on Fit. A module sets another start with `useList({ view: 'cards' })`.
 
 ### 2. "+N more" opens under the row
@@ -47,7 +47,7 @@ Only badges, codes in monospace and the line under the name are smaller.
 
 ### 4. Each user's columns
 
-**Columns** in the toolbar opens a panel: tick the columns to show, and order them by dragging or with the arrows. The
+The **View** panel lists them: tick the columns to show, and order them by dragging or with the arrows. The
 name is first and locked. Once a user has ordered the columns, the last ones go behind `+N more` first; until then the
 module's priorities decide. **Reset** brings the module's columns back. Cards follow the same order. A hidden column shows
 nowhere in the list, and stays on the record's page; it is a preference, not a permission.
@@ -75,6 +75,21 @@ stop at 1600px, because their cards look empty beyond it. `page-narrow` stays 86
 used wherever its column shows; it gets `folded: true` under the row and on a card, where its label is beside it.
 A module with its own card (Forms) gives `ListRows` a `#card` slot.
 
+### 9. The toolbar: one line, by how often each control is used
+
+The view switch and Columns made the row too full: twelve controls on Users, all of the same weight, and two lines on a
+phone. Two rows were tried beside this and lost: as many buttons, and every record 49px lower.
+
+| Where | What | Why |
+| --- | --- | --- |
+| Left | Filters (n), Clear, Sort, Refresh (an icon), `#tools` | Finding records: used all the time |
+| Right | **View**, **More** (`⋯`), then the module's own buttons, the main one last (Invite, New) | One press each |
+| In More, by name | Select many rows (batch mode, P99), Import from a file (P152), Export, Copy link to this view | Used now and then |
+
+More shows only what the list has and the user may do, and is left out when that is nothing. A long press on a phone still
+starts batch mode. A report keeps its own Group, Columns and Export (P96). `ListShare` in the `#actions` slot adds Import,
+Export and Copy link to More; it draws nothing itself.
+
 ## What stays
 
 - One `ListCard` and its stack: toolbar, quick tabs, search, chips, rows, footer (P40).
@@ -85,5 +100,5 @@ A module with its own card (Forms) gives `ListRows` a `#card` slot.
 
 ## Checked by
 
-`tools/prototype-shots/decisions.test.js`: P173 (views, columns, memory, keyboard, widths, phones), P170 (nothing cut, in each
+`tools/prototype-shots/decisions.test.js`: P173 (views, columns, memory, keyboard, widths, phones, the toolbar on one line at 360 and 1280px), P170 (nothing cut, in each
 view of ten lists) and P172 (numbers, at widths from 360 to 1480px).

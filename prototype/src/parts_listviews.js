@@ -65,16 +65,9 @@
           <template v-else><Button variant="ghost" size="icon-sm" :disabled="i<=1" :aria-label="'Move ' + c.label + ' up'" @click="move(c.key, i-2)"><Icon name="ChevronUp" :size="15"/></Button><Button variant="ghost" size="icon-sm" :disabled="i===rows.length-1" :aria-label="'Move ' + c.label + ' down'" @click="move(c.key, i)"><Icon name="ChevronDown" :size="15"/></Button></template></li></ul></div>
       <div class="grid gap-1.5"><p class="text-xs font-medium text-muted-foreground">Table rows</p><div class="grid grid-cols-2 gap-1 rounded-md bg-muted p-1" role="radiogroup" aria-label="Table rows"><button v-for="o in [[false, 'Comfortable', 'Rows2'], [true, 'Compact', 'Rows4']]" :key="o[1]" type="button" role="radio" :aria-checked="compact===o[0]" @click="compact=o[0]" :class="['flex h-8 items-center justify-center gap-1.5 rounded text-xs font-medium', compact===o[0] ? 'bg-background shadow' : 'text-muted-foreground']"><Icon :name="o[2]" :size="14"/>{{ o[1] }}</button></div></div>
     </div>` };
-  const ListViewSwitch = {
-    props: { list: Object },
-    setup(p) { const { view, setView } = useListView(p.list); const card = inject('listCard', null); const columns = () => openDialog({ kind: 'info', title: 'Columns', closeLabel: 'Done', size: 'sm', component: ColumnsPanel, props: { list: p.list, columns: card && card.cols ? card.cols() : [] } }); const pick = (it) => it.id === '__cols' ? columns() : setView(it.id); const cur = computed(() => LIST_VIEWS.find(v => v.id === view.value)); const items = computed(() => LIST_VIEWS.map(v => ({ id: v.id, label: v.label, icon: v.icon, checked: v.id === view.value })).concat([{ separator: true }, { id: '__cols', label: 'Columns', icon: 'SlidersHorizontal' }])); return { columns, pick, view, setView, cur, items, LIST_VIEWS }; },
-    template: `<div class="flex shrink-0 items-center gap-1" data-testid="list-view">
-      <Button variant="ghost" size="sm" class="hidden px-2 sm:inline-flex" title="Columns: show, hide and order" aria-label="Columns" data-testid="columns-btn" @click="columns"><Icon name="SlidersHorizontal" :size="15"/><span class="hidden lg:inline">Columns</span></Button>
-      <div class="hidden gap-0.5 rounded-md bg-muted p-0.5 sm:flex" role="radiogroup" aria-label="View">
-        <button v-for="v in LIST_VIEWS" :key="v.id" type="button" role="radio" :aria-checked="view===v.id" :aria-label="v.label" :title="v.label + ': ' + v.hint" :data-view="v.id" @click="setView(v.id)" :class="['grid h-7 w-8 place-items-center rounded', view===v.id ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground']"><Icon :name="v.icon" :size="15"/></button></div>
-      <div class="sm:hidden"><DropdownMenu :items="items" label="View" align="end" @select="pick"><template #trigger><Button variant="ghost" size="sm" class="px-2" :aria-label="'View: ' + cur.label"><Icon :name="cur.icon" :size="15"/></Button></template></DropdownMenu></div>
-    </div>`
-  };
+  const ViewPanel = { components: { ColumnsPanel }, props: { list: Object, columns: Array, dialog: Object },
+    setup(p) { const { view, setView } = useListView(p.list); return { view, setView, LIST_VIEWS }; },
+    template: `<div class="grid gap-4"><div class="grid grid-cols-3 gap-1 rounded-md bg-muted p-1" role="radiogroup" aria-label="View"><button v-for="v in LIST_VIEWS" :key="v.id" type="button" role="radio" :aria-checked="view===v.id" :data-view="v.id" @click="setView(v.id)" :class="['flex min-h-14 flex-col items-center justify-center gap-1 rounded px-1 text-xs font-medium', view===v.id ? 'bg-background shadow' : 'text-muted-foreground']"><Icon :name="v.icon" :size="16"/>{{ v.label }}</button></div><ColumnsPanel :list="list" :columns="columns"/></div>` };
   const LT_PROPS = { list: Object, rows: Array, columns: Array, rowKey: { type: Function, default: (r) => r.id }, baseMeta: { type: Function, default: null }, metaLabel: { type: String, default: 'Details' }, empty: { type: String, default: '' }, clickable: { type: Boolean, default: true }, rowClass: { type: Function, default: () => '' }, compact: Boolean };
   const ltRight = (c) => c.hero || c.right;
   const ltHas = (c, r) => { const t = c.text(r); return t !== '' && t != null; };
@@ -213,7 +206,7 @@
       return { LS, cols, menu, toast, openForm };
     },
     template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
-      <SysHead title="Invoices" sub="An example with 14 columns. Try the three views in the toolbar."/>
+      <SysHead title="Invoices" sub="An example with 14 columns. Try the three views under View."/>
       <ListCard :list="LS"><template #actions><Button size="sm" @click="openForm('invoices.create')" data-testid="new-invoice"><Icon name="Plus" :size="15"/>New</Button></template>
         <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :base-meta="r => r.how + ' · ' + r.loc" meta-label="Paid by" empty="No invoices match." @open="r => toast('Opens ' + r.no, r.who, 'ArrowUpRight')">
           <template #actions="{ row: r }"><DropdownMenu :items="menu" @select="it => toast(it.label, r.no, it.icon)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + r.no"><Icon name="EllipsisVertical" :size="16"/></Button></template></DropdownMenu></template>
@@ -250,6 +243,6 @@
   defineForm('Invoices', { title: 'New invoice', opens: 'page', width: 'xl', bare: true, modes: ['create'], component: InvoiceForm, labels: { who: 'Customer' } });
   G.p174 = (v) => openForm('invoices.create', v === 'locked' ? { lock: { who: 'Safari Lodge' }, title: 'New invoice for Safari Lodge' } : {});
   G.p173 = (v) => { if (v === 'forms') return nav('forms'); nav('invoices');
-    if (v === 'columns') { setTimeout(() => { const b = document.querySelector('[data-testid=columns-btn]'); if (b) b.click(); }, 500); return; }
+    if (v === 'columns') { setTimeout(() => { const b = document.querySelector('[data-testid=view-btn]'); if (b) b.click(); }, 500); return; }
     if (v) LV[(LV_PHONE.value ? 'phone:' : '') + 'invoices:invoices'] = v; };
 

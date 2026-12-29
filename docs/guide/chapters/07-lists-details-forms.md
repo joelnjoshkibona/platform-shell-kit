@@ -4,8 +4,8 @@ Every screen of a product is one of a few shapes. Each shape is decided once (th
 
 ## Lists (P24, P39, P40, P87, P170, P173)
 
-- One `ListCard` per list: toolbar (Refresh, Filters, Sort, then New on the right), quick tabs, search, filter chips, the rows.
-- Rows are `ListRows`, which draws your column list in **three views** (P173): a full table that scrolls inside its card, a fit table that puts the least important columns behind `+N more`, and cards. The user switches in the toolbar; a phone starts on cards. You write the columns once.
+- One `ListCard` per list: toolbar (Filters, Sort, Refresh, then View, More and New on the right), quick tabs, search, filter chips, the rows.
+- Rows are `ListRows`, which draws your column list in **three views** (P173): a full table that scrolls inside its card, a fit table that puts the least important columns behind `+N more`, and cards. The user switches under **View**; a phone starts on cards. You write the columns once.
 - Give every column a `priority`: the highest number goes behind `+N more` first. One column is the `identity` (the name), at most one is the `hero` (the main number); both always show. Users can hide and reorder the rest, so nothing the work depends on may live only in a column.
 - A notice that few rows have ("Waiting for a new password") is a `flag`: a badge beside the name in every view.
 - A press anywhere on a row or card opens the record; there is no arrow (P172). Numbers stay on one line, and nothing is cut with "…" (P170): long text wraps. Keep long free text (descriptions, notes) for the record's page. A list shown as pictures (`"list": "grid"`) is a list too: its captions wrap. Only bars keep one line: the top bar's title, a sheet's and a dialog's title.
@@ -90,7 +90,7 @@ A report is declared once in the module, and the page is built from it; it names
 
 Anything that takes more than a few seconds runs in the background. The button says so and you keep working. When it ends, a notification to the user who started it opens its **job page**: what you asked for, the result with Download and its first rows, or what went wrong in plain words, and Run again. Everything you started is under **My exports and reports** in the avatar menu.
 
-An import (P152) is a module's choice: its `module.json` declares an `import` block, its fields and how a cell names a related record, and the list's toolbar gets **Import**. The wizard takes a CSV or Excel file (the template has the right headers), maps its columns to the fields, asks once what each unknown value means, and checks every row before anything is written: what to do with a row that exists (skip or update) and with a wrong one (import nothing or skip it). The import then runs as a job, whose page gives back the rows that did not go in, with why, as a file to fix and import again.
+An import (P152) is a module's choice: its `module.json` declares an `import` block, its fields and how a cell names a related record, and the list's More menu gets **Import**. The wizard takes a CSV or Excel file (the template has the right headers), maps its columns to the fields, asks once what each unknown value means, and checks every row before anything is written: what to do with a row that exists (skip or update) and with a wrong one (import nothing or skip it). The import then runs as a job, whose page gives back the rows that did not go in, with why, as a file to fix and import again.
 
 ## Batch mode (P99)
 

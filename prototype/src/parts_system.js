@@ -144,7 +144,7 @@
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="tab" :items="tabs"/></div>
       <template v-for="k in ['activity','signins','errors','requests','archives']" :key="k">
         <ListCard v-if="tab===k" :list="L[k]" :search="q[k]" @update:search="v => q[k] = v" :placeholder="'Search ' + nouns[k]">
-          <template v-if="k!=='archives'" #actions><Button size="sm" variant="outline" @click="exportTab"><Icon name="FileDown" :size="15"/><span class="hidden sm:inline">Export</span></Button></template>
+          <template v-if="k!=='archives'" #actions><ListShare :start-export="exportTab"/></template>
           <ListRows :list="L[k]" :rows="L[k].rows.value" :columns="cols[k]" :row-key="r => r.id || (r.text + r.when)" :clickable="k==='errors'" :base-meta="r => k==='activity' ? r.what : k==='errors' ? r.where : ''" empty="Nothing matches. Clear the search or a filter." @open="r => err = r">
             <template #icon="{ row: r }"><span :class="['grid h-9 w-9 place-items-center rounded-lg', k==='errors' || (k==='signins' && r.result==='failed') ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground']"><Icon :name="k==='archives' ? 'Archive' : k==='activity' ? (r.icon || 'Activity') : k==='signins' ? (r.result==='failed' ? 'ShieldAlert' : 'LogIn') : k==='errors' ? 'Bug' : 'Gauge'" :size="16"/></span></template>
             <template #cell-loc="{ row: r }"><RecordLink v-if="r.loc" module="Locations" :id="r.loc"/><span v-else class="text-muted-foreground">–</span></template>

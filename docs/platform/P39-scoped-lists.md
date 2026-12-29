@@ -26,7 +26,7 @@ A details-page tab that shows records **is the module's own list page, rendered 
 Every list that shows rows (table or row list) is **one card**, in this order:
 
 1. **Search + quick tabs** share a row only when they truly fit, decided by content, not breakpoints: the search grows to fill (`flex: 1 1 16rem`) with the tabs on the right; when the tabs don't fit they wrap to the next line and `justify-content: space-between` leaves that lone line on the left, while the search fills the first line. Works at any zoom or sidebar state. Pages without their own search show only the tabs, left-aligned.
-2. **Filters + buttons**: Refresh (list pages only), Filters, Clear, Sort on the left; Export, Copy link and the create button on the right. Export and Copy link show as icons below extra-wide screens.
+2. **Filters + buttons**: Filters, Clear, Sort, Refresh (list pages only) on the left; View, More (with Export and Copy link) and the create button on the right (P173, kit 2.44.0).
 3. Active-filter chips, then an optional summary strip, then the rows and the empty state.
 4. **The card picks table or cards by its own width** (CSS container query on the card, not the screen): under 700px wide it shows the row cards; from 700px the table fills the card's full width with no sideways scroll.
 
