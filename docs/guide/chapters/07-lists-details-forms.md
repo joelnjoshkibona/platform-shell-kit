@@ -6,7 +6,7 @@ Every screen of a product is one of a few shapes. Each shape is decided once (th
 
 - One `ListCard` per list: toolbar (Filters, Sort, Refresh, then View, More and New on the right), quick tabs, search, filter chips, the rows.
 - Rows are `ListRows`, which draws your column list in **three views** (P173): a full table that scrolls inside its card, a fit table that puts the least important columns behind `+N more`, and cards. The user switches under **View**; a phone starts on cards. You write the columns once.
-- Give every column a `priority`: the highest number goes behind `+N more` first. One column is the `identity` (the name), at most one is the `hero` (the main number); both always show. Users can hide and reorder the rest, so nothing the work depends on may live only in a column.
+- Give every column a `priority`: the highest number goes behind `+N more` first, and of equal ones the last. One column is the `identity` (the name), at most one is the `hero` (the main number); both always show. Users can hide and reorder the rest, so nothing the work depends on may live only in a column.
 - A notice that few rows have ("Waiting for a new password") is a `flag`: a badge beside the name in every view.
 - A press anywhere on a row or card opens the record; there is no arrow (P172). Numbers stay on one line, and nothing is cut with "…" (P170): long text wraps. Keep long free text (descriptions, notes) for the record's page. A list shown as pictures (`"list": "grid"`) is a list too: its captions wrap. Only bars keep one line: the top bar's title, a sheet's and a dialog's title.
 - Search, filters, sort and the page are in the address, so a copied link opens the same view.

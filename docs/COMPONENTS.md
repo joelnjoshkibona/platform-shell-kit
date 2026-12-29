@@ -1112,7 +1112,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 **Slots:** `##icon` 40px tile or avatar per row (#icon="{ row }"), `##cell-<key>` A column's cell, wherever it shows: { row, folded }; folded is true under the row and on a card, beside its label, `##actions` Row actions: the last column of a table, the top right of a card, `##card` A module's own card in the Cards view (#card="{ row }")
 
 - Do: One identity column and at most one hero; both always show (P40)
-- Do: Give every other column a priority: the highest number goes behind +N more first (P173)
+- Do: Give every other column a priority: the highest number goes behind +N more first, and of equal ones the last (P173)
 - Do: Make a notice few rows have a flag, not a column (P173)
 - Do: Let every text wrap (P170)
 - Do: Keep the row height comfortable; compact is the user's choice (P173)

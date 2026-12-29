@@ -111,7 +111,7 @@
         const fixed = () => (p.compact && live.size < all.length ? 32 : 0) + (n.__act || 0) + (n.__tick || 0);
         const idW = Math.min(w(id), Math.max(160, W.value * .45));   // a very long name wraps before it takes the other columns' room
         const sum = () => fixed() + all.filter(c => live.has(c.key)).reduce((s, c) => s + (c === id ? idW : w(c)), 0);
-        const drop = () => { const c = all.filter(c => live.has(c.key) && !c.identity && !c.hero).sort((a, b) => b.priority - a.priority)[0]; if (c) live.delete(c.key); return !!c; };
+        const drop = () => { const c = all.filter(c => live.has(c.key) && !c.identity && !c.hero).sort((a, b) => b.priority - a.priority || all.indexOf(b) - all.indexOf(a))[0]; if (c) live.delete(c.key); return !!c; };
         while (sum() > W.value && drop());
         /* on a phone a long name comes first: a column beside it goes before the name would need a third line */
         const icon = slots.icon ? 82 : 30, lines = () => (w(id) - icon) / Math.max(1, W.value - sum() + idW - icon);
