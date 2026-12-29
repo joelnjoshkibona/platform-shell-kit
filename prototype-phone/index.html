@@ -877,16 +877,20 @@ const QtySheet = { components: { Sheet, Icon, Btn, Tile },
     const total = computed(() => p.value ? p.value.price * q.value : 0);
     const overStock = computed(() => q.value > max.value); const atStock = computed(() => q.value === max.value);
     const overRoom = computed(() => room.value != null && total.value > room.value);
-    const set = (v) => { q.value = Math.max(0, Math.min(max.value, Math.round(v))); };
+    /* P176: what is typed keeps its commas and its point. An item sold in parts (parts: weight, length) takes 2.5; a whole one drops what follows the point, so 2.5 is 2 and never 25 */
+    const text = ref(''), show = (n) => (+n || 0).toLocaleString('en-US', { maximumFractionDigits: 3 }); watch(q, (n) => { text.value = show(n); }, { immediate: true });
+    const set = (v) => { const n = p.value && p.value.parts ? Math.round(v * 1000) / 1000 : Math.round(v); q.value = Math.max(0, Math.min(max.value, n)); text.value = show(q.value); };
+    /* the point stays in the field while typing, also for a whole item (without its decimals): taken away, the next digit would join the ones before it */
+    const type = (e) => { const [a, b] = e.target.value.replace(/[^\d.]/g, '').split('.'); const dec = b != null && p.value.parts ? b.slice(0, 3) : ''; set(+(a + '.' + dec) || 0); if (b != null && q.value === (+(a + '.' + dec) || 0)) text.value = show(a) + '.' + dec; e.target.value = text.value; };
     const ok = computed(() => q.value > 0 && !overStock.value && !overRoom.value);
     const save = () => { docSet(DOC.qtyId, q.value); S.sheet = null; DOC.qtyStart = null; };
     const remove = () => { docSet(DOC.qtyId, 0); S.sheet = null; DOC.qtyStart = null; };
-    return { S, DOC, DOC_INC, vatIn, p, had, q, max, room, total, overStock, atStock, overRoom, set, ok, save, remove, money, num };
+    return { S, DOC, DOC_INC, vatIn, p, had, q, max, room, total, overStock, atStock, overRoom, set, text, type, ok, save, remove, money, num };
   },
   template: `<Sheet :open="S.sheet === 'qty' && !!p" :title="p ? p.name : ''" :sub="p ? money(p.price) + ' per ' + p.unit + ' · ' + p.stock + ' ' + p.units + ' in stock' : ''" @close="S.sheet = null">
     <div v-if="p" class="space-y-4 px-5 pb-3">
       <div class="flex items-center gap-3"><button type="button" class="press grid h-14 w-14 shrink-0 place-items-center rounded-xl border text-2xl" aria-label="One less" @click="set(q - p.step)"><Icon name="Minus" :size="22"/></button>
-        <input :value="q" inputmode="numeric" aria-label="Quantity" class="h-14 min-w-0 flex-1 rounded-xl border border-input bg-background text-center text-3xl font-bold tnum outline-none focus:border-primary" @input="e => set(+e.target.value.replace(/\\D/g, '') || 0)">
+        <input :value="text" :inputmode="p.parts ? 'decimal' : 'numeric'" aria-label="Quantity" class="h-14 min-w-0 flex-1 rounded-xl border border-input bg-background text-center text-3xl font-bold tnum outline-none focus:border-primary" @input="type" @blur="text = num(q)">
         <button type="button" :disabled="q + p.step > max" class="press grid h-14 w-14 shrink-0 place-items-center rounded-xl border text-2xl disabled:opacity-35" aria-label="One more" @click="set(q + p.step)"><Icon name="Plus" :size="22"/></button></div>
       <div class="grid grid-cols-4 gap-2"><button v-for="n in [10, 20, 50, 100]" :key="n" type="button" :disabled="q >= max" class="press h-10 rounded-lg bg-muted text-sm font-semibold disabled:opacity-40" @click="set(q + n)">+{{ n }}</button></div>
       <p v-if="atStock" class="flex gap-2 rounded-lg bg-warning/10 p-2.5 text-xs text-warning"><Icon name="PackageMinus" :size="15"/>That is all {{ max }} {{ p.units }} in stock.</p>

@@ -227,12 +227,13 @@ const KpiCard = {
     watch(ready, (v) => { if (v) setTimeout(() => animate(p.value), reducedMotion() ? 0 : p.delay); }, { immediate: true }); watch(() => p.value, animate);
     const text = computed(() => p.format ? p.format(shown.value) : shown.value.toFixed(p.decimals) + p.suffix);
     const path = computed(() => { if (!p.spark) return null; const m = Math.max(1, ...p.spark), n = p.spark.length; const pts = p.spark.map((v, i) => [(i / (n - 1)) * 100, 28 - (v / m) * 24]); return { line: 'M' + pts.map(x => x.join(',')).join(' L'), area: 'M0,30 L' + pts.map(x => x.join(',')).join(' L') + ' L100,30 Z', end: pts[n - 1] }; });
-    return { text, path, ready };
+    const full = computed(() => p.format ? p.format(p.value) : (+p.value || 0).toFixed(p.decimals) + p.suffix);   // sized for the final number, so it does not shrink while counting up
+    return { text, full, path, ready };
   },
   template: `<div class="kpi rounded-xl border bg-card p-3.5 shadow-sm transition-shadow hover:shadow-md" :style="{ animationDelay: delay + 'ms' }">
     <div class="flex items-center justify-between gap-2"><p class="truncate text-xs font-medium text-muted-foreground">{{ label }}</p>
       <span :class="['grid h-6 w-6 shrink-0 place-items-center rounded-md', tone==='warn' ? 'bg-warning/15 text-warning' : tone==='danger' ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary']"><Icon :name="icon" :size="13"/></span></div>
-    <p class="mt-1.5 text-2xl font-semibold tracking-tight tnum">{{ text }}</p>
+    <p class="mt-1.5 text-2xl font-semibold tracking-tight tnum"><FitFigure :text="full">{{ text }}</FitFigure></p>
     <div class="mt-1 flex min-h-[28px] items-end justify-between gap-2">
       <p class="text-[11px] leading-tight text-muted-foreground">{{ sub }}</p>
       <svg v-if="path" viewBox="0 0 100 30" class="h-7 w-20 shrink-0 overflow-visible" preserveAspectRatio="none" aria-hidden="true">

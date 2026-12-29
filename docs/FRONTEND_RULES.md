@@ -487,6 +487,7 @@ Guide: `docs/architecture/MODULES.md`.
 - Header and lines are one form, one draft, one save (P26). Lines are editable only while the document is a draft; after that the Lines tab is read-only (View only) and says why.
 - `DocLines` shows the lines as a list that never holds inputs: a row per line (columns when it fits, a card per line when not; measured on the component, P40). The row opens View; each row has View, Edit and Delete.
 - What is chosen by more than its name (a batch, its expiry, what is left) is picked first from the product's own list: `picker` on `DocLines`, then the same line form (P175). The product's own fields go in `lineFields` and the slots. Never a second line editor.
+- Every quantity, price and amount a user types is a `NumberInput` (P176): commas while typing, read right when typed with them, plain digits in the value. A product that scans barcodes gives `refuse` (`refuseQty` on `DocLines`), so a barcode scanned into a quantity never becomes one. No limit is made up for a quantity: only a rule of the business limits it. On the phone's quantity sheet an item sold by weight or length has `parts: true` and takes 2.5; no field ever drops the point and joins the digits.
 - Many new records in one save, each typed in full, use `EntryRows`: fields on the page, all saved or none, each error with its row (P175). Never for a document's lines.
 - Every change happens in a modal: Add a line and Edit share one line form (item on Add, quantity, unit price, discount, VAT, live line total); field errors show in the form. The same item added again adds to its line, and the form says so first.
 - Delete asks once in a small dialog naming the line (Keep it / Delete line). No YES gate: the line is an unsaved change of the document.
@@ -521,7 +522,7 @@ Guide: `docs/architecture/MODULES.md`.
 - List rows (P40): which columns a list has, their priorities, which column is the identity and which is the hero, the base meta line, the quick tabs and the search placeholder are per module; the fold mechanics and the column look are fixed. Identity leads with what a user recognizes (a name, a document number), never a bare id; the id folds to a mono badge.
 - Details header title: a name, a code or a document number, whichever identifies the record; a user always gets an avatar with initials.
 - Overview cards: field grid inside a card; grouping and card names per module (Information, Amounts, Rule, Timeline).
-- KPI strip: 2 columns on phones, 4 on desktop; each tile = label, icon chip, number, one line of context or a sparkline/progress bar.
+- KPI strip: 2 columns on phones, 4 on desktop; each tile = label, icon chip, number, one line of context or a sparkline/progress bar. A long number is drawn smaller on one line (`FitFigure`), never cut, broken or rounded; a money axis writes K, M and B (P176).
 - Charts: the views in the chart catalog (bars, donut, columns, rating, stacked, heatmap) with the shared palette.
 
 **Free**:

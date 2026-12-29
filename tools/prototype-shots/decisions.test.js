@@ -1037,6 +1037,38 @@ const TESTS = {
     }
     console.log('✓ P173');
   },
+  /* P176: numbers typed with commas, a barcode scanned into a quantity, and a long figure in its tile */
+  async P176(b) {
+    for (const o of [{}, { w: 390, h: 844, phone: true, dark: true }]) {
+      const { p, done } = await open(b, 'design', o), at = o.w ? 'P176 phone' : 'P176';
+      const box = p.locator('[data-testid=dl-picked]'), form = p.locator('[data-doclines-modal]'), num = p.locator('#num-demo'), demo = p.locator('[data-testid=number-demo]');
+      await p.locator('main [role=tab]:has-text("Components")').first().click(); await box.waitFor({ timeout: 8000 });
+      await num.click(); await p.keyboard.type('1234'); await num.evaluate(e => e.setSelectionRange(3, 3)); await p.keyboard.type('9');
+      ok(await num.inputValue() === '12,934', at + ': a digit in the middle is not kept where it was typed: ' + await num.inputValue()); await p.keyboard.type('8'); ok(await num.inputValue() === '129,834', at + ': the caret moved: ' + await num.inputValue());
+      await num.press('Tab'); ok((await demo.innerText()).includes('Saved as 129834'), at + ': the value holds commas');
+      await num.click(); await p.keyboard.type('6200344100000'); await num.press('Tab'); await p.waitForTimeout(200);
+      ok(await num.inputValue() === '129,834' && (await demo.innerText()).includes('That is a barcode'), at + ': a refused number is kept, or nothing says why');
+      await num.fill('999,999,999.25'); await num.press('Tab'); await p.waitForTimeout(200); ok(!(await demo.innerText()).includes('That is a barcode'), at + ': the words stay after a right number');
+      ok(await demo.locator('input').last().evaluate(e => e.scrollWidth <= e.clientWidth), at + ': a long number is cut in the stepper');
+      const long = await p.locator('[data-testid=kpi-long] [data-fit]').evaluate(e => { const r = e.getBoundingClientRect(), t = e.closest('[data-testid=kpi-long]').getBoundingClientRect(); return { in: r.right <= t.right - 13 && r.height < 40, text: e.textContent }; });
+      ok(long.in && long.text === '128,450,000,000', at + ': a long figure leaves its tile or is not whole');
+      const sale = p.locator('[data-testid=dl-picked]'); await sale.locator('[data-doclines-add]').click(); await p.waitForTimeout(500); await p.locator('[data-testid=catalog-pick] li:has-text("Stapler") button').click(); await form.waitFor(); await p.waitForTimeout(400);
+      await p.fill('#dl-qty', '2'); await p.fill('#dl-price', '1,250,000.50'); ok(await p.inputValue('#dl-price') === '1,250,000.50', at + ': a price with commas is changed');
+      await form.locator('button[type=submit]').click(); await p.waitForTimeout(400); ok(await form.count() === 0 && (await sale.innerText()).includes('2,950,001'), at + ': a line typed with commas is refused or has another total');
+      ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), at + ': the page scrolls sideways'); await done(at);
+    }
+    /* the phone's quantity sheet: 2.5 was read as 25 */
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), ph = await ctx.newPage(), errs = []; ph.on('pageerror', e => errs.push(e.message));
+    await ph.goto('file://' + path.resolve(__dirname, '../../prototype-phone/index.html')); await ph.waitForTimeout(1500);
+    const typed = async (parts, keys) => {
+      await ph.evaluate((parts) => { S.sheet = null; DOC.qtyId = null; const it = PRODUCTS.find(x => x.stock > 20); it.parts = parts; it.stock = 20000; window.__it = it.id; S.route = 'neworder'; }, parts); await ph.waitForTimeout(300);
+      await ph.evaluate(() => { DOC.qtyId = window.__it; S.sheet = 'qty'; }); const el = ph.locator('input[aria-label=Quantity]'); await el.waitFor({ timeout: 5000 }); await el.fill(''); await el.pressSequentially(keys); const shown = await el.inputValue();
+      await ph.locator('button:has-text("Add ·"), button:has-text("Update ·")').last().click(); await ph.waitForTimeout(300); return shown + ' = ' + await ph.evaluate(() => docQty(window.__it));
+    };
+    for (const [parts, keys, want] of [[false, '2.5', '2. = 2'], [true, '2.5', '2.5 = 2.5'], [true, '2.05', '2.05 = 2.05'], [false, '12500', '12,500 = 12500'], [true, '1,250.75', '1,250.75 = 1250.75']]) { const got = await typed(parts, keys); ok(got === want, `P176 phone app: ${keys} typed ${parts ? 'for an item sold in parts' : 'for a whole item'} gives ${got}, not ${want}`); }
+    ok(!errs.length, 'P176 phone app: ' + errs[0]); await ctx.close();
+    console.log('✓ P176');
+  },
 };
 
 (async () => {

@@ -31,6 +31,35 @@ const Input = {
   props: { modelValue: [String, Number], type: { default: 'text' } }, emits: ['update:modelValue'],
   template: `<input :type="type" :value="modelValue" @input="$emit('update:modelValue', $event.target.value)" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">`
 };
+/* P176: a number the user types: a quantity, a price, an amount. Its thousands are grouped while typing, so 9,999 and 99,999 are not
+   mixed up, and a number pasted or typed with commas is read right. v-model gives plain digits ('12500.5'), never the commas.
+   refuse(v) may say why a finished number cannot be right (a barcode scanned into the field): the number from before stays and
+   'refused' gives the words. fit: as wide as its number needs, from 4rem. bare: no border of its own, inside a stepper */
+const groupNumber = (v, decimals = 3) => { const [a, b] = plainNumber(v).split('.'); return a.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+$)/g, ',') + (b != null && decimals ? '.' + b.slice(0, decimals) : ''); };
+const plainNumber = (v) => String(v == null ? '' : v).replace(/[^\d.]/g, '').replace(/^([^.]*\.)(.*)$/, (m, a, b) => a + b.replace(/\./g, ''));
+const NumberInput = {
+  props: { modelValue: [String, Number], decimals: { type: Number, default: 3 }, refuse: Function, fit: Boolean, bare: Boolean, disabled: Boolean }, emits: ['update:modelValue', 'commit', 'refused'],
+  setup(p, { emit }) {
+    const show = (v) => groupNumber(v, p.decimals), text = ref(show(p.modelValue)); let before = plainNumber(p.modelValue), mine = null;
+    watch(() => p.modelValue, (v) => { if (String(v) !== mine) text.value = show(v); });
+    const give = (v) => { mine = v; emit('update:modelValue', v); };
+    /* the caret stays after the digit it was after, whatever commas appear before it */
+    function type(e) { const el = e.target, after = el.value.slice(el.selectionStart).replace(/,/g, '').length; text.value = show(el.value); give(plainNumber(text.value));
+      nextTick(() => { el.value = text.value; let i = el.value.length, n = after; while (i > 0 && n > 0) { i--; if (el.value[i] !== ',') n--; } try { el.setSelectionRange(i, i); } catch (x) {} }); }
+    function leave(e) { const v = plainNumber(text.value), why = v && p.refuse ? p.refuse(v) : '';
+      if (why) { give(before); text.value = show(before); e.target.value = text.value; nextTick(() => emit('refused', why)); return; }
+      emit('commit', v); nextTick(() => { mine = null; text.value = show(p.modelValue); before = plainNumber(p.modelValue); e.target.value = text.value; }); }
+    const focus = (e) => { before = plainNumber(p.modelValue); e.target.select(); };
+    return { text, type, leave, focus, width: computed(() => p.fit ? { width: 'max(4rem, calc(' + text.value.length + 'ch + 1.5rem))' } : null) };
+  },
+  template: `<input type="text" :inputmode="decimals ? 'decimal' : 'numeric'" autocomplete="off" :value="text" :disabled="disabled" @input="type" @change="leave" @focus="focus" :style="width" :class="['tnum disabled:cursor-not-allowed disabled:opacity-50', bare ? 'border-x border-input bg-transparent text-center text-sm font-semibold outline-none focus-visible:bg-accent' : 'flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring']">`
+};
+/* P176: a figure on one line in the room it has: a long one is drawn smaller, never cut, broken or rounded. The class around it sets its largest size */
+const FitFigure = {
+  props: { text: [String, Number] },
+  setup(p) { return { em: computed(() => [...String(p.text)].reduce((w, c) => w + (/[,. ]/.test(c) ? 0.32 : 0.66), 0) || 1) }; },
+  template: `<span class="block [container-type:inline-size]"><span class="flex min-h-[1.35em] items-baseline"><span class="whitespace-nowrap" :style="{ fontSize: 'min(1em, calc(100cqw / ' + em.toFixed(2) + '))' }" data-fit><slot>{{ text }}</slot></span></span></span>`
+};
 const Textarea = {
   props: { modelValue: String, rows: { default: 3 } }, emits: ['update:modelValue'],
   template: `<textarea :rows="rows" :value="modelValue" @input="$emit('update:modelValue', $event.target.value)" class="flex min-h-[60px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"></textarea>`
