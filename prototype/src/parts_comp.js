@@ -455,7 +455,7 @@
     function restore() { o.applyPayload(D.pendingRestore.payload); D.state = 'saved'; D.savedAt = D.pendingRestore.at; D.pendingRestore = null; D.initial = '__'; }
     function dismiss() { const i = DRAFTS.indexOf(D.pendingRestore); if (i >= 0) DRAFTS.splice(i, 1); D.pendingRestore = null; }
     function deleteDraft(d) { const i = DRAFTS.indexOf(d); if (i >= 0) DRAFTS.splice(i, 1); if (d.key === D.key) { D.key = null; D.state = 'idle'; } }
-    function onSuccess() { clearTimeout(timer); discard(true); }
+    function onSuccess() { clearTimeout(timer); discard(true); D.armed = false; }   // saved: closing the form after this keeps no draft; a form that stays open is armed again
     /* P100: closing a changed form saves its draft at once, not on the next 4-second autosave */
     const changed = () => D.armed && !D.pendingRestore && JSON.stringify(payload()) !== D.initial;
     function saveNow() {
