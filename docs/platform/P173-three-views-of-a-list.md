@@ -65,7 +65,7 @@ every view. It is never a column of its own, which would be empty on almost ever
 ### 7. Page widths
 
 Lists and reports (`page-wide`) take the whole width beside the sidebar. A record's page and the dashboard (`page-detail`)
-stop at 1600px, because their cards look empty beyond it. `page-narrow` stays 860px.
+stopped at 1600px; since P180 they take the whole width too. `page-narrow` stays 860px.
 
 ### 8. What a module's columns need
 

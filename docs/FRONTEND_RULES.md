@@ -25,6 +25,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 - Sidebar opened by a hamburger with the word "Menu" under it. On phones it opens as a sheet from the left.
 - Menus come from the database (`menus` table). Display modes: dropdown (always accordion), panel, section. Animation follows the mode unless the menu overrides it (D14, D16).
 - One permission per child menu. A parent shows if any child shows; an empty parent is hidden (D8).
+- **One menu entry is marked** (P180): the closest one. A page with its own entry under a list's address (`/partners/new` beside `/partners`) marks its own, never both.
 - Organization switcher and location context sit at the top of the sidebar. Switching plays the curtain and reloads every list.
 
 **Permissions**
@@ -92,10 +93,12 @@ Every screen is built against these rules. Where code and the prototype disagree
 
 **Page transitions (D13)**
 
-- The curtain plays on first load and on every page change, sidebar included; not between sign-in steps or between tabs inside a page.
-- Loader text appears only after 300ms. Skipped under `prefers-reduced-motion`.
+- **Between two pages of the app the menu stays, so only the page changes (P180).** Nothing waits for an animation: the page loads from the press, and the menu and the top bar can be used meanwhile. The page that arrives rises in (10px, 220ms), every time, so users see that they moved.
+- **A veil only for a real wait**: when the next page is not there after 120ms, the page being left stays in view under a half transparent veil with "Opening {page}…", over the page only.
+- **The curtain is for everything changing**: the first load, in and out of the app (sign-in), another organization, View as. Not between sign-in steps or between tabs inside a page. Its loader text appears only after 300ms.
+- Under `prefers-reduced-motion` nothing moves; the veil still shows a wait.
 - Curtain colors: bright teal in light mode, deep green in dark mode.
-- The product may replace the ring and mark with its own loader (P114, `PRODUCT.loader`): `page` on page changes, `boot` on the first load and the phone splash. One color (`currentColor`, cut-outs in `var(--cut)`), motion as CSS inside the SVG, still under reduced motion. Never in buttons or inline saves.
+- The product may replace the ring and mark with its own loader (P114, `PRODUCT.loader`): `page` on the curtain into and out of the app, `boot` on the first load and the phone splash. One color (`currentColor`, cut-outs in `var(--cut)`), motion as CSS inside the SVG, still under reduced motion. Never in buttons or inline saves.
 
 **View as (D24, D37)**
 
@@ -131,6 +134,8 @@ Every screen is built against these rules. Where code and the prototype disagree
 **Three views of one list (P173).** `ListRows` draws the module's column list in the view the user chose. Columns, search, filters, sort, batch mode and row actions are the same in all three:
 
 - **Full table**: every column, as wide as its longest text. Wider than the card, it scrolls inside the card, never the page; the header, the name and the actions stay in sight (on a phone the header and the name).
+  - **One scrollbar (P180)**: on a wide screen a full table that ends its page ends at the foot of the screen, with the paging under it. The rows scroll, the page does not. The height is measured, never a fixed `calc()`; at least 280px, so on a very low window the page scrolls too. A list above other cards, or in a dialog, keeps its own height.
+  - **A name takes its whole column** when the table has width to spare; it wraps only when there is none.
 - **Fit table**: the columns that fit whole; the others wait behind `+N more` after the line under the name, which opens them under the row as label and value. Many rows can be open at once. It never scrolls sideways.
 - **Cards**: one card per record, as many beside each other as fit at 300px. The icon, the name with its badges and, at the right of its line, the status; the line under it and the actions; then two labeled lines and `Show N more`. With a hero, the status (left) and the hero (right edge) have a line of their own.
 - **Where it starts**: Cards under 640px, Fit from there up; a module sets another start with `useList({ view })`, a product one for every list (`listView`, P179). The user changes it under **View** in the toolbar.
@@ -178,7 +183,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 - Header buttons, row 1: Refresh, and View full page when shown as a preview. Row 2: the record's actions. Refresh stays a visible button (owner 2026-11-23, P133). Only Edit is promoted to a visible button; delete and rare actions live in the More menu, which hides itself when empty.
 - One exception: a module may promote its single defining action beside Edit (Add child on a location, Preview this role on a role). Everything else stays in More (D39).
 - That defining action is the page's one primary button; Edit is `outline`. A page without one has no primary button in its header (kit 1.59.0).
-- Page widths (P173): `page-wide` (lists, reports) takes the whole width beside the sidebar; `page-detail` (a record's page, the dashboard) stops at 1600px; `page-narrow` is 860px (help, notifications, forms on a page). Never a page's own `max-w-[…]`.
+- Page widths (P173, P180): `page-wide` (lists, reports) and `page-detail` (a record's page, the dashboard) take the whole width beside the sidebar, and so does a form page of width `lg` or `xl`, so nothing jumps from one page to the next; `page-narrow` is 860px, for reading (help, notifications). Never a page's own `max-w-[…]`.
 - The sidebar opens the dropdown that holds the current page, on navigation and on a reload or a shared link; a panel group (System) stays a marked parent (kit 1.59.0).
 - The sidebar's list scrolls on its own above the pinned footer and fades at its bottom edge while items sit below the fold (kit 1.60.0). A down arrow opens a group in place; a right arrow pushes the group's own panel (D14).
 - Back returns to `?back=` if present, else to the module list. Never browser history.

@@ -1007,9 +1007,9 @@ const TESTS = {
     for (const r of ['users', 'roles', 'locations', 'scheduled-tasks']) { await go(p, (r) => nav(r), r);
       const small = await p.evaluate(() => { const o = new Set(); document.querySelectorAll('main .lt-roomy td:not(.lt-id):not(.lt-act) .lt-text').forEach(c => { const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const e = w.currentNode.parentElement; if (w.currentNode.data.trim() && parseFloat(getComputedStyle(e).fontSize) < 14 && !e.closest('.rounded-full, .rounded-md, .font-mono, button, [role=combobox]')) o.add(w.currentNode.data.trim()); } }); return [...o].slice(0, 4); });
       ok(small.length === 0, `P173: ${r}: a value is smaller than its row (${small.join(' | ')})`); }
-    /* widths: a list takes the whole page, a record page and the dashboard stop at 1600px */
+    /* widths: a list, a record page and the dashboard take the whole page (P180) */
     await p.setViewportSize({ width: 2400, height: 1000 });
-    for (const [r, max] of [['users', 0], ['roles', 0], ['dashboard', 1600], ['role', 1600]]) {
+    for (const [r, max] of [['users', 0], ['roles', 0], ['dashboard', 0], ['role', 0]]) {
       await go(p, (r) => { if (r === 'role') { nav('roles'); setTimeout(() => document.querySelector('main [data-lr-item] [role=link]').click(), 200); } else nav(r); }, r); await p.waitForTimeout(500);
       const w = await p.evaluate(() => { const m = document.querySelector('main'), e = m.querySelector('.mx-auto.grid, .mx-auto.w-full'); return { w: Math.round(e.getBoundingClientRect().width), all: m.clientWidth }; });
       ok(max ? w.w === max : w.w > w.all - 80, `P173: ${r} is ${w.w}px wide of ${w.all}`);
@@ -1060,6 +1060,26 @@ const TESTS = {
     { const { p, done } = await open(b, 'users', { w: 390, h: 844, phone: true, html: set });
       ok(await p.locator('main [data-view-is=cards]').count() === 1, 'P179: a phone does not start on Cards'); await done('P179 phone'); }
     console.log('✓ P179');
+  },
+  /* moving between pages, one scrollbar, whole width */
+  async P180(b) {
+    const full = (h) => h.replace("listView: null,", "listView: 'full',");
+    for (const [w, h] of [[1280, 900], [1950, 820]]) { const at = 'P180 ' + w; const { p, done } = await open(b, 'users', { w, h, html: full });
+      await p.evaluate(() => { G.curtainOn = true; });
+      const scrolls = () => p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      ok(await scrolls() <= 0, at + ': the page of a full table scrolls beside its rows');
+      const said = await p.evaluate(async () => { G.route = 'roles'; await Vue.nextTick(); await new Promise(r => setTimeout(r, 60)); return [G.view, G.curtain, G.veil]; });
+      ok(said.join() === 'roles,idle,false', at + ': a page change waits or plays the curtain: ' + said);
+      await p.evaluate(() => { G.slowPage = true; G.route = 'users'; }); await p.waitForTimeout(500);
+      const veil = p.locator('[data-testid=page-veil]'); ok(await veil.count() === 1 && (await veil.innerText()).includes('Opening Users'), at + ': a slow page shows no veil');
+      ok(await p.evaluate(() => { const a = document.querySelector('aside nav button, aside button'), r = a.getBoundingClientRect(); return !document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('[data-testid=page-veil]'); }), at + ': the veil covers the menu');
+      await p.waitForTimeout(1300); ok(await veil.count() === 0 && await p.evaluate(() => G.view) === 'users', at + ': the veil stays');
+      await p.evaluate(() => { G.slowPage = false; G.route = 'dashboard'; }); await p.waitForTimeout(500);
+      ok(await p.evaluate(() => { const m = document.querySelector('main'), s = getComputedStyle(m), g = document.querySelector('[data-page-body] .grid'); return m.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - g.getBoundingClientRect().width; }) < 2, at + ': the dashboard does not take the whole width');
+      await p.evaluate(() => { G.route = 'login'; }); await p.waitForTimeout(100); ok(await p.evaluate(() => G.curtain) !== 'idle' || await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), at + ': no curtain out of the app');
+      await done(at); }
+    { const { p, done } = await open(b, 'users', { w: 1280, h: 420, html: full }); ok(await p.locator('main .lt-full').first().evaluate(e => e.clientHeight) >= 270, 'P180: a low window leaves no room for rows'); await done('P180 low'); }
+    console.log('✓ P180');
   },
   async P177(b) {
     for (const o of [{}, { w: 390, h: 844, phone: true, dark: true }]) {

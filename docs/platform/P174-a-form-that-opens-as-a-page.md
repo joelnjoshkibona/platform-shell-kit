@@ -38,7 +38,7 @@ all open the form the way its module declared it. The permission and the setting
 | --- | --- |
 | Address | The module's path and the mode: `/invoices/create`, `/invoices/{id}/edit`. The settings follow as P100 writes them (`prefill[…]`, `lock[…]`, `hide[…]`, `disable[…]`, `ftitle`, `after`), and a reload or a pasted link keeps them. `?form=invoices.create` still opens it |
 | Header | Back (P49), the module's list, the form's title |
-| Width | `width`: `md` 760px (as Open full page), `lg` 960px, `xl` 1100px, from what the form holds |
+| Width | `width`: `md` 760px (as Open full page), `lg` and `xl` the whole width (P180; 960px and 1100px before), from what the form holds |
 | Cards | One card around the form; `bare: true` when the form draws its own |
 | Actions | The sticky save bar: the draft's status, **Cancel**, the form's actions, the main one furthest right. Cancel does what Back does |
 | Leaving | P26 and P100 unchanged: a changed form is kept as a draft, and says so |

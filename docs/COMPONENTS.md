@@ -665,7 +665,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 | Spec | Value |
 | --- | --- |
-| Page change | PRODUCT.loader.page: an inline SVG on a square grid, at 56px in place of the ring and mark tile (P8) |
+| Into and out of the app | PRODUCT.loader.page: an inline SVG on a square grid, at 56px in place of the ring and mark tile (P8, P180) |
 | First load | PRODUCT.loader.boot (else page): the boot curtain and the phone splash (P55), up to 150px wide |
 | Color | currentColor (the curtain text) and its opacities; cut-outs in var(--cut) (the curtain); nothing else, so P41/P46 contrast holds for any brand color |
 | Motion | CSS inside the SVG only, since the boot curtain is plain HTML before the app runs; stopped under reduced motion |

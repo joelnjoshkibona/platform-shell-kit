@@ -237,7 +237,7 @@
     setup() {
       const host = reactive({ kind: 'form', status: '', actions: [], busy: false });
       const f = computed(() => G.formPage && (FORM_DEFS || {})[G.formPage.module]);
-      const W = computed(() => ({ lg: 'max-w-[960px]', xl: 'max-w-[1100px]' })[f.value && f.value.width] || 'max-w-[760px]');
+      const W = computed(() => ['lg', 'xl'].includes(f.value && f.value.width) ? 'w-full' : 'max-w-[760px]');
       const parent = computed(() => { const m = f.value && (f.value.opens === 'page' ? formModule(G.formPage.module) : MODULES[G.formPage.module]); return m && m.backParent ? { route: m.backParent, label: ROUTE_LABEL[m.backParent] || m.label } : null; });
       const run = async (a) => { if (host.busy) return; host.busy = true; try { const r = await a.run(host); if (r === false) motionInvalid('main'); else if (!a.keepOpen) goBack(); } finally { host.busy = false; } };
       const sorted = computed(() => { const a = [...host.actions]; return [...a.filter(x => !x.primary), ...a.filter(x => x.primary)]; });

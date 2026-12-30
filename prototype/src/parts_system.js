@@ -283,7 +283,7 @@
       const toggleRole = (id) => { const i = A.roles.indexOf(id); if (i >= 0) A.roles.splice(i, 1); else A.roles.push(id); };
       return { G, SYS, tab, tabs, readAll, A, audience, send, roleOpts, toggleRole, myNotifs, notifWhen, openNotif };
     },
-    template: `<div class="mx-auto grid w-full max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <SysHead title="Notifications" sub="What reaches you and how; for admins, who is told about what, and announcements to many users."/>
       <div class="-mx-1 overflow-x-auto px-1"><Tabs v-model="tab" :items="tabs"/></div>
       <Card v-if="tab==='inbox'"><div class="flex items-center justify-between border-b px-4 py-2.5"><p class="text-sm font-medium">Inbox</p><Button variant="ghost" size="sm" @click="readAll"><Icon name="CheckCheck" :size="15"/>Mark all read</Button></div>

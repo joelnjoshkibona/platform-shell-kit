@@ -93,20 +93,33 @@
   /* the record's name is its link: focus and Enter open it, a press anywhere on the row does the same; in batch mode the tick is the control */
   const LT_NAME = `:role="clickable && !bOn ? 'link' : null" :tabindex="clickable && !bOn ? 0 : null" @keydown.enter.self="$emit('open', r)"`;
   const LT_TICK = `<span :class="['grid h-4 w-4 shrink-0 place-items-center rounded border', list.batch.isTicked(r) ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-background']" role="checkbox" tabindex="0" :aria-checked="!!list.batch.isTicked(r)" :aria-label="'Tick ' + idc.text(r)" @keydown.enter.self="onRow($event, r)" @keydown.space.self.prevent="onRow($event, r)" data-tick><Icon v-if="list.batch.isTicked(r)" name="Check" :size="11"/></span>`;
+  /* P180: a full table ends at the foot of the screen, so the rows scroll and the page does not. Read from the page: what is
+     above and under the list differs per page. Null where the list is not the end of a page (a dialog, cards under it). */
+  const useFillScreen = (root, on) => { const height = ref(null); let ro = null;
+    const read = () => { const el = root.value, page = el && el.closest('[data-page-body]'), main = page && page.closest('main'); if (!main || !on()) { height.value = null; return; }
+      const list = el.getBoundingClientRect(), body = page.getBoundingClientRect(), pad = getComputedStyle(main);
+      const above = main.getBoundingClientRect().top + window.scrollY + parseFloat(pad.paddingTop) + (list.top - body.top), under = body.bottom - list.bottom;
+      height.value = under > 140 ? null : Math.max(280, Math.floor(window.innerHeight - above - under - parseFloat(pad.paddingBottom))); };
+    onMounted(() => { read(); window.addEventListener('resize', read); const page = root.value && root.value.closest('[data-page-body]'); if (page) { ro = new ResizeObserver(read); ro.observe(page); } });
+    onBeforeUnmount(() => { if (ro) ro.disconnect(); window.removeEventListener('resize', read); });
+    watch(on, read, { flush: 'post' }); return height; };
   const ListTable = {
     props: { ...LT_PROPS, fit: Boolean }, emits: ['open'],
     setup(p, { slots, emit }) {
-      const root = ref(null), W = ref(0), nat = ref(null); let ro = null;
+      const root = ref(null), W = ref(0), nat = ref(null), nameRoom = ref(0); let ro = null;
+      const fill = useFillScreen(root, () => !p.fit && !LV_PHONE.value);
+      /* the room inside the name's cell: a name takes its whole column when the table has width to spare */
+      const inName = () => { const id = root.value && root.value.querySelector('thead th.lt-id'); if (!id) return 0; const s = getComputedStyle(id); return Math.max(LT_LONG, Math.floor(id.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) - 1); };
       const cols = ltCols(p), R = ltRows(p, emit);
       /* each column's own width is read from the page once per set of rows, with every column shown, before anything is painted */
       const sig = computed(() => p.fit + '|' + p.compact + '|' + R.bOn.value + '|' + cols.value.map(c => c.key + c.label).join() + '|' + (p.rows || []).map(r => p.rowKey(r) + p.columns.map(c => c.text(r)).join('~')).join());
-      const read = () => { const el = root.value; if (!el || !el.clientWidth) return; const m = {}; el.querySelectorAll('thead th[data-k]').forEach(th => { m[th.dataset.k] = Math.ceil(th.getBoundingClientRect().width); }); W.value = el.clientWidth; nat.value = m; };
+      const read = () => { const el = root.value; if (!el || !el.clientWidth) return; const m = {}; el.querySelectorAll('thead th[data-k]').forEach(th => { m[th.dataset.k] = Math.ceil(th.getBoundingClientRect().width); }); W.value = el.clientWidth; nameRoom.value = inName(); nat.value = m; if (!p.fit) nextTick(() => { nameRoom.value = Math.max(nameRoom.value, inName()); }); };
       const again = () => { nat.value = null; nextTick(read); };
-      onMounted(() => { read(); ro = new ResizeObserver(() => { const w = root.value ? root.value.clientWidth : 0; if (w && !nat.value) read(); else if (w) W.value = w; }); ro.observe(root.value); if (document.fonts && document.fonts.ready) document.fonts.ready.then(again); });
+      onMounted(() => { read(); ro = new ResizeObserver(() => { const w = root.value ? root.value.clientWidth : 0; if (w && !nat.value) read(); else if (w && p.fit) W.value = w; else if (w && w !== W.value) again(); }); ro.observe(root.value); if (document.fonts && document.fonts.ready) document.fonts.ready.then(again); });
       onBeforeUnmount(() => { if (ro) ro.disconnect(); });
       watch(sig, again);
       const P = computed(() => {
-        const all = cols.value, n = nat.value; if (!p.fit || !n) return { live: all, folded: [], idMax: 0 };
+        const all = cols.value, n = nat.value; if (!p.fit || !n) return { live: all, folded: [], idMax: n ? nameRoom.value : 0 };
         const live = new Set(all.map(c => c.key)), w = (c) => n[c.key] || 0, id = R.idc.value;
         const fixed = () => (p.compact && live.size < all.length ? 32 : 0) + (n.__act || 0) + (n.__tick || 0);
         const idW = Math.min(w(id), Math.max(160, W.value * .45));   // a very long name wraps before it takes the other columns' room
@@ -125,9 +138,9 @@
       const span = computed(() => P.value.live.length + 1 + (R.bOn.value ? 1 : 0) + (slots.actions ? 1 : 0));
       /* a table row cannot collapse its height: a deleted one fades, then the rest move up */
       const leave = (el, done) => { if (!R.LM.M.live || !el.animate) return done(); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in' }).onfinish = done; };
-      return { leave, root, nat, P, cols, isOpen, sub, slots, ltRight, ltHas, allOpen, toggleAll, span, LT_LONG, ...R };
+      return { fill, leave, root, nat, P, cols, isOpen, sub, slots, ltRight, ltHas, allOpen, toggleAll, span, LT_LONG, ...R };
     },
-    template: `<div ref="root" :class="['lt', fit ? 'lt-fit' : 'lt-full', fit && !nat && 'lt-read', compact ? 'lt-compact' : 'lt-roomy']" :data-view-is="fit ? 'fit' : 'full'">
+    template: `<div ref="root" :class="['lt', fit ? 'lt-fit' : 'lt-full', fit && !nat && 'lt-read', compact ? 'lt-compact' : 'lt-roomy']" :style="fill === null ? null : { maxHeight: fill + 'px' }" :data-view-is="fit ? 'fit' : 'full'">
       <table>
         <thead><tr data-lr-head>
           <th v-if="bOn" data-k="__tick" class="lt-tick"></th>
