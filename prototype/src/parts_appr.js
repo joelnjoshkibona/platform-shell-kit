@@ -418,7 +418,7 @@
       return { opener, log, logGroups, nextReminder, CHANNELS, NEVENTS, completable, completeStep, G, req, t, T, act, D, open, confirm, refresh, moreItems, onMore, banner, hist, RQ_STATUS, ACTIONS, nameOf, initials, nav, agoLong, isMine, userByEmail, ROLE };
     },
     template: `<div v-if="!req" class="mx-auto grid max-w-md place-items-center gap-2 py-16 text-center"><Icon name="SearchX" :size="24" class="text-muted-foreground/60"/><p class="font-medium">Request not found</p><Button variant="outline" @click="nav('approvals')"><Icon name="ArrowLeft" :size="14"/>Approvals</Button></div>
-    <div v-else class="mx-auto grid w-full max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-4">
+    <div v-else class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <nav class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb"><BackButton/><button type="button" class="hover:text-foreground" @click="nav('approvals')">Approvals</button><Icon name="ChevronRight" :size="12"/><span class="font-mono font-medium text-foreground">{{ req.no }}</span></nav>
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon :name="ACTIONS[t.action].icon" :size="20"/></span>

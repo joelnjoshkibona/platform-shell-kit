@@ -235,6 +235,7 @@ extra_css = '''
 :is(.lt-detail,.lc-lines) dt{color:hsl(var(--muted-foreground));flex-shrink:0}:is(.lt-detail,.lc-lines) dd{min-width:0;text-align:right;overflow-wrap:anywhere}
 .lt-full{overflow:auto;max-height:calc(100dvh - 11rem);overscroll-behavior-x:contain}
 .lt-full th{top:0}
+@media (min-width:1024px){main:has(.lt-full){padding-bottom:16px}}
 .lt-full .lt-id{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 hsl(var(--border))}.lt-full th.lt-id{z-index:3}
 .lt-full .lt-act{position:sticky;right:0;z-index:1;box-shadow:-1px 0 0 hsl(var(--border))}.lt-full th.lt-act{z-index:3}
 @media (max-width:639px){.lt :is(th,td){padding-inline:8px}.lt :is(th,td):first-child{padding-left:12px}.lt :is(th,td):last-child{padding-right:12px}.lt-full .lt-id>div{max-width:44vw!important}.lt-full .lt-act{position:static;box-shadow:none}.lt .lt-detail>td.lt-under{padding-left:16px}}
@@ -291,11 +292,11 @@ shared = '''
 const __SRC = document.documentElement.outerHTML;
 const IN_PHONE = !!window.__PHONE;
 let storedTheme = 'system'; try { storedTheme = localStorage.getItem(PRODUCT.storageKey + '-theme') || 'system'; } catch (e) {}
-const G = reactive({ isShell: () => false, route: window.__INIT_ROUTE || 'login', theme: storedTheme, navCollapsed: false, mobileNav: false, switching: false, newOrg: false, phone: false, view: window.__INIT_ROUTE || 'login', curtain: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'idle' : 'closed', booting: true, curtainOn: true, search: '', pendingTab: null, responseCount: 0,
+const G = reactive({ isShell: () => false, route: window.__INIT_ROUTE || 'login', theme: storedTheme, navCollapsed: false, mobileNav: false, switching: false, newOrg: false, phone: false, view: window.__INIT_ROUTE || 'login', curtain: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'idle' : 'closed', booting: true, curtainOn: true, veil: false, slowPage: false, arrived: 0, search: '', pendingTab: null, responseCount: 0,
   org: { name: 'Kilima Retail', accent: 'teal', require2fa: true, viewDefaults: {} }, toast: () => {} });
 function nav(route, sub) { if (G.leaveGuard && G.leaveGuard(route, sub)) return; G.pendingTab = sub || null; G.route = route; G.mobileNav = false; }
 /* page transition: two halves close, loader, halves open, then page animations run */
-const AREA = (r) => ['login', 'twofa', 'tworeq', 'orgpick', 'forgot', 'newpw'].includes(r) ? 'auth' : r; // D13 (revised): every page change outside sign-in plays the curtain, sidebar included
+const AREA = (r) => ['login', 'twofa', 'tworeq', 'orgpick', 'forgot', 'newpw'].includes(r) ? 'auth' : r;
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 let curtainBusy = false;
 async function runCurtain() {
@@ -308,8 +309,16 @@ async function runCurtain() {
   } while (G.view !== G.route);
   G.curtain = 'idle'; curtainBusy = false;
 }
+let veilTimer = null, pageTimer = null;
+function movePage() {
+  clearTimeout(pageTimer); if (!G.veil) { clearTimeout(veilTimer); veilTimer = setTimeout(() => { G.veil = true; }, 120); }
+  const arrive = () => { clearTimeout(veilTimer); G.veil = false; if (G.view === G.route) return; G.view = G.route; G.arrived++; window.scrollTo({ top: 0 }); };
+  if (G.slowPage) pageTimer = setTimeout(arrive, 1200); else arrive();   // "Slow page" in the Screens pill shows the veil
+}
 watch(() => G.route, (to, from) => {
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* P180: while the menu stays, only the page changes: the next one rises in, under a veil meanwhile when it is not there at once */
+  if (G.curtainOn && !curtainBusy && AREA(to) !== AREA(from) && G.isShell(to) && G.isShell(from)) { movePage(); return; }
   if (!G.curtainOn || reduce || AREA(to) === AREA(from)) { if (!curtainBusy) { G.view = to; window.scrollTo({ top: 0 }); } return; }
   runCurtain();
 });
@@ -399,6 +408,7 @@ const ScreensPill = {
         <button type="button" role="radio" :aria-checked="!G.phone" @click="phone(false)" :class="['flex h-7 items-center justify-center gap-1.5 rounded text-xs font-medium', !G.phone ? 'bg-background shadow' : 'text-muted-foreground']"><Icon name="Monitor" :size="13"/>Desktop</button>
         <button type="button" role="radio" :aria-checked="G.phone" @click="phone(true)" :class="['flex h-7 items-center justify-center gap-1.5 rounded text-xs font-medium', G.phone ? 'bg-background shadow' : 'text-muted-foreground']"><Icon name="Smartphone" :size="13"/>Phone</button></div></div>
       <label v-if="!q" class="mx-1 mt-1 flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-accent"><span class="flex items-center gap-2"><Icon name="Columns2" :size="15" class="text-muted-foreground"/>Page transition</span><Switch v-model="G.curtainOn"/></label>
+      <label v-if="!q" class="mx-1 flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-accent"><span class="flex items-center gap-2"><Icon name="Hourglass" :size="15" class="text-muted-foreground"/>Slow page</span><Switch v-model="G.slowPage"/></label>
       <template v-for="g in found" :key="g.label"><p class="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ g.label }}</p>
         <button v-for="it in g.items" :key="it[0] + (it[3] || '')" type="button" role="menuitem" @click="g.run(it)" :data-p168="it[3]" :class="['flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent', !g.app && G.route===it[0] && !it[3] ? 'bg-accent font-medium' : '']"><Icon :name="it[2]" :size="15" class="shrink-0 text-muted-foreground"/>{{ it[1] }}</button></template>
       <p v-if="!found.length" class="px-2 py-4 text-center text-sm text-muted-foreground" data-testid="screens-none">No screen matches "{{ q }}".</p>

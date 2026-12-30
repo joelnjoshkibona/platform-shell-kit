@@ -358,7 +358,7 @@
       const userCount = computed(() => { if (!G.viewAs) return USERS.length; const ids = new Set(locsOf().filter(l => inScope(l.id)).map(l => l.id)); return new Set(assignsOf().filter(a => ids.has(a.loc) && a.email !== PREVIEW_EMAIL).map(a => a.email)).size; });
       return { ACCENTS, userCount, G, R, refresh, VF, live, week, byLoc, closing, attention, activityOf, openForm, openLoc, nav, ROLE, root, greeting: hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening', respList };
     },
-    template: `<div class="mx-auto grid w-full max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-4">
+    template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="flex items-center gap-3"><OrgAvatar :org="G.org" size="lg"/><div><p class="text-sm text-muted-foreground">{{ G.viewAs ? 'As ' + G.viewAs.name + ' sees it' : greeting + ', Amina · ' + ROLE[G.org.role] }}</p><h2 class="text-xl font-semibold tracking-tight sm:text-2xl">{{ G.org.name }}</h2></div></div>
         <div class="flex items-center gap-1"><RefreshButton :loading="R.loading" :updated-at="R.updatedAt" @refresh="refresh"/><Button v-if="!G.viewAs && G.org.role!=='viewer'" @click="nav('forms')"><Icon name="ClipboardList" :size="15"/>Go to forms</Button></div>
