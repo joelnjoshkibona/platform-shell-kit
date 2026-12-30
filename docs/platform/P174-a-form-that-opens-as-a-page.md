@@ -41,7 +41,7 @@ all open the form the way its module declared it. The permission and the setting
 | Width | `width`: `md` 760px (as Open full page), `lg` and `xl` the whole width (P180; 960px and 1100px before), from what the form holds |
 | Cards | One card around the form; `bare: true` when the form draws its own |
 | Actions | The sticky save bar: the draft's status, **Cancel**, the form's actions, the main one furthest right. Cancel does what Back does |
-| Leaving | P26 and P100 unchanged: a changed form is kept as a draft, and says so |
+| Leaving | P26 and P100 unchanged: a changed form is kept as a draft, and says so. A saved one is not: its draft goes with the save |
 | Menu | The module's own entry is the active one |
 
 ### Where it is still a dialog
@@ -76,6 +76,7 @@ The phone app opens a form as its own screen or sheet (P153). `opens` changes no
 ## Tests (kit check)
 
 - New invoice opens at `/invoices/create`, with no dialog and the Invoices entry active.
+- A saved form says nothing about a draft and leaves none behind.
 - An incomplete save stays and says what is missing; Cancel returns to the list, the draft kept and offered next time.
 - `linkTo` builds the page's address; that link and the `?form=` link both open the page with the locked customer.
 - From a picker it is a dialog on top. Opened while a dialog closes, the page opens. It does not open while viewing as someone.

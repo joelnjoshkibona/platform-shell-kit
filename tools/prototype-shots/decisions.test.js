@@ -834,6 +834,14 @@ const TESTS = {
     ok(await p.evaluate(() => G.route) === 'invoices' && (await p.locator('body').innerText()).includes('Kept as a draft'), 'P174: Cancel does not go back to the list with the draft kept');
     await p.locator('[data-testid=new-invoice]').click(); await p.waitForTimeout(900);
     ok((await page.innerText()).includes('1 draft for this form'), 'P174: the kept draft is not offered on the page');
+    /* a saved form is not a draft: nothing says it was kept, and no draft of it is offered next time */
+    const sv = await open(b, 'invoices'), q = sv.p, qPage = q.locator('[data-testid=form-page]');
+    await go(q, () => G.openForm('invoices.create', { lock: { who: 'Safari Lodge' }, prefill: { lines: [{ id: 'a1', item: 'c1', qty: 2, price: 1000, disc: 0, vat: 18 }] } })); await q.waitForTimeout(600);
+    await q.fill('#inv-note', 'Saved, not a draft'); await q.locator('[data-testid=form-savebar] button:has-text("Create invoice")').click(); await q.waitForTimeout(900);
+    const said = await q.locator('body').innerText();
+    ok(said.includes('Invoice created') && !said.includes('Kept as a draft'), 'P174: a saved form is kept as a draft too: ' + said.includes('Invoice created'));
+    await go(q, () => G.openForm('invoices.create')); await q.waitForTimeout(600); ok(!(await qPage.innerText()).includes('draft for this form'), 'P174: a saved form left a draft behind');
+    await sv.done('P174 saved');
     /* the link: made by linkTo, opened with its settings, and written back whole; the ?form= shape opens the page too */
     const link = await p.evaluate(() => G.linkTo({ form: 'invoices.create', lock: { who: 'Safari Lodge' }, title: 'For the lodge' }));
     ok(link.includes('/invoices/create?lock[who]=Safari%20Lodge') && !link.includes('form='), 'P174: linkTo does not build the page address: ' + link);
