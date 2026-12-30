@@ -1084,7 +1084,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | Spec | Value |
 | --- | --- |
 | Views | Full table: every column, scrolls inside the card with the header, the name and the actions in sight. Fit table: the columns that fit, the rest behind +N more. Cards: one per record, 300px and up, side by side |
-| Start | Cards under 640px, else Fit; useList({ view }) sets another start; the user's choice is remembered per list, for phones apart |
+| Start | Cards under 640px, else Fit; useList({ view }) sets another start for one list, the product's listView for all (P179); the user's choice is remembered per list, for phones apart |
 | Header | 12px / 500 muted, 36px, sticky; sortable headers clickable |
 | Row | comfortable: 14px, 16px x · 8px y, 61px with the line under the name, 56px without. Compact: 13px, one line, 28px (31px with a badge); the line under the name is a column (on a phone in both). Every value has the table's size |
 | Numbers | hero 600, right-aligned, tabular; never broken over two lines (P172) |

@@ -8,7 +8,7 @@
                 status (left) and the number (right) have a line of their own.
      Rows are comfortable (the name with its line under it: 61px, 56px without a line) or compact (one line, 28px). In the
      Columns panel each user chooses that (a plain list starts compact: useList({ compact: true })), and shows, hides and orders the columns of the list. All of it is remembered per list;
-     the view for phones apart. A phone starts on Cards, a wider screen on Fit; useList({ view: 'cards' }) sets another start.
+     the view for phones apart. A phone starts on Cards, a wider screen on Fit; useList({ view: 'cards' }) sets another start for one list, PRODUCT.listView for all of them (P179).
      Nothing is cut (P170): a column goes behind "+N more" before its text would break; only a text over LT_LONG wraps.
      column     { key, label, identity?, hero?, status?, priority, fold: 'badge'?, flag?, sort?, text(row), variant?(row), mono?, right?,
                   muted?, indent?(row) (trees, px) }: exactly one identity and at most one hero; both always show. The highest
@@ -25,7 +25,7 @@
   function useListView(list) {
     const at = G.view + ':' + ((list && list.noun) || '');   // fixed when the list opens, so leaving the page never changes its view
     const key = computed(() => (LV_PHONE.value ? 'phone:' : '') + at);
-    const view = computed(() => LV[key.value] || (LV_PHONE.value ? 'cards' : (list && list.view) || 'fit'));
+    const view = computed(() => LV[key.value] || (LV_PHONE.value ? 'cards' : (list && list.view) || PRODUCT.listView || 'fit'));
     const setView = (v) => { LV[key.value] = v; try { localStorage.setItem(LV_KEY, JSON.stringify(LV)); } catch (e) {} };
     return { view, setView };
   }

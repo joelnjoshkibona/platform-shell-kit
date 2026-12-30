@@ -1043,6 +1043,24 @@ const TESTS = {
     console.log('✓ P173');
   },
   /* P176: numbers typed with commas, a barcode scanned into a quantity, and a long figure in its tile */
+  async P179(b) {
+    const set = (h) => h.replace("subtitle: null,", "subtitle: 'Claims and policies',").replace("listView: null,", "listView: 'full',").replace("domain: 'bootbox.uzasystems.com'", "domain: 'claims.example.com'");
+    const line = (p) => p.locator('aside [data-testid=brand-subtitle]');
+    { const { p, done } = await open(b, 'users'); ok(await line(p).count() === 0, 'P179: a line under the name without one set');
+      ok(await p.locator('main [data-view-is=fit]').count() === 1, 'P179: without a product view a list does not start on Fit'); await done('P179'); }
+    { const { p, done } = await open(b, 'users', { html: set });
+      ok(await line(p).innerText() === 'Claims and policies', 'P179: the line under the name is not the product\'s');
+      ok(await p.locator('aside > div').first().evaluate(e => Math.round(e.getBoundingClientRect().height)) === 56, 'P179: the line makes the sidebar\'s header taller');
+      ok(await p.locator('main [data-view-is=full]').count() === 1, 'P179: a list does not start in the product\'s view');
+      await setView(p, 'fit'); await go(p, () => { G.route = 'roles'; }); await go(p, () => { G.route = 'users'; });
+      ok(await p.locator('main [data-view-is=fit]').count() === 1, 'P179: the user\'s own view does not win');
+      await go(p, () => { G.route = 'settings'; }); const text = await p.locator('main').innerText();
+      ok(text.includes('claims.example.com/') && !text.includes('bootbox.uzasystems.com'), 'P179: Settings does not show the product\'s web address');
+      await done('P179'); }
+    { const { p, done } = await open(b, 'users', { w: 390, h: 844, phone: true, html: set });
+      ok(await p.locator('main [data-view-is=cards]').count() === 1, 'P179: a phone does not start on Cards'); await done('P179 phone'); }
+    console.log('✓ P179');
+  },
   async P177(b) {
     for (const o of [{}, { w: 390, h: 844, phone: true, dark: true }]) {
       const { p, done } = await open(b, 'design', o), at = o.w ? 'P177 phone' : 'P177';
