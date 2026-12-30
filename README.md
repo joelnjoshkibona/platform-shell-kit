@@ -10,7 +10,7 @@ A new product **starts from this kit and adds only its own modules.** It never r
 | --- | --- |
 | `CONTEXT.md` | **The glossary** (P139): the platform's words, one meaning each, and the words to avoid. American spelling |
 | `prototype/index.html` | The runnable prototype (open in a browser). The visual source of truth for the shell |
-| `prototype/src/product.js` | **The one file a product edits for branding:** name, tagline, icon, domain, city, storage key |
+| `prototype/src/product.js` | **The one file a product edits for branding:** name, tagline, subtitle, icon, domain, list view, city, storage key |
 | `prototype/src/parts_*.js`, `builder.html`, `assemble.py` | The shell's source, by area. `python3 prototype/src/assemble.py` rebuilds `index.html` and `docs/COMPONENTS.md` |
 | `prototype-phone/` | **The example phone app**: a small shop drawn on the phone shell. The shell (drawer, sheets, states, motion, the phone decisions) is the platform; the shop's screens (Sell, Till, Stock, Money, Customers, Alerts and reminders) and its components (product tile, cart line, sale status, balance, receipt) are the example, which a product replaces |
 | `docs/PLATFORM_DECISIONS.md` | The locked decisions, each with its source; the highest number is `platform_decisions` in `prototype/src/kit.json`. P51–P79 and P119 are the phone app; P80–P90 the code structure; P91–P92 the build guide, plan and tracker; P139–P145 the words, the parts, the tiers and how a product changes the platform; P171 the help pictures' own track |
