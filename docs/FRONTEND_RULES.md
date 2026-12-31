@@ -409,6 +409,7 @@ Guide: `docs/architecture/MODULES.md`.
 - **One service per operation, container instances (P83)**: `{Module}{Op}Service`, `execute → validateData → process`; models take only validated data plus server fields.
 - **Actions declared once (P84)**: service + route + `{Module}.{action}` + button placement + form type in one manifest entry.
 - **A product registry (P110)**: the product's permission catalog, role defaults and detail pages are declared once (`web/src/product/registry.ts`; the prototype's `parts_product.js`) and loaded before the shell; the shell's files name no product route, permission or role.
+- **The main roles offered (P183)**: both apps ask the server which main roles a user may be given, their names and the one an invitation starts with; no screen keeps its own list. A product may leave Editor or Viewer out; a user who holds one keeps it.
 - **Related records are links (P85)** and **child tabs are the child's scoped list (P86)**.
 - **List contract (P87)** and **API shape (P88)**: see the backend contract below.
 - **Strict TypeScript (P89)**; **every convention has a test (P90)**.

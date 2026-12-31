@@ -364,7 +364,7 @@
       const users = computed(() => USERS.filter(m => m.email !== ME.email && (!V.q.trim() || (m.name + m.email).toLowerCase().includes(V.q.trim().toLowerCase()))));
       const locOpts = computed(() => assignsOf().filter(a => a.email === V.email).map(a => ({ value: a.loc, label: locById(a.loc).name + (a.primary ? ' (primary)' : '') })));
       watch(() => V.email, (e) => { if (e && !locOpts.value.some(o => o.value === V.loc)) V.loc = (primaryOf(e) || {}).id || ''; });
-      const mainOpts = ['viewer', 'editor', 'admin'].map(r => ({ value: r, label: ROLE[r] }));
+      const mainOpts = ['viewer', 'editor', 'admin'].filter(r => roleOffered(r)).map(r => ({ value: r, label: ROLE[r] }));
       const customOpts = computed(() => [{ value: '', label: 'None (main role only)' }, ...ROLES.filter(r => !r.system).map(r => ({ value: r.id, label: r.name }))]);
       /* what this role would get: same rule as real users (D21) */
       const previewPerms = computed(() => { const main = (roleById(V.main) || { perms: [] }).perms; const extra = V.custom ? (roleById(V.custom) || { perms: [] }).perms : []; return [...new Set([...main, ...extra])]; });
