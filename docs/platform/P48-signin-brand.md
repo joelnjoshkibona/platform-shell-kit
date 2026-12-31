@@ -49,3 +49,9 @@ light mode, as before. Its contents keep using primary and primary-foreground.
 ## Amended (2.51.0, 2026-12-31): the product chooses the layout (P181)
 
 The panel on the left with the form on the right is the default, no longer the only one: see P181.
+
+## Amended (2.53.0, 2026-12-31): no reassurance line on the web either
+
+- The web's sign-in screens no longer end with "Protected by rate limits and two-step verification", as the phone's
+  already did not (P137). It told the user nothing they could act on. Nothing takes its place: the foot is empty, or
+  holds the product's own thin line (P181).

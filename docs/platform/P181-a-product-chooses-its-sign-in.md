@@ -21,7 +21,7 @@ A product sets these once, in its own folder. Without them nothing changes.
 - **The kit still owns the layouts, the colors and the motion.** A product picks one and gives its words and drawings.
 - **Every sign-in screen follows it**: sign in, the two-step code, two-step setup, a forgotten and a new password, and choosing an organization.
 - **On the brand color every token is the ground or its text color**, the pair P46 checks, so each screen is readable on any brand color. An error is told by its icon and words, not by red. In dark mode the ground is the deep curtain shade.
-- **The thin line has its own room** above the foot note. It never crosses a word.
+- **The thin line has its own room** at the foot of the screen. It never crosses a word.
 - **A centered form has no brand panel**, so the headline and its points are not shown. The short line (P179's subtitle) stands under the logo.
 - **The password has a key icon** at its right, beside Show password, in every layout.
 - On a phone `left` and `right` are the same: the form, with the wide logo at the top.
@@ -36,5 +36,5 @@ The settings are in `product.js`. The Screens panel has **Brand and sign-in**, t
 - Each layout puts the form where it says; a centered form shows no panel.
 - On the brand color the words of sign-in reach 4.5:1 in light and dark, for a light, a dark and a bright brand color.
 - The password's key stands beside Show password and covers no typed character.
-- The thin line does not overlap the form or the foot note.
+- The thin line does not overlap the form.
 - What is tried in the Screens panel is there after a reload.
