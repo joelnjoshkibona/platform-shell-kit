@@ -167,6 +167,30 @@ const TESTS = {
     ok(r.first === 'Editor' && r.offered.includes('Editor'), `P183: a product that says nothing no longer starts with Editor (${r.first}; ${r.offered})`);
     await s.done('P183 as before');
   },
+  /* P184: a restored record offers its own page; one that cannot come back says why; a module may keep its records until deleted by hand */
+  async P184(b) {
+    const s = await open(b, 'trash'), p = s.p, main = p.locator('main');
+    const act = async (label, item) => { await p.getByRole('button', { name: 'Actions for ' + label, exact: true }).click(); await p.waitForTimeout(250); await p.getByRole('menuitem', { name: item, exact: true }).click(); await p.waitForTimeout(450); };
+    ok((await main.innerText()).includes('Kept until deleted'), 'P184: a record kept until deleted does not say so');
+    await act('Dodoma Branch: Front desk', 'Restore');
+    ok((await p.locator('body').innerText()).includes('Restore that first') && (await main.innerText()).includes('Dodoma Branch: Front desk'), 'P184: a record whose parent is in the trash came back, or did not say why not');
+    await p.waitForTimeout(3600);
+    await act('Seasonal staff', 'Restore');
+    const d = p.locator('[role=dialog]').last();
+    ok((await d.innerText()).includes('Seasonal staff is restored') && await d.getByRole('button', { name: 'Stay in Trash' }).count() === 1, 'P184: a restore does not ask whether to open the record');
+    await d.getByRole('button', { name: 'Open role' }).click(); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => G.route) === 'roles', `P184: Open did not lead to the record's own module (${await p.evaluate(() => G.route)})`);
+    await go(p, () => nav('trash'));
+    await act('logo-old.png', 'Restore');
+    await p.locator('[role=dialog]').last().getByRole('button', { name: 'Stay in Trash' }).click(); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => G.route) === 'trash' && !(await main.innerText()).includes('logo-old.png'), 'P184: Stay in Trash left the page, or the record is still listed');
+    await main.getByRole('button', { name: 'Empty trash' }).click(); await p.waitForTimeout(900);
+    await p.locator('#del-yes').fill('YES'); await p.locator('[role=dialog]').last().getByRole('button', { name: 'Delete', exact: true }).click(); await p.waitForTimeout(400);
+    const left = await main.innerText();
+    ok(left.includes('Stock count, Arusha, March') && !left.includes('Staff Satisfaction Survey'), 'P184: Empty trash took a record that is kept until deleted, or left one with days');
+    ok(await main.getByRole('button', { name: 'Empty trash' }).count() === 0, 'P184: Empty trash is offered with nothing it may empty');
+    await s.done('P184');
+  },
   /* P111: a plain click on a RecordLink opens the record's details page in the record dialog; the sheet only without a page */
   async P111(b) {
     const { ctx, p, done } = await open(b, 'approvals');

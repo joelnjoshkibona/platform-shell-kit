@@ -55,6 +55,9 @@
       { id: 'x3', label: 'Seasonal staff', module: 'Roles', by: 'Neema Kimaro', when: '25 days ago', left: 5, deps: [] },
       { id: 'x4', label: 'logo-old.png', module: 'Media', by: 'Amina Juma', when: '28 days ago', left: 2, deps: [] },
       { id: 'x5', label: 'Product Training: Solar (draft)', module: 'Forms', by: 'Hamisi Swai', when: 'Yesterday', left: 29, deps: [] },
+      /* P184: left = null is a module that keeps its records until someone deletes them for good; blocked = why it cannot come back yet, in the module's words */
+      { id: 'x6', label: 'Stock count, Arusha, March', module: 'Stock counts', by: 'Omari Said', when: '40 days ago', left: null, deps: ['86 lines'] },
+      { id: 'x7', label: 'Dodoma Branch: Front desk', module: 'Locations', by: 'Amina Juma', when: '12 days ago', left: 18, deps: [], blocked: 'It belongs to "Dodoma Branch", which is in the trash. Restore that first.' },
     ],
     /* a line: to = the user it was sent to (left out: everyone), module + record = what it is about, perm = what it takes to read it, route = where it leads when it is about no record */
     inbox: [
@@ -235,36 +238,51 @@
   const TrashPage = {
     setup() {
       const mods = computed(() => [...new Set(SYS.trash.map(x => x.module))]);
-      const LS = useList({ noun: 'deleted records', rows: () => SYS.trash, search: (x, s) => (x.label + ' ' + x.module + ' ' + x.by).toLowerCase().includes(s), sorts: [{ value: 'left', label: 'Goes for good soonest', get: x => x.left }],
+      const LS = useList({ noun: 'deleted records', rows: () => SYS.trash, search: (x, s) => (x.label + ' ' + x.module + ' ' + x.by).toLowerCase().includes(s), sorts: [{ value: 'left', label: 'Goes for good soonest', get: x => x.left === null ? 99999 : x.left }],
         fields: () => [{ key: 'module', label: 'Module', type: 'select', options: mods.value.map(m => ({ value: m, label: m })), get: x => x.module }] });
       registerUrlList(LS, { get: () => G.search || '', set: (v) => { G.search = v; } });
       const quick = computed({ get: () => { const f = LS.S.filters.module; return !f ? 'all' : (f.op === 'in' && f.value.length === 1) ? f.value[0] : ''; }, set: v => LS.setFilter('module', v === 'all' ? null : { op: 'in', value: [v] }) });
       const tabs = computed(() => [{ value: 'all', label: 'All', count: SYS.trash.length }, ...mods.value.map(m => ({ value: m, label: m, count: SYS.trash.filter(x => x.module === m).length }))]);
       const D = reactive({ open: false, x: null, all: false });
       const canRestore = () => sysCan('Trash.restore'), canPurge = () => sysCan('Trash.purge');
-      const restore = (x) => { SYS.trash.splice(SYS.trash.indexOf(x), 1); toast('Restored: ' + x.label, x.deps.length ? 'With ' + x.deps.join(', ') + '.' : 'It is back where it was.', 'Undo2'); };
+      /* P184: a record that cannot come back yet says why, in its module's words; one that is back offers its own page (Trash knows no module's rules:
+         what is left to do with it is done there). A record with no page of its own, and a batch, keep the toast. */
+      const PAGES = { Locations: 'locations', Roles: 'roles', Media: 'media', Forms: 'forms' }, ONE = { Locations: 'location', Roles: 'role', Media: 'file', Forms: 'form', 'Stock counts': 'stock count' };
+      const R = reactive({ open: false, x: null });
+      const restore = (x) => {
+        const parent = SYS.trash.find(y => y !== x && x.blocked && x.label.startsWith(y.label + ':'));
+        if (x.blocked && parent) return toast('Not restored: ' + x.label, x.blocked, 'CircleAlert');
+        SYS.trash.splice(SYS.trash.indexOf(x), 1);
+        if (PAGES[x.module]) { R.x = x; R.open = true; } else toast('Restored: ' + x.label, x.deps.length ? 'With ' + x.deps.join(', ') + '.' : 'It is back where it was.', 'Undo2');
+      };
+      const openRestored = () => { R.open = false; nav(PAGES[R.x.module]); };
+      const going = () => SYS.trash.filter(x => x.left !== null);
       const askPurge = (x) => { D.x = x; D.all = false; D.open = true; };
       const askEmpty = () => { D.x = null; D.all = true; D.open = true; };
-      const purge = () => { if (D.all) { const n = SYS.trash.length; SYS.trash.splice(0); toast('Trash emptied', n + ' records deleted for good.', 'Trash2'); } else { SYS.trash.splice(SYS.trash.indexOf(D.x), 1); toast('Deleted for good', D.x.label, 'Trash2'); } D.open = false; };
+      const purge = () => { if (D.all) { const n = going().length, kept = SYS.trash.length - n; for (const x of going()) SYS.trash.splice(SYS.trash.indexOf(x), 1); toast('Trash emptied', n + ' records deleted for good.' + (kept ? ' ' + kept + (kept === 1 ? ' is' : ' are') + ' kept until deleted one by one.' : ''), 'Trash2'); } else { SYS.trash.splice(SYS.trash.indexOf(D.x), 1); toast('Deleted for good', D.x.label, 'Trash2'); } D.open = false; };
       const menu = () => [...(canRestore() ? [{ id: 'restore', label: 'Restore', icon: 'Undo2' }] : []), ...(canPurge() ? [{ separator: true }, { id: 'purge', label: 'Delete for good', icon: 'Trash2' }] : [])];
       const onMenu = (x, it) => { if (it.id === 'restore') restore(x); if (it.id === 'purge') askPurge(x); };
       useBatch(LS, { noun: 'deleted records', label: x => x.label, actions: [   /* P99 */
         { key: 'restore', label: 'Restore', icon: 'Undo2', allowed: canRestore, apply: x => { const i = SYS.trash.indexOf(x); if (i > -1) SYS.trash.splice(i, 1); } },
         { key: 'purge', label: 'Delete for good', icon: 'Trash2', danger: true, typeYes: true, allowed: canPurge, apply: x => { const i = SYS.trash.indexOf(x); if (i > -1) SYS.trash.splice(i, 1); } },
       ] });
-      const cols = [{ key: 'label', label: 'Record', identity: true, priority: 1, text: x => x.label }, { key: 'module', label: 'Module', priority: 4, fold: 'badge', text: x => x.module, variant: () => 'outline' }, { key: 'by', label: 'Deleted by', priority: 3, text: x => 'By ' + x.by + ' · ' + x.when }, { key: 'left', label: 'Goes for good', status: true, priority: 2, text: x => 'In ' + x.left + (x.left === 1 ? ' day' : ' days'), variant: x => x.left <= 7 ? 'warning' : 'secondary' }];
-      return { G, LS, quick, tabs, D, canRestore, canPurge, restore, askPurge, askEmpty, purge, menu, onMenu, cols };
+      const cols = [{ key: 'label', label: 'Record', identity: true, priority: 1, text: x => x.label }, { key: 'module', label: 'Module', priority: 4, fold: 'badge', text: x => x.module, variant: () => 'outline' }, { key: 'by', label: 'Deleted by', priority: 3, text: x => 'By ' + x.by + ' · ' + x.when }, { key: 'left', label: 'Goes for good', status: true, priority: 2, text: x => x.left === null ? 'Kept until deleted' : 'In ' + x.left + (x.left === 1 ? ' day' : ' days'), variant: x => x.left !== null && x.left <= 7 ? 'warning' : 'secondary' }];
+      return { G, LS, quick, tabs, D, R, ONE, going, openRestored, canRestore, canPurge, restore, askPurge, askEmpty, purge, menu, onMenu, cols };
     },
     template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
-      <SysHead title="Trash" sub="Deleted records stay here for 30 days, with what was deleted with them. Restore puts everything back."/>
+      <SysHead title="Trash" sub="Deleted records stay here for 30 days, with what was deleted with them. Some are kept until someone deletes them for good. Restore puts everything back."/>
       <ListCard :list="LS" :tabs="tabs" v-model:quick="quick">
-        <template #actions><Button v-if="canPurge() && LS.rows.value.length" size="sm" variant="outline" class="text-destructive" @click="askEmpty"><Icon name="Trash2" :size="15"/><span class="hidden sm:inline">Empty trash</span></Button></template>
+        <template #actions><Button v-if="canPurge() && going().length" size="sm" variant="outline" class="text-destructive" @click="askEmpty"><Icon name="Trash2" :size="15"/><span class="hidden sm:inline">Empty trash</span></Button></template>
         <ListRows :list="LS" :rows="LS.rows.value" :columns="cols" :row-key="x => x.id" :clickable="false" :base-meta="x => x.deps.length ? 'With ' + x.deps.join(', ') : ''" empty="The trash is empty.">
           <template #icon="{ row: x }"><span class="grid h-9 w-9 place-items-center rounded-lg bg-muted text-muted-foreground"><Icon name="Trash2" :size="16"/></span></template>
           <template #actions="{ row: x }"><div class="flex items-center gap-1"><Button v-if="canRestore()" variant="outline" size="sm" class="hidden h-8 sm:inline-flex" @click="restore(x)"><Icon name="Undo2" :size="14"/>Restore</Button><DropdownMenu :items="menu(x)" @select="it => onMenu(x, it)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="'Actions for ' + x.label"><Icon name="EllipsisVertical" :size="15"/></Button></template></DropdownMenu></div></template>
         </ListRows>
       </ListCard>
-      <DeleteDialog v-model:open="D.open" :title="D.all ? 'Empty the trash?' : 'Delete for good?'" :name="D.all ? 'every record in the trash' : (D.x ? D.x.label : '')" :deps="D.all ? [] : (D.x ? D.x.deps : [])" @confirm="purge"/>
+      <DeleteDialog v-model:open="D.open" :title="D.all ? 'Empty the trash?' : 'Delete for good?'" :name="D.all ? (going().length < LS.rows.value.length ? 'every record that has days left' : 'every record in the trash') : (D.x ? D.x.label : '')" :deps="D.all ? [] : (D.x ? D.x.deps : [])" @confirm="purge"/>
+      <Dialog :open="R.open" @update:open="v => R.open = v"><template v-if="R.x">
+        <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">{{ R.x.label }} is restored</h2><p class="text-sm text-muted-foreground">{{ R.x.deps.length ? 'With ' + R.x.deps.join(', ') + '. ' : '' }}Do you want to open it?</p></div>
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="R.open = false">Stay in Trash</Button><Button @click="openRestored"><Icon name="ArrowUpRight" :size="14"/>Open {{ ONE[R.x.module] || 'it' }}</Button></div>
+      </template></Dialog>
     </div>`
   };
 

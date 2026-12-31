@@ -410,6 +410,7 @@ Guide: `docs/architecture/MODULES.md`.
 - **Actions declared once (P84)**: service + route + `{Module}.{action}` + button placement + form type in one manifest entry.
 - **A product registry (P110)**: the product's permission catalog, role defaults and detail pages are declared once (`web/src/product/registry.ts`; the prototype's `parts_product.js`) and loaded before the shell; the shell's files name no product route, permission or role.
 - **The main roles offered (P183)**: both apps ask the server which main roles a user may be given, their names and the one an invitation starts with; no screen keeps its own list. A product may leave Editor or Viewer out; a user who holds one keeps it.
+- **Trash (P184)**: after one record is restored a dialog offers its own page (Open, or Stay in Trash); a refused restore shows the server's reason; a row whose module keeps it until deleted says "Kept until deleted" and Empty trash leaves it. Nothing about one module is drawn in Trash.
 - **Related records are links (P85)** and **child tabs are the child's scoped list (P86)**.
 - **List contract (P87)** and **API shape (P88)**: see the backend contract below.
 - **Strict TypeScript (P89)**; **every convention has a test (P90)**.
