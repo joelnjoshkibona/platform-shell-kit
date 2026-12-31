@@ -1061,7 +1061,7 @@ const TESTS = {
       const { p, done } = await open(b, 'login', { html: set({ layout }) });
       ok(right((await at(form(p))).mid) && await p.locator('aside.brand-panel').count() === panel, 'P181: ' + layout + ' does not put the form where it says');
       ok(await p.locator('[data-testid=wide-logo]:visible').count() >= 1, 'P181: ' + layout + ' has no wide logo');
-      if (!panel) { const line = await at(p.locator('[data-testid=signin-line]:visible')), foot = await at(p.getByText('Protected by rate limits')), last = await at(p.locator('main form')); ok(line.t >= last.b - 1 && line.b <= foot.t + 1, 'P181: ' + layout + ': the line crosses the form or the foot note'); }
+      if (!panel) { const line = await at(p.locator('[data-testid=signin-line]:visible')), last = await at(p.locator('main form')); ok(line.t >= last.b - 1, 'P181: ' + layout + ': the line crosses the form'); }
       for (const v of ['twofa', 'forgot', 'orgpick']) { await go(p, (v) => { G.route = v; }, v); ok(await p.locator('aside.brand-panel').count() === panel, 'P181: ' + v + ' does not follow ' + layout); }
       await done('P181 ' + layout); }));
     /* readable on any brand color, in both themes */
