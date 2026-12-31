@@ -18,6 +18,11 @@ written by agents working in the background on a smaller model (Sonnet), for eve
   from Bootbox has them from its first commit.
 - An agent never edits a file outside its folders, so it never rewrites what the builder is changing. A finding or a failure
   is reported, and the builder fixes it.
+- The tester puts each test at the cheapest place that can catch the bug: a rule's cases in the API as one table (both sides
+  of each condition, the value on the limit), a calculation or a screen's logic in a unit test, a whole task once in the
+  browser, the phone only for what a browser cannot show, two users at the same moment in the API on the production
+  database engine. A test makes its own data and checks the result, not the message. The API, web and phone lanes each run
+  alone.
 - The tester runs only what the change can affect: nothing for a change of whitespace, comments or docs; while it works,
   the tests of what changed (a module's own, the tests that import a changed file, the end-to-end tests of a changed
   screen); once, before merging, the check groups the change touches (`tools/ci/run.py --changed`). The runner leaves out a
