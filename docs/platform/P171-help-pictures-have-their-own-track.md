@@ -14,6 +14,10 @@ to shared parts lists no picture and is said in one line; any picture, article o
 and the list said every picture was up to date: it only looked at the screen's own files. A picture now also records what its
 article asked for (`steps`), and is out of date when the article asks for something else.
 
+**Amended (2.54.0, 2026-12-31).** One change to how saves are refused touched the scripts of many screens and moved nothing on
+them, and 200 of 248 pictures counted as out of date. A fingerprint is now of what a file draws, not of all its code: the
+same change lists 22.
+
 ## Decision
 
 1. **Words move with the code, as now.** A pull request that changes a screen updates its help article's text, or says
@@ -81,6 +85,10 @@ never edited by hand. One entry per picture file, keyed by its file name, sorted
 JSON with two-space indents and a final newline, so a retake's diff shows only the entries that changed: a retake of some
 pictures leaves every other entry byte for byte as it was.
 
+**A manifest written before 2.54.0** has fingerprints of whole files, so all of them would be listed. No picture is retaken for
+that: once, `node tools/help/build.js --new-fingerprints` computes each entry's fingerprint again from the repository as it
+was at the entry's own `commit`, which stays. An entry whose commit git does not have is left as it is.
+
 **A manifest written before 2.48.0** has no `steps`; an entry without it is never listed for its article. Once, each entry's
 `steps` is computed from its article as it was at the entry's own `commit`; an entry whose commit or article is not there
 stays without until its next retake.
@@ -111,19 +119,18 @@ The same definition in the kit's tool, Bootbox's and a product's, so the same fi
 and folders whose name starts with a dot; what the help builder writes itself (the prototype's `parts_help_data.js`) and
 the kit's `kit.json`.
 
+**What a file draws** (amended 2.54.0). Only this part of a file is in the fingerprint, so a change to logic alone lists nothing:
+
+- `.vue`: each `<template>` and `<style>`, without comments, without listeners (`@click="…"`, `v-on:…`) and with every run of
+  spaces and line breaks as one space, trimmed; before them, each `<script>`'s texts;
+- `.ts`, `.js`, `.mjs`: the file's texts, one per line, in order: every string and every piece of a template literal, as
+  written, without the empty ones and without the names of imported files;
+- any other file (words, styles, pictures): the whole file.
+
 **The hash**: list every file left in, by its path relative to the repository with `/` between folders; sort the paths by
-the bytes of their UTF-8 form (`LC_ALL=C sort`); for each, the line `<sha256 of the file's bytes, with CRLF read as
-LF, in lowercase hex><two spaces><path>\n`; the fingerprint is `sha256:` and the sha256 of all the lines together. The
-same as:
-
-```bash
-find <sources> -type f ! -path '*/tests/*' ! -path '*/__tests__/*' ! -path '*/node_modules/*' ! -path '*/.*' \
-    ! -name '*.test.*' ! -name '*.spec.*' ! -name parts_help_data.js ! -name kit.json | LC_ALL=C sort \
-  | while read -r f; do printf '%s  %s\n' "$(sed 's/\r$//' "$f" | sha256sum | cut -c1-64)" "$f"; done \
-  | sha256sum | cut -c1-64
-```
-
-(`sed 's/\r$//'` is CRLF read as LF for any file whose carriage returns end its lines.)
+the bytes of their UTF-8 form (`LC_ALL=C sort`); for each, the line `<sha256 of what the file draws, with CRLF read as LF, in
+lowercase hex><two spaces><path>\n`; the fingerprint is `sha256:` and the sha256 of all the lines together. `drawn()` in
+`tools/help/build.js` is the definition; the tool's test holds the expected text of its files.
 
 **The steps.** `steps` is `sha256:` and the sha256 of one line per step before the picture, `> <act> <what>\n`, then one line
 per marker, `<number> = <selector>\n`, in the article's order; the selector is the one of the picture's own view (the part
@@ -131,6 +138,7 @@ after `||` for a phone-sized picture). A marker's words are left out: they are w
 
 **What it does not see**, on purpose:
 
+- **Logic that changes what shows without changing a text**: a condition turned around, a number, `true` for `false`.
 - **Shared parts**: a button, a table, the sidebar, a color. When they change, a picture listed as current may show the
   older look. The list says so in one line (below), and names no picture: the tool cannot tell which ones look different.
 - A shared word changed in `app/i18n`, and another module's component a screen borrows. Nothing says so.
@@ -164,6 +172,7 @@ changes the exit code.
 | `--only invite-a-user` | retakes that article's pictures, in every language it has | as above, or no picture matches a name given (it is named, and nothing is taken) |
 | `--only invite-a-user-2` | retakes one picture of it, its second, in its sizes and themes. An article whose own id is `invite-a-user-2` wins | as above |
 | `--module users` | retakes the pictures whose sources include that module's folder | as above |
+| `node tools/help/build.js --new-fingerprints` | once, after the definition of the fingerprint changed: computes the manifest's fingerprints again (above). Takes no picture | an article cannot be read |
 | `node tools/help/build.js --shots` | retakes every picture and writes the manifest. Nothing requires it | a marker finds nothing |
 
 `--only` and `--module` take several names, comma separated. Each implies `--shots`, removes nothing, and leaves every other
@@ -206,7 +215,7 @@ never depend on whether a picture exists, so the picture pull request changes on
 ## Tests (kit check)
 
 - `tools/help/test/run.sh`: `--shots` records each picture's route, app, sources, fingerprint and commit; the fingerprint
-  equals the shell's computation above (a CRLF file, a test left out); a change to another module or to a test lists
+  is the one defined above (a CRLF file, a test left out, the expected text written out); a change to a screen's logic, imports or comments lists nothing, and `--new-fingerprints` brings an older manifest up to date; a change to another module or to a test lists
   nothing; a changed page lists its picture as out of date, a deleted picture as missing and a stray one as unused;
   `--check` passes with them listed; `--shots --only-stale` retakes exactly those and removes the unused one; a changed
   shared part lists nothing and prints the one line, and no line without git; `--only <id>-<number>`, `--module` and

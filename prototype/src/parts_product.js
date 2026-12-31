@@ -3,9 +3,11 @@
      its route check and its page titles from it as it starts. The kit's own modules (Users, Roles, Locations, Approvals,
      Reports, …) register themselves; this is only the product's. In the app: web/src/product/registry.ts (module manifests, P81).
        permissions   the product's Module.action catalog (P21), merged into the shell's PERMS (before the core ones)
-       roles         { <role id>: { perms, desc?, core? } }: what each role gets of the product's permissions by default (merged into
+       inviteRole    the main role Invite starts with (left out: Editor, or Viewer when Editor is hidden) (P183)
+       roles         { <role id>: { perms, desc?, core?, hidden? } }: what each role gets of the product's permissions by default (merged into
                      ROLES before its core permissions); desc describes the role in the product's words. The Owner gets everything.
                      core = exactly the core permissions the role starts with, instead of the kit's defaults (left out, nothing changes).
+                     hidden = true leaves Editor or Viewer out of every role picker; who holds it keeps it (P183).
        detailRoutes  [{ route, title(G), parent? }]: the product's pages that live inside the shell (breadcrumb, Back). title is
                      the page title; parent is the menu route it belongs to (highlighted in the sidebar, its permission applies).
        searchScopes  { <menu or detail route>: { mode, ph, label, noun, parent? } }: what the top search does on the product's pages

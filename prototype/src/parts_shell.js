@@ -612,6 +612,9 @@ const ShellMod = (() => {
   const P = (...names) => names;
   const ALLP = PERMS.map(p => p.name);
   const roleReg = (id) => REG.roles[id] || {};
+  /* P183: a product may leave Editor or Viewer out of the role pickers; a user who holds it keeps it, so their own picker still names it */
+  const roleOffered = (id, held) => !roleReg(id).hidden || held === id;
+  const inviteRole = () => REG.inviteRole || ['editor', 'viewer'].find(id => roleOffered(id)) || (ROLES.find(r => r.system && !r.locked && r.id !== 'admin') || { id: 'admin' }).id;
   const withProduct = (id, core) => [...(roleReg(id).perms || []), ...(roleReg(id).core || core)];   /* P110: the product's defaults for this role, then the core ones (the kit's, or the product's own list of them) */
   const ROLES = reactive([
     { id: 'owner', name: 'Owner', desc: 'Everything, including billing and deleting the organization.', system: true, locked: true, perms: [...ALLP] },
@@ -1988,13 +1991,13 @@ const ShellMod = (() => {
     setup() {
       const roles = computed(() => ROLES.filter(r => r.system).map(r => ({ value: r.id, label: r.name, disabled: r.locked })));  // D19: main roles only
       const directOf = (m) => DIRECT[m.email + m.phone] || [];
-      const M = reactive({ invite: false, who: '', role: 'editor', locs: [] });
+      const M = reactive({ invite: false, who: '', role: inviteRole(), locs: [] });
       function invite() { if (!M.who.trim()) return; (M.locs || []).forEach((l, i) => assignsOf().push({ id: ulid('ul'), email: M.who.includes('@') ? M.who : '', loc: l, roles: [], primary: i === 0, granted: [], denied: [], since: 'Today' })); M.locs = []; USERS.push({ name: M.who.split('@')[0], email: M.who.includes('@') ? M.who : '', phone: M.who.includes('@') ? '' : M.who, username: '', role: M.role, twofa: false, active: 'Invited', invited: true }); M.invite = false; M.who = ''; G.toast('Invitation sent', 'They set a password and turn on two-step verification on first sign-in.', 'Send'); }
       const RANK = { owner: 0, admin: 1, editor: 2, viewer: 3 };
       const LS = useList({ noun: 'users', rows: () => USERS, search: (m, q) => (m.name + ' ' + m.email + ' ' + (m.username || '') + ' ' + (m.phone || '')).toLowerCase().includes(q), sort: 'name',
         sorts: [{ value: 'name', label: 'Name', get: m => m.name.toLowerCase() }, { value: 'role', label: 'Main role', get: m => RANK[m.role] }, { value: 'active', label: 'Last active', get: m => m.invited ? '0' : relToIso(m.active) }],
         fields: () => [
-          { key: 'role', label: 'Main role', type: 'select', options: ['owner', 'admin', 'editor', 'viewer'].map(r => ({ value: r, label: ROLE[r] })), get: m => m.role },
+          { key: 'role', label: 'Main role', type: 'select', options: ROLES.filter(r => r.system && (roleOffered(r.id) || USERS.some(m => m.role === r.id))).map(r => ({ value: r.id, label: r.name })), get: m => m.role },
           { key: 'state', label: 'Status', type: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'invited', label: 'Invited' }, { value: 'waiting', label: 'Waiting for a new password' }], get: m => userStatus(m).code },
           { key: 'loc', label: 'Primary location', type: 'select_paginated', module: 'locations', get: m => (primaryOf(m.email) || {}).id || '' },
           { key: 'twofa', label: 'Two-step verification', type: 'boolean', get: m => m.twofa ? 'yes' : 'no' },
@@ -2021,7 +2024,7 @@ const ShellMod = (() => {
       /* P152: Export and Import share the columns, so an export can be fixed and imported again */
       const exportUsers = () => exportList(LS, [['Name', m => m.name], ['Email', m => m.email], ['Phone', m => m.phone], ['Main role', m => ROLE[m.role]], ['Location', m => (primaryOf(m.email) || {}).name]], 'users');
       const importSpec = usersImport();
-      return { LS, cols, openLoc, USERS, roles, M, invite, G, canManage, directOf, primaryOf, canViewAs, startViewAs, ME, exportUsers, importSpec, openUser };
+      return { roleOffered, LS, cols, openLoc, USERS, roles, M, invite, G, canManage, directOf, primaryOf, canViewAs, startViewAs, ME, exportUsers, importSpec, openUser };
     },
     template: `<div class="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-xl font-semibold tracking-tight">Users</h2><p class="text-sm text-muted-foreground">Users who can build forms and see results in {{ G.org.name }}.</p></div></div>
@@ -2034,14 +2037,14 @@ const ShellMod = (() => {
           <template #cell-loc="{ row: m }"><button v-if="primaryOf(m.email)" type="button" class="inline-flex max-w-full items-start gap-1 break-words text-left text-primary underline-offset-4 hover:underline" @click="openLoc(primaryOf(m.email).id, 'users')"><Icon name="MapPin" :size="12" class="mt-1 shrink-0"/><span class="min-w-0">{{ primaryOf(m.email).name }}</span></button><span v-else class="text-muted-foreground">–</span></template>
           <template #cell-reset="{ row: m }"><Badge v-if="m.reset" variant="warning" data-testid="user-row-reset"><Icon name="KeyRound" :size="11"/>Waiting for a new password</Badge></template>
           <template #cell-active="{ row: m }"><span class="text-muted-foreground">{{ m.active }}</span><span v-if="directOf(m).length" class="ml-2 inline-flex items-center gap-1 rounded-md bg-warning/15 px-1.5 py-0.5 text-[11px] font-medium text-warning" :title="directOf(m).join(', ')"><Icon name="UserRound" :size="11"/>+{{ directOf(m).length }}</span></template>
-          <template #cell-role="{ row: m }"><Select size="sm" class="w-28" v-model="m.role" :options="roles.filter(r => ['owner','admin','editor','viewer'].includes(r.value))" :disabled="m.role==='owner' || !canManage('Users.invite')" align="end"/></template>
+          <template #cell-role="{ row: m }"><Select size="sm" class="w-28" v-model="m.role" :options="roles.filter(r => roleOffered(r.value, m.role))" :disabled="m.role==='owner' || !canManage('Users.invite')" align="end"/></template>
           <template #actions="{ row: m }"><Tooltip v-if="canViewAs() && m.email !== ME.email && !m.invited" content="View as" side="left"><Button variant="ghost" size="icon-sm" @click="startViewAs(m.email)" :aria-label="'View as ' + m.name"><Icon name="Eye" :size="15"/></Button></Tooltip><span v-else class="inline-block w-8"></span></template>
         </ListRows>
       </ListCard>
       <Dialog v-model:open="M.invite">
         <div class="grid gap-1.5 pr-6"><h2 class="text-lg font-semibold leading-none">Invite a user</h2><p class="text-sm text-muted-foreground">Send an invite by email or SMS.</p></div>
         <div class="grid gap-3"><div class="grid gap-1.5"><label for="iv" class="text-sm font-medium">Email or phone</label><Input id="iv" v-model="M.who" placeholder="name@kilimaretail.example or +255 7…"/></div>
-          <div class="grid gap-1.5"><span class="text-sm font-medium">Main role</span><Select v-model="M.role" :options="roles.filter(r=>!r.disabled)"/></div>
+          <div class="grid gap-1.5"><span class="text-sm font-medium">Main role</span><Select v-model="M.role" :options="roles.filter(r => !r.disabled && roleOffered(r.value))"/></div>
           <ApiSelect v-model="M.locs" module="locations" multiple label="Locations" placeholder="Pick where they work" help="Their custom roles at each location are set from the location's Users tab."/>
           <p class="text-xs text-muted-foreground">Editors build forms and see results. Viewers see results only. Admins also manage users and settings.</p></div>
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" @click="M.invite=false">Cancel</Button><Button @click="invite" :disabled="!M.who.trim()"><Icon name="Send" :size="14"/>Send invite</Button></div>

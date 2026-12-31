@@ -75,7 +75,7 @@
 
   /* the platform's own Users list declares its import block like this (the API's Users module.json) */
   function usersImport(fixedLoc) {
-    const mainRoles = () => ROLES.filter(r => r.system && !r.locked).map(r => ({ value: r.id, label: r.name, keys: [r.name, r.id] }));
+    const mainRoles = () => ROLES.filter(r => r.system && !r.locked && roleOffered(r.id)).map(r => ({ value: r.id, label: r.name, keys: [r.name, r.id] }));
     const locs = () => locsOf().map(l => ({ value: l.id, label: l.name, keys: [l.name, l.code] }));
     const fields = [
       { key: 'name', label: 'Name', label_sw: 'Jina', required: true, example: 'Zawadi Mollel' },

@@ -40,12 +40,30 @@ entry="$(node -e 'const m=require(process.argv[1]);console.log(JSON.stringify(m.
 for want in '"route":"users"' '"app":"web"' '"sources":["web/src/modules/users"]' "\"commit\":\"$(g rev-parse HEAD)\""; do
   grep -qF "$want" <<<"$entry" || fail "the manifest entry lacks $want:" "$entry"
 done
-# the fingerprint, computed the way P171 defines it, by other tools: sha256sum over "<sha256>  <path>" lines in byte order,
-# CRLF read as LF, tests and dotfiles left out
-fp="sha256:$(cd "$repo" && find web/src/modules/users -type f ! -path '*/tests/*' ! -name '.*' | LC_ALL=C sort | while read -r f; do printf '%s  %s\n' "$(sed 's/\r$//' "$f" | sha256sum | cut -c1-64)" "$f"; done | sha256sum | cut -c1-64)"
+# the fingerprint, computed the way P171 defines it, by other tools: sha256sum over "<sha256 of what the file draws>  <path>"
+# lines in byte order, CRLF read as LF, tests and dotfiles left out. What each file draws is written out here.
+line() { printf '%s  %s\n' "$(printf "$2" | sha256sum | cut -c1-64)" "$1"; }
+fp="sha256:$({ line web/src/modules/users/pages/UsersPage.vue '\n<template>Users</template>'; line web/src/modules/users/routes.ts 'users\nusers\nusers/:uuid\nuser'; } | sha256sum | cut -c1-64)"
 grep -qF "\"fingerprint\":\"$fp\"" <<<"$entry" || fail "the fingerprint is not the one P171 defines ($fp):" "$entry"
 out="$(run --stale)"; grep -qF 'Every help picture is up to date' <<<"$out" || fail "fresh pictures were listed:" "$out"
 echo "✓ each picture records its route, app, sources, fingerprint and commit, as P171 defines them"
+
+# a change to a screen's logic, imports, comments or spacing lists nothing; a text in its script does. A manifest of whole-file
+# fingerprints is brought up to date from each entry's own commit
+page="$repo/web/src/modules/users/pages/UsersPage.vue"; cp "$page" "$tmp/page"
+printf "<script setup lang=\"ts\" generic=\"T extends A<string>\">\nimport { save } from '@/save'\nconst cols = ['Name', \`At \${place('x')}\`]\n</script>\n<template>\n  <Table :cols=\"cols\" @open=\"go\" />\n</template>\n" > "$page"
+run --only two-pictures-1 >/dev/null || fail "the page with a script was not taken"
+g add -A; g commit -qm 'a script'; run --only two-pictures-1 >/dev/null
+printf "<script setup lang=\"ts\" generic=\"T extends A<string>\">\n// it's new: 'not a text'\nimport { save } from '@/other'\nimport { quiet } from \"@/quiet\"\nconst cols = ['Name', \`At \${place('x')}\`]\nif (!/['\"]/.test(a) && b / c) save(quiet)\n</script>\n<template>\n  <!-- a table -->\n  <Table :cols=\"cols\" @open=\"quiet(go)\" />\n\n</template>\n" > "$page"
+out="$(run --stale)"; grep -qF 'Every help picture is up to date' <<<"$out" || fail "a change to a screen's logic alone listed its picture:" "$out"
+sed -i "s/'Name'/'Name', 'Phone'/" "$page"
+out="$(run --stale)"; grep -qE 'stale +two-pictures-1__' <<<"$out" || fail "a new column in a script did not list its picture:" "$out"
+sed -i "s/, 'Phone'//" "$page"; sed -i 's/"fingerprint": "sha256:/"fingerprint": "sha256:00/' "$m"
+grep -qE 'stale +two-pictures-1__' <<<"$(run --stale)" || fail "a fingerprint of another definition was not listed"
+out="$(run --new-fingerprints)" || fail "--new-fingerprints failed:" "$out"
+out="$(run --stale)"; grep -qF 'Every help picture is up to date' <<<"$out" || fail "--new-fingerprints did not bring the manifest up to date:" "$out"
+cp "$tmp/page" "$page"; run --only two-pictures-1 >/dev/null; g add -A; g commit -qm 'as it was'; run --shots >/dev/null
+echo "✓ a change to a screen's logic alone lists nothing; new fingerprints are computed from each picture's own commit"
 
 # a change to a file the roles screen draws with leaves both pictures current; a change to the users page makes picture 1 stale
 printf 'changed\n' >> "$repo/web/src/modules/roles/routes.ts"

@@ -146,6 +146,27 @@ const TESTS = {
     ok(await s.p.evaluate(() => G.navRoute) === 'users', 'P110: a detail route does not highlight its parent menu item');
     await s.done('P110 detail route');
   },
+  /* P183: a product leaves Editor out of the pickers and chooses the role an invitation starts with; who is an Editor stays one */
+  async P183(b) {
+    const registry = (body) => (h) => { const i = h.indexOf('const PRODUCT_REGISTRY = {'), j = h.indexOf('\n  };\n', i); return h.slice(0, i) + 'const PRODUCT_REGISTRY = ' + body + ';' + h.slice(j + 5); };
+    const invited = async (p) => {   // what Invite's Main role starts with, and what it offers
+      await p.locator('main').getByRole('button', { name: 'Invite', exact: true }).click(); await p.waitForTimeout(500);
+      const pick = p.locator('[role=dialog]').last().locator('span:text-is("Main role") + div [role=combobox]'), first = (await pick.innerText()).trim();
+      await pick.click(); await p.waitForTimeout(300);
+      const offered = (await p.getByRole('option').allInnerTexts()).map(x => x.trim());
+      await p.keyboard.press('Escape'); await p.waitForTimeout(200); return { first, offered };
+    };
+    let s = await open(b, 'users', { html: registry("{ permissions: [], roles: { editor: { hidden: true }, cashier: { name: 'Cashier', desc: 'Sells.', perms: [] } }, inviteRole: 'cashier', detailRoutes: [] }") });
+    await s.p.waitForTimeout(1500);
+    ok((await s.p.locator('main').innerText()).includes('Editor'), 'P183: a user who is an Editor no longer shows as one');
+    let r = await invited(s.p);
+    ok(r.first === 'Cashier', `P183: Invite starts with ${r.first}, not the product's role`);
+    ok(!r.offered.includes('Editor') && r.offered.includes('Cashier') && r.offered.includes('Admin'), `P183: with Editor left out, Invite offers ${r.offered}`);
+    await s.done('P183 hidden');
+    s = await open(b, 'users'); r = await invited(s.p);
+    ok(r.first === 'Editor' && r.offered.includes('Editor'), `P183: a product that says nothing no longer starts with Editor (${r.first}; ${r.offered})`);
+    await s.done('P183 as before');
+  },
   /* P111: a plain click on a RecordLink opens the record's details page in the record dialog; the sheet only without a page */
   async P111(b) {
     const { ctx, p, done } = await open(b, 'approvals');
