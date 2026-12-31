@@ -45,3 +45,7 @@ light mode, as before. Its contents keep using primary and primary-foreground.
 
 - The phone's sign-in screens carry no "Protected by rate limits and two-step verification" line; their foot is the small
   "Check for updates · <version>" line, and a newer version shows as a card at the top. The web sign-in is unchanged.
+
+## Amended (2.51.0, 2026-12-31): the product chooses the layout (P181)
+
+The panel on the left with the form on the right is the default, no longer the only one: see P181.

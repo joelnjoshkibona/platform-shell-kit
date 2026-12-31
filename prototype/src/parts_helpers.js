@@ -77,6 +77,15 @@ function accentCss(t) {
   // doubled :root outranks the product tokens wherever this style lands in the document
   return ':root:root{' + L + '}@media (prefers-color-scheme: dark){:root:root:not([data-theme="light"]){' + D + '}}:root:root[data-theme="dark"]{' + D + '}';
 }
+/* P181: how the product looks at sign-in and what it calls itself; the Screens panel changes it here, a product sets it in product.js */
+const LOOKS = { layout: ['right', 'left', 'center', 'card'], ground: ['brand', 'plain'], lineAt: ['foot', 'fill', 'off'] };
+const LOOK = Vue.reactive((() => {
+  const own = { layout: 'right', ground: 'brand', lineAt: 'foot', subtitle: PRODUCT.subtitle || '', accent: PRODUCT.accent || 'teal' };
+  for (const k in LOOKS) if (LOOKS[k].includes(PRODUCT.signin[k])) own[k] = PRODUCT.signin[k];
+  try { const s = JSON.parse(localStorage.getItem(PRODUCT.storageKey + '-look') || 'null') || {}; for (const k in own) if (typeof s[k] === 'string' && (!LOOKS[k] || LOOKS[k].includes(s[k]))) own[k] = s[k]; } catch (e) {}
+  return own;
+})());
+function setLook(k, v) { LOOK[k] = v; try { localStorage.setItem(PRODUCT.storageKey + '-look', JSON.stringify(LOOK)); } catch (e) {} }
 function accChip(value) { const t = deriveAccent(value) || deriveAccent(PRODUCT.accent || 'teal'); return { '--a-l': t.l, '--a-lfg': t.lfg, '--a-d': t.d, '--a-dfg': t.dfg }; }
 function setFavicon(t) {   // P48: the product's mark (or initial) on the organization's accent
   const fg = 'hsl(' + t.lfg + ')', bg = 'hsl(' + t.l + ')';

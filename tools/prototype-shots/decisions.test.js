@@ -1051,6 +1051,33 @@ const TESTS = {
     console.log('✓ P173');
   },
   /* P176: numbers typed with commas, a barcode scanned into a quantity, and a long figure in its tile */
+  async P181(b) {
+    const LINE = '<svg viewBox="0 0 60 20" fill="none" stroke="currentColor"><path d="M-400 19H1L30 1L59 19H500"/></svg>', WIDE = '<svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 18L30 2L58 18"/></svg>';
+    const set = (o) => (h) => h.replace("line: null,", "line: { foot: '" + LINE + "', fill: '" + LINE + "' },").replace("wideLogo: null,", "wideLogo: '" + WIDE + "',").replace("layout: 'right',", "layout: '" + o.layout + "',").replace("ground: 'brand',", "ground: '" + (o.ground || 'brand') + "',").replace("subtitle: null,", "subtitle: 'Claims and policies',");
+    const form = (p) => p.locator('#li-id'), at = async (l) => l.evaluate(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, mid: (r.left + r.right) / 2 / innerWidth }; });
+    const s0 = await open(b, 'login'); ok(await s0.p.locator('aside.brand-panel').isVisible() && (await at(form(s0.p))).mid > .6, 'P181: without settings sign-in is not the panel with the form on its right');
+    ok((await s0.p.locator('aside.brand-panel').innerText()).includes('Bootbox') && await s0.p.locator('[data-testid=wide-logo], [data-testid=signin-line]').count() === 0, 'P181: without settings the mark and the name are not there, or a line is'); await s0.done('P181');
+    await Promise.all([['left', (x) => x < .4, 1], ['center', (x) => Math.abs(x - .5) < .02, 0], ['card', (x) => Math.abs(x - .5) < .02, 0]].map(async ([layout, right, panel]) => {
+      const { p, done } = await open(b, 'login', { html: set({ layout }) });
+      ok(right((await at(form(p))).mid) && await p.locator('aside.brand-panel').count() === panel, 'P181: ' + layout + ' does not put the form where it says');
+      ok(await p.locator('[data-testid=wide-logo]:visible').count() >= 1, 'P181: ' + layout + ' has no wide logo');
+      if (!panel) { const line = await at(p.locator('[data-testid=signin-line]:visible')), foot = await at(p.getByText('Protected by rate limits')), last = await at(p.locator('main form')); ok(line.t >= last.b - 1 && line.b <= foot.t + 1, 'P181: ' + layout + ': the line crosses the form or the foot note'); }
+      for (const v of ['twofa', 'forgot', 'orgpick']) { await go(p, (v) => { G.route = v; }, v); ok(await p.locator('aside.brand-panel').count() === panel, 'P181: ' + v + ' does not follow ' + layout); }
+      await done('P181 ' + layout); }));
+    /* readable on any brand color, in both themes */
+    await Promise.all([false, true].map(async (dark) => { const { p, done } = await open(b, 'login', { dark, html: set({ layout: 'center' }) });
+      for (const c of ['#4338ca', '#facc15', '#111827', '#f97316']) { await p.evaluate((c) => { applyAccent(c); }, c); await p.waitForTimeout(150);
+        const low = await p.evaluate(() => { const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); }, lum = (x) => { const [r, g, b] = x.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+          const ground = lum(rgb(getComputedStyle(document.querySelector('.si-ink')).backgroundColor)); return Math.min(...[...document.querySelectorAll('main h1, main label, main p')].filter(e => e.offsetParent).map(e => { const t = lum(rgb(getComputedStyle(e).color)); return (Math.max(t, ground) + .05) / (Math.min(t, ground) + .05); })); });
+        ok(low >= 4.5, 'P181: words on ' + c + (dark ? ' in dark' : '') + ' reach only ' + low.toFixed(2)); }
+      await done('P181 colors'); }));
+    /* the password's key: beside Show password, over neither it nor the words; and what is tried stays */
+    { const { p, done } = await open(b, 'login', { html: set({ layout: 'center' }) }), k = await at(p.locator('[data-testid=pw-key]')), eye = await at(p.locator('button[aria-label*="password" i]').first()), pad = await p.locator('#li-pw').evaluate(e => e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight));
+      ok(k.r <= eye.l + 8 && k.l >= pad - 1, 'P181: the key covers Show password or what is typed');
+      await p.getByRole('button', { name: 'Screens' }).click(); await p.locator('[data-testid=look-open]').click(); await p.locator('[data-testid=look]').getByRole('radio', { name: 'Plain' }).click(); await p.waitForTimeout(300);
+      await p.reload(); await p.waitForTimeout(1500); ok(await p.locator('[data-ground=plain]').count() === 1, 'P181: what was tried is gone after a reload'); await done('P181 tried'); }
+    console.log('✓ P181');
+  },
   async P179(b) {
     const set = (h) => h.replace("subtitle: null,", "subtitle: 'Claims and policies',").replace("listView: null,", "listView: 'full',").replace("domain: 'bootbox.uzasystems.com'", "domain: 'claims.example.com'");
     const line = (p) => p.locator('aside [data-testid=brand-subtitle]');
