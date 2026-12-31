@@ -319,7 +319,6 @@ const PRODUCT = {
   logo: null,                   // P48: optional inline 24×24 SVG in currentColor (sidebar, sign-in, curtain, favicon)
   logoScale: 1,                 // P181: how large the mark is drawn in its square, 1 to 1.5 (a wide mark needs more)
   wideLogo: null,               // P181: optional wide logo (inline SVG in currentColor, name included) in place of the mark and the name at sign-in
-  wideLogoColor: null,          // P181: optional version of it with its own colors, used only on a plain background
   loader: null,                 // P114: optional { page, boot }: inline SVGs that replace the curtain's ring (page change; first load + phone splash).
                                 //   One color (currentColor, its opacities; cut-outs in var(--cut)), motion as CSS inside the SVG, no script.
   domain: 'bootbox.uzasystems.com',        // P179: the web address, in copied links and before an organization's address
@@ -334,7 +333,6 @@ const PRODUCT = {
     layout: 'right',            // P181: where the form is: 'right', 'left', 'center' (no card) or 'card' (centered on a see-through card)
     ground: 'brand',            // P181: behind a centered form: 'brand' (the brand color) or 'plain' (the page's own background)
     line: null,                 // P181: optional { foot, fill }: the product's own line drawing, inline SVGs in currentColor
-    logo: 'ink',                // P181: on a plain background: 'ink' (one color) or 'color' (wideLogoColor)
     lineAt: 'foot',             // P181: 'foot' (thin, under the form), 'fill' (large, behind it) or 'off'
   },
   looks: null,                  // P181, prototype only: { accents: [[label, color]], taglines: [text] } to try in the Screens panel
@@ -420,9 +418,9 @@ function accentCss(t) {
   return ':root:root{' + L + '}@media (prefers-color-scheme: dark){:root:root:not([data-theme="light"]){' + D + '}}:root:root[data-theme="dark"]{' + D + '}';
 }
 /* P181: how the product looks at sign-in and what it calls itself; the Screens panel changes it here, a product sets it in product.js */
-const LOOKS = { layout: ['right', 'left', 'center', 'card'], ground: ['brand', 'plain'], lineAt: ['foot', 'fill', 'off'], logo: ['ink', 'color'] };
+const LOOKS = { layout: ['right', 'left', 'center', 'card'], ground: ['brand', 'plain'], lineAt: ['foot', 'fill', 'off'] };
 const LOOK = Vue.reactive((() => {
-  const own = { layout: 'right', ground: 'brand', lineAt: 'foot', logo: 'ink', subtitle: PRODUCT.subtitle || '', accent: PRODUCT.accent || 'teal' };
+  const own = { layout: 'right', ground: 'brand', lineAt: 'foot', subtitle: PRODUCT.subtitle || '', accent: PRODUCT.accent || 'teal' };
   for (const k in LOOKS) if (LOOKS[k].includes(PRODUCT.signin[k])) own[k] = PRODUCT.signin[k];
   try { const s = JSON.parse(localStorage.getItem(PRODUCT.storageKey + '-look') || 'null') || {}; for (const k in own) if (typeof s[k] === 'string' && (!LOOKS[k] || LOOKS[k].includes(s[k]))) own[k] = s[k]; } catch (e) {}
   return own;
@@ -3462,7 +3460,8 @@ const ShellMod = (() => {
             <div class="grid gap-1.5"><label for="li-id" class="text-sm font-medium">Email, phone or username</label>
               <div class="relative"><Icon :name="idIcon" :size="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input id="li-id" class="!h-10 pl-9" v-model="A.id" autocomplete="username" placeholder="amina.juma@kilimaretail.example"/></div></div>
             <div class="grid gap-1.5"><div class="flex items-center justify-between"><label for="li-pw" class="text-sm font-medium">Password</label><button type="button" class="text-xs font-medium text-primary underline-offset-4 hover:underline" @click="A.fid=A.id; A.sent=false; G.route='forgot'">Forgot password?</button></div>
-              <div class="relative"><Input id="li-pw" class="!h-10 pr-10" :type="A.show ? 'text' : 'password'" v-model="A.pw" autocomplete="current-password" @keydown="capsCheck" @keyup="capsCheck"/>
+              <div class="relative"><Input id="li-pw" class="!h-10 pr-[4.25rem]" :type="A.show ? 'text' : 'password'" v-model="A.pw" autocomplete="current-password" @keydown="capsCheck" @keyup="capsCheck"/>
+                <Icon name="KeyRound" :size="15" class="pointer-events-none absolute right-11 top-1/2 -translate-y-1/2 text-muted-foreground" data-testid="pw-key"/>
                 <button type="button" class="absolute right-1 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground" @click="A.show=!A.show" :aria-label="A.show ? 'Hide password' : 'Show password'"><Icon :name="A.show ? 'EyeOff' : 'Eye'" :size="16"/></button></div>
               <p v-if="A.caps" class="flex items-center gap-1.5 text-xs text-warning"><Icon name="ArrowBigUp" :size="13"/>Caps Lock is on</p></div>
             <label class="flex items-center gap-2 text-sm"><Checkbox v-model="A.remember"/>Keep me signed in</label>
@@ -3596,10 +3595,10 @@ const ShellMod = (() => {
   const SignInLogo = {
     props: { small: Boolean, plain: Boolean },
     setup(p) {
-      const svg = computed(() => { const own = p.plain && LOOK.logo === 'color' && PRODUCT.wideLogoColor ? PRODUCT.wideLogoColor : PRODUCT.wideLogo; return own ? own.replace('<svg', '<svg height="' + (p.small ? 34 : 52) + '" aria-hidden="true"') : ''; });
+      const svg = computed(() => { const own = PRODUCT.wideLogo; return own ? own.replace('<svg', '<svg height="' + (p.small ? 34 : 52) + '" aria-hidden="true"') : ''; });
       return { PRODUCT, svg };
     },
-    template: `<div v-if="svg" role="img" :aria-label="PRODUCT.name" data-testid="wide-logo" :class="['w-fit', plain && LOOK.logo === 'ink' && 'text-primary']" v-html="svg"></div>
+    template: `<div v-if="svg" role="img" :aria-label="PRODUCT.name" data-testid="wide-logo" :class="['w-fit', plain && 'text-primary']" v-html="svg"></div>
       <div v-else :class="['flex w-fit items-center', small ? 'gap-2' : 'gap-2.5']"><span :class="['grid place-items-center rounded-lg', small ? 'h-8 w-8 bg-primary text-primary-foreground' : plain ? 'h-9 w-9 bg-primary text-primary-foreground' : 'si-tile h-9 w-9 bg-primary-foreground/15']"><BrandMark :size="small ? 16 : 18"/></span><span :class="small ? 'font-semibold' : 'text-lg font-semibold tracking-tight'">{{ PRODUCT.name }}</span></div>`
   };
   /* ---------- P181: the product's own line drawing: thin at the foot, in the flow so it never crosses a word, or large behind everything */
@@ -10503,7 +10502,7 @@ const ScreensPill = {
     const first = () => { const g = found.value[0]; if (q.value.trim() && g) g.run(g.items[0]); };
     watch(open, v => { if (v) { q.value = ''; nextTick(() => { if (box.value && !window.matchMedia('(pointer: coarse)').matches) box.value.focus(); }); } });   // on a phone the keyboard waits for a tap
     /* P181: try how the product looks; what is about sign-in goes there */
-    const look = ref(false), lookRows = [{ key: 'layout', label: 'Sign-in form', items: [['right', 'Right'], ['left', 'Left'], ['center', 'Center'], ['card', 'Card']] }, { key: 'ground', label: 'Behind a centered form', items: [['brand', 'Brand color'], ['plain', 'Plain']] }, ...(PRODUCT.signin.line ? [{ key: 'lineAt', label: 'The line', items: [['foot', 'Thin'], ['fill', 'Large'], ['off', 'Off']] }] : []), ...(PRODUCT.wideLogoColor ? [{ key: 'logo', label: 'Logo on a plain background', items: [['ink', 'One color'], ['color', 'Its own colors']] }] : [])];
+    const look = ref(false), lookRows = [{ key: 'layout', label: 'Sign-in form', items: [['right', 'Right'], ['left', 'Left'], ['center', 'Center'], ['card', 'Card']] }, { key: 'ground', label: 'Behind a centered form', items: [['brand', 'Brand color'], ['plain', 'Plain']] }, ...(PRODUCT.signin.line ? [{ key: 'lineAt', label: 'The line', items: [['foot', 'Thin'], ['fill', 'Large'], ['off', 'Off']] }] : [])];
     function tryLook(k, v) { setLook(k, v); if (k === 'accent') { PRODUCT.accent = v; if (G.org) G.org.accent = v; applyAccent(v); } else if (LOOKS[k] && AREA(G.view) !== 'auth') nav('login'); }
     return { look, lookRows, tryLook, accChip, open, root, q, box, found, first, G, phone, IN_PHONE };
   },

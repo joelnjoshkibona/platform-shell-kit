@@ -305,7 +305,8 @@ const ShellMod = (() => {
             <div class="grid gap-1.5"><label for="li-id" class="text-sm font-medium">Email, phone or username</label>
               <div class="relative"><Icon :name="idIcon" :size="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input id="li-id" class="!h-10 pl-9" v-model="A.id" autocomplete="username" placeholder="amina.juma@kilimaretail.example"/></div></div>
             <div class="grid gap-1.5"><div class="flex items-center justify-between"><label for="li-pw" class="text-sm font-medium">Password</label><button type="button" class="text-xs font-medium text-primary underline-offset-4 hover:underline" @click="A.fid=A.id; A.sent=false; G.route='forgot'">Forgot password?</button></div>
-              <div class="relative"><Input id="li-pw" class="!h-10 pr-10" :type="A.show ? 'text' : 'password'" v-model="A.pw" autocomplete="current-password" @keydown="capsCheck" @keyup="capsCheck"/>
+              <div class="relative"><Input id="li-pw" class="!h-10 pr-[4.25rem]" :type="A.show ? 'text' : 'password'" v-model="A.pw" autocomplete="current-password" @keydown="capsCheck" @keyup="capsCheck"/>
+                <Icon name="KeyRound" :size="15" class="pointer-events-none absolute right-11 top-1/2 -translate-y-1/2 text-muted-foreground" data-testid="pw-key"/>
                 <button type="button" class="absolute right-1 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground" @click="A.show=!A.show" :aria-label="A.show ? 'Hide password' : 'Show password'"><Icon :name="A.show ? 'EyeOff' : 'Eye'" :size="16"/></button></div>
               <p v-if="A.caps" class="flex items-center gap-1.5 text-xs text-warning"><Icon name="ArrowBigUp" :size="13"/>Caps Lock is on</p></div>
             <label class="flex items-center gap-2 text-sm"><Checkbox v-model="A.remember"/>Keep me signed in</label>
@@ -439,10 +440,10 @@ const ShellMod = (() => {
   const SignInLogo = {
     props: { small: Boolean, plain: Boolean },
     setup(p) {
-      const svg = computed(() => { const own = p.plain && LOOK.logo === 'color' && PRODUCT.wideLogoColor ? PRODUCT.wideLogoColor : PRODUCT.wideLogo; return own ? own.replace('<svg', '<svg height="' + (p.small ? 34 : 52) + '" aria-hidden="true"') : ''; });
+      const svg = computed(() => { const own = PRODUCT.wideLogo; return own ? own.replace('<svg', '<svg height="' + (p.small ? 34 : 52) + '" aria-hidden="true"') : ''; });
       return { PRODUCT, svg };
     },
-    template: `<div v-if="svg" role="img" :aria-label="PRODUCT.name" data-testid="wide-logo" :class="['w-fit', plain && LOOK.logo === 'ink' && 'text-primary']" v-html="svg"></div>
+    template: `<div v-if="svg" role="img" :aria-label="PRODUCT.name" data-testid="wide-logo" :class="['w-fit', plain && 'text-primary']" v-html="svg"></div>
       <div v-else :class="['flex w-fit items-center', small ? 'gap-2' : 'gap-2.5']"><span :class="['grid place-items-center rounded-lg', small ? 'h-8 w-8 bg-primary text-primary-foreground' : plain ? 'h-9 w-9 bg-primary text-primary-foreground' : 'si-tile h-9 w-9 bg-primary-foreground/15']"><BrandMark :size="small ? 16 : 18"/></span><span :class="small ? 'font-semibold' : 'text-lg font-semibold tracking-tight'">{{ PRODUCT.name }}</span></div>`
   };
   /* ---------- P181: the product's own line drawing: thin at the foot, in the flow so it never crosses a word, or large behind everything */

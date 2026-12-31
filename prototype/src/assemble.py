@@ -417,7 +417,7 @@ const ScreensPill = {
     const first = () => { const g = found.value[0]; if (q.value.trim() && g) g.run(g.items[0]); };
     watch(open, v => { if (v) { q.value = ''; nextTick(() => { if (box.value && !window.matchMedia('(pointer: coarse)').matches) box.value.focus(); }); } });   // on a phone the keyboard waits for a tap
     /* P181: try how the product looks; what is about sign-in goes there */
-    const look = ref(false), lookRows = [{ key: 'layout', label: 'Sign-in form', items: [['right', 'Right'], ['left', 'Left'], ['center', 'Center'], ['card', 'Card']] }, { key: 'ground', label: 'Behind a centered form', items: [['brand', 'Brand color'], ['plain', 'Plain']] }, ...(PRODUCT.signin.line ? [{ key: 'lineAt', label: 'The line', items: [['foot', 'Thin'], ['fill', 'Large'], ['off', 'Off']] }] : []), ...(PRODUCT.wideLogoColor ? [{ key: 'logo', label: 'Logo on a plain background', items: [['ink', 'One color'], ['color', 'Its own colors']] }] : [])];
+    const look = ref(false), lookRows = [{ key: 'layout', label: 'Sign-in form', items: [['right', 'Right'], ['left', 'Left'], ['center', 'Center'], ['card', 'Card']] }, { key: 'ground', label: 'Behind a centered form', items: [['brand', 'Brand color'], ['plain', 'Plain']] }, ...(PRODUCT.signin.line ? [{ key: 'lineAt', label: 'The line', items: [['foot', 'Thin'], ['fill', 'Large'], ['off', 'Off']] }] : [])];
     function tryLook(k, v) { setLook(k, v); if (k === 'accent') { PRODUCT.accent = v; if (G.org) G.org.accent = v; applyAccent(v); } else if (LOOKS[k] && AREA(G.view) !== 'auth') nav('login'); }
     return { look, lookRows, tryLook, accChip, open, root, q, box, found, first, G, phone, IN_PHONE };
   },

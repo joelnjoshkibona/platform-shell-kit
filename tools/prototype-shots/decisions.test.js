@@ -1052,8 +1052,8 @@ const TESTS = {
   },
   /* P176: numbers typed with commas, a barcode scanned into a quantity, and a long figure in its tile */
   async P181(b) {
-    const LINE = '<svg viewBox="0 0 60 20" fill="none" stroke="currentColor"><path d="M-400 19H1L30 1L59 19H500"/></svg>', WIDE = (c) => '<svg viewBox="0 0 60 20" fill="none" stroke="' + c + '" stroke-width="3"><path d="M2 18L30 2L58 18"/></svg>';
-    const set = (o) => (h) => h.replace("line: null,", "line: { foot: '" + LINE + "', fill: '" + LINE + "' },").replace("wideLogo: null,", "wideLogo: '" + WIDE('currentColor') + "',").replace("wideLogoColor: null,", "wideLogoColor: '" + WIDE('#ff0000') + "',").replace("layout: 'right',", "layout: '" + o.layout + "',").replace("ground: 'brand',", "ground: '" + (o.ground || 'brand') + "',").replace("logo: 'ink',", "logo: '" + (o.logo || 'ink') + "',").replace("subtitle: null,", "subtitle: 'Claims and policies',");
+    const LINE = '<svg viewBox="0 0 60 20" fill="none" stroke="currentColor"><path d="M-400 19H1L30 1L59 19H500"/></svg>', WIDE = '<svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 18L30 2L58 18"/></svg>';
+    const set = (o) => (h) => h.replace("line: null,", "line: { foot: '" + LINE + "', fill: '" + LINE + "' },").replace("wideLogo: null,", "wideLogo: '" + WIDE + "',").replace("layout: 'right',", "layout: '" + o.layout + "',").replace("ground: 'brand',", "ground: '" + (o.ground || 'brand') + "',").replace("subtitle: null,", "subtitle: 'Claims and policies',");
     const form = (p) => p.locator('#li-id'), at = async (l) => l.evaluate(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, mid: (r.left + r.right) / 2 / innerWidth }; });
     const s0 = await open(b, 'login'); ok(await s0.p.locator('aside.brand-panel').isVisible() && (await at(form(s0.p))).mid > .6, 'P181: without settings sign-in is not the panel with the form on its right');
     ok((await s0.p.locator('aside.brand-panel').innerText()).includes('Bootbox') && await s0.p.locator('[data-testid=wide-logo], [data-testid=signin-line]').count() === 0, 'P181: without settings the mark and the name are not there, or a line is'); await s0.done('P181');
@@ -1071,11 +1071,10 @@ const TESTS = {
           const ground = lum(rgb(getComputedStyle(document.querySelector('.si-ink')).backgroundColor)); return Math.min(...[...document.querySelectorAll('main h1, main label, main p')].filter(e => e.offsetParent).map(e => { const t = lum(rgb(getComputedStyle(e).color)); return (Math.max(t, ground) + .05) / (Math.min(t, ground) + .05); })); });
         ok(low >= 4.5, 'P181: words on ' + c + (dark ? ' in dark' : '') + ' reach only ' + low.toFixed(2)); }
       await done('P181 colors'); }));
-    /* its own colors: on the plain page, never on the brand color; and what is tried stays */
-    { const { p, done } = await open(b, 'login', { html: set({ layout: 'center', logo: 'color' }) }), red = () => p.locator('[data-testid=wide-logo]:visible [stroke="#ff0000"], [data-testid=wide-logo]:visible svg[stroke="#ff0000"]').count();
-      ok(await red() === 0, 'P181: the logo has its own colors on the brand color');
+    /* the password's key: beside Show password, over neither it nor the words; and what is tried stays */
+    { const { p, done } = await open(b, 'login', { html: set({ layout: 'center' }) }), k = await at(p.locator('[data-testid=pw-key]')), eye = await at(p.locator('button[aria-label*="password" i]').first()), pad = await p.locator('#li-pw').evaluate(e => e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight));
+      ok(k.r <= eye.l + 8 && k.l >= pad - 1, 'P181: the key covers Show password or what is typed');
       await p.getByRole('button', { name: 'Screens' }).click(); await p.locator('[data-testid=look-open]').click(); await p.locator('[data-testid=look]').getByRole('radio', { name: 'Plain' }).click(); await p.waitForTimeout(300);
-      ok(await red() === 1, 'P181: the logo has not its own colors on the plain page');
       await p.reload(); await p.waitForTimeout(1500); ok(await p.locator('[data-ground=plain]').count() === 1, 'P181: what was tried is gone after a reload'); await done('P181 tried'); }
     console.log('✓ P181');
   },

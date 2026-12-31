@@ -78,9 +78,9 @@ function accentCss(t) {
   return ':root:root{' + L + '}@media (prefers-color-scheme: dark){:root:root:not([data-theme="light"]){' + D + '}}:root:root[data-theme="dark"]{' + D + '}';
 }
 /* P181: how the product looks at sign-in and what it calls itself; the Screens panel changes it here, a product sets it in product.js */
-const LOOKS = { layout: ['right', 'left', 'center', 'card'], ground: ['brand', 'plain'], lineAt: ['foot', 'fill', 'off'], logo: ['ink', 'color'] };
+const LOOKS = { layout: ['right', 'left', 'center', 'card'], ground: ['brand', 'plain'], lineAt: ['foot', 'fill', 'off'] };
 const LOOK = Vue.reactive((() => {
-  const own = { layout: 'right', ground: 'brand', lineAt: 'foot', logo: 'ink', subtitle: PRODUCT.subtitle || '', accent: PRODUCT.accent || 'teal' };
+  const own = { layout: 'right', ground: 'brand', lineAt: 'foot', subtitle: PRODUCT.subtitle || '', accent: PRODUCT.accent || 'teal' };
   for (const k in LOOKS) if (LOOKS[k].includes(PRODUCT.signin[k])) own[k] = PRODUCT.signin[k];
   try { const s = JSON.parse(localStorage.getItem(PRODUCT.storageKey + '-look') || 'null') || {}; for (const k in own) if (typeof s[k] === 'string' && (!LOOKS[k] || LOOKS[k].includes(s[k]))) own[k] = s[k]; } catch (e) {}
   return own;
