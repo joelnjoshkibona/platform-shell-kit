@@ -95,7 +95,7 @@ for t,cs in _tags.items():
         if a.get('do'): _md += [''] + ['- Do: '+d for d in a['do']]
         if a.get('dont'): _md += ['- Don\'t: '+d for d in a['dont']]
 open(os.path.join(KIT, 'docs', 'COMPONENTS.md'),'w').write('\n'.join(_md)+'\n')
-shell = shell.replace('  return { AuthView, ShellView, comps: {', loc + '\n  return { AuthView, ShellView, comps: { MotionLab, DemoDonut, DocLines, EntryRows, DocFlow, DocTrail, FormPage, LocationForm, BatchBar, BatchResult, DialogStack, DialogLayer, RecordTabView, HelpPage, HelpArticlePage, HowDoI, ReportsPage, ReportPage, MyJobsPage, JobPage, JobProgress, JobPreview, LogsPage, QueuePage, ScheduledTasksPage, TrashPage, InvoicesPage, ViewPanel, NotificationsPage, PermissionsPage, SysHead, SysKpi, RecordLink, LocationPreview, RolePreview, RequestPreview, ListCard, ListRows, ListShare, ImportWizard, LockedField, BackButton, ConnectionNotice, AppUpdateBanner, AppUpdateRequired, AppNotifsAsk, AppNotifsRow, AppBackHint, AppSplash, AppIcon, PhoneMock, LockScreen, SessionExpired, PermissionCard, ActionSheet, ScanView, PrinterCard, StaleStamp, BottomBar, KeyboardSim, PhoneOverlays, LocationsPage, LocationPage, AssignSheet, ViewAsDialog, ViewAsBanner, NewLocationDialog,', 1)
+shell = shell.replace('  return { AuthView, ShellView, comps: {', loc + '\n  return { AuthView, ShellView, comps: { SignInLogo, SignInLine, MotionLab, DemoDonut, DocLines, EntryRows, DocFlow, DocTrail, FormPage, LocationForm, BatchBar, BatchResult, DialogStack, DialogLayer, RecordTabView, HelpPage, HelpArticlePage, HowDoI, ReportsPage, ReportPage, MyJobsPage, JobPage, JobProgress, JobPreview, LogsPage, QueuePage, ScheduledTasksPage, TrashPage, InvoicesPage, ViewPanel, NotificationsPage, PermissionsPage, SysHead, SysKpi, RecordLink, LocationPreview, RolePreview, RequestPreview, ListCard, ListRows, ListShare, ImportWizard, LockedField, BackButton, ConnectionNotice, AppUpdateBanner, AppUpdateRequired, AppNotifsAsk, AppNotifsRow, AppBackHint, AppSplash, AppIcon, PhoneMock, LockScreen, SessionExpired, PermissionCard, ActionSheet, ScanView, PrinterCard, StaleStamp, BottomBar, KeyboardSim, PhoneOverlays, LocationsPage, LocationPage, AssignSheet, ViewAsDialog, ViewAsBanner, NewLocationDialog,', 1)
 
 def rep(s, a, b, count=1):
     assert s.count(a) >= 1, ('missing', a[:80])
@@ -132,6 +132,23 @@ extra_css = '''
 .curtain[data-state=closed] .half-l{background:hsl(var(--curtain))}.curtain[data-state=closed] .half-r{background:hsl(var(--curtain))}
 .curtain-loader{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(.92);transition:opacity 180ms ease,transform 220ms ease}
 .curtain[data-state=closed] .curtain-loader{opacity:1;transform:none;transition-delay:300ms}
+/* P181: sign-in on the brand color. The outer element keeps the ground and its text color; inside, every token is one of
+   the two, so any screen of sign-in is readable on any brand color (P46 checks the pair). Dark uses the curtain's deep shade. */
+.si-brand{--sb:var(--primary);--sf:var(--primary-foreground)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .si-brand{--sb:var(--curtain);--sf:var(--curtain-fg)} :root:not([data-theme="light"]) .brand-panel{--primary:var(--curtain);--primary-foreground:var(--curtain-fg)} }
+:root[data-theme="dark"] .si-brand{--sb:var(--curtain);--sf:var(--curtain-fg)}
+:root[data-theme="dark"] .brand-panel{--primary:var(--curtain);--primary-foreground:var(--curtain-fg)}
+.si-ink{--background:var(--sb);--foreground:var(--sf);--card:var(--sb);--card-foreground:var(--sf);--muted:var(--sb);--muted-foreground:var(--sf);--accent:var(--sb);--accent-foreground:var(--sf);--primary:var(--sf);--primary-foreground:var(--sb);--ring:var(--sf);--destructive:var(--sf);--destructive-foreground:var(--sb);--success:var(--sf);--warning:var(--sf)}
+.si-ink .border,.si-ink .border-t,.si-ink .border-dashed{border-color:hsl(var(--sf) / .45)}
+.si-ink input:not([type=checkbox]){background-color:hsl(var(--sf) / .14);border-color:hsl(var(--sf) / .6);color:hsl(var(--sf))}
+.si-ink input::placeholder{color:hsl(var(--sf) / .8)}
+.si-ink input:-webkit-autofill{-webkit-text-fill-color:hsl(var(--sf));transition:background-color 99999s}   /* the browser's filled-in color would hide the words */
+.si-ink .bg-muted\\/50,.si-ink .hover\\:bg-accent:hover{background-color:hsl(var(--sf) / .14)}
+.si-tile{background:hsl(var(--primary-foreground) / .15)} .si-ink .si-tile{background:hsl(var(--sf) / .15)}
+.si-card{border-color:hsl(var(--border));background:hsl(var(--card))} .si-ink .si-card{border-color:hsl(var(--sf) / .35);background:hsl(var(--sb) / .55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 24px 60px rgb(0 0 0 / .18)}
+.si-foot{height:84px;padding-bottom:12px;opacity:.5} .si-foot svg{display:block;margin-left:auto;margin-right:22%;height:100%;overflow:visible}
+.si-fill{opacity:.1} .si-fill svg{position:absolute;left:50%;top:50%;width:112%;min-width:900px;transform:translate(-50%,-50%);overflow:visible}
+@media (max-height:700px){.si-foot{height:56px}}
 .boot-spin{position:absolute;inset:0;border-radius:9999px;border:2px solid hsl(var(--curtain-fg) / .25);border-top-color:hsl(var(--curtain-fg));animation:bootspin .8s linear infinite}
 @keyframes bootspin{to{transform:rotate(360deg)}}
 /* P101 tab strip: no scrollbar on any engine (scrollbar-width alone is ignored by older Chrome and Android web views, which then draw a bar inside the strip and push the tabs up) */
@@ -399,7 +416,10 @@ const ScreensPill = {
     const found = computed(() => { const w = q.value.toLowerCase().split(/\s+/).filter(Boolean); return all.map(g => ({ ...g, items: g.items.filter(it => { const t = (g.label + ' ' + it[1] + ' ' + it[0]).toLowerCase(); return w.every(x => t.includes(x)); }) })).filter(g => g.items.length); });
     const first = () => { const g = found.value[0]; if (q.value.trim() && g) g.run(g.items[0]); };
     watch(open, v => { if (v) { q.value = ''; nextTick(() => { if (box.value && !window.matchMedia('(pointer: coarse)').matches) box.value.focus(); }); } });   // on a phone the keyboard waits for a tap
-    return { open, root, q, box, found, first, G, phone, IN_PHONE };
+    /* P181: try how the product looks; what is about sign-in goes there */
+    const look = ref(false), lookRows = [{ key: 'layout', label: 'Sign-in form', items: [['right', 'Right'], ['left', 'Left'], ['center', 'Center'], ['card', 'Card']] }, { key: 'ground', label: 'Behind a centered form', items: [['brand', 'Brand color'], ['plain', 'Plain']] }, ...(PRODUCT.signin.line ? [{ key: 'lineAt', label: 'The line', items: [['foot', 'Thin'], ['fill', 'Large'], ['off', 'Off']] }] : []), ...(PRODUCT.wideLogoColor ? [{ key: 'logo', label: 'Logo on a plain background', items: [['ink', 'One color'], ['color', 'Its own colors']] }] : [])];
+    function tryLook(k, v) { setLook(k, v); if (k === 'accent') { PRODUCT.accent = v; if (G.org) G.org.accent = v; applyAccent(v); } else if (LOOKS[k] && AREA(G.view) !== 'auth') nav('login'); }
+    return { look, lookRows, tryLook, accChip, open, root, q, box, found, first, G, phone, IN_PHONE };
   },
   template: `<div ref="root" data-proto-only :class="['fixed z-[45]', G.route==='builder' ? 'bottom-20 lg:bottom-4' : 'bottom-4', G.isShell(G.route) ? (G.navCollapsed ? 'left-3 lg:left-[76px]' : 'left-3 lg:left-[252px]') : 'left-3']" style="margin-bottom:env(safe-area-inset-bottom,0px)">
     <div v-if="open" class="pop absolute bottom-full left-0 mb-2 w-72 overflow-y-auto overscroll-contain rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-xl" role="menu" :style="{ maxHeight: 'calc(100dvh - ' + (G.route==='builder' ? '10rem' : '5.5rem') + ' - env(safe-area-inset-bottom, 0px))' }">
@@ -409,6 +429,12 @@ const ScreensPill = {
         <button type="button" role="radio" :aria-checked="G.phone" @click="phone(true)" :class="['flex h-7 items-center justify-center gap-1.5 rounded text-xs font-medium', G.phone ? 'bg-background shadow' : 'text-muted-foreground']"><Icon name="Smartphone" :size="13"/>Phone</button></div></div>
       <label v-if="!q" class="mx-1 mt-1 flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-accent"><span class="flex items-center gap-2"><Icon name="Columns2" :size="15" class="text-muted-foreground"/>Page transition</span><Switch v-model="G.curtainOn"/></label>
       <label v-if="!q" class="mx-1 flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-accent"><span class="flex items-center gap-2"><Icon name="Hourglass" :size="15" class="text-muted-foreground"/>Slow page</span><Switch v-model="G.slowPage"/></label>
+      <button v-if="!q" type="button" class="mx-1 flex w-[calc(100%-8px)] items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-accent" :aria-expanded="look" data-testid="look-open" @click="look = !look"><span class="flex items-center gap-2"><Icon name="Palette" :size="15" class="text-muted-foreground"/>Brand and sign-in</span><Icon :name="look ? 'ChevronUp' : 'ChevronDown'" :size="14" class="text-muted-foreground"/></button>
+      <div v-if="!q && look" class="mx-1 mb-1 grid gap-2.5 rounded-md border p-2.5" data-testid="look">
+        <div v-for="r in lookRows" :key="r.key"><p class="mb-1 text-xs text-muted-foreground">{{ r.label }}</p><div class="flex gap-1 rounded-md bg-muted p-1" role="radiogroup" :aria-label="r.label"><button v-for="o in r.items" :key="o[0]" type="button" role="radio" :aria-checked="LOOK[r.key] === o[0]" @click="tryLook(r.key, o[0])" :class="['h-7 min-w-0 flex-1 rounded px-1 text-xs font-medium', LOOK[r.key] === o[0] ? 'bg-background shadow' : 'text-muted-foreground']">{{ o[1] }}</button></div></div>
+        <div v-if="PRODUCT.looks && PRODUCT.looks.accents"><p class="mb-1 text-xs text-muted-foreground">Color</p><div class="grid grid-cols-2 gap-1" role="radiogroup" aria-label="Color"><button v-for="a in PRODUCT.looks.accents" :key="a[1]" type="button" role="radio" :aria-checked="LOOK.accent === a[1]" @click="tryLook('accent', a[1])" :class="['flex h-8 items-center gap-2 rounded-md px-2 text-left text-xs hover:bg-accent', LOOK.accent === a[1] && 'bg-accent font-medium']"><span class="acc-chip h-4 w-4 shrink-0 rounded-full" :style="accChip(a[1])"></span><span class="truncate">{{ a[0] }}</span></button></div></div>
+        <div v-if="PRODUCT.looks && PRODUCT.looks.taglines"><p class="mb-1 text-xs text-muted-foreground">Tagline</p><div class="grid" role="radiogroup" aria-label="Tagline"><button v-for="t in PRODUCT.looks.taglines" :key="t" type="button" role="radio" :aria-checked="LOOK.subtitle === t" @click="tryLook('subtitle', t)" :class="['rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent', LOOK.subtitle === t && 'bg-accent font-medium']">{{ t }}</button></div></div>
+      </div>
       <template v-for="g in found" :key="g.label"><p class="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ g.label }}</p>
         <button v-for="it in g.items" :key="it[0] + (it[3] || '')" type="button" role="menuitem" @click="g.run(it)" :data-p168="it[3]" :class="['flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent', !g.app && G.route===it[0] && !it[3] ? 'bg-accent font-medium' : '']"><Icon :name="it[2]" :size="15" class="shrink-0 text-muted-foreground"/>{{ it[1] }}</button></template>
       <p v-if="!found.length" class="px-2 py-4 text-center text-sm text-muted-foreground" data-testid="screens-none">No screen matches "{{ q }}".</p>
@@ -461,6 +487,7 @@ const PhoneFrame = {
 const RootApp = {
   setup() {
     watch(() => G.theme, applyGlobalTheme, { immediate: true });
+    if (LOOK.accent !== (PRODUCT.accent || 'teal')) { PRODUCT.accent = LOOK.accent; if (G.org) G.org.accent = LOOK.accent; applyAccent(LOOK.accent); }   // P181: a color tried before stays
     // P46: the organization's accent applies once someone is signed in (sign-in, switch, first load); sign-in keeps the last one this browser saw
     watch(() => [G.org && G.org.accent, AREA(G.view) === 'auth'], ([a, auth]) => { if (!auth && a) applyAccent(a); }, { immediate: true });
     // initial load: curtain starts closed (also in the static HTML), opens once the app is ready (D13)
@@ -490,6 +517,7 @@ app.config.globalProperties.G = G;
 app.config.globalProperties.ACCENTS = ACCENTS;
 app.config.globalProperties.RESP = ResponsesMod.RESP;
 app.config.globalProperties.PRODUCT = PRODUCT;
+app.config.globalProperties.LOOK = LOOK;
 Object.entries(Object.assign(
   { Icon, Button, Input, NumberInput, FitFigure, Textarea, Field, Label, Switch, Checkbox, RadioGroupItem, Badge, Card, Separator, Select, DropdownMenu, Tooltip, Dialog, Sheet, Tabs, Num, Collapse, TabPanel, Meter, ScreensPill, PhoneFrame, Curtain,
     BuilderView: BuilderMod.BuilderView, RespondentView: RespondentMod.RespondentView, ResponsesView: ResponsesMod.ResponsesView, AuthView: ShellMod.AuthView, ShellView: ShellMod.ShellView },

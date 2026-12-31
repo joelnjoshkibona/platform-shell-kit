@@ -49,6 +49,7 @@ Do **not** ask about, propose alternatives for, or redesign any of these. They a
 - **another backend (P105, P106)**: the kit's Laravel API is the default; a product whose backend already exists puts the web app on it through one adapter and module clients, never by changing pages
 - the web app speaks the user's language, English first (P145); a product lists the languages it offers, its main one first, and only those are shown (P178)
 - a product sets once, in its own folder, its web address, a short line under its name in the sidebar and the view its lists start in (P179); in `product.js`: `domain`, `subtitle`, `listView`
+- a product chooses how its sign-in looks among the kit's: the form right, left, centered or on a see-through card; the brand color or a plain background; its own line drawing; a wide logo; the size of its mark (P181)
 - moving between pages: the page rises in and the menu stays, a veil only over a real wait, the curtain only when everything changes (first load, sign-in and out, another organization); a full table ends at the foot of the screen, so a list page has one scrollbar; record pages and wide form pages take the whole width (P180)
 - **deliverables (P91, P92, P98)**: prototype, implementation plan, progress tracker, build guide and user guide (`docs/help/`, marked pictures from `tools/help`, retaken in their own Help pictures pull request when `build.js --stale` lists them, or by article, picture or module, never all of them and never in a feature's (P171)); an article's `## On the phone` section is the phone app's help, built into the app, and Everything you can do lists them all (P165), updated with every change
 - parts `api/` + `web/` (+ `phone/`, the phone app as its own app, P93), in any combination (P136), each a complete project with its own README, Commands table, `scripts/` and `ci.yml` and no shared package (P140), CI run locally with `tools/ci/run.py` and never on a hosted service, each app's `src/` split into `app/`, `components/`, `modules/`, phased build with one PR per phase, visual parity proven with screenshots
@@ -59,7 +60,7 @@ If the user asks for a change to one of these, say it is a platform decision, sh
 
 Use the Ask tool for decisions. Ask only about the product:
 
-- name, tagline, mark (icon or logo), default brand color, the sign-in headline with its three points and optional art (P48), whether it brings its own curtain loader (P114)
+- name, tagline, mark (icon or logo), default brand color, the sign-in headline with its three points and optional art (P48), how sign-in looks (P181), whether it brings its own curtain loader (P114)
 - which core modules it keeps (default: all)
 - its own modules (records, flows, screens), its data model, who uses it
 - which actions **start** behind an approval, if any, and which may never have one and why (P161; the rest is the organization's Owner's choice in the app); what a rejected one undoes (P107)

@@ -268,13 +268,15 @@ const ShellMod = (() => {
       function twSaved() { G.noApp = false; ME.twofa = true; const o = twoOrg.value; enterOrg(o); setTimeout(() => G.toast('Two-step verification is on', 'Sign-in now asks for the code from your authenticator app.', 'ShieldCheck'), 400); }
       function twCopy(what) { G.toast(what === 'key' ? 'Key copied' : 'Recovery codes copied', '', 'Copy'); }
       watch(() => G.route, (r) => { if (r === 'tworeq') { A.tw.step = 'key'; A.tw.code = ['', '', '', '', '', '']; A.tw.err = ''; G.noApp = true; } });
-      return { G, A, idIcon, signIn, google, refs, onInput, onKey, verify, capsCheck, mask, ORGS, ROLE, formCount, pickOrg, pwRules, resetPw, npRules, NP_GONE, setNewPw, twoOrg, TWO_KEY, TWO_CODES, qr, trefs, twInput, twKey, twTurnOn, twSaved, twCopy };
+      const two = computed(() => LOOK.layout === 'right' || LOOK.layout === 'left');
+      return { LOOK, two, G, A, idIcon, signIn, google, refs, onInput, onKey, verify, capsCheck, mask, ORGS, ROLE, formCount, pickOrg, pwRules, resetPw, npRules, NP_GONE, setNewPw, twoOrg, TWO_KEY, TWO_CODES, qr, trefs, twInput, twKey, twTurnOn, twSaved, twCopy };
     },
     template: `
-    <div class="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <!-- brand panel -->
-      <aside class="relative hidden overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col lg:justify-between lg:p-10">
-        <div class="flex items-center gap-2.5"><span class="grid h-9 w-9 place-items-center rounded-lg bg-primary-foreground/15"><BrandMark :size="18"/></span><span class="text-lg font-semibold tracking-tight">{{ PRODUCT.name }}</span></div>
+    <div :class="two ? 'grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : ''" :data-signin="LOOK.layout" :data-ground="two ? null : LOOK.ground">
+      <!-- brand panel: beside the form (P181: on its right when the form is on the left) -->
+      <aside v-if="two" :class="['brand-panel relative hidden overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col lg:justify-between lg:p-10', LOOK.layout === 'left' && 'lg:order-2']">
+        <SignInLine at="fill"/>
+        <SignInLogo class="relative"/>
         <div class="relative">
           <!-- P48: product content (PRODUCT.signin): illustration component, headline, three points -->
           <component v-if="PRODUCT.signin.art" :is="PRODUCT.signin.art"/>
@@ -283,14 +285,19 @@ const ShellMod = (() => {
             <li v-for="pt in PRODUCT.signin.points" :key="pt[1]" class="flex items-center gap-2.5"><Icon :name="pt[0]" :size="16"/>{{ pt[1] }}</li>
           </ul>
         </div>
-        <p class="text-xs text-primary-foreground/60">© 2026 {{ PRODUCT.name }} · {{ PRODUCT.city }}</p>
+        <SignInLine at="foot" class="-mx-10"/>
+        <p class="relative text-xs text-primary-foreground/60">© 2026 {{ PRODUCT.name }} · {{ PRODUCT.city }}</p>
       </aside>
 
-      <!-- form side -->
-      <main class="flex flex-col px-4 py-8 sm:px-8">
-        <div class="flex items-center justify-between"><div class="flex items-center gap-2 lg:invisible"><span class="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground"><BrandMark :size="16"/></span><span class="font-semibold">{{ PRODUCT.name }}</span></div>
+      <!-- form side; centered (P181) it is the whole screen, on the brand color or on the page's own background -->
+      <div :class="two ? 'contents' : LOOK.ground === 'brand' ? 'si-brand' : ''">
+      <main :class="['relative flex flex-col overflow-x-clip px-4 sm:px-8', two ? 'py-8' : 'min-h-screen py-5', !two && LOOK.ground === 'brand' && 'si-ink bg-background text-foreground']">
+        <SignInLine v-if="!two" at="fill"/>
+        <div class="relative flex items-center justify-between"><SignInLogo small :plain="true" :class="two ? 'lg:invisible' : 'invisible'"/>
           <DropdownMenu :items="['light','dark','system'].map(id=>({id,label:id[0].toUpperCase()+id.slice(1),icon:{light:'Sun',dark:'Moon',system:'Laptop'}[id],checked:G.theme===id}))" @select="it=>G.theme=it.id"><template #trigger><Button variant="ghost" size="icon-sm" aria-label="Theme"><Icon :name="G.theme==='dark'?'Moon':G.theme==='light'?'Sun':'Laptop'"/></Button></template></DropdownMenu></div>
-        <div class="mx-auto my-auto w-full max-w-sm py-10">
+        <div :class="['relative mx-auto my-auto w-full', two ? 'py-10' : 'pb-6', LOOK.layout === 'card' ? 'max-w-md' : 'max-w-sm']">
+          <div v-if="!two" class="mb-6 grid justify-items-center gap-2.5 text-center"><SignInLogo :plain="LOOK.ground === 'plain'"/><p v-if="LOOK.subtitle" class="text-sm text-muted-foreground" data-testid="signin-tagline">{{ LOOK.subtitle }}</p></div>
+          <div :class="LOOK.layout === 'card' && 'si-card rounded-2xl border p-6 sm:p-8'">
           <Transition name="fade" mode="out-in">
           <!-- SIGN IN -->
           <form v-if="G.view==='login'" key="l" @submit.prevent="signIn" novalidate class="grid gap-5">
@@ -413,17 +420,36 @@ const ShellMod = (() => {
             <button type="button" class="justify-self-start text-sm font-medium text-primary underline-offset-4 hover:underline" @click="G.route='login'"><Icon name="ArrowLeft" :size="14" class="mr-1 inline"/>Back to sign in</button>
           </div>
           </Transition>
+          </div>
         </div>
-        <p class="text-center text-xs text-muted-foreground">Protected by rate limits and two-step verification.</p>
+        <SignInLine at="foot" :class="['-mx-4 sm:-mx-8', two && 'text-primary lg:hidden', !two && LOOK.ground === 'plain' && 'text-primary']"/>
+        <p class="relative text-center text-xs text-muted-foreground">Protected by rate limits and two-step verification.</p>
       </main>
+      </div>
     </div>`
   };
 
   /* ---------- P48: the product's mark (PRODUCT.logo, an inline 24×24 SVG in currentColor) or its Lucide icon */
   const BrandMark = {
     props: { size: { default: 16 } },
-    setup(p) { const svg = computed(() => PRODUCT.logo ? PRODUCT.logo.replace('<svg', '<svg width="' + p.size + '" height="' + p.size + '" aria-hidden="true"') : ''); return { svg }; },
+    setup(p) { const px = computed(() => Math.round(p.size * Math.min(1.5, Math.max(1, PRODUCT.logoScale || 1)))), svg = computed(() => PRODUCT.logo ? PRODUCT.logo.replace('<svg', '<svg width="' + px.value + '" height="' + px.value + '" aria-hidden="true"') : ''); return { svg }; },
     template: `<span v-if="svg" class="inline-grid place-items-center" v-html="svg"></span><Icon v-else :name="PRODUCT.icon" :size="size"/>`
+  };
+  /* ---------- P181: the product's name at sign-in: its wide logo, else the mark in its square and the name */
+  const SignInLogo = {
+    props: { small: Boolean, plain: Boolean },
+    setup(p) {
+      const svg = computed(() => { const own = p.plain && LOOK.logo === 'color' && PRODUCT.wideLogoColor ? PRODUCT.wideLogoColor : PRODUCT.wideLogo; return own ? own.replace('<svg', '<svg height="' + (p.small ? 34 : 52) + '" aria-hidden="true"') : ''; });
+      return { PRODUCT, svg };
+    },
+    template: `<div v-if="svg" role="img" :aria-label="PRODUCT.name" data-testid="wide-logo" :class="['w-fit', plain && LOOK.logo === 'ink' && 'text-primary']" v-html="svg"></div>
+      <div v-else :class="['flex w-fit items-center', small ? 'gap-2' : 'gap-2.5']"><span :class="['grid place-items-center rounded-lg', small ? 'h-8 w-8 bg-primary text-primary-foreground' : plain ? 'h-9 w-9 bg-primary text-primary-foreground' : 'si-tile h-9 w-9 bg-primary-foreground/15']"><BrandMark :size="small ? 16 : 18"/></span><span :class="small ? 'font-semibold' : 'text-lg font-semibold tracking-tight'">{{ PRODUCT.name }}</span></div>`
+  };
+  /* ---------- P181: the product's own line drawing: thin at the foot, in the flow so it never crosses a word, or large behind everything */
+  const SignInLine = {
+    props: { at: { default: 'foot' } },
+    setup(p) { const svg = computed(() => { const L = PRODUCT.signin.line; return L && LOOK.lineAt === p.at ? (L[p.at] || L.foot || '') : ''; }); return { svg }; },
+    template: `<div v-if="svg" aria-hidden="true" data-testid="signin-line" :class="['pointer-events-none', at === 'fill' ? 'si-fill absolute inset-0 overflow-hidden' : 'si-foot relative overflow-hidden']" v-html="svg"></div>`
   };
   /* ---------- P114: the product's own curtain loader (PRODUCT.loader.page / .boot), else nothing (callers show the ring) */
   const ProductLoader = {
@@ -1709,12 +1735,12 @@ const ShellMod = (() => {
     <div class="flex min-h-screen">
       <!-- desktop sidebar -->
       <aside :class="['sticky top-0 hidden h-screen shrink-0 border-r bg-background transition-[width] duration-200 lg:block', G.navCollapsed ? 'w-16' : 'w-60']" aria-label="Main navigation">
-        <div class="flex h-14 items-center gap-2 border-b px-4"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground"><BrandMark :size="14"/></span><span v-if="!G.navCollapsed" class="min-w-0"><span class="block truncate font-semibold leading-5 tracking-tight">{{ PRODUCT.name }}</span><span v-if="PRODUCT.subtitle" data-testid="brand-subtitle" class="block truncate text-[11px] leading-4 text-muted-foreground" :title="PRODUCT.subtitle">{{ PRODUCT.subtitle }}</span></span></div>
+        <div class="flex h-14 items-center gap-2 border-b px-4"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground"><BrandMark :size="14"/></span><span v-if="!G.navCollapsed" class="min-w-0"><span class="block truncate font-semibold leading-5 tracking-tight">{{ PRODUCT.name }}</span><span v-if="LOOK.subtitle" data-testid="brand-subtitle" class="block truncate text-[11px] leading-4 text-muted-foreground" :title="LOOK.subtitle">{{ LOOK.subtitle }}</span></span></div>
         <div class="h-[calc(100vh-3.5rem)]"><SideNav :collapsed="G.navCollapsed"/></div>
       </aside>
       <!-- phone sidebar -->
       <Sheet v-model:open="G.mobileNav" side="left">
-        <div class="flex h-14 items-center gap-2 border-b px-4"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground"><BrandMark :size="14"/></span><span class="min-w-0"><span class="block truncate font-semibold leading-5">{{ PRODUCT.name }}</span><span v-if="PRODUCT.subtitle" data-testid="brand-subtitle" class="block truncate text-[11px] leading-4 text-muted-foreground" :title="PRODUCT.subtitle">{{ PRODUCT.subtitle }}</span></span></div>
+        <div class="flex h-14 items-center gap-2 border-b px-4"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground"><BrandMark :size="14"/></span><span class="min-w-0"><span class="block truncate font-semibold leading-5">{{ PRODUCT.name }}</span><span v-if="LOOK.subtitle" data-testid="brand-subtitle" class="block truncate text-[11px] leading-4 text-muted-foreground" :title="LOOK.subtitle">{{ LOOK.subtitle }}</span></span></div>
         <div class="flex-1 overflow-auto"><SideNav/></div>
       </Sheet>
 
