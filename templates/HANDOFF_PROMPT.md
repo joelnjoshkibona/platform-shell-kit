@@ -11,7 +11,7 @@ You are building **{{PRODUCT_NAME}}**, a Google Forms-like form builder for many
 **Before writing any code, read these files in full:**
 1. `CLAUDE.md`
 2. `docs/BUILD_PLAN.md`, `docs/IMPLEMENTATION_PLAN.md` and `docs/PROGRESS.md` (the steps and where they stand)
-3. `docs/product/PRODUCT.md`
+3. `docs/product/PRODUCT.md`, `docs/product/WORKFLOW.md` and `docs/product/REVIEW.md` (what the owner approved)
 4. `docs/design/SCREENS.md`
 5. `docs/frontend/FRONTEND_RULES.md`
 6. `docs/frontend/COMPONENTS.md` and `docs/frontend/components_api.json`
@@ -27,6 +27,7 @@ Rules you must follow:
   - When the screenshots and your result differ, your result is wrong unless a documented rule or decision says otherwise.
 - **`FRONTEND_RULES.md` and the decision log are the behavior source of truth.**
   - If anything is ambiguous or two sources conflict, stop and list the question in the PR description (or open an issue). Never decide silently.
+  - A change to an approved table, rule or workflow is shown to the owner and approved first, only that part (P186).
   - A new behavior needs a new decision (D46+) in `docs/architecture/erd_data.py`, then run `python3 build.py` in that folder.
 - **Build only from the component library.** If a screen needs a component that isn't there, add it to `COMPONENTS.md` / `components_api.json` first, in the same PR, with a reason.
 - **Backend:**

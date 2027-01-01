@@ -4,7 +4,7 @@ Five things are delivered with every product (P92, P98): the **prototype**, the 
 
 ## The implementation plan: `docs/IMPLEMENTATION_PLAN.md`
 
-The build plan's phases, broken into **numbered steps**. A step is small enough to finish and check in a day or two. Each step says:
+Written once the owner approved the review (P186, chapter 3). The build plan's phases, broken into **numbered steps**. A step is small enough to finish and check in a day or two. Each step says:
 
 | Field | Example |
 | --- | --- |
