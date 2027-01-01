@@ -79,7 +79,7 @@ The slots, by file:
 | `Services/{Module}CreateService.php`, `…EditService.php` | `rules` |
 | `Services/{Module}ViewService.php` | `with` |
 | `Services/{Module}DeleteCheckService.php` | `relationships` |
-| `Tests/{Module}Test.php` | `fields` |
+| `Tests/{Module}Test.php` | `fields`, `cases` (the rows of the new record's rules: both sides of each condition and the value on the limit, P159) |
 | `Tests/{Module}SyncTest.php` (a sync module, P102) | `fields` (the offline record's other fields: the module test's) |
 | web: every script | `imports` (the generator's own import lines; a name already imported is left out) |
 | web `api.ts` | `row`, `types`, `input`, `api` (extra client calls) |
