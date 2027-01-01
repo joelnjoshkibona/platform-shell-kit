@@ -74,7 +74,18 @@ Use the Ask tool for decisions. Ask only about the product:
 
 Keep the user's standing habits: plan before execution, terse decision-keyed answers, decisions applied to every artifact.
 
-## Step 4: build the product prototype from the kit
+## Step 4: the workflow and the rough data, before any screen
+
+For a new product or module, and any change that adds tables or changes a workflow (P186). Not for a fix, a change of text or style, or a throwaway trial. Write `docs/product/WORKFLOW.md` from `templates/WORKFLOW.md`, one page each:
+
+1. **The workflow**: who does what, in what order, and what happens when it is canceled, refused, corrected or refunded.
+2. **The rough data**: the things kept and how they connect, in plain words. No column types yet.
+
+Show both and settle them with the user, then draw from them.
+
+## Step 5: build the product prototype from the kit
+
+- Draw it from the workflow and the rough data, so a screen never invents data. What the prototype shows to be missing goes back into those two pages.
 
 - One artifact for the whole web prototype, assembled from the kit: `product.js` carries the branding (name, tagline, icon or logo, accent, sign-in panel and, optionally, the product's own curtain loader, P114); `parts_product.js` is the product registry (P110: its permissions, role defaults and detail pages, loaded before the shell); the product's modules are new `parts_<module>.js` files, registered in `assemble.py` where `parts_example.js` is. Remove the example modules (Forms, Templates, Builder, Results, Respondent) unless the product keeps them. Product patches to the shell go in `assemble.py` with `rep()`, never in the kit's parts.
 - Register each record type with `defineModule({ key, route, path, label, plural, perm, get, set, linkId, find, preview, backParent, tabs, page, resolve })` and show every related record with `RecordLink`.
@@ -91,11 +102,21 @@ Keep the user's standing habits: plan before execution, terse decision-keyed ans
 - **Before you give the user a prototype, or a new version of one, run `node theme-check.js path/to/index.html`** in the kit's `tools/prototype-shots` (`npm i` there once; it needs the internet), and give it only when it says "every theme reads". It opens the built file as the user will: styles from the internet, a computer's and a phone's window, a computer set to light and to dark, Light and Dark chosen in each. The screenshot tools compile their own styles, so a prototype can pass them and still be unreadable for the user. Where you cannot run it (a plain chat), open the file at those four combinations yourself, or say that it was not checked.
 - What breaks a theme, so never write it: a color that is not a token (`text-neutral-200`, `bg-white`) on anything the theme changes; a `tailwind.config` without the kit's `darkMode` and default `borderColor`; `dark:` tied to the computer's setting; anything around the drawn phone (its panel, its labels) left out of the check.
 - Keep a product decision log `D1, D2, …`; reference P-numbers instead of re-deciding. Pin the kit in the product's `kit.json`: `kit_version`, `kit_commit` and `platform_decisions`. Keep the product's ERD (core tables from `docs/architecture/CORE_ERD.md`, real foreign keys).
-- Start the deliverables during design: `docs/IMPLEMENTATION_PLAN.md` (a Phase D with the design steps done), `docs/PROGRESS.md`, and `docs/guide/` (chapters on how it was designed and how each prototype was built), from the kit's `templates/`.
+- Start the deliverables during design: `docs/IMPLEMENTATION_PLAN.md` (only its Phase D, the record of the design steps done; the build phases wait for the review, Step 6), `docs/PROGRESS.md`, and `docs/guide/` (chapters on how it was designed and how each prototype was built), from the kit's `templates/`.
 
-## Step 5: handoff pack
+## Step 6: the detailed design, then the review
 
-When the user wants to hand the product to Claude Code (or asks for the repo pack), produce:
+**An approved prototype approves the screens only** (P186). Never go from it straight to the build phases or the handoff, even when the user says "continue":
+
+1. Write the detailed design, per module: every table, field, rule, status and permission (the ERD and the product registry).
+2. Write `docs/product/REVIEW.md` from `templates/REVIEW.md` and show it. Short and in plain words, never a list of tables: per module what it keeps and connects to, what users can do and who may, its statuses and what moves it between them; and **what you assumed**, as questions to answer yes or no, those on money, access, deleting and canceling first.
+3. Write the approval and each answer into the D-log. A later change to an approved table, rule or workflow is shown and approved again, only that part.
+
+If the user says to skip the review, skip it and list what you assumed.
+
+## Step 7: handoff pack
+
+Only once the review's answers are in the D-log. Write the plan's build phases first. When the user wants to hand the product to Claude Code (or asks for the repo pack), produce:
 
 ```
 CLAUDE.md                         from templates/CLAUDE.md
@@ -106,6 +127,7 @@ docs/PROGRESS.md                  from templates/PROGRESS.md: one row per step
 docs/guide/chapters/*.md          from templates/guide/: the build guide, for a beginner; index.html built by tools/guide/build.py
 docs/HANDOFF_PROMPT.md            from templates/HANDOFF_PROMPT.md
 docs/product/PRODUCT.md           from templates/PRODUCT.md, plus DECISIONS.md (the D-log)
+docs/product/WORKFLOW.md, REVIEW.md   the workflow with the rough data, and the approved review (P186)
 docs/design/SCREENS.md            from templates/SCREENS.md (core screens + product screens)
 docs/design/prototype/            the product prototype + src/, README from templates/PROTOTYPE_README.md (and prototype-phone/ for a phone app)
 docs/design/screenshots/          generated with tools/prototype-shots

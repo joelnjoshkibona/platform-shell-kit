@@ -4,6 +4,8 @@
 
 The build plan's phases (`docs/BUILD_PLAN.md`) broken into **numbered steps**. A step is small enough to finish and check in a day or two. Every pull request that changes `api/`, `web/`, `phone/` or `packages/` names its step, corrects the step here if the work differed, updates its row in `docs/PROGRESS.md` and the guide chapter that explains it (`tools/guide/check.sh` enforces it).
 
+The build phases are written only after the owner approved the review (`docs/product/REVIEW.md`, P186); an approved prototype approves the screens only. Phase D, when there is one, records the design steps and may be written while designing.
+
 How to write a step:
 
 - **Goal**: one sentence, what works when it is done.

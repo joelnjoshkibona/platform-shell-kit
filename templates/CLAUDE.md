@@ -10,7 +10,7 @@ Everything here was designed and agreed before code. **Your job is to build it e
 
 1. `docs/BUILD_PLAN.md`: phases, scope per phase, acceptance criteria. Work one phase at a time.
    Then `docs/IMPLEMENTATION_PLAN.md` (the phases as numbered steps), `docs/PROGRESS.md` (where each step stands) and `docs/guide/index.html` (the build guide). These three are deliverables like the code (P91, P92).
-2. `docs/product/PRODUCT.md`: what the product does and why.
+2. `docs/product/PRODUCT.md`: what the product does and why; `docs/product/WORKFLOW.md`: who does what, and what happens when it goes wrong; `docs/product/REVIEW.md`: what the owner approved before any of it was built.
 3. `docs/design/SCREENS.md`: every screen with its route, states, permissions and screenshots.
 4. `docs/frontend/FRONTEND_RULES.md`: behavior rules (Locked / Constrained-creative / Free) and the review checklist.
 5. `docs/frontend/COMPONENTS.md` + `docs/frontend/components_api.json`: the component library (specs, props, emits, slots, do/don't).
@@ -104,6 +104,11 @@ tools/help/              build.js (articles → help.json, index.html; --check i
 - **Secrets:**
   - never commit `.env` files, keys or credentials;
   - `.env.example` files only.
+- **From idea to code (P186):** a new module, and any change that adds tables or changes a workflow, goes workflow, rough data, prototype, detailed design, the owner's review, then the plan and the code:
+  - an approved prototype approves the screens only; never go from it straight to the plan, even on "continue"; told to skip the review, skip it and list what you assumed;
+  - the review (`docs/product/REVIEW.md`) is short and in plain words, with what you assumed as questions to answer yes or no; the answers go into the decision log;
+  - a later change to an approved table, rule or workflow is approved again, only that part;
+  - not for a fix, a change of text or style, or a throwaway trial.
 - **When you are unsure, ask** (in the PR, or as an issue). Don't guess. The owner decides through numbered decisions.
 
 ## Commands
