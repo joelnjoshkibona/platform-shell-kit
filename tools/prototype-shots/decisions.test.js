@@ -191,6 +191,51 @@ const TESTS = {
     ok(await main.getByRole('button', { name: 'Empty trash' }).count() === 0, 'P184: Empty trash is offered with nothing it may empty');
     await s.done('P184');
   },
+  /* P185: a report opens without settings; one panel holds them; Save appears when anything a view keeps has changed */
+  async P185(b) {
+    const s = await open(b, 'report'), p = s.p; await p.waitForTimeout(1500);
+    const gear = p.locator('[data-testid=report-panel-open]'), panel = p.locator('[data-testid=report-panel]'), save = p.locator('[data-testid=view-changed]');
+    const part = async (k) => { if (!await panel.count()) await gear.click(); await p.locator(`[data-part=${k}]`).click(); await p.waitForTimeout(350); };
+    const undo = async () => { await part('views'); await p.locator('[data-testid=view-undo]').click(); await p.waitForTimeout(350); };
+    ok(await panel.count() === 0 && await p.locator('[data-testid=chart-builder]').count() === 0 && await save.count() === 0, 'P185: a report opens with its settings or Save on the page');
+    ok(await p.locator('[data-testid=chart-says]').innerText() === 'Total by branch', 'P185: the line above the chart does not say what it shows');
+    const wide = (await p.locator('[data-testid=report-chart]').boundingBox()).width, main = (await p.locator('main [data-list-card]').boundingBox()).width;
+    ok(Math.abs(wide - main) < 2, 'P185: the chart is not as wide as the table');
+    await p.locator('[data-testid=chart-says]').click(); await p.waitForTimeout(400);
+    ok(await gear.getAttribute('aria-expanded') === 'true' && await p.locator('[data-testid=chart-builder]').count() === 1, 'P185: the line above the chart does not open its settings');
+    await p.locator('[data-testid=chart-builder] [role=radio]:has-text("Number")').click(); await p.waitForTimeout(300);
+    await p.locator('main button:has-text("Export")').click(); await p.waitForTimeout(250);
+    ok(!(await p.locator('[role=menu]').innerText()).includes('Chart as'), 'P185: Export offers the files of a chart that is one number'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    // everything a view keeps counts as a change, and Undo takes it back
+    const kinds = [
+      ['the chart', null],
+      ['a filter', () => p.locator('main .lc-tabs [role=tab]:has-text("Cash")').click()],
+      ['the sort', async () => { await p.locator('main button:has-text("Sort")').first().click(); await p.waitForTimeout(200); await p.locator('[role=menuitem]:has-text("Qty")').click(); }],
+      ['the totals', async () => { await part('table'); await panel.getByRole('switch', { name: 'Totals of every matching row, above it' }).click(); }],
+      ['the columns', async () => { await part('table'); await panel.getByRole('button', { name: 'Move Date down' }).click(); }],
+      ['hiding the chart', async () => { await part('chart'); await panel.getByRole('switch', { name: 'Show the chart' }).click(); }],
+    ];
+    for (const [what, change] of kinds) { if (change) { await change(); await p.waitForTimeout(900); } ok(await save.count() === 1, `P185: Save is not offered after changing ${what}`); await undo(); await p.waitForTimeout(800); ok(await save.count() === 0, `P185: Undo did not take back ${what}`); }
+    await p.locator('main input[placeholder="Search the report"]').fill('Solar'); await p.waitForTimeout(300);
+    ok(await save.count() === 0, 'P185: a search counts as a change to the view'); await p.locator('main input[placeholder="Search the report"]').fill('');
+    // another user's view is never overwritten; its grouping shows as a chip, which removes it
+    await p.locator('[data-testid=views-list] button:has-text("Solar by branch")').first().click(); await p.waitForTimeout(500);
+    const chip = p.locator('[data-testid=group-chip]'); ok((await chip.innerText()).trim() === 'Grouped by branch', 'P185: the grouping does not show as a chip');
+    await chip.getByRole('button', { name: 'Remove the grouping' }).click(); await p.waitForTimeout(300);
+    ok(await chip.count() === 0 && await save.count() === 1 && await p.locator('[data-testid=view-keep]').count() === 0 && await p.locator('[data-testid=view-undo]').count() === 1, "P185: another user's changed view can be overwritten, or not undone");
+    // beside the report, in view after a scroll
+    await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(300);
+    const box = await panel.boundingBox(); ok(box.y >= 56 && box.y < 120, `P185: the panel does not stay in view while the page scrolls (top ${Math.round(box.y)})`);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    ok(await panel.count() === 0 && await p.evaluate(() => document.activeElement.dataset.testid) === 'report-panel-open', 'P185: Escape does not close the panel and give the focus back');
+    // a phone: from the bottom, nothing dimmed, what it changes above it
+    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(500);
+    await part('table'); await p.waitForTimeout(500);
+    const m = await p.evaluate(() => { const a = document.querySelector('[data-testid=report-panel]').getBoundingClientRect(), t = document.querySelector('[data-testid=report-scroll]').getBoundingClientRect(), e = document.elementFromPoint(195, a.top - 40);
+      return { bottom: Math.round(innerHeight - a.bottom), room: t.top < a.top - 120, page: !!e && !!e.closest('main'), over: document.documentElement.scrollWidth - innerWidth }; });
+    ok(m.bottom === 0 && m.room && m.page && m.over <= 0, `P185: on a phone the panel is not at the bottom with a usable page and the table above it (${JSON.stringify(m)})`);
+    await s.done('P185');
+  },
   /* P111: a plain click on a RecordLink opens the record's details page in the record dialog; the sheet only without a page */
   async P111(b) {
     const { ctx, p, done } = await open(b, 'approvals');
