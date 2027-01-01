@@ -1,0 +1,355 @@
+{
+  "format": 1,
+  "shots": {
+    "act-on-many-rows-1__desktop.png": {
+      "article": "act-on-many-rows",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:6fe6a85e18ff7c0039deca23ca41fa909deaf331256b56381ba3f8f12338508b",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "act-on-many-rows-1__phone.png": {
+      "article": "act-on-many-rows",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:6fe6a85e18ff7c0039deca23ca41fa909deaf331256b56381ba3f8f12338508b",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "act-on-many-rows-2__desktop.png": {
+      "article": "act-on-many-rows",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:a37ac06afc339b5809a3be01f7d4769eb681d20e74991698a8a1f93287466b11",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "build-a-chart-1__desktop.png": {
+      "article": "build-a-chart",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "report",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:53635dc0ba04c48f4967312a6a54d4d1cde93a52f074a1730957b4a13d950b90",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "build-a-chart-1__phone.png": {
+      "article": "build-a-chart",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "report",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:53635dc0ba04c48f4967312a6a54d4d1cde93a52f074a1730957b4a13d950b90",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "choose-your-notifications-1__desktop.png": {
+      "article": "choose-your-notifications",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "notifications",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:04fe19357c906128225eb4254d3e23722a547c1a284a733c624482fb5694a9c3",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "choose-your-notifications-1__phone.png": {
+      "article": "choose-your-notifications",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "notifications",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:04fe19357c906128225eb4254d3e23722a547c1a284a733c624482fb5694a9c3",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "choose-your-notifications-2__desktop.png": {
+      "article": "choose-your-notifications",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "notifications",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:7bb13ae7a348d48a310e24017d4a976959c61774b80836ce92273e9cc5067488",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "choose-your-notifications-2__phone.png": {
+      "article": "choose-your-notifications",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "notifications",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:7bb13ae7a348d48a310e24017d4a976959c61774b80836ce92273e9cc5067488",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "export-a-list-1__desktop.png": {
+      "article": "export-a-list",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "#/locations/ARU-01?tab=users",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:216f1a690354d19f2a4094919399c6885f596059dc9f18d5561e25fc94bbaeb4",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "export-a-list-1__phone.png": {
+      "article": "export-a-list",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "#/locations/ARU-01?tab=users",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:216f1a690354d19f2a4094919399c6885f596059dc9f18d5561e25fc94bbaeb4",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "export-a-list-2__desktop.png": {
+      "article": "export-a-list",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "#/jobs/JOB-0041",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:d49a62009e3b1598bbecd497048f03b2f12f31fe6ed99e04a425f641ea877c55",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "export-a-list-2__phone.png": {
+      "article": "export-a-list",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "#/jobs/JOB-0041",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:d49a62009e3b1598bbecd497048f03b2f12f31fe6ed99e04a425f641ea877c55",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "find-records-in-a-list-1__desktop.png": {
+      "article": "find-records-in-a-list",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:ad760fef141d902264193be9b333bcf136c192131010253ac97fc78171050e4b",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "find-records-in-a-list-1__phone.png": {
+      "article": "find-records-in-a-list",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:f8835878a9dd8254ff8057f6fe8bb8179dcdf0aa47d6ff8d6b85eee20e5249f9",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "keep-your-unfinished-work-1__desktop.png": {
+      "article": "keep-your-unfinished-work",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:1569338f7e3d7c5376e7e96c802f425c77a38fb9a9f66cde8e34db78a971ee06",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "keep-your-unfinished-work-1__phone.png": {
+      "article": "keep-your-unfinished-work",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:1569338f7e3d7c5376e7e96c802f425c77a38fb9a9f66cde8e34db78a971ee06",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "open-another-records-tab-1__desktop.png": {
+      "article": "open-another-records-tab",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "#/requests/RQ-2026-0014",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:405d0415da5e5320cfdc6cc5c2d30d6c0c4c51f52a547bac0691ced3c8b59f63",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "open-another-records-tab-1__phone.png": {
+      "article": "open-another-records-tab",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "#/requests/RQ-2026-0014",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:405d0415da5e5320cfdc6cc5c2d30d6c0c4c51f52a547bac0691ced3c8b59f63",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "open-another-records-tab-2__desktop.png": {
+      "article": "open-another-records-tab",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "#/requests/RQ-2026-0014",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:faad37795572fcafaaebf50913599108874b0bb346a221838a87969293db4c28",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "open-another-records-tab-2__phone.png": {
+      "article": "open-another-records-tab",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "#/requests/RQ-2026-0014",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:faad37795572fcafaaebf50913599108874b0bb346a221838a87969293db4c28",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "restore-from-trash-1__desktop.png": {
+      "article": "restore-from-trash",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "trash",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:c02891526c3f7069400f5888ec847e2127be250b733e2a114f4aebecfdb75a94",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "restore-from-trash-1__phone.png": {
+      "article": "restore-from-trash",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "trash",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:a029035582a62bede839ac9cd5d7fc3cf250e423214fae71338e32e14f4caf49",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "total-and-group-a-report-1__desktop.png": {
+      "article": "total-and-group-a-report",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "report",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:6ea96efecd98a30f52c36c1436e965df38dd826dd5dac485049e8ac6d153b716",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    },
+    "total-and-group-a-report-1__phone.png": {
+      "article": "total-and-group-a-report",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "report",
+      "sources": [
+        "prototype/src"
+      ],
+      "fingerprint": "sha256:d82ad9ae070df14bd616ae781139caeb27290448b7f5e9feb853c3b65d13cffe",
+      "steps": "sha256:6ea96efecd98a30f52c36c1436e965df38dd826dd5dac485049e8ac6d153b716",
+      "commit": "80b17e2166404a549a4c19464999f068fea65dc8"
+    }
+  }
+}
