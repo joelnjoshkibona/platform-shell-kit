@@ -212,7 +212,7 @@ Designed from SYSTEM_SHELL's backend (`app/Project/Logs`, `Queue`, `ScheduledTas
 | Screen | Route | What it shows | Screenshots |
 | --- | --- | --- | --- |
 | Reports | `/reports` | The reports the user can open, with their module, saved views and rows | `reports__*` |
-| Report | `/reports/{id}` | A list page: saved views and Save view; the chart builder; the list card with Refresh, Filters (simple and advanced), Sort, Group (dialog), Columns (dialog with pins and totals), Export (Excel, CSV, PDF as a job); quick tabs by payment; search; chips; the aggregate strip, Totals row and All rows switches; the chart builder (Highcharts) with Download (PNG, SVG, PDF, data); the table with a fixed header, pinned columns and totals row, paged | `report__*` |
+| Report | `/reports/{id}` | A list page: the saved view picker, Save when the view has changed, and Chart and table, which opens one panel (P185) with the chart builder (Highcharts), the table's grouping, totals and columns, and the saved views; the chart at full width with a line that says what it shows; the list card with Filters (simple and advanced), Sort, Refresh, Export (Excel, CSV, PDF as a job; the chart as PNG, SVG, PDF or data); quick tabs; search; chips; the grouping chip and the aggregate strip; the table with a fixed header, pinned columns and totals row, paged | | `report__*` |
 
 ## Not in the menu
 

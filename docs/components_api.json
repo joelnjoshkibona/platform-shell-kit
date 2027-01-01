@@ -2231,7 +2231,7 @@
   ]
  },
  "Report table · Chart builder": {
-  "file": "src/components/app/ReportTable.vue, ColumnsDialog.vue, GroupDialog.vue, ChartBuilder.vue, Chart.vue (inside ListCard)",
+  "file": "src/components/app/ReportTable.vue, ReportPanel.vue, ChartBuilder.vue, Chart.vue (inside ListCard)",
   "props": [
    [
     "report",
@@ -2279,7 +2279,8 @@
    "Total only the page and call it the total",
    "Build table exports in the browser",
    "Add a second chart library",
-   "Name a report's field in the viewer (P109)"
+   "Name a report's field in the viewer (P109)",
+   "Put the chart's or the table's settings on the page, or in a dialog over it (P185)"
   ]
  },
  "Help · How do I…": {

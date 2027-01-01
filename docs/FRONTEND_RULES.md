@@ -469,7 +469,9 @@ Guide: `docs/architecture/MODULES.md`.
 
 ## Locked: reports (P96)
 
-- A report is a list page: the toolbar is Refresh, Filters, Sort, Group, Columns, then Export; Group and Columns open dialogs like Filters; quick tabs, search and chips as on every list.
+- A report is a list page: the toolbar is Filters, Sort, Refresh, then Export; quick tabs, search and chips as on every list.
+- **A report opens on its chart and its table, with no settings on the page (P185)**. Everything that shapes it is in one panel behind **Chart and table**: Chart, Table, Saved views. Changes show at once. Beside the report from 1024px, where it stays while the page scrolls; from the bottom below that, with the page behind it not dimmed.
+- A line above the chart says what it shows; grouping shows as a chip; **Save** appears when anything a saved view keeps has changed, filters and sort too. Another user's view is never overwritten.
 - A report names its own quick-tab field (`quick`) and its sorts (`sorts`); without them it has no quick tabs and sorts by its date and number fields (P109). The report page never names a report's field.
 - A report table may scroll both ways inside its card; its header row, pinned columns and totals row always stay put.
 - The totals row is for the rows shown; the aggregate strip (a switch) is for every row the filters match, computed by the server.

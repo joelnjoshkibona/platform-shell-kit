@@ -75,7 +75,7 @@ The same names open things everywhere, on the web and on the phone: `openForm('c
 
 ## Reports (P96)
 
-A report is a list page like any other (the same toolbar, Filters, quick tabs and search), with two more dialogs, Group and Columns. It lets users shape the numbers themselves: which columns (pinned or not), totals for the rows shown or for everything the filters match, grouping with subtotals, and a chart built with Highcharts. A view is saved for yourself or shared. The table exports as Excel, CSV or PDF (made on the server, in the background); the chart downloads as a picture or as data.
+A report is a list page like any other (the same toolbar, Filters, quick tabs and search) that opens on its chart and its table. Everything that shapes it is behind one button, **Chart and table**, in a panel beside the report, or from the bottom on a phone (P185). It lets users shape the numbers themselves: which columns (pinned or not), totals for the rows shown or for everything the filters match, grouping with subtotals, and a chart built with Highcharts. A view is saved for yourself or shared, and **Save** appears when what is on the screen is no longer what the view keeps. The table exports as Excel, CSV or PDF (made on the server, in the background); the chart downloads as a picture or as data.
 
 A report is declared once in the module, and the page is built from it; it names its own quick tabs and sorts (P109):
 

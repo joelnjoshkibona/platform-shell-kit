@@ -1312,15 +1312,17 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 
 ### Report table · Chart builder
 
-`src/components/app/ReportTable.vue, ColumnsDialog.vue, GroupDialog.vue, ChartBuilder.vue, Chart.vue (inside ListCard)`
+`src/components/app/ReportTable.vue, ReportPanel.vue, ChartBuilder.vue, Chart.vue (inside ListCard)`
 
 | Spec | Value |
 | --- | --- |
-| Page | a list page: Refresh · Filters · Sort · Group · Columns … Export; quick tabs, search, chips |
+| Page | a list page: the chart, then the table; Filters · Sort · Refresh … Export (the table's files, then the chart's); quick tabs, search, chips |
+| Panel (P185) | behind Chart and table: Chart · Table · Saved views; beside the report, 340px, from 1024px and in view while the page scrolls; from the bottom, the page not dimmed, below |
 | Table | scrolls both ways in its card; header, pinned columns and totals row stay put |
 | Totals | row under the table for the rows shown · strip at the top for every filtered row (server) |
-| Group, Columns | dialogs like Filters: group by one field (start folded); show, order, pin, total per number column |
-| Chart | Highcharts: column, bar, line, area, pie, scatter, number; X, measures, series, top N |
+| Group, Columns | in the panel's Table part: group by one field (only the subtotals), a chip when on; show, order, pin, total per number column |
+| Chart | Highcharts: column, bar, line, area, pie, scatter, number; X, measures, series, top N; a line above it says what it shows |
+| Saved views | Save appears when anything a view keeps has changed; another user's view is never overwritten |
 | Exports | table: Excel, CSV, PDF as a job · chart: PNG, SVG, PDF, data in the browser |
 | Variants | paged · all rows · grouped · strip on |
 | Used in | Reports |
@@ -1342,6 +1344,7 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 - Don't: Build table exports in the browser
 - Don't: Add a second chart library
 - Don't: Name a report's field in the viewer (P109)
+- Don't: Put the chart's or the table's settings on the page, or in a dialog over it (P185)
 
 ### Approval steps
 
