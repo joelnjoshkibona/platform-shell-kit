@@ -52,6 +52,10 @@ Every screen is checked at 1280px wide in light mode and 390px wide in dark mode
 
 > **Watch out**: Write a D decision for every product choice you make while drawing (what a field means, who can see what, what happens on delete). The prototype shows the result; the decision keeps the reason.
 
+## Keeping its versions in one place
+
+A prototype is talked about many times before it is approved. When the product is a project in the project generator, each version is kept there: reviewers open it, comment on a screen and approve it. `python3 tools/send-prototype/pack.py` makes the one zip it takes, with the screens as they are, their sources and the documents; the platform prototype skill does this and answers the comments. Without the generator, hand over `index.html`.
+
 ## The phone app's prototype
 
 A product with a phone app draws it separately in `docs/design/prototype-phone/` (from the kit's `prototype-phone/`: take its shell, not its example shop). It is drawn for a phone only, 360 to 430 pixels wide, with its own shell (bottom bar, sheets) and its own screens. It shares the data and the decisions with the web prototype, not its components.
