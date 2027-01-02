@@ -58,7 +58,7 @@ const Header = { props: { title: String, pushed: Boolean, hideSearch: Boolean },
 
 const TabBar = { components: { Icon },
   setup() { const all = [['home', 'Home', 'House'], ['sales', 'Sales', 'Receipt'], ['new', 'New', 'Plus'], ['customers', 'Customers', 'Users'], ['alerts', 'Alerts', 'Bell']];
-    const items = computed(() => all.filter(i => i[0] !== 'alerts' || BACKEND.caps().notifications));   /* P117: no notifications capability, no Alerts tab */
+    const items = computed(() => all.filter(i => i[0] !== 'alerts' || (BACKEND.caps().notifications && S.alertsAt === 'bar')));   /* P117: no notifications capability, no Alerts tab */
     return { S, items, unread, tab, go }; },
   template: `<nav class="relative z-20 flex shrink-0 items-end border-t bg-background px-1" :style="{ paddingBottom: 'var(--sa-bottom)', height: 'calc(56px + var(--sa-bottom))' }" aria-label="Main">
     <template v-for="it in items" :key="it[0]">

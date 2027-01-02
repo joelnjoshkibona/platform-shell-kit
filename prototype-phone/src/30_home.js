@@ -17,9 +17,9 @@ const Home = { components: { Header, Icon, Section, Kpi, Av, Tile, Pill, AgeChip
     const actions = computed(() => owner.value
       ? [['Sell', 'Open the till', 'ShoppingCart', () => go('till')], ['Receive stock', 'A new batch came in', 'PackagePlus', () => go('receive')], ['Take payment', 'Pays the oldest first', 'Wallet', () => tab('customers')], ['Close the day', 'Count stock and cash', 'ClipboardCheck', () => tab('count')]]
       : [['Sell', 'Open the till', 'ShoppingCart', () => go('till')], ['Take payment', 'Pays the oldest first', 'Wallet', () => tab('customers')], ['Add expense', 'Waits for Amina', 'Coins', () => tab('expenses')], ['Count stock', 'End of the day', 'ClipboardCheck', () => tab('count')]]);
-    return { S, ME, owner, hour, waitingRows, owing, low, actions, waitingN, WAITING, SALES, cust, saleTotal, saleLine, money, go, tab, tint };
+    return { S, BACKEND, unread, ME, owner, hour, waitingRows, owing, low, actions, waitingN, WAITING, SALES, cust, saleTotal, saleLine, money, go, tab, tint };
   },
-  template: `<div class="flex min-h-0 flex-1 flex-col"><Header title="Home"/>
+  template: `<div class="flex min-h-0 flex-1 flex-col"><Header title="Home"><template v-if="S.alertsAt === 'home' && BACKEND.caps().notifications" #right><button type="button" class="press relative grid h-9 w-9 place-items-center rounded-full" :aria-label="unread ? 'Alerts, ' + unread + ' unread' : 'Alerts'" data-testid="home-bell" @click="go('alerts')"><Icon name="Bell" :size="21"/><span v-if="unread" class="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white" aria-hidden="true">{{ unread > 9 ? '9+' : unread }}</span></button></template></Header>
     <div class="scroll min-h-0 flex-1 overflow-y-auto"><div class="top px-4 pb-14 pt-4" data-testid="home-top">
         <p class="text-xs text-white/75">Office Shop · Tue 13 Oct 2026</p>
         <h2 class="mt-0.5 text-xl font-bold leading-tight tracking-tight">{{ hour }}, {{ ME.name }}</h2><p class="mt-0.5 text-sm text-white/75">{{ ME.role }}</p></div>

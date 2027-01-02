@@ -742,6 +742,20 @@ const TESTS = {
     ok(!errs.length, 'P168 phone: page errors: ' + errs.join(' | '));
     await ph.close(); console.log('✓ P168');
   },
+  /* P187: Alerts is in the bar or a bell on Home, never both */
+  async P187(b) {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto('file://' + path.resolve(__dirname, '../../prototype-phone/index.html')); await p.waitForTimeout(1500);
+    const bar = p.locator('nav[aria-label=Main] button:has-text("Alerts")'), bell = p.locator('[data-testid=home-bell]');
+    const at = async w => { await p.evaluate(w => { S.alertsAt = w; S.route = 'home'; }, w); await p.waitForTimeout(400); };
+    ok(await bar.count() === 1 && await bell.count() === 0, 'P187: without a choice Alerts is not in the bar alone');
+    await at('home'); ok(await bar.count() === 0 && await bell.count() === 1, 'P187: with the bell, Alerts is still in the bar or Home has no bell');
+    ok(/^Alerts, \d+ unread$/.test(await bell.getAttribute('aria-label')), 'P187: the bell does not say how many are unread');
+    await at('bar'); ok(await bar.count() === 1 && await bell.count() === 0, 'P187: back in the bar, the bell stays');
+    await at('home'); await bell.click(); await p.waitForTimeout(500); ok(await p.evaluate(() => S.route) === 'alerts', 'P187: the bell does not open Alerts');
+    ok(!errs.length, 'P187: page errors ' + errs.join('; ')); await p.close();
+    console.log('✓ P187');
+  },
   /* P169: create from a picker: the row (with the permission, the last arrow stop), the form on top with the name and the fixed
      fields, out of the link, Save picks it in the field that asked only, the form underneath untouched, the list behind refreshed,
      one level deep, a refusal keeps it open, a waiting create leaves the field; linkTo; and the phone's sheet */
