@@ -26,6 +26,7 @@ A new product **starts from this kit and adds only its own modules.** It never r
 | `templates/` | CLAUDE.md, BUILD_PLAN.md, IMPLEMENTATION_PLAN.md, PROGRESS.md, HANDOFF_PROMPT.md, PRODUCT.md, WORKFLOW.md, REVIEW.md, SCREENS.md and `guide/` (the product's build guide chapters) for a product's repo, with `{{PRODUCT_NAME}}` placeholders |
 | `skills/platform-prototype/SKILL.md` | The Claude skill that starts, extends and hands off products on the kit. Upload it to the claude.ai skills when it changes |
 | `tools/prototype-shots/` | Regenerates screenshots; builds a side-by-side compare page against a real app; `theme-check.js` opens a prototype as a user does and fails when a theme cannot be read |
+| `tools/send-prototype/` | `pack.py` makes one zip of a product's prototype, its sources and its documents, to keep and review in the project generator, and unpacks one to carry on from it |
 
 The prototype carries **example modules (Forms, Templates, Builder, Results, Respondent), under the Bootbox name, as a worked example** of a product module. They show how a module plugs into the shell; a product replaces them with its own.
 

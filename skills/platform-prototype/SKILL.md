@@ -104,6 +104,24 @@ Show both and settle them with the user, then draw from them.
 - Keep a product decision log `D1, D2, …`; reference P-numbers instead of re-deciding. Pin the kit in the product's `kit.json`: `kit_version`, `kit_commit` and `platform_decisions`. Keep the product's ERD (core tables from `docs/architecture/CORE_ERD.md`, real foreign keys).
 - Start the deliverables during design: `docs/IMPLEMENTATION_PLAN.md` (only its Phase D, the record of the design steps done; the build phases wait for the review, Step 6), `docs/PROGRESS.md`, and `docs/guide/` (chapters on how it was designed and how each prototype was built), from the kit's `templates/`.
 
+### Keep it in the project generator, when it is connected
+
+The project generator keeps each version of a prototype with its project, shows it to the people who review it, and collects their comments and the approval. Do this only when its connector's tools `send_prototype`, `get_prototype` and `answer_comments` are there (an app connected before they existed must reconnect). Without them, hand the prototype over as above.
+
+**Before a new version**
+1. Call `get_prototype`. It gives the state, the newest version with a link to its zip, and the open comments.
+2. Start from the newest files, not from memory: download the zip and run `python3 tools/send-prototype/pack.py --unpack <zip> <empty folder>`. Someone may have sent a version since this chat's last one. If the link cannot be opened here, ask the person for the zip from the Prototype tab.
+3. Go through every open comment with the person: what you will change, and what you would leave and why. A comment is a reviewer's wish about the screens; it never changes a P-decision or a rule by itself.
+
+**Sending**, once the prototype is drawn and checked, and the person says yes to sending it
+1. Pack it: `python3 tools/send-prototype/pack.py <product folder> --out <name>.zip --note "<what changed>" --screen "<name>=prototype/index.html#/<address>"`, with a `--screen` for each screen worth reviewing. It takes the prototype, its sources and `docs/`, writes `design.json`, and says what it left out. In a plain chat, fetch that one file from the kit; it needs only Python. Read what it left out before you go on.
+2. Call `send_prototype` for the link, then upload with the line it gives. The link works once and for 15 minutes, also when the zip is refused: fix what the answer names, pack again and ask for a new link.
+3. **If the upload cannot leave this workspace**, give the person the zip and the words `send_prototype` gives for that: they upload it on the project's Prototype tab. Never say it was sent before the answer names its version.
+4. Call `answer_comments` for the comments this version deals with, each with what was done and the version. For one that changes nothing, leave the version out and say why; it stays open for the reviewer.
+5. Tell the person the version's number and that it waits for review. Only a person approves it, in the generator; an approval there is of the screens only, so Step 6 still follows.
+
+Never pack a secret, a real customer's data or anything from `api/`, `web/` or `phone/`.
+
 ## Step 6: the detailed design, then the review
 
 **An approved prototype approves the screens only** (P186). Never go from it straight to the build phases or the handoff, even when the user says "continue":
@@ -135,7 +153,7 @@ docs/frontend/                    the product's own additions to the kit's rules
 docs/architecture/                the ERD with the D-log (MODULES.md is read in the kit)
 docs/platform/                    only when the product is trying a proposed P: its spec, to be ported to the kit
 docs/help/                        the user guide (P98): the kit's core articles + the product's, pictures and index.html from tools/help/build.js
-tools/prototype-shots/, tools/guide/, tools/help/   from the kit (tools/guide/build.args holds the product's guide title and pages)
+tools/prototype-shots/, tools/guide/, tools/help/, tools/send-prototype/   from the kit (tools/guide/build.args holds the product's guide title and pages)
 api/ web/ phone/                    from Bootbox (joelnjoshkibona/bootbox, P94): `python3 tools/new-product/new_product.py` makes the
                                   product from it; modules under app/Modules/{Kernel|Core|Custom}/, web/src/modules/ and
                                   phone/ui/src/modules/, made with `php artisan bootbox:module` and `npm run make:module`;
