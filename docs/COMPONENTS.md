@@ -460,11 +460,14 @@ Use these components; never hand-roll a control that exists here. Missing one? A
 | `placeholder` | `string` | – |  |
 | `required` | `boolean` | `false` |  |
 | `help` | `string` | – |  |
+| `photos` | `{ id, words, src? }[]` | – | The record's photos: adds Photo in the text, a link #photo-<id> |
+| `addPhoto` | `() => Promise<photo \| null>` | – | Takes or chooses a new one, from the same list |
 
 **Emits:** `update:modelValue` (string)
 
 - Do: Same allowlist client and server (HtmlSanitizerService)
 - Do: Images only through FilePicker
+- Do: With photos, show a link while writing and the photo in its place when reading; a link whose photo is gone shows nothing
 - Don't: v-html of unsanitised input
 
 ### Date picker

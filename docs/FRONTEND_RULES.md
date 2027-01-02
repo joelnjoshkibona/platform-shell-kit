@@ -296,6 +296,7 @@ Every screen is built against these rules. Where code and the prototype disagree
 
 - Tiptap (Vue 3, headless) styled with our tokens.
 - Toolbar: paragraph/H2/H3, bold, italic, underline, link, bulleted and numbered list, quote, clear formatting; image only through the File picker.
+- A form whose record has photos may give them to the editor (`photos`, off otherwise): **Photo in the text** puts a link with the photo's words where it goes. The photo itself shows only when the text is read, in that place. Taking the photo away takes its links with it; deleting the link leaves the photo.
 - Markdown shortcuts work (`**`, `-`, `1.`, `>`). Paste is cleaned to the same allowlist.
 - Output is HTML, sanitised again on the server with the same allowlist (`HtmlSanitizerService`).
 - Character count when the field has a limit. On phones the toolbar scrolls sideways and sticks above the keyboard.
