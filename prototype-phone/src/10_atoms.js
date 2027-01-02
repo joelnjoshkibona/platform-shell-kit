@@ -67,7 +67,7 @@ const WAITING = [
 ];
 
 /* ---- the one store */
-const S = reactive({
+const S = reactive({ alertsAt: 'bar', /* P187: 'bar' or 'home', the product's choice */
   dark: false, themeMode: 'light', role: 'owner', route: 'home', stack: [], drawer: false, sheet: null, dialog: null, toast: '', toastKey: 0,
   cart: [], customer: 'c0', pay: 'cash', part: false, account: 'Cash drawer', cartOpen: false, receipt: null, tillQ: '',
   salesTab: 'all', salesQ: '', salesFilter: { status: 'all', range: 'all', who: 'all' }, shown: 6, list: 'data',
