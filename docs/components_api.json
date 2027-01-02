@@ -1079,6 +1079,18 @@
     "string",
     "",
     ""
+   ],
+   [
+    "photos",
+    "{ id, words, src? }[]",
+    "",
+    "The record's photos: adds Photo in the text, a link #photo-<id>"
+   ],
+   [
+    "addPhoto",
+    "() => Promise<photo | null>",
+    "",
+    "Takes or chooses a new one, from the same list"
    ]
   ],
   "emits": [
@@ -1091,7 +1103,8 @@
   "slots": [],
   "do": [
    "Same allowlist client and server (HtmlSanitizerService)",
-   "Images only through FilePicker"
+   "Images only through FilePicker",
+   "With photos, show a link while writing and the photo in its place when reading; a link whose photo is gone shows nothing"
   ],
   "dont": [
    "v-html of unsanitised input"

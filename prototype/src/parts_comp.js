@@ -368,14 +368,14 @@
       walk(n);
       if (n.tagName === 'DIV') { const p = doc.createElement('p'); while (n.firstChild) p.appendChild(n.firstChild); n.replaceWith(p); return; }
       if (!ALLOWED[n.tagName]) { n.replaceWith(...n.childNodes); return; }
-      [...n.attributes].forEach(a => { if (!ALLOWED[n.tagName].includes(a.name) || (a.name === 'href' && !/^(https?:|mailto:)/i.test(a.value))) n.removeAttribute(a.name); });
-      if (n.tagName === 'A') { n.setAttribute('rel', 'noopener'); }
+      [...n.attributes].forEach(a => { if (!ALLOWED[n.tagName].includes(a.name) || (a.name === 'href' && !/^(https?:|mailto:|#photo-)/i.test(a.value))) n.removeAttribute(a.name); });
+      if (n.tagName === 'A') { if (/^#photo-/.test(n.getAttribute('href') || '')) n.setAttribute('contenteditable', 'false'); else n.setAttribute('rel', 'noopener'); }
     });
     walk(doc.body.firstChild);
     return doc.body.firstChild.innerHTML;
   }
   const RichText = {
-    props: { modelValue: String, label: String, max: Number, placeholder: { default: 'Write something…' }, required: Boolean, help: String },
+    props: { photos: Object, /* an array of { id, words, name, bg }, with add() for a new one: a button, Photo in the text */ modelValue: String, label: String, max: Number, placeholder: { default: 'Write something…' }, required: Boolean, help: String },
     emits: ['update:modelValue'],
     setup(p, { emit }) {
       const ed = ref(null); const R = reactive({ link: false, url: '', active: {}, count: 0 });
@@ -399,10 +399,16 @@
         }
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); askLink(); }
       }
+      /* the place is kept while the list of photos is open; taking a photo away takes its link out of the text */
+      const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), PH = reactive({ open: false });
+      function askPhoto() { const s = window.getSelection(); saved = s.rangeCount && ed.value.contains(s.anchorNode) ? s.getRangeAt(0).cloneRange() : null; PH.open = !PH.open; }
+      function putPhoto(f) { PH.open = false; ed.value.querySelectorAll('a[href="#photo-' + f.id + '"]').forEach(a => a.remove()); ed.value.focus(); const s = window.getSelection(), r = saved && ed.value.contains(saved.startContainer) ? saved : document.createRange(); if (r !== saved) { r.selectNodeContents(ed.value.lastElementChild || ed.value); r.collapse(false); } s.removeAllRanges(); s.addRange(r); document.execCommand('insertHTML', false, '<a href="#photo-' + f.id + '" contenteditable="false">' + esc(f.words || f.name) + '</a>&nbsp;'); sync(); }
+      const addPhoto = () => { const f = p.photos.add(); putPhoto(f); };
+      watch(() => p.photos && p.photos.map(f => f.id + f.words).join(), () => { if (!p.photos) return; ed.value.querySelectorAll('a[href^="#photo-"]').forEach(a => { const f = p.photos.find(x => '#photo-' + x.id === a.getAttribute('href')); if (f) a.textContent = f.words || f.name; else a.remove(); }); sync(); });
       const over = computed(() => p.max && R.count > p.max);
-      const tools = [['bold', 'Bold', 'Bold', () => cmd('bold')], ['italic', 'Italic', 'Italic', () => cmd('italic')], ['underline', 'Underline', 'Underline', () => cmd('underline')], ['sep'], ['h2', 'Heading2', 'Heading', () => block('h2')], ['h3', 'Heading3', 'Subheading', () => block('h3')], ['quote', 'TextQuote', 'Quote', () => block('blockquote')], ['sep'], ['ul', 'List', 'Bulleted list', () => cmd('insertUnorderedList')], ['ol', 'ListOrdered', 'Numbered list', () => cmd('insertOrderedList')], ['sep'], ['link', 'Link', 'Link (Ctrl+K)', askLink], ['clear', 'RemoveFormatting', 'Clear formatting', () => { cmd('removeFormat'); cmd('formatBlock', 'p'); }]];
+      const tools = [['bold', 'Bold', 'Bold', () => cmd('bold')], ['italic', 'Italic', 'Italic', () => cmd('italic')], ['underline', 'Underline', 'Underline', () => cmd('underline')], ['sep'], ['h2', 'Heading2', 'Heading', () => block('h2')], ['h3', 'Heading3', 'Subheading', () => block('h3')], ['quote', 'TextQuote', 'Quote', () => block('blockquote')], ['sep'], ['ul', 'List', 'Bulleted list', () => cmd('insertUnorderedList')], ['ol', 'ListOrdered', 'Numbered list', () => cmd('insertOrderedList')], ['sep'], ['link', 'Link', 'Link (Ctrl+K)', askLink], ...(p.photos ? [['photo', 'Image', 'Photo in the text', askPhoto]] : []), ['clear', 'RemoveFormatting', 'Clear formatting', () => { cmd('removeFormat'); cmd('formatBlock', 'p'); }]];
       const isOn = (k) => R.active[k] || (k === 'h2' && R.active.block === 'h2') || (k === 'h3' && R.active.block === 'h3') || (k === 'quote' && R.active.block === 'blockquote');
-      return { ed, R, sync, state, onPaste, onKey, tools, isOn, setLink, over, uid: ulid('rt') };
+      return { PH, putPhoto, addPhoto, ed, R, sync, state, onPaste, onKey, tools, isOn, setLink, over, uid: ulid('rt') };
     },
     template: `<div class="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       <span v-if="label" :id="uid" :class="['text-sm font-medium', required && 'after:ml-0.5 after:text-destructive after:content-[\\'*\\']']">{{ label }}</span>
@@ -411,6 +417,7 @@
           <template v-for="(t, i) in tools" :key="i"><span v-if="t[0]==='sep'" class="mx-0.5 h-5 w-px shrink-0 bg-border"></span>
             <button v-else type="button" @mousedown.prevent @click="t[3]()" :aria-label="t[2]" :title="t[2]" :aria-pressed="!!isOn(t[0])" :class="['grid h-8 w-8 shrink-0 place-items-center rounded', isOn(t[0]) ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:bg-background hover:text-foreground']"><Icon :name="t[1]" :size="15"/></button></template>
         </div>
+        <div v-if="PH.open" class="border-b p-2.5" data-testid="photo-pick"><p class="mb-2 text-xs text-muted-foreground">{{ photos.length ? 'Which photo goes here?' : 'No photos yet.' }}</p><div class="flex flex-wrap gap-2"><button v-for="f in photos" :key="f.id" type="button" class="h-14 w-20 rounded-md border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" :aria-label="'Put in the text: ' + (f.words || f.name)" :title="f.words || f.name" :style="{ background: f.bg }" @mousedown.prevent @click="putPhoto(f)"></button><button type="button" class="grid h-14 w-20 place-items-center rounded-md border border-dashed text-xs font-medium hover:bg-accent" @mousedown.prevent @click="addPhoto"><span class="inline-flex items-center gap-1"><Icon name="Plus" :size="13"/>New</span></button></div></div>
         <div v-if="R.link" class="flex items-center gap-2 border-b p-1.5"><Icon name="Link" :size="14" class="ml-1 text-muted-foreground"/><input v-model="R.url" @keydown.enter.prevent="setLink" @keydown.esc="R.link=false" class="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none" aria-label="Link address" autofocus><Button size="sm" class="h-7" @click="setLink">Add link</Button><Button size="sm" variant="ghost" class="h-7" @click="R.link=false">Cancel</Button></div>
         <div ref="ed" contenteditable="true" role="textbox" aria-multiline="true" :aria-labelledby="label ? uid : null" :data-placeholder="placeholder" @input="sync" @keyup="state" @mouseup="state" @paste="onPaste" @keydown="onKey" class="rt-body max-h-72 min-h-[7rem] overflow-y-auto px-3 py-2 text-sm outline-none"></div>
         <div v-if="max" :class="['flex justify-end border-t px-3 py-1 text-[11px] tnum', over ? 'text-destructive' : 'text-muted-foreground']">{{ R.count }} / {{ max }}</div>
